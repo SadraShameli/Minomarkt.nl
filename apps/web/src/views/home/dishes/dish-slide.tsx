@@ -24,7 +24,7 @@ import { nameInLines } from './dish-steps';
 import { type SlideState, useSlideMoves } from './use-slide-moves';
 
 const PHOTO_SIZES =
-    '(max-width: 37.5em) max(186px, min(100vw - 98px, 100vh - 440px)), (max-width: 56.25em) max(186px, min(100vw - 138px, 100vh - 440px, 680px)), min(38vw, 580px)';
+    '(max-width: 37.5em) max(186px, min(100vw - 84px, 100vh - 440px)), (max-width: 56.25em) max(186px, min(100vw - 138px, 100vh - 440px, 680px)), min(38vw, 580px)';
 
 const SLIDE =
     'col-start-1 row-start-1 grid grid-cols-[minmax(0,1fr)] content-center [@media(max-width:900px),(max-height:500px)]:content-start [@media(min-width:540px)_and_(max-width:900px)_and_(min-aspect-ratio:4/5),(min-width:540px)_and_(max-height:500px)]:content-center noscript:relative noscript:flex-[0_0_100%] noscript:snap-start noscript:pt-(--copy-top) noscript:ps-(--copy-left)';
@@ -47,7 +47,7 @@ const BUTTON =
     'pointer-events-none in-data-[state=active]:pointer-events-auto max-[349px]:px-4 [@media(min-width:540px)_and_(max-height:500px)]:mt-px [@media(min-width:540px)_and_(max-height:500px)]:h-11 [@media(min-width:901px)_and_(max-width:1000px)_and_(min-height:501px)]:px-5';
 
 const PHOTO =
-    'pointer-events-none absolute top-(--photo-top) start-(--edge) z-1 h-(--photo-height) w-(--photo-width) overflow-clip rounded-(--photo-corner) bg-primary-300 not-in-data-[state=active]:not-in-data-[state=leaving]:hidden noscript:block! [@media(max-width:900px),(max-height:500px)]:drop-shadow-[0_10px_9px] [@media(max-width:900px),(max-height:500px)]:drop-shadow-primary-950/26 [@media(min-width:901px)_and_(min-height:501px)]:top-[calc(var(--middle)-var(--photo-height)/2)] [@media(min-width:901px)_and_(min-height:501px)]:start-(--photo-left) [@media(min-width:901px)_and_(min-height:501px)]:shadow-[0_22px_40px] [@media(min-width:901px)_and_(min-height:501px)]:shadow-primary-950/34';
+    'pointer-events-none absolute top-(--photo-top) start-(--photo-left) z-1 h-(--photo-height) w-(--photo-width) overflow-clip rounded-(--photo-corner) bg-primary-300 not-in-data-[state=active]:not-in-data-[state=leaving]:hidden noscript:block! [@media(max-width:900px),(max-height:500px)]:drop-shadow-[0_10px_9px] [@media(max-width:900px),(max-height:500px)]:drop-shadow-primary-950/26 [@media(min-width:901px)_and_(min-height:501px)]:top-[calc(var(--middle)-var(--photo-height)/2)] [@media(min-width:901px)_and_(min-height:501px)]:shadow-[0_22px_40px] [@media(min-width:901px)_and_(min-height:501px)]:shadow-primary-950/34';
 
 export interface DishSlideProps {
     readonly depositMode: DepositMode;

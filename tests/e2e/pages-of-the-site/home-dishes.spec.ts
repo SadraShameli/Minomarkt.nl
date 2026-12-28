@@ -117,6 +117,33 @@ test('the arrows stay in place in every category', async ({ page }) => {
     }
 });
 
+test('the arrows stand beside the photo on a phone only', async ({ page }) => {
+    for (const { isBeside, ...screen } of [
+        { height: 667, isBeside: true, width: 375 },
+        { height: 1024, isBeside: false, width: 768 },
+        { height: 900, isBeside: false, width: 1440 },
+    ]) {
+        await page.setViewportSize(screen);
+        await expect
+            .poll(
+                async () =>
+                    (await topOf(previousOf(page))) ===
+                    (await topOf(nextOf(page))),
+            )
+            .toBe(isBeside);
+    }
+});
+
+test('pulling follows the reading direction', async ({ page }) => {
+    await page.goto('/fa');
+    const current = stageOf(page).locator('[aria-current="true"]');
+    const first = await current.getAttribute('aria-label');
+    await pull(page, 1);
+    await expect(current).not.toHaveAttribute('aria-label', first ?? '');
+    await pull(page, -1);
+    await expect(current).toHaveAttribute('aria-label', first ?? '');
+});
+
 test('pulling goes to the next dish and back', async ({ page }) => {
     await pull(page, -1);
     await shows(page, 2);

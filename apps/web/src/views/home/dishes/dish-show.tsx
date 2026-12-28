@@ -1,7 +1,7 @@
 'use client';
 
 import type { DepositMode } from '@minomarkt/shared/values/order';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import {
     type ComponentProps,
     type FocusEvent,
@@ -15,6 +15,7 @@ import {
 import { hasReducedMotion } from '~/components/motion/reduced';
 import { Panel, PanelTone } from '~/components/page/panels';
 import { StepButtons } from '~/components/page/step-buttons';
+import { forwardOf } from '~/lib/i18n/forward';
 import { followFinger, isSwiped } from '~/lib/swipe';
 import { usePan } from '~/lib/use-pan';
 import { cn } from '~/lib/utils';
@@ -63,8 +64,9 @@ function slidesOf({ dishes, key }: DishGroup): Slide[] {
 }
 
 function shiftOf(axis: Axis, direction: number): string {
+    const across = axis === Axis.Across ? '1' : 'var(--steps-across, 0)';
     const shift = `${SHIFT * direction}px`;
-    return axis === Axis.Across ? `${shift} 0px` : `0px ${shift}`;
+    return `calc(${across} * var(--forward) * ${shift}) calc((1 - ${across}) * ${shift})`;
 }
 
 function wait(duration: number): Promise<void> {
@@ -95,6 +97,7 @@ export function DishShow({
     ...props
 }: DishShowProps) {
     const t = useTranslations('common.views');
+    const forward = forwardOf(useLocale());
     const [firstGroup] = groups;
     const firstSlide = slidesOf(firstGroup)[0];
     const stage = useRef<HTMLDivElement>(null);
@@ -215,7 +218,7 @@ export function DishShow({
                 WIDEST_SWIPE,
                 (stage.current?.offsetWidth ?? 0) * SWIPE_SHARE,
             );
-            const next = place - Math.sign(pan.offset.x);
+            const next = place - Math.sign(pan.offset.x) * forward;
             const steps =
                 event.type !== 'pointercancel' &&
                 isSwiped(pan, width) &&
@@ -277,7 +280,7 @@ export function DishShow({
             const before = Math.abs(pushed);
             pushed += deltaX;
             if (before < TRACKPAD_REACH && Math.abs(pushed) >= TRACKPAD_REACH) {
-                stepAcross(Math.sign(pushed));
+                stepAcross(Math.sign(pushed) * forward);
             }
             window.clearTimeout(quiet);
             quiet = window.setTimeout(() => {
@@ -289,7 +292,7 @@ export function DishShow({
             window.clearTimeout(quiet);
             area.removeEventListener('wheel', push);
         };
-    }, []);
+    }, [forward]);
 
     const stateOf = ({ id }: Slide): SlideState => {
         if (id === shown?.id) {
@@ -363,7 +366,7 @@ export function DishShow({
                         </div>
                     </div>
                     <StepButtons
-                        className="absolute start-(--steps-left) top-(--steps-top) z-3 grid h-(--steps-height) grid-rows-[auto_minmax(0,1fr)_auto] items-center justify-items-center gap-0 [&>[data-slot=button]]:size-(--step-size) [@media(min-width:901px)_and_(min-height:501px)]:start-auto [@media(min-width:901px)_and_(min-height:501px)]:end-gutter [@media(min-width:901px)_and_(min-height:501px)]:top-(--middle) [@media(min-width:901px)_and_(min-height:501px)]:-translate-y-1/2"
+                        className="absolute start-(--steps-left) top-(--steps-top) z-3 grid h-(--steps-height) grid-rows-[auto_minmax(0,1fr)_auto] items-center justify-items-center gap-0 [&>[data-slot=button]]:size-(--step-size) [@media(min-width:901px)_and_(min-height:501px)]:start-auto [@media(min-width:901px)_and_(min-height:501px)]:end-gutter [@media(min-width:901px)_and_(min-height:501px)]:top-(--middle) [@media(min-width:901px)_and_(min-height:501px)]:-translate-y-1/2 phone-upright:w-(--copy-width) phone-upright:grid-cols-[auto_minmax(0,1fr)_auto] phone-upright:grid-rows-[var(--photo-height)_minmax(0,1fr)] phone-upright:[&>[data-slot=button]:last-child]:col-start-3 phone-upright:[&>[data-slot=button]:last-child]:row-start-1"
                         hasNext={place < slides.length - 1}
                         hasPrevious={place > 0}
                         isVertical

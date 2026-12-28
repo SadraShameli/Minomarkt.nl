@@ -19,6 +19,7 @@ export interface StepButtonsProps extends ComponentProps<'div'> {
 }
 
 const MIRRORED = 'rtl:-scale-x-100';
+const MIRRORED_ON_A_PHONE = 'phone-upright:rtl:-scale-x-100';
 const BUTTON =
     'touch-manipulation aria-disabled:bg-(--step-disabled,var(--color-primary-100))';
 
@@ -33,7 +34,8 @@ export function StepButtons({
     onPrevious,
     ...props
 }: StepButtonsProps) {
-    const look = cn(BUTTON, isVertical && 'rotate-90');
+    const arrow = isVertical ? MIRRORED_ON_A_PHONE : MIRRORED;
+    const look = cn(BUTTON, isVertical && 'rotate-90 phone-upright:rotate-0');
 
     return (
         <div
@@ -52,7 +54,7 @@ export function StepButtons({
                 size="icon"
                 variant="step"
             >
-                <ArrowLeft className={cn(!isVertical && MIRRORED)} />
+                <ArrowLeft className={arrow} />
             </Button>
             {children}
             <Button
@@ -65,10 +67,7 @@ export function StepButtons({
                 variant="step"
             >
                 <ArrowRight
-                    className={cn(
-                        '[stroke-width:2.2]',
-                        !isVertical && MIRRORED,
-                    )}
+                    className={cn('[stroke-width:2.2]', arrow)}
                 />
             </Button>
         </div>

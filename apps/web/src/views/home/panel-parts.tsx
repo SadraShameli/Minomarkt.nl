@@ -24,7 +24,7 @@ export function HalfPagePhoto({
     return (
         <Enter
             className={cn(
-                'relative -mx-gutter h-[46svh] w-screen overflow-clip rounded-b-[28px] desktop:absolute desktop:top-0 desktop:mx-0 desktop:w-[50vw] entering:animate-[enter-photo_1300ms_var(--ease-soft)_backwards]',
+                'relative -mx-gutter h-[46svh] w-screen overflow-clip rounded-b-[28px] desktop:absolute desktop:top-0 desktop:mx-0 desktop:w-[50vw] max-desktop:waiting:opacity-100 desktop:entering:animate-[enter-photo_1300ms_var(--ease-soft)_backwards]',
                 className,
             )}
         >
