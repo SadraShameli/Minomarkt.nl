@@ -52,7 +52,7 @@ const ICON =
     'size-[1.15em] transition-[translate] duration-250 ease-soft motion-safe:group-hover/button:translate-x-1 motion-safe:rtl:group-hover/button:-translate-x-1 max-[380px]:hidden';
 
 const SMALL_BUY =
-    'max-desktop:flex-col max-desktop:items-stretch max-desktop:[&>button]:px-1.5';
+    'max-desktop:flex-col max-desktop:items-stretch max-desktop:[&>button]:px-1.5 max-[349px]:[&>button]:h-auto max-[349px]:[&>button]:min-h-touch max-[349px]:[&>button]:shrink max-[349px]:[&>button]:py-1.5 max-[349px]:[&>button]:leading-[1.15] max-[349px]:[&>button]:whitespace-normal max-[349px]:[&>button]:hyphens-auto max-[349px]:[&>button]:wrap-anywhere';
 
 const SMALL_PHOTO =
     'aspect-square desktop:aspect-auto desktop:min-h-[200px] desktop:flex-1';
