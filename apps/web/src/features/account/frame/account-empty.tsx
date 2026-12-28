@@ -1,57 +1,26 @@
 import { useTranslations } from 'next-intl';
 
-import {
-    DrawingShadow,
-    NamedDrawing,
-} from '~/components/drawings/named-drawing';
-import type { DrawingName } from '~/components/drawings/names';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { SplitTitle } from '~/components/motion/split-title';
 import { OrderPageLink } from '~/components/page/order-page-link';
+import { cn } from '~/lib/utils';
 
-import { ACCOUNT_HEADING, ACCOUNT_TEXT } from './account-frame';
+import { ACCOUNT_HEADING } from './account-frame';
 
-interface AccountEmptyProps {
-    readonly drawing: DrawingName;
-    readonly text?: string;
-    readonly title: string;
-}
-
-export function AccountEmpty({ drawing, text, title }: AccountEmptyProps) {
+export function AccountEmpty({ title }: { readonly title: string }) {
     const t = useTranslations('account.frame');
 
     return (
-        <div className="grid items-center gap-5 desktop:grid-cols-2 desktop:gap-10">
-            <div>
-                <SplitTitle className={ACCOUNT_HEADING}>{title}</SplitTitle>
-                {text && (
-                    <Enter
-                        className={ACCOUNT_TEXT}
-                        effect={EntranceEffect.Rise}
-                        render={<p />}
-                    >
-                        {text}
-                    </Enter>
-                )}
-                <Enter
-                    effect={EntranceEffect.Rise}
-                    render={
-                        <OrderPageLink className="mt-5 w-full desktop:mt-8 desktop:w-auto" />
-                    }
-                >
-                    {t('order')}
-                </Enter>
-            </div>
+        <div className="grid justify-items-center gap-5 py-space-26-32 text-center desktop:gap-8">
+            <SplitTitle className={cn(ACCOUNT_HEADING, 'text-balance')}>
+                {title}
+            </SplitTitle>
             <Enter
-                className="w-[min(60%,220px)] justify-self-center desktop:w-[min(100%,480px)] desktop:justify-self-start"
                 effect={EntranceEffect.Rise}
+                render={<OrderPageLink className="w-full desktop:w-auto" />}
             >
-                <NamedDrawing
-                    className="[&_svg]:h-auto [&_svg]:w-full"
-                    name={drawing}
-                    shadow={DrawingShadow.Large}
-                />
+                {t('order')}
             </Enter>
         </div>
     );

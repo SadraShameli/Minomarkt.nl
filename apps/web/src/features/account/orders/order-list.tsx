@@ -4,7 +4,6 @@ import type {
 } from '@minomarkt/shared/shapes/account';
 import { useTranslations } from 'next-intl';
 
-import { DrawingName } from '~/components/drawings/names';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { List, ListResults } from '~/components/page/list';
@@ -127,10 +126,7 @@ export function OrderList({
         <AccountFrame section={AccountSection.Orders} showsPoints={showsPoints}>
             <Panel tone={PanelTone.Light}>
                 {hasNone ? (
-                    <AccountEmpty
-                        drawing={DrawingName.AccountBurger}
-                        title={t('empty')}
-                    />
+                    <AccountEmpty title={t('empty')} />
                 ) : (
                     <List hasFailed={own === null}>
                         {own === null ? (

@@ -150,10 +150,7 @@ export function PointsOff() {
             tone={PanelTone.Sand}
         >
             <Panel tone={PanelTone.Light}>
-                <AccountEmpty
-                    drawing={DrawingName.AccountBurger}
-                    title={t('off')}
-                />
+                <AccountEmpty title={t('off')} />
                 <SignOutOnPhone />
             </Panel>
         </AccountFrame>
