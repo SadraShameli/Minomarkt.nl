@@ -1,6 +1,6 @@
 import { localizedPath } from '@minomarkt/shared/locale-path';
 
-import { noteLeaving } from '~/lib/use-leaving';
+import { noteLeaving } from '~/lib/page-leaving';
 
 import { documentLocale } from './document-locale';
 

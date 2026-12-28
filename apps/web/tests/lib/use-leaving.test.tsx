@@ -1,9 +1,12 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-import { noteLeaving, useLeaving, watchLeaving } from '~/lib/use-leaving';
-
-const LONG_MS = 10_000;
+import {
+    LONGEST_LEAVING_MS,
+    noteLeaving,
+    watchLeaving,
+} from '~/lib/page-leaving';
+import { useLeaving } from '~/lib/use-leaving';
 
 beforeEach(() => {
     vi.useFakeTimers();
@@ -38,7 +41,7 @@ it('stays when no other page came', () => {
     noteLeaving();
     const { result } = renderHook(() => useLeaving());
     act(() => {
-        vi.advanceTimersByTime(LONG_MS);
+        vi.advanceTimersByTime(LONGEST_LEAVING_MS);
     });
     expect(result.current).toBe(false);
     expect(isLeaving()).toBe(false);
