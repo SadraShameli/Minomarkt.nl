@@ -17,6 +17,7 @@ import {
     LONGEST_WAIT_FOR_ORDER_MS,
     LONGEST_WAIT_MS,
 } from '~/lib/answer-in-time';
+import { inTime } from '~/lib/in-time';
 import { queryKeys } from '~/lib/query/query-keys';
 import { SIGNED_IN_MARKER } from '~/lib/signed-in-marker';
 
@@ -523,12 +524,9 @@ export class CartClient {
             await this.queries.fetchQuery<ReadCart>({
                 queryFn: async ({ signal }) => {
                     const { askCartNow } = await import('./ask-cart');
-                    const answer = await askCartNow(
-                        this.owner,
-                        AbortSignal.any([
-                            signal,
-                            AbortSignal.timeout(LONGEST_WAIT_MS),
-                        ]),
+                    const answer = await inTime(
+                        askCartNow(this.owner, signal),
+                        LONGEST_WAIT_MS,
                     );
                     signal.throwIfAborted();
                     hasCome = true;
@@ -605,12 +603,15 @@ export class CartClient {
         if (!this.queue.isRunning) {
             void this.queries.cancelQueries({ queryKey: this.queryKey });
         }
-        const { promise, resolve } = Promise.withResolvers<OrderAnswer>();
+        let resolve: (answer: OrderAnswer) => void = () => undefined;
+        const answering = new Promise<OrderAnswer>((done) => {
+            resolve = done;
+        });
         const mutation = new MutationObserver<OrderAnswer, Error, CartPress>(
             this.queries,
             {
                 gcTime: 0,
-                mutationFn: () => promise,
+                mutationFn: () => answering,
                 mutationKey: this.changeKey,
                 networkMode: 'always',
                 retry: false,

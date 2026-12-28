@@ -17,10 +17,11 @@ export function hasSameAnswers(
     one: readonly Answer[],
     other: readonly Answer[],
 ): boolean {
+    const marks = new Set(answerMarks(one));
+    const others = new Set(answerMarks(other));
     return (
-        new Set(answerMarks(one)).symmetricDifference(
-            new Set(answerMarks(other)),
-        ).size === 0
+        marks.size === others.size &&
+        [...marks].every((mark) => others.has(mark))
     );
 }
 

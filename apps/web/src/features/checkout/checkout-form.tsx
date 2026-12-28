@@ -416,10 +416,8 @@ export function CheckoutForm({
             await readAgain();
         }
         const { faults: all, messages } = shownRefusal(problem, words);
-        const { atField = [], elsewhere = [] } = Object.groupBy(
-            all,
-            ({ field }) => (elementOf(field) ? 'atField' : 'elsewhere'),
-        );
+        const atField = all.filter(({ field }) => elementOf(field) !== null);
+        const elsewhere = all.filter((fault) => !atField.includes(fault));
         showMessages([...elsewhere.map(({ text }) => text), ...messages]);
         showFaults(atField);
         return false;
