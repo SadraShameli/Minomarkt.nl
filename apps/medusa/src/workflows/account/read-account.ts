@@ -2,6 +2,7 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
 import { addMinutes } from '@minomarkt/shared/dates';
 import type { Account } from '@minomarkt/shared/shapes/account';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import { BookingState } from '@minomarkt/shared/values/order';
 import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
@@ -75,13 +76,15 @@ async function findNextOrder(
 async function readShownOrders(
     scope: MedusaContainer,
     orders: readonly OwnOrder[],
+    language: Locale,
 ): Promise<Pick<Account, 'lastOrders' | 'nextOrder'>> {
     const next = await findNextOrder(scope, orders);
     const [[nextOrder = null], lastOrders] = await Promise.all([
-        readViews(scope, next ? [next] : []),
+        readViews(scope, next ? [next] : [], language),
         readViews(
             scope,
             orders.filter((order) => order !== next).slice(0, LAST_ORDERS),
+            language,
         ),
     ]);
     return { lastOrders, nextOrder };
@@ -104,6 +107,7 @@ async function readBalance(
 export async function readAccount(
     scope: MedusaContainer,
     customerId: string,
+    language: Locale,
 ): Promise<Account> {
     const [customer, [profile], orders] = await Promise.all([
         scope.resolve(Modules.CUSTOMER).retrieveCustomer(customerId),
@@ -123,7 +127,7 @@ export async function readAccount(
         pickupTimes,
     ] = await Promise.all([
         readProviders(scope, customerId),
-        readShownOrders(scope, orders),
+        readShownOrders(scope, orders, language),
         emailConfirmed ? readOrdersToClaim(scope, email) : null,
         readBalance(scope, customerId),
         readMessages(scope, customerId),

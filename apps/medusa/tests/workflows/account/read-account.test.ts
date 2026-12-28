@@ -1,5 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
+import { Locale } from '@minomarkt/shared/values/locale';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -100,7 +101,11 @@ describe('the overview', () => {
             OrderState.WaitingForPayment,
         );
         listPickupBookings.mockResolvedValue([{ order_id: 'order_2' }]);
-        const { lastOrders, nextOrder } = await readAccount(scope, 'cus_1');
+        const { lastOrders, nextOrder } = await readAccount(
+            scope,
+            'cus_1',
+            Locale.Dutch,
+        );
         expect(nextOrder).toBe('order_2');
         expect(lastOrders).toEqual(['order_0', 'order_1', 'order_3']);
         expect(listPickupBookings.mock.calls[0]?.[0]).toMatchObject({
@@ -111,21 +116,25 @@ describe('the overview', () => {
 
     it('has no next order when nothing is in the kitchen', async () => {
         orders(OrderState.WaitingForPayment, OrderState.PickedUp);
-        const { lastOrders, nextOrder } = await readAccount(scope, 'cus_1');
+        const { lastOrders, nextOrder } = await readAccount(
+            scope,
+            'cus_1',
+            Locale.Dutch,
+        );
         expect(nextOrder).toBeNull();
         expect(lastOrders).toEqual(['order_0', 'order_1']);
         expect(listPickupBookings).not.toHaveBeenCalled();
     });
 
     it('counts guest orders only for a confirmed address', async () => {
-        expect(await readAccount(scope, 'cus_1')).toMatchObject({
+        expect(await readAccount(scope, 'cus_1', Locale.Dutch)).toMatchObject({
             emailConfirmed: true,
             ordersToClaim: 2,
         });
         listCustomerProfiles.mockResolvedValue([
             { confirmed_email: 'old@example.test' },
         ]);
-        expect(await readAccount(scope, 'cus_1')).toMatchObject({
+        expect(await readAccount(scope, 'cus_1', Locale.Dutch)).toMatchObject({
             emailConfirmed: false,
             ordersToClaim: null,
         });
@@ -139,7 +148,7 @@ describe('the overview', () => {
         listAuthIdentities.mockResolvedValue([
             { provider_identities: [{ provider }] },
         ]);
-        expect(await readAccount(scope, 'cus_1')).toMatchObject({
+        expect(await readAccount(scope, 'cus_1', Locale.Dutch)).toMatchObject({
             googleConnected,
             hasPassword,
         });
@@ -155,17 +164,25 @@ describe('the overview', () => {
         async (display_name, first_name, shown) => {
             listCustomerProfiles.mockResolvedValue([{ display_name }]);
             retrieveCustomer.mockResolvedValue({ ...customer, first_name });
-            const { displayName } = await readAccount(scope, 'cus_1');
+            const { displayName } = await readAccount(
+                scope,
+                'cus_1',
+                Locale.Dutch,
+            );
             expect(displayName).toBe(shown);
         },
     );
 
     it('holds no points while the programme is off', async () => {
-        expect((await readAccount(scope, 'cus_1')).points).toEqual({
+        expect(
+            (await readAccount(scope, 'cus_1', Locale.Dutch)).points,
+        ).toEqual({
             balance: 24,
             pending: 3,
         });
         calls.points.enabled = false;
-        expect((await readAccount(scope, 'cus_1')).points).toBeNull();
+        expect(
+            (await readAccount(scope, 'cus_1', Locale.Dutch)).points,
+        ).toBeNull();
     });
 });

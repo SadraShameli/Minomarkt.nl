@@ -608,7 +608,7 @@ async function reopenOnce(
 ): Promise<ChangedOrder> {
     const { actor, input, language } = request;
     await askMollie(scope, orderId);
-    const view = await viewOfOrder(scope, orderId);
+    const view = await viewOfOrder(scope, orderId, language);
     if (!(await mayReopen(scope, orderId))) {
         return view;
     }
@@ -630,7 +630,7 @@ async function reopenOnce(
         if (await mayReopen(scope, orderId)) {
             throw error;
         }
-        return viewOfOrder(scope, orderId);
+        return viewOfOrder(scope, orderId, language);
     }
     await addOldDiscounts(scope).run({ input: reopening }).catch(captureError);
     return answerFrom(scope, reopening, language);

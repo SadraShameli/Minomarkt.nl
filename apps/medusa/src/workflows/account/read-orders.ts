@@ -6,6 +6,7 @@ import {
     type OwnOrdersQuestion,
 } from '@minomarkt/shared/shapes/account';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
 
@@ -142,9 +143,10 @@ export async function readOwnOrders(
 export function readViews(
     scope: MedusaContainer,
     orders: readonly OwnOrder[],
+    language: Locale,
 ): Promise<OrderView[]> {
     return Promise.all(
-        orders.map(({ orderId }) => viewOfOrder(scope, orderId)),
+        orders.map(({ orderId }) => viewOfOrder(scope, orderId, language)),
     );
 }
 
@@ -152,6 +154,7 @@ export async function readOrders(
     scope: MedusaContainer,
     customerId: string,
     { kind, page, search }: OwnOrdersQuestion,
+    language: Locale,
 ): Promise<OwnOrders> {
     const found = findOwnOrders(await readOwnOrders(scope, customerId), search);
     const ofKind = (wanted: OwnOrderKind) =>
@@ -168,6 +171,7 @@ export async function readOrders(
         orders: await readViews(
             scope,
             chosen.slice((page - 1) * PER_PAGE, page * PER_PAGE),
+            language,
         ),
         perKind: {
             [OwnOrderKind.Open]: open.length,

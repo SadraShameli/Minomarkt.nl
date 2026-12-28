@@ -59,8 +59,16 @@ function scopeIn(language: Locale) {
             order: [
                 {
                     items: [
-                        { id: 'line_kept', metadata: { words: KEPT } },
-                        { id: 'line_added', metadata: { position: 1 } },
+                        {
+                            id: 'line_kept',
+                            metadata: { words: KEPT },
+                            product_id: 'soup',
+                        },
+                        {
+                            id: 'line_added',
+                            metadata: { position: 1 },
+                            product_id: 'lemonade',
+                        },
                     ],
                 },
             ],
@@ -87,6 +95,39 @@ describe('an order as the customer read it', () => {
             { name: 'Limonata' },
         ]);
         expect(shown.amounts).toBe(order.amounts);
+    });
+
+    it('is Dutch on a Dutch page, whatever language it was ordered in', async () => {
+        expect(
+            await asCustomerRead(
+                scopeIn(Locale.Turkish),
+                'order_1',
+                order,
+                Locale.Dutch,
+            ),
+        ).toBe(order);
+    });
+
+    it('has the names of today on a page in another language', async () => {
+        const removedDishes = [
+            {
+                amounts: kept.amounts,
+                id: 'line_kept',
+                name: 'Linzensoep',
+                refunded: kept.refunded,
+            },
+        ];
+        const shown = await asCustomerRead(
+            scopeIn(Locale.Dutch),
+            'order_1',
+            { ...order, removedDishes },
+            Locale.Turkish,
+        );
+        expect(shown.lines.map(({ name }) => name)).toEqual([
+            'Later changed',
+            'Limonata',
+        ]);
+        expect(shown.removedDishes[0]?.name).toBe('Later changed');
     });
 
     it('is the same order in Dutch', async () => {

@@ -1,6 +1,7 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { OrderView } from '@minomarkt/shared/shapes/order';
+import { Locale } from '@minomarkt/shared/values/locale';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { readProblem } from '~/lib/problem';
@@ -24,9 +25,6 @@ vi.mock('~/workflows/orders/read-order-points', () => ({
 }));
 vi.mock('~/workflows/orders/read/customer-order', () => ({
     readCustomerOrder,
-}));
-vi.mock('~/workflows/messages/language-of', () => ({
-    languageOfOrder: async () => 'nl',
 }));
 vi.mock('~/workflows/messages/messages-way', () => ({
     readMessagesWay,
@@ -107,7 +105,9 @@ describe('the order that is shown', () => {
             const contact = { email: 'sam@example.test', phone: '0612345678' };
             readCustomerOrder.mockResolvedValue({ contact, possible: {} });
             readMessagesWay.mockResolvedValue(messagesBy);
-            expect(await viewOfOrder(scope, 'order_1')).toMatchObject({
+            expect(
+                await viewOfOrder(scope, 'order_1', Locale.Dutch),
+            ).toMatchObject({
                 contact,
                 messagesBy,
             });

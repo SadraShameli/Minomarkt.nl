@@ -95,9 +95,9 @@ async function orderIn(language: Locale) {
         placed.address,
         'https://site.example.test',
     ).searchParams.get('code');
-    const look = async (): Promise<OrderView> => {
+    const look = async (page = language): Promise<OrderView> => {
         const seen = await send(
-            Locale.Dutch,
+            page,
             `orders/${placed.number}?key=${key ?? ''}`,
         );
         return OrderView.parse(seen.answer);
@@ -198,12 +198,17 @@ describe('the names of dishes', () => {
 
 describe('an order', () => {
     it.each(NAMES)(
-        'keeps what the customer read in %s, and staff see Dutch',
+        'placed in %s speaks the language of the page, and staff see Dutch',
         async (language, name, label) => {
             const { look, number, orderId } = await orderIn(language);
             const view = await look();
             expect(view.lines).toMatchObject([{ choices: [{ label }], name }]);
             expect(view.amounts.total.netCents).toBe(1250);
+            for (const [page, shownName, shownLabel] of NAMES) {
+                expect((await look(page)).lines).toMatchObject([
+                    { choices: [{ label: shownLabel }], name: shownName },
+                ]);
+            }
 
             const rows = await shop.scope
                 .resolve<OrdersService>(ORDERS_MODULE)
@@ -232,7 +237,7 @@ describe('an order', () => {
             id: title?.id ?? '',
             translations: { title: 'Başka bir ad' },
         });
-        const view = await look();
-        expect(view.lines[0]?.name).toBe(WORDS.tr.dish);
+        expect((await look()).lines[0]?.name).toBe(WORDS.tr.dish);
+        expect((await look(Locale.Dutch)).lines[0]?.name).toBe(DISH);
     });
 });
