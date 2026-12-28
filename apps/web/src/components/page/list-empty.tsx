@@ -48,7 +48,7 @@ export function ListEmpty({
 
     return (
         <Enter
-            className="in-data-[tone=light]:bg-white in-data-[tone=sand]:bg-white"
+            className="min-h-(--list-lowest) in-data-[tone=light]:bg-white in-data-[tone=sand]:bg-white"
             data-bar-rival=""
             effect={EntranceEffect.Card}
             render={<Empty />}

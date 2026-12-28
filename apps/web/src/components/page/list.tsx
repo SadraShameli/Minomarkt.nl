@@ -219,6 +219,8 @@ export function List({
 export const WAITING_FADE =
     'transition-opacity duration-380 aria-busy:opacity-50 aria-busy:duration-180';
 
+const LOWEST = '[--list-lowest:214px] desktop:[--list-lowest:302px]';
+
 export function ListResults({
     children,
     className,
@@ -231,7 +233,7 @@ export function ListResults({
     return (
         <div
             aria-busy={isWaiting}
-            className={cn(WAITING_FADE, className)}
+            className={cn(WAITING_FADE, LOWEST, className)}
             data-slot="list-results"
         >
             {children}
