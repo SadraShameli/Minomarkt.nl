@@ -44,6 +44,7 @@ export {
     OrderActionsContext,
     type OrderActionsSource,
     type OrderAnswer,
+    type SeenAgain,
     type SeenDish,
     type SeenItem,
     type SeenLine,

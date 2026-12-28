@@ -262,6 +262,30 @@ function addPackage(
           );
 }
 
+function addAgain(
+    start: CartView,
+    { id, seen, wish }: PendingWish,
+    facts: ProvisionalFacts,
+): Step {
+    if (seen === null || !('again' in seen)) {
+        return known(start, false);
+    }
+    return seen.again.reduce<Step>((before, item, place) => {
+        const add = 'dish' in item ? addDish : addPackage;
+        const { cart, isPriced, unseenPieces } = add(
+            before.cart,
+            { id: `${id}:${place}`, seen: item, wish },
+            item.pieces,
+            facts,
+        );
+        return {
+            cart,
+            isPriced: isPriced && before.isPriced,
+            unseenPieces: unseenPieces + before.unseenPieces,
+        };
+    }, known(start));
+}
+
 function changeLine(
     cart: CartView,
     seen: SeenItem | null,
@@ -399,6 +423,9 @@ function step(
         }
         case WishKind.AddPackage: {
             return addPackage(cart, pending, wish.order.pieces, facts);
+        }
+        case WishKind.OrderAgain: {
+            return addAgain(cart, pending, facts);
         }
         case WishKind.ChangeLine: {
             return changeLine(cart, seen, wish.change);

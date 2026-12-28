@@ -24,7 +24,6 @@ const asked = {
     cookies: '',
     events: [SignUp, Login],
     isStaff: false,
-    orderedAgain: [],
 };
 const page = { cookie: '' };
 
@@ -63,15 +62,6 @@ describe('what the server keeps for the next page', () => {
         expect(flashCookie({ ...asked, isStaff: true })).toBeNull();
         expect(flashCookie({ ...asked, events: [] })).toBeNull();
     });
-
-    it('holds which lines were ordered again', () => {
-        const orderedAgain = [
-            { id: 'line_1', pieces: 2 },
-            { id: 'package_1', pieces: 1 },
-        ];
-        const cookie = flashCookie({ ...asked, events: [], orderedAgain });
-        expect(cookie?.value).toBe('line_1*2,package_1*1');
-    });
 });
 
 describe('what the next page sends', () => {
@@ -97,12 +87,6 @@ describe('what the next page sends', () => {
         expect(senders.measureLogin).not.toHaveBeenCalled();
         expect(page.cookie).toBe('mino_passed_events=login');
     });
-
-    it('leaves the lines for the cart', () => {
-        visit('/winkelmandje/', 'mino_passed_events=login%2Cline_1*2');
-        measureFlash();
-        expect(page.cookie).toContain('mino_passed_events=line_1*2;');
-    });
 });
 
 describe('ordering again', () => {
@@ -116,8 +100,10 @@ describe('ordering again', () => {
     const cart = { lines: [line], packages: [] };
 
     it('sends the pieces that were added, all in one event', () => {
-        visit('/winkelmandje/', 'mino_passed_events=line_1*2%2Cgone*1');
-        measureOrderedAgain(cart);
+        measureOrderedAgain(cart, [
+            { id: 'line_1', pieces: 2 },
+            { id: 'gone', pieces: 1 },
+        ]);
         expect(senders.measureAddToCart.mock.calls).toEqual([
             [
                 [
@@ -130,6 +116,5 @@ describe('ordering again', () => {
                 ],
             ],
         ]);
-        expect(page.cookie).toContain('mino_passed_events=; Max-Age=0');
     });
 });

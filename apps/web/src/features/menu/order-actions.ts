@@ -57,7 +57,12 @@ export interface SeenPackage extends Pick<
     readonly isPriceOfNow: boolean;
 }
 
+export type SeenAgain =
+    | { readonly dish: SeenDish; readonly pieces: number }
+    | { readonly offered: SeenPackage; readonly pieces: number };
+
 export type SeenItem =
+    | { readonly again: readonly SeenAgain[] }
     | { readonly dish: SeenDish }
     | { readonly line: SeenLine }
     | { readonly offered: SeenPackage };

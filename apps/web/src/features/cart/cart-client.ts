@@ -1,4 +1,5 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
+import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { ActionKey, Id } from '@minomarkt/shared/shapes/basics';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 import type { Locale } from '@minomarkt/shared/values/locale';
@@ -69,8 +70,11 @@ type Sent = Omit<Outcome, 'presses'>;
 interface Attempt {
     readonly before: CartView | null;
     readonly key: ActionKey;
+    readonly owner: Id | null;
     readonly wish: CartWish;
 }
+
+type AgainWish = Extract<CartWish, { kind: typeof WishKind.OrderAgain }>;
 
 type Plan = (cart: CartView | null) => CartWish | null;
 
@@ -338,6 +342,7 @@ export class CartClient {
         wish: CartWish,
         ids: readonly Id[] = [],
         seen: Promise<SeenItem> | SeenItem | null = null,
+        owner = this.owner,
     ): Promise<OrderAnswer> {
         const isLate = seen instanceof Promise;
         const press: WishPress = {
@@ -356,11 +361,23 @@ export class CartClient {
             this.queue.run({
                 name,
                 send: async () => ({
-                    ...(await this.send((cart) => this.planWish(wish, cart))),
+                    ...(await this.send(
+                        (cart) => this.planWish(wish, cart),
+                        owner,
+                    )),
                     presses,
                 }),
             }),
         );
+    }
+
+    public async orderAgain(
+        wish: AgainWish,
+        seen: Promise<SeenItem>,
+        owner: Id | null,
+    ): Promise<boolean> {
+        const answer = await this.change(wish, [], seen, owner);
+        return !isProblem(answer) || answer.code !== ProblemCode.Busy;
     }
 
     public wantLine(lineId: Id, pieces: number): Promise<OrderAnswer> {
@@ -523,9 +540,10 @@ export class CartClient {
             wish,
             before,
             after,
+            (press) => this.seenLater.get(press) ?? null,
         )) {
             this.realIds.set(shownId, realId);
-            if (!hasStood) {
+            if (!hasStood && !this.shownKeys.has(realId)) {
                 this.shownKeys.set(realId, shownId);
             }
         }
@@ -689,10 +707,10 @@ export class CartClient {
     private attemptFor(wish: CartWish, before: CartView | null): Attempt {
         return this.unanswered && isSameWish(this.unanswered.wish, wish)
             ? this.unanswered
-            : { before, key: crypto.randomUUID(), wish };
+            : { before, key: crypto.randomUUID(), owner: this.owner, wish };
     }
 
-    private async send(plan: Plan): Promise<Sent> {
+    private async send(plan: Plan, owner = this.owner): Promise<Sent> {
         if (this.hasToRead && !(await this.ask())) {
             const before = this.cart;
             return {
@@ -713,7 +731,7 @@ export class CartClient {
                 wish,
             };
         }
-        const attempt = this.attemptFor(wish, before);
+        const attempt = { ...this.attemptFor(wish, before), owner };
         const known = { before: attempt.before, wish };
         const answer = await this.submit(attempt, false);
         const address = unpaidOrderIn(answer);
@@ -737,10 +755,10 @@ export class CartClient {
         attempt: Attempt,
         cancelsOrder: boolean,
     ): Promise<CartAnswer> {
-        const { key, wish } = attempt;
+        const { key, owner, wish } = attempt;
         this.unanswered = attempt;
         const given = await answerInTime(
-            () => submitWish({ cancelsOrder, key, owner: this.owner, wish }),
+            () => submitWish({ cancelsOrder, key, owner, wish }),
             LONGEST_WAIT_FOR_ORDER_MS,
         );
         const answer = typeof given === 'string' ? NO_ANSWER : given;
@@ -793,7 +811,7 @@ export class CartClient {
     }
 
     private tell(
-        { before, isLeftAlone, problem, wish }: Outcome,
+        { before, isLeftAlone, problem, told, wish }: Outcome,
         isReplaced: boolean,
     ): void {
         if (wish === null || isLeftAlone || (problem !== null && isReplaced)) {
@@ -806,7 +824,7 @@ export class CartClient {
         const after = this.cart;
         for (const listener of this.listeners) {
             try {
-                listener({ after, before, problem, wish });
+                listener({ after, before, problem, told, wish });
             } catch (error) {
                 reportError(error);
             }

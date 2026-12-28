@@ -2,6 +2,7 @@ import type { CartView } from '@minomarkt/shared/shapes/cart';
 import type { MeasuredItem } from '@minomarkt/shared/shapes/measuring';
 
 import {
+    type AddedPieces,
     cartItems,
     measureAddToCart,
     measureCouponApplied,
@@ -10,6 +11,7 @@ import {
     measureRemoveFromCart,
     measureViewCart,
 } from '~/features/measuring';
+import { isPrivateAddress } from '~/features/measuring/private-address';
 
 import type { CartEvent, CartWish } from './cart-wishes';
 import { WishKind } from './wish-kind';
@@ -55,12 +57,27 @@ function increase(
         .filter(({ quantity }) => quantity > 0);
 }
 
+let addedAgain: readonly AddedPieces[] = [];
+
+function measureAddedAgain(cart: CartView): void {
+    if (!isPrivateAddress(window.location.href)) {
+        measureOrderedAgain(cart, addedAgain);
+        addedAgain = [];
+    }
+}
+
 export function measureCartEvent({
     after,
     before,
     problem,
+    told,
     wish,
 }: CartEvent): void {
+    if (told && after) {
+        addedAgain = told.added;
+        measureAddedAgain(after);
+        return;
+    }
     if (isDiscount(wish)) {
         const measure =
             problem === null ? measureCouponApplied : measureCouponRejected;
@@ -78,5 +95,5 @@ export function measureCartEvent({
 
 export function measureCartPage(cart: CartView): void {
     measureViewCart(cart);
-    measureOrderedAgain(cart);
+    measureAddedAgain(cart);
 }

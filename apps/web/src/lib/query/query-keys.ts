@@ -24,5 +24,7 @@ export const queryKeys = {
     menuNow: [...PRESENT, 'menu'],
     packageWindow: (address: string, locale: Locale) =>
         [KeyOwner.Everybody, 'package-window', locale, address] as const,
+    orderAgain: (number: string, locale: Locale) =>
+        [KeyOwner.Visitor, 'order-again', locale, number] as const,
     present: PRESENT,
 } as const;

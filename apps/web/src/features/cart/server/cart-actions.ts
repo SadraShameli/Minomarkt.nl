@@ -11,6 +11,7 @@ import { addedText, refusalText } from '~/features/cart/cart-texts';
 import { SentWish } from '~/features/cart/cart-wishes';
 import { WishKind } from '~/features/cart/wish-kind';
 import { DirectOrderField } from '~/features/menu/direct-order-field';
+import { addAgain } from '~/features/order-again/server/add-again';
 import { redirect } from '~/lib/i18n/navigation';
 import { routes } from '~/lib/routes';
 import { forOwner } from '~/server/owner-of-page';
@@ -75,6 +76,9 @@ function carryOut({
                     key,
                 }),
             );
+        }
+        case WishKind.OrderAgain: {
+            return addAgain(wish);
         }
         case WishKind.OpenOrder: {
             return openOrderAgain({ cancelsOrder, key });

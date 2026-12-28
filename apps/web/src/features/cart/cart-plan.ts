@@ -11,6 +11,8 @@ import type {
 import type { ChoiceAnswers } from '@minomarkt/shared/shapes/choices';
 import { LONGEST_AMOUNT } from '@minomarkt/shared/values/lengths';
 
+import type { SeenItem, SeenPackage } from '~/features/menu';
+
 import { type CartPress, PressKind } from './cart-press';
 import type { CartWish } from './cart-wishes';
 import { WishKind } from './wish-kind';
@@ -140,22 +142,80 @@ function realIdOf(wish: CartWish, { lines, packages }: CartView): Id | null {
     }
 }
 
+function stoodIn(cart: CartView | null, id: Id): boolean {
+    return (
+        cart !== null &&
+        [
+            ...cart.lines.map((line) => line.id),
+            ...cart.packages.map(({ key }) => key),
+        ].includes(id)
+    );
+}
+
+function hasSameDishes(
+    { lines, packageId }: CartPackage,
+    { dishes, id }: SeenPackage,
+): boolean {
+    return (
+        packageId === id &&
+        dishes.every(({ choices, itemId }) =>
+            lines.some(
+                (line) =>
+                    line.itemId === itemId &&
+                    hasSameAnswers(line.choices, choices),
+            ),
+        )
+    );
+}
+
+function idsAgain(
+    press: CartPress,
+    seenOf: (press: CartPress) => SeenItem | null,
+    before: CartView | null,
+    { lines, packages }: CartView,
+): AddedId[] {
+    const seen = seenOf(press);
+    return seen && 'again' in seen
+        ? seen.again.flatMap((item, place) => {
+              const realId =
+                  'dish' in item
+                      ? lines.find((line) =>
+                            isSameOrderedDish(line, {
+                                choices: item.dish.choices,
+                                dishId: item.dish.id,
+                            }),
+                        )?.id
+                      : packages.find((copy) =>
+                            hasSameDishes(copy, item.offered),
+                        )?.key;
+              return realId === undefined
+                  ? []
+                  : [
+                        {
+                            hasStood: stoodIn(before, realId),
+                            realId,
+                            shownId: newId(`${press.key}:${place}`),
+                        },
+                    ];
+          })
+        : [];
+}
+
 export function addedIds(
     presses: readonly CartPress[],
     wish: CartWish,
     before: CartView | null,
     after: CartView,
+    seenOf: (press: CartPress) => SeenItem | null = () => null,
 ): AddedId[] {
+    if (wish.kind === WishKind.OrderAgain) {
+        return presses.flatMap((press) => idsAgain(press, seenOf, before, after));
+    }
     const realId = realIdOf(wish, after);
     if (realId === null) {
         return [];
     }
-    const hasStood =
-        before !== null &&
-        [
-            ...before.lines.map(({ id }) => id),
-            ...before.packages.map(({ key }) => key),
-        ].includes(realId);
+    const hasStood = stoodIn(before, realId);
     return presses.flatMap((press) => {
         switch (press.kind) {
             case PressKind.Amount: {

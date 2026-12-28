@@ -84,6 +84,10 @@ The query of the cart is the only cart, and it holds only what the shop answered
 - **A new line** has an id of its own until the shop answers. What is pressed on it meanwhile is sent for the real line, and it keeps its place on the page.
 - **What waits is marked** and never shown as certain: a price that comes from a page and not from now, the total with a coupon, points, a package or a welcome offer that may still come, the VAT of a dish that was not in the cart, and everything of somebody who signed in and may have an older cart.
 
+- **Order again** is a press like the others. The cart opens at once, without a full page load, and the dishes stand in it with the prices of now: the browser asks them as soon as somebody touches the button (`GET /api/orders/<number>/again`), so the page of an order carries nothing for it. What is gone, sold out or changed is not shown; what the shop refuses goes back alone, and the cart says why.
+- **What works out a press** (`provisional-cart.ts`, and the amounts of `packages/money`) loads at the first sign of use. Until then the number in the header already counts.
+- **A part of the page follows the cart by itself** (`useCart`, `useOrderActions`). The frame holds only what never changes: a change in it before a part works in the browser makes React draw that part anew, and what somebody typed or pressed in it is lost.
+
 `GET /api/cart/checkout` renews the cart, the pickup times and whether ordering is on, every minute and when somebody returns to the tab. It is silent from the press on the order button until a refusal.
 
 ## Addresses
@@ -98,6 +102,7 @@ The query of the cart is the only cart, and it holds only what the shop answered
 | `GET /store/customers/me?fields=`    | Only the fields the site uses. Where only the id counts, only the id                                     |
 | `GET /api/cart` on the site          | The cart of the cookie, or none, never kept                                                              |
 | `GET /api/cart/checkout` on the site | That cart, its pickup times and whether ordering is on, never kept                                       |
+| `GET /api/orders/<number>/again` on the site | What of an order can be ordered now, with its choices and the prices of now, never kept          |
 | `GET /api/menu/now` on the site      | `MenuNow`, never kept                                                                                    |
 | `GET /api/menu/now?ids=` on the site | `ItemsNow`, never kept                                                                                   |
 

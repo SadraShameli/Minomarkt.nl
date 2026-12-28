@@ -392,4 +392,36 @@ describe('the provisional cart', () => {
         expect(after).toMatchObject({ knowsGoods: true, knowsTotal: false });
         expect(spend(60).cart).toBe(kept);
     });
+
+    it('adds an order again, and joins what is in the cart already', () => {
+        const wish: CartWish = {
+            fromLink: false,
+            key: 'key',
+            kind: WishKind.OrderAgain,
+            order: { key: null, number: '1042' },
+        };
+        const after = provisionalCart(
+            cartOf(LINES),
+            pending(wish, {
+                again: [
+                    { dish: sampleSeenDish('kapsalon'), pieces: 1 },
+                    {
+                        dish: sampleSeenDish('soep', { priceCents: 450 }),
+                        pieces: 2,
+                    },
+                    { offered: sampleSeenPackage('feest'), pieces: 1 },
+                ],
+            }),
+            FACTS,
+        );
+        expect(after.addedPieces).toBe(4);
+        expect(after.cart?.lines.map(({ pieces }) => pieces)).toEqual([
+            3, 1, 2,
+        ]);
+        expect(after.cart?.packages).toHaveLength(1);
+        expect(after.knowsGoods).toBe(true);
+        expect(
+            provisionalCart(cartOf(LINES), pending(wish), FACTS).knowsGoods,
+        ).toBe(false);
+    });
 });
