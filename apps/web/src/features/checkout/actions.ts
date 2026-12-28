@@ -18,10 +18,7 @@ import {
 } from '~/features/cart/server/cart-cookie';
 import { readOrderMeasuring, readOrderOrigin } from '~/features/measuring';
 import { whereToPay } from '~/features/order/pay/pay-address';
-import {
-    forgetPassCode,
-    readPassCode,
-} from '~/features/pickup-status/pass-cookie';
+import { readPassCode } from '~/features/pickup-status/pass-cookie';
 import {
     placeOrder,
     readPickup,
@@ -84,7 +81,6 @@ export async function submitOrder(sent: SentOrder): Promise<OrderAnswer> {
         origin: readOrderOrigin(cookies),
     });
     if (!isProblem(answer)) {
-        await forgetPassCode();
         return { next: whereToPay(answer) };
     }
     const { cart, ...problem } = answer;

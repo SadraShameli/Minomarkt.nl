@@ -23,7 +23,6 @@ vi.mock('~/features/measuring', () => ({
     readOrderOrigin: () => null,
 }));
 vi.mock('~/features/pickup-status/pass-cookie', () => ({
-    forgetPassCode: () => Promise.resolve(),
     readPassCode: () => Promise.resolve(null),
 }));
 vi.mock('~/server/session', () => ({
