@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+
 import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
 import { generateEntityId } from '@medusajs/framework/utils';
 import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
@@ -27,6 +29,7 @@ import type { PaymentsService } from '~/modules/payments/service';
 import { orderAddresses } from '~/workflows/orders/order-addresses';
 
 const ATTEMPT_ID = 'molpay';
+const CARD_HASH_LENGTH = 32;
 const KEY_WORKS_MINUTES = 50;
 const MAY_STILL_APPEAR_MINUTES = 2;
 
@@ -37,6 +40,7 @@ export interface NewAttempt {
     readonly amountCents: number;
     readonly method: PayMethod | null;
     readonly purpose: PaymentPurpose;
+    readonly cardToken?: string | null;
 }
 
 export const OPEN_ATTEMPTS: readonly PaymentState[] = [
@@ -83,9 +87,22 @@ export function isOpenAttempt({ outcome, state }: AttemptRow): boolean {
 
 export function isPaidButNotSettled({
     outcome,
+    paid_at,
     state,
-}: Pick<AttemptRow, 'outcome' | 'state'>): boolean {
-    return state === PaymentState.Paid && outcome === PaymentOutcome.None;
+}: Pick<AttemptRow, 'outcome' | 'paid_at' | 'state'>): boolean {
+    return (
+        outcome === PaymentOutcome.None &&
+        (state === PaymentState.Paid ||
+            (state === PaymentState.Replaced && paid_at !== null))
+    );
+}
+
+export function attemptIdOfCard(orderId: string, cardToken: string): string {
+    const hash = createHash('sha256')
+        .update(`${orderId}:${cardToken}`)
+        .digest('hex')
+        .slice(0, CARD_HASH_LENGTH);
+    return `${ATTEMPT_ID}_${hash}`;
 }
 
 function methodOf(
@@ -143,10 +160,12 @@ function endAttempt(
 
 export async function makeAttempt(
     scope: MedusaContainer,
-    { amountCents, method, orderId, purpose }: NewAttempt,
+    { amountCents, cardToken, method, orderId, purpose }: NewAttempt,
 ): Promise<AttemptRow> {
     const [last] = await readAttempts(scope, orderId);
-    const id = generateEntityId(undefined, ATTEMPT_ID);
+    const id = cardToken
+        ? attemptIdOfCard(orderId, cardToken)
+        : generateEntityId(undefined, ATTEMPT_ID);
     return serviceOf(scope).createMolliePayments({
         id,
         order_id: orderId,

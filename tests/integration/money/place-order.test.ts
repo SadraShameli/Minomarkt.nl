@@ -79,6 +79,21 @@ describe('placing an order', () => {
         expect(record?.hold_until).not.toBeNull();
     });
 
+    it('starts no payment when the same cart comes back with cash', async () => {
+        const input = await inputFor(
+            shop.scope,
+            await newCart(shop.scope, dishId),
+            { way: WayToPay.Online, method: PayMethod.Ideal },
+        );
+        const first = await place(shop.scope, input);
+        const again = await place(shop.scope, {
+            ...input,
+            method: null,
+            way: WayToPay.Cash,
+        });
+        expect(again).toEqual({ ...first, mustStartPayment: false });
+    });
+
     it('receives an order for the shop at once, for good', async () => {
         const answer = await place(
             shop.scope,

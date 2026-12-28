@@ -511,6 +511,10 @@ export class PretendTelegram {
                 this.webhooks.set(bot, read(Payload.webhook, payload));
                 return true;
             }
+            case 'deleteWebhook': {
+                this.webhooks.delete(bot);
+                return true;
+            }
             case 'getWebhookInfo': {
                 return {
                     has_custom_certificate: false,

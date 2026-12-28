@@ -27,6 +27,7 @@ import { refuseOrder } from '~/workflows/place/change-state';
 import { readOrderMoney } from '~/workflows/place/read-order-money';
 
 import {
+    attemptIdOfCard,
     type AttemptRow,
     closeOneAttempt,
     isOpenAttempt,
@@ -94,6 +95,17 @@ export async function openAttempt(
     if (paid) {
         return paid;
     }
+    const samePress =
+        cardToken === null
+            ? undefined
+            : attempts.find(
+                  ({ id }) => id === attemptIdOfCard(order.order_id, cardToken),
+              );
+    if (samePress) {
+        return samePress.state === PaymentState.Creating
+            ? repeatAttempt(scope, samePress, order)
+            : samePress;
+    }
     for (const known of attempts.filter(isOpenAttempt)) {
         const attempt =
             known.state === PaymentState.Creating
@@ -115,6 +127,7 @@ export async function openAttempt(
     }
     const attempt = await makeAttempt(scope, {
         ...wanted,
+        cardToken,
         orderId: order.order_id,
     });
     return sendNewAttempt(scope, attempt, order, cardToken);
@@ -149,7 +162,9 @@ const openAttemptStep = createStep(
         return new StepResponse({
             attemptId: attempt.id,
             payAddress: attempt.pay_address,
-            state: attempt.state,
+            state: isPaidButNotSettled(attempt)
+                ? PaymentState.Paid
+                : attempt.state,
             hasSession:
                 record.state === OrderState.WaitingForPayment ||
                 attempt.purpose === PaymentPurpose.Difference,

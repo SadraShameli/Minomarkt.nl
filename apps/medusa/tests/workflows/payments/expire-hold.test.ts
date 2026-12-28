@@ -43,11 +43,20 @@ describe('hasEnded', () => {
 
 describe('isPaidButNotSettled', () => {
     it('holds back the end only until the payment was judged (45)', () => {
-        const state = PaymentState.Paid;
+        const paid = { paid_at: NOW, state: PaymentState.Paid };
         const { None, PaidBack, Shown } = PaymentOutcome;
-        expect(isPaidButNotSettled({ outcome: None, state })).toBe(true);
-        expect(isPaidButNotSettled({ outcome: Shown, state })).toBe(false);
-        expect(isPaidButNotSettled({ outcome: PaidBack, state })).toBe(false);
+        expect(isPaidButNotSettled({ ...paid, outcome: None })).toBe(true);
+        expect(isPaidButNotSettled({ ...paid, outcome: Shown })).toBe(false);
+        expect(isPaidButNotSettled({ ...paid, outcome: PaidBack })).toBe(false);
+    });
+
+    it('counts a replaced payment only once it is paid', () => {
+        const replaced = {
+            outcome: PaymentOutcome.None,
+            state: PaymentState.Replaced,
+        };
+        expect(isPaidButNotSettled({ ...replaced, paid_at: NOW })).toBe(true);
+        expect(isPaidButNotSettled({ ...replaced, paid_at: null })).toBe(false);
     });
 });
 

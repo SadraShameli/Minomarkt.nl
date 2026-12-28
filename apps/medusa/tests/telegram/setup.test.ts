@@ -98,6 +98,9 @@ function pretendApi(): Api {
     const api = new Api('1:invented-token');
     let thread = 20;
     api.config.use(async (_, method, payload) => {
+        if (method === 'setWebhook') {
+            answers.getWebhookInfo = { url: ADDRESS };
+        }
         calls.push({ method, payload: { ...payload } });
         const refusal = refusals.get(method);
         if (refusal) {
@@ -261,20 +264,24 @@ describe('setting up a bot', () => {
     });
 
     it.each([
-        ['waits after a fault', 2, 1_798_442_977, 1],
-        ['waits without a fault', 1, undefined, 0],
-        ['had a fault and waits for nothing', 0, 1_798_442_977, 0],
-    ])('is connected anew when it %s', async (_, waiting, failedAt, times) => {
-        vi.mocked(readBots).mockResolvedValue([BOT]);
-        answers.getWebhookInfo = {
-            last_error_date: failedAt,
-            pending_update_count: waiting,
-            url: ADDRESS,
-        };
-        expect(await reconnectWaitingBots()).toBe(times);
-        expect(named('deleteWebhook')).toHaveLength(times);
-        expect(named('setWebhook')).toHaveLength(times);
-    });
+        ['waits after a fault', ADDRESS, 2, 1_798_442_977, 1],
+        ['waits without a fault', ADDRESS, 1, undefined, 0],
+        ['had a fault, waits for nothing', ADDRESS, 0, 1_798_442_977, 0],
+        ['lost its address', '', 0, undefined, 1],
+    ])(
+        'is connected anew if it %s',
+        async (_, url, waiting, failedAt, times) => {
+            vi.mocked(readBots).mockResolvedValue([BOT]);
+            answers.getWebhookInfo = {
+                last_error_date: failedAt,
+                pending_update_count: waiting,
+                url,
+            };
+            expect(await reconnectWaitingBots()).toBe(times);
+            expect(named('deleteWebhook')).toHaveLength(times);
+            expect(named('setWebhook')).toHaveLength(times);
+        },
+    );
 
     it('takes the list away from a chat that is off', async () => {
         chats = chats.map((chat) => ({ ...chat, on: false }));

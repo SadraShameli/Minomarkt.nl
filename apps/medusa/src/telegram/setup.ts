@@ -379,13 +379,20 @@ async function reconnectWaiting(bot: BotSettings): Promise<boolean> {
     if (connection === null) {
         return false;
     }
-    const { last_error_date: failedAt, pending_update_count: waiting } =
-        await connection.api.getWebhookInfo();
-    return (
-        failedAt !== undefined &&
-        waiting > 0 &&
-        (await connect(connection.api, bot)) === null
-    );
+    const {
+        last_error_date: failedAt,
+        pending_update_count: waiting,
+        url,
+    } = await connection.api.getWebhookInfo();
+    const isWaiting = failedAt !== undefined && waiting > 0;
+    if (url === webhookAddress(bot) && !isWaiting) {
+        return false;
+    }
+    const fault = await connect(connection.api, bot);
+    if (fault !== null) {
+        throw new Error(`Bot ${bot.id} is not connected: ${fault}.`);
+    }
+    return true;
 }
 
 export async function reconnectWaitingBots(): Promise<number> {
@@ -394,7 +401,7 @@ export async function reconnectWaitingBots(): Promise<number> {
         try {
             reconnected += (await reconnectWaiting(bot)) ? 1 : 0;
         } catch (error) {
-            if (faultOf(error) === null) {
+            if (faultOf(error) !== SetupFault.HeldBack) {
                 throw error;
             }
         }

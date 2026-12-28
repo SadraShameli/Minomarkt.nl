@@ -366,7 +366,7 @@ function totalRows(
     const refundedNow = refunded - refundedEarlierCents;
     const discount = couponCents + pointsCents;
     const deposit = separateDeposit(order);
-    const wayName = way === WayToPay.Cash ? way : method;
+    const wayName = method ?? (way === WayToPay.Cash ? way : null);
     const plain = (label: string, value: string): TotalRow => ({
         details: '',
         isTotal: false,

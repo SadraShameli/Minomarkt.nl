@@ -487,6 +487,11 @@ function buttonsOfUnpaid(
         return [
             ...buttonIf(true, OrderAction.Refresh, t('actions.refresh')),
             ...continueButton(view, t),
+            ...buttonIf(
+                possible.pay.possible,
+                OrderAction.OtherWay,
+                t('actions.otherWay'),
+            ),
             ...change,
             ...cancel,
         ];

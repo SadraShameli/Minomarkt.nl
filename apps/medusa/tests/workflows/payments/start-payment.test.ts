@@ -71,12 +71,12 @@ function open(changes: { amountCents?: number; method?: PayMethod } = {}) {
     return openAttempt(payments.scope, ORDER, { ...WANTED, ...changes }, null);
 }
 
-function payWithCard() {
+function payWithCard(cardToken = 'tkn_invented') {
     return openAttempt(
         payments.scope,
         ORDER,
         { ...WANTED, method: PayMethod.CreditCard },
-        'tkn_invented',
+        cardToken,
     );
 }
 
@@ -176,18 +176,46 @@ describe('openAttempt', () => {
 
     it('never sends another card to the bank page of the first', async () => {
         const first = await payWithCard();
-        const next = await payWithCard();
+        const next = await payWithCard('tkn_other');
         expect(next.mollie_id).not.toBe(first.mollie_id);
         expect(next.pay_address).not.toBe(first.pay_address);
-        expect(payments.rows.get(first.id)?.state).toBe(PaymentState.Canceled);
+        expect(payments.rows.get(first.id)?.state).toBe(PaymentState.Replaced);
         expect(payments.rows.get(next.id)?.state).toBe(PaymentState.Open);
+    });
+
+    it('answers a repeated press of one card with its own payment', async () => {
+        const first = await payWithCard();
+        expect(await payWithCard()).toEqual(first);
+        expect(first.id).not.toContain('tkn_invented');
+        await payments.service.updateMolliePayments({
+            id: first.id,
+            state: PaymentState.Failed,
+        });
+        expect((await payWithCard()).state).toBe(PaymentState.Failed);
+        expect(payments.rows.size).toBe(1);
+    });
+
+    it('waits for the booking of a replaced payment that was paid', async () => {
+        const first = await payWithCard();
+        const next = await payWithCard('tkn_other');
+        await choose(first.mollie_id, PaymentChoice.Paid);
+        const replaced = payments.rows.get(first.id);
+        await lookUpAttempt(payments.scope, replaced ?? first);
+        const found = await open({ method: PayMethod.Ideal });
+        expect(found).toMatchObject({
+            id: first.id,
+            state: PaymentState.Replaced,
+        });
+        expect(found.paid_at).not.toBeNull();
+        expect(payments.rows.get(next.id)?.state).toBe(PaymentState.Open);
+        expect(payments.rows.size).toBe(2);
     });
 
     it('goes on with a card that the bank is looking at', async () => {
         const first = await payWithCard();
         await choose(first.mollie_id, PaymentChoice.Late);
         await lookUpAttempt(payments.scope, first);
-        expect((await payWithCard()).id).toBe(first.id);
+        expect((await payWithCard('tkn_other')).id).toBe(first.id);
         expect(payments.rows.size).toBe(1);
     });
 

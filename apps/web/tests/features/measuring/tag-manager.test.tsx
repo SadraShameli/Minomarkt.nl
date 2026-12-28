@@ -61,8 +61,12 @@ async function open({
 }
 
 it('gives Tag Manager the nonce of the page', async () => {
-    await open();
+    await open({ cookies: [choiceCookie(['statistics'])] });
     expect(screen.getByTestId('tags').title).toBe('invented');
+    expect(window.dataLayer).toEqual([
+        { script_nonce: 'invented' },
+        { event: 'statistics_allowed' },
+    ]);
 });
 
 function isLoaded(): boolean {
