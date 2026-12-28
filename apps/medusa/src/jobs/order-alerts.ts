@@ -4,7 +4,7 @@ import { OrderState } from '@minomarkt/shared/values/order';
 import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 import { addMinutes, differenceInMilliseconds, subHours } from 'date-fns';
 
-import { doEach, doTogether } from '~/lib/do-each';
+import { doEach, doEachTogether, doTogether } from '~/lib/do-each';
 import { defineJob, type JobResult } from '~/lib/jobs/run-job';
 import { chosenTimeOf } from '~/modules/pickup/times';
 import { SYSTEM_MODULE } from '~/modules/system/index';
@@ -163,7 +163,7 @@ export async function findOrderAlerts(
 }
 
 async function raiseOrderAlerts(scope: MedusaContainer): Promise<number> {
-    return doEach(await findOrderAlerts(scope), (input) =>
+    return doEachTogether(await findOrderAlerts(scope), (input) =>
         raiseAlertAlone(scope).run({ input }),
     );
 }

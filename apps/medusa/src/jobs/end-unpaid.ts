@@ -4,7 +4,7 @@ import { CancelCause } from '@minomarkt/shared/values/order';
 import { UNPAID_STATES } from '@minomarkt/shared/values/order-steps';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 
-import { doEach } from '~/lib/do-each';
+import { doEachTogether } from '~/lib/do-each';
 import { defineJob, type JobResult } from '~/lib/jobs/run-job';
 import { readProblem } from '~/lib/problem';
 import { ORDERS_MODULE } from '~/modules/orders/index';
@@ -75,7 +75,7 @@ export async function endUnpaidOrders(
     scope: MedusaContainer,
 ): Promise<JobResult> {
     let ended = 0;
-    await doEach(await readPassed(scope), async (orderId) => {
+    await doEachTogether(await readPassed(scope), async (orderId) => {
         const isEnded = await endUnpaid(scope, orderId);
         ended += isEnded ? 1 : 0;
     });

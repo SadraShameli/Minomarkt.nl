@@ -9,7 +9,7 @@ import {
 import { subMinutes } from 'date-fns';
 import { z } from 'zod';
 
-import { doEach } from '~/lib/do-each';
+import { doEachTogether } from '~/lib/do-each';
 import { defineJob, type JobResult } from '~/lib/jobs/run-job';
 import { COUPONS_MODULE } from '~/modules/coupons/index';
 import type { CouponsService } from '~/modules/coupons/service';
@@ -102,7 +102,7 @@ export async function expireHolds(scope: MedusaContainer): Promise<JobResult> {
             (orderId) => () => freeLostOrder(scope).run({ input: { orderId } }),
         ),
     ];
-    await doEach(work, (one) => one());
+    await doEachTogether(work, (one) => one());
     return { carts: carts.length, lost: lost.length, orders: orders.length };
 }
 

@@ -3,7 +3,7 @@ import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { subMinutes } from 'date-fns';
 import { z } from 'zod';
 
-import { doEach } from '~/lib/do-each';
+import { doEach, doEachTogether } from '~/lib/do-each';
 import { defineJob, type JobResult } from '~/lib/jobs/run-job';
 import {
     repairStopped,
@@ -34,7 +34,7 @@ async function repairPlaced(
             fields: ['cart_id', 'order_id'],
             filters: { order_id: unfinished },
         });
-    return doEach(
+    return doEachTogether(
         CartsOfOrders.parse(data),
         ({ cart_id: cartId, order_id: orderId }) =>
             repairOrder(scope).run({ input: { cartId, orderId } }),

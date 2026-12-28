@@ -1,7 +1,7 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { subDays } from 'date-fns';
 
-import { doEach } from '~/lib/do-each';
+import { doEach, doEachTogether } from '~/lib/do-each';
 import { type StateChangeRow, StateReason } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
@@ -67,8 +67,9 @@ export async function writeMissingLines(
         const line = lineOfStep(change);
         return line === null ? [] : [{ ...line, change }];
     });
-    return doEach(await findUnlogged(scope, lines), async ({ change }) =>
-        writeLog(scope, await entryOfStep(scope, change)),
+    return doEachTogether(
+        await findUnlogged(scope, lines),
+        async ({ change }) => writeLog(scope, await entryOfStep(scope, change)),
     );
 }
 
@@ -93,7 +94,7 @@ export async function repairStopped(
 ): Promise<number> {
     let repaired = 0;
     await doEach(FINDERS, async (find) => {
-        const done = await doEach(
+        const done = await doEachTogether(
             await find(scope, firstDay(), settled),
             (orderId) => finishStoppedWork(scope).run({ input: { orderId } }),
         );

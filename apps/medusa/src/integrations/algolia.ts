@@ -147,6 +147,7 @@ export default defineOutsideCopy({
     service,
     waits: [{ minutes: MINUTES_BETWEEN_TURNS }],
     maximumAge: null,
+    oneByOne: true,
     send: async (scope, subject) => {
         const send =
             Subject.parse(subject) === FULL_REBUILD ? rebuildAll : sendChanges;
