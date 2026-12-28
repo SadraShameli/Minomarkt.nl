@@ -1,6 +1,7 @@
 'use client';
 
 import { useInView } from 'motion/react';
+import { catchError } from 'next/error';
 import {
     useCallback,
     useEffect,
@@ -19,6 +20,23 @@ import type { Coordinates } from './started-map';
 const NEAR = '600px 0px';
 
 const startedMap = onDemand(() => import('./started-map'));
+
+interface FaultProps {
+    readonly onFail: () => void;
+}
+
+function GivenUp({ error, onFail }: FaultProps & { readonly error: unknown }) {
+    useEffect(() => {
+        reportError(error);
+        onFail();
+    }, [error, onFail]);
+
+    return null;
+}
+
+const MapBoundary = catchError(({ onFail }: FaultProps, { error }) => (
+    <GivenUp error={error} onFail={onFail} />
+));
 
 export type MapCanvasProps = {
     readonly apiKey: string;
@@ -101,16 +119,18 @@ export function MapCanvas({
                 />
             )}
             {isStarted && loaded && (
-                <loaded.StartedMap
-                    apiKey={apiKey}
-                    center={coordinates}
-                    name={name}
-                    onFail={fail}
-                    onGone={() => setIsReplaced(false)}
-                    onShown={replaceWaiting}
-                    placeId={placeId}
-                    zoom={zoom}
-                />
+                <MapBoundary onFail={fail}>
+                    <loaded.StartedMap
+                        apiKey={apiKey}
+                        center={coordinates}
+                        name={name}
+                        onFail={fail}
+                        onGone={() => setIsReplaced(false)}
+                        onShown={replaceWaiting}
+                        placeId={placeId}
+                        zoom={zoom}
+                    />
+                </MapBoundary>
             )}
         </div>
     );

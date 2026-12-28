@@ -12,6 +12,7 @@ const { allowMap, browser, google, showMissingPart } = vi.hoisted(() => ({
     google: {
         drawn: undefined as (() => void) | undefined,
         failed: undefined as (() => void) | undefined,
+        isBroken: false,
     },
     showMissingPart: vi.fn(),
 }));
@@ -25,6 +26,9 @@ vi.mock('@vis.gl/react-google-maps', () => ({
         return <div data-testid="google">{children}</div>;
     },
     Map: ({ onTilesLoaded }: { onTilesLoaded: () => void }) => {
+        if (google.isBroken) {
+            throw new Error('Google broke');
+        }
         google.drawn = onTilesLoaded;
         return null;
     },
@@ -76,6 +80,7 @@ beforeEach(() => {
     );
     browser.isAllowed = false;
     browser.isNear = false;
+    google.isBroken = false;
     allowMap.mockImplementation(() => {
         browser.isAllowed = true;
     });
@@ -106,6 +111,19 @@ describe('before Google may be asked', () => {
 });
 
 describe('after a yes', () => {
+    it('gives the drawing back when the map breaks', () => {
+        const report = vi.fn();
+        vi.stubGlobal('reportError', report);
+        vi.spyOn(console, 'error').mockReturnValue(undefined);
+        browser.isAllowed = true;
+        browser.isNear = true;
+        google.isBroken = true;
+        render(map());
+        expect(isGoogleAsked()).toBe(false);
+        expect(button()).toBeDefined();
+        expect(report).toHaveBeenCalled();
+    });
+
     it('loads only near the screen', () => {
         browser.isAllowed = true;
         const { rerender } = render(map());

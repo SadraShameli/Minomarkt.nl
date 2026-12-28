@@ -162,6 +162,7 @@ const built = buildConfig({
     upload: {
         abortOnLimit: true,
         limits: { fileSize: LARGEST_FILE_BYTES + 1 },
+        requestSizeLimit: 2 * LARGEST_FILE_BYTES,
         responseOnLimit: `Dit bestand is te groot. Een bestand mag hoogstens ${LARGEST_FILE_MEGABYTES} MB zijn.`,
     },
 });
