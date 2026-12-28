@@ -3,11 +3,16 @@ import { REQUESTS_MODULE } from '@minomarkt/medusa/src/modules/requests/index';
 import type { RequestsService } from '@minomarkt/medusa/src/modules/requests/service';
 import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
 import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
+import { forgetSettings } from '@minomarkt/medusa/src/modules/system/settings/read';
 import { noteStart } from '@minomarkt/medusa/src/workflows/requests/judge';
 import { readRequest } from '@minomarkt/medusa/src/workflows/requests/read-requests';
 import { takeRequest } from '@minomarkt/medusa/src/workflows/requests/take-request';
 import { LimitName } from '@minomarkt/shared/limits';
-import { MAIL_MONTHS, MailMonth } from '@minomarkt/shared/mail-month';
+import {
+    MAIL_MONTHS,
+    MailMonth,
+    PART_OF_MAIL,
+} from '@minomarkt/shared/mail-month';
 import type { RequestInput } from '@minomarkt/shared/shapes/requests';
 import { Locale } from '@minomarkt/shared/values/locale';
 import {
@@ -16,7 +21,16 @@ import {
     MessageState,
 } from '@minomarkt/shared/values/message-kinds';
 import { FormKind, RequestBox } from '@minomarkt/shared/values/requests';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import {
+    afterAll,
+    beforeAll,
+    beforeEach,
+    describe,
+    expect,
+    it,
+    onTestFinished,
+} from 'vitest';
 
 import { type StartedShop, startShop } from '../start.ts';
 
@@ -77,6 +91,12 @@ async function historyOf(id = ''): Promise<string[]> {
 beforeAll(async () => {
     shop = await startShop();
     requests = shop.scope.resolve(REQUESTS_MODULE);
+    await shop.scope.resolve<SystemService>(SYSTEM_MODULE).changeSetting({
+        change: (stored) => ({ ...stored, shopMailbox: 'shop@example.test' }),
+        group: SettingGroup.Messages,
+        person: null,
+    });
+    forgetSettings(SettingGroup.Messages);
     await noteStart(REAL_VISITOR);
     await withRedis(async (redis) => {
         const [key = ''] = await redis.keys('request-start:*');
@@ -175,8 +195,14 @@ describe('a sender who got no mail', () => {
 
     it('is told on the request when one place was left in the month', async () => {
         const system = shop.scope.resolve<SystemService>(SYSTEM_MODULE);
+        const kinds = Object.entries(PART_OF_MAIL)
+            .filter(([, part]) => part === MailMonth.Strangers)
+            .map(([kind]) => kind);
         const strangers = (
-            await system.listMessages({ channel: MessageChannel.Email })
+            await system.listMessages(
+                { channel: MessageChannel.Email, kind: kinds },
+                { take: null },
+            )
         ).filter(
             ({ service_number: number, state }) =>
                 number !== null ||
@@ -200,6 +226,7 @@ describe('a sender who got no mail', () => {
                 }),
             ),
         );
+        onTestFinished(() => system.deleteMessages(used.map(({ id }) => id)));
         const { requestId } = await take(contact());
         expect(await messagesAbout(requestId ?? '')).toEqual([
             `alert:request_new:${requestId}:dashboard`,
@@ -208,7 +235,6 @@ describe('a sender who got no mail', () => {
         expect(await historyOf(requestId ?? '')).toContain(
             'De afzender kreeg geen bevestiging per e-mail: de limiet is bereikt',
         );
-        await system.deleteMessages(used.map(({ id }) => id));
     });
 
     it('is told on the request when the mail did not arrive', async () => {

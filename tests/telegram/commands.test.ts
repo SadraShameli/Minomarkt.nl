@@ -1,5 +1,5 @@
 import { Modules } from '@medusajs/framework/utils';
-import { Notice } from '@minomarkt/emails/chat/texts';
+import { Notice, StrangerText } from '@minomarkt/emails/chat/texts';
 import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
 import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
 import { COMMANDS } from '@minomarkt/medusa/src/telegram/command-list';
@@ -32,6 +32,7 @@ const WENT_WRONG = [
     Notice.Failed,
     Notice.ScreenFailed,
     Notice.TooMany,
+    StrangerText.Title,
 ];
 
 let telegramShop: TelegramShop;
@@ -156,7 +157,6 @@ describe('a question before the work', () => {
             email: 'tweede@example.test',
             name: 'Kim',
             role: Role.Owner,
-            user_id: 'user_second_owner',
         });
         await staff.createStaffAccounts({
             staff_member_id: other.id,

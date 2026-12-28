@@ -3,6 +3,7 @@ import { createServer } from 'node:http';
 import path from 'node:path';
 
 import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
+import { WorkerMode } from '@minomarkt/medusa/src/environment';
 import { captureError } from '@minomarkt/observability/logger';
 import { startReports } from '@minomarkt/observability/sentry';
 import { ShopEvent } from '@minomarkt/shared/events';
@@ -14,12 +15,21 @@ import {
     type SentItem,
 } from '@minomarkt/tests/fakes/reports/receiver';
 import { flush, getCurrentScope } from '@sentry/bun';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import {
+    afterAll,
+    beforeAll,
+    describe,
+    expect,
+    it,
+    onTestFinished,
+    vi,
+} from 'vitest';
 import { z } from 'zod';
 
 import { accountsOf, newAddress } from '../account/accounts.ts';
 import { signIn } from '../catalogue/catalogue.ts';
 import { findFreePort, LOCALHOST, MEDUSA_FOLDER } from '../places.ts';
+import { Program } from '../program.ts';
 import type { Settings } from '../run-command.ts';
 import { type StartedShop, startShop } from '../start.ts';
 
@@ -234,17 +244,23 @@ it('does not wait at its stop for a Sentry that never answers', async () => {
     const port = await findFreePort();
     const silent = createServer(() => undefined).listen(port, LOCALHOST);
     await once(silent, 'listening');
-    const other = await startShop({ settings: reporting(dsnAt(port)) });
+    await shop.worker.stop();
+    const worker = await Program.started('The silent worker', {
+        ...shop.settings,
+        ...reporting(dsnAt(port)),
+        WORKER_MODE: WorkerMode.Worker,
+    });
+    onTestFinished(() => worker.stop());
     const asked = once(silent, 'request');
-    await other.scope.resolve(Modules.EVENT_BUS).emit({
+    await shop.scope.resolve(Modules.EVENT_BUS).emit({
         data: {},
         name: ShopEvent.MollieMessage,
     });
     await asked;
     const start = performance.now();
-    await other.stop();
+    await worker.stop();
     expect(performance.now() - start).toBeLessThan(LONGEST_STOP_MS);
-    expect(other.worker.lastOutput).toContain('Gracefully shutting down');
+    expect(worker.lastOutput).toContain('Gracefully shutting down');
     silent.closeAllConnections();
     silent.close();
 });

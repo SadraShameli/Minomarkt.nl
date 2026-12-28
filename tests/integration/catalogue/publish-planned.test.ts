@@ -10,8 +10,6 @@ import {
     readDishContent,
     readPackageContent,
 } from '@minomarkt/medusa/src/workflows/catalogue/write-version';
-import { ProblemCode } from '@minomarkt/shared/problems';
-import { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { VatClass } from '@minomarkt/shared/values/order';
 import { Role } from '@minomarkt/shared/values/people';
@@ -151,15 +149,15 @@ describe('planned publishing', () => {
         );
     });
 
-    it('asks about unchecked allergens when the owner plans', async () => {
+    it('plans a dish without allergens at once', async () => {
         const dish = await planDish({ details: { publish_at: null } });
         const asOwner = await signIn(shop, Role.Owner);
-        const { answer } = await asOwner('POST', `/admin/shop/dishes/${dish}`, {
+        const { status } = await asOwner('POST', `/admin/shop/dishes/${dish}`, {
             change: { details: { publish_at: PLANNED } },
             version: await readLastVersionId(shop.scope, dish),
         });
-        expect(ShopProblem.parse(answer).code).toBe(
-            ProblemCode.NeedsConfirmation,
-        );
+        expect(status).toBe(200);
+        const { details } = await readDishContent(shop.scope, dish);
+        expect(details.publish_at).toBe(PLANNED);
     });
 });
