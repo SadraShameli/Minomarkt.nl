@@ -183,6 +183,10 @@ export function useBarRoom(
         look();
     });
 
+    const rest = useEffectEvent(() => {
+        setIsShown((before) => before ?? false);
+    });
+
     const leaveFocus = useEffectEvent(() => {
         const { activeElement } = document;
         if (
@@ -195,6 +199,7 @@ export function useBarRoom(
 
     useEffect(() => {
         retreat.current = null;
+        const opening = onNextFrame(() => measure());
         const looking = onNextFrame(() => look());
         const measuring = whenAtRest(() => measure());
         const stops = [
@@ -217,10 +222,12 @@ export function useBarRoom(
                 moves: ['resize'],
                 seesLength: true,
             }),
+            opening.cancel,
             looking.cancel,
             measuring.cancel,
         ];
-        measure();
+        rest();
+        opening.plan();
 
         return () => {
             for (const stop of stops) {

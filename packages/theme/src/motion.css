@@ -57,6 +57,11 @@
         opacity: 0;
         visibility: hidden;
     }
+
+    to {
+        opacity: 1;
+        visibility: visible;
+    }
 }
 
 @keyframes entrance-today {
@@ -297,7 +302,7 @@
         calc(var(--enter-wait) + 700ms) backwards;
     --animate-shutter: store-shutter 1.9s ease-out 0.25s both;
     --animate-throw-crumb: throw-crumb 700ms var(--crumb-wait) both;
-    --animate-late: entrance-late 0.3s 3s backwards;
+    --animate-late: entrance-late 0.5s 3s both;
     --animate-reveal-drawing: reveal-drawing 700ms var(--ease-soft)
         var(--drawing-wait, 0ms) backwards;
 }

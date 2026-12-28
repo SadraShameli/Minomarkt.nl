@@ -27,6 +27,7 @@ This part shows data and never fetches it. Its parts get typed values from the p
 1. **Given** a page without its own order button in view, **When** the visitor scrolls up or stands at the start, **Then** the bar with "Bestel online" and "Thuisbezorgd" shows.
 2. **Given** a form, a field, a button that the bar would cover, or the footer in view, **When** the bar would be in the way, **Then** it goes away and cannot be reached with the keyboard.
 3. **Given** the owner has no Thuisbezorgd link, **When** the bar shows, **Then** it has one button.
+4. **Given** a page opens, scrolls or changes, **When** the bar comes or goes, **Then** it fades in or out, never at once.
 
 ### 4. Messages
 

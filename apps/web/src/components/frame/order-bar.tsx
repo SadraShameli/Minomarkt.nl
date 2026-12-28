@@ -18,7 +18,8 @@ interface BarProps extends Omit<ComponentProps<'div'>, 'ref'> {
     readonly holds?: boolean;
 }
 
-const WAITING = '[@media(scripting:enabled)]:animate-late';
+const WAITING =
+    '[@media(scripting:enabled)]:invisible [@media(scripting:enabled)]:animate-late [@media(scripting:enabled)]:opacity-0 motion-safe:[@media(scripting:enabled)]:translate-y-3.5';
 
 export function Bar({ className, holds = false, ...props }: BarProps) {
     const bar = useRef<HTMLDivElement>(null);
@@ -27,7 +28,7 @@ export function Bar({ className, holds = false, ...props }: BarProps) {
     return (
         <div
             className={cn(
-                'fixed inset-x-4 bottom-[calc(16px+max(16px,env(safe-area-inset-bottom,0px)))] z-40 mx-auto flex w-fit max-w-[calc(100%-32px)] gap-2 rounded-pill bg-white p-1.5 text-primary-950 shadow-float transition-[opacity,translate,visibility] duration-300 desktop:bottom-[calc(24px+max(24px,env(safe-area-inset-bottom,0px)))] print:hidden large-text:flex-col large-text:gap-0 large-text:rounded-[28px] [@media(max-height:480px)_and_(min-aspect-ratio:1/2)]:bottom-[calc(12px+env(safe-area-inset-bottom,0px))]',
+                'fixed inset-x-4 bottom-[calc(16px+max(16px,env(safe-area-inset-bottom,0px)))] z-40 mx-auto flex w-fit max-w-[calc(100%-32px)] gap-2 rounded-pill bg-white p-1.5 text-primary-950 shadow-float transition-[opacity,translate,visibility,display] transition-discrete duration-500 ease-soft starting:opacity-0 motion-safe:starting:translate-y-3.5 desktop:bottom-[calc(24px+max(24px,env(safe-area-inset-bottom,0px)))] print:hidden large-text:flex-col large-text:gap-0 large-text:rounded-[28px] [@media(max-height:480px)_and_(min-aspect-ratio:1/2)]:bottom-[calc(12px+env(safe-area-inset-bottom,0px))]',
                 isShown === null && WAITING,
                 isShown === false &&
                     'invisible opacity-0 motion-safe:translate-y-3.5',
@@ -66,7 +67,7 @@ export function OrderBar({
     return (
         <Bar
             aria-label={t('label')}
-            className="in-[body:has([data-page-bar],[data-no-order-bar])]:hidden in-[body:has([data-search-tips])]:invisible short:in-[body:has([data-sign-in-form])]:hidden [@media(max-height:480px)_and_(min-aspect-ratio:1/2)]:hidden"
+            className="in-[body:has([data-page-bar],[data-no-order-bar])]:hidden in-[body:has([data-page-bar],[data-no-order-bar],[data-search-tips])]:opacity-0 in-[body:has([data-search-tips])]:invisible short:in-[body:has([data-sign-in-form])]:hidden [@media(max-height:480px)_and_(min-aspect-ratio:1/2)]:hidden"
             role="navigation"
             {...{ [DELIVERY_PLACE_MARK]: placeOfBar(pathname, pages) }}
         >
