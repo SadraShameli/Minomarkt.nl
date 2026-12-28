@@ -284,6 +284,8 @@
     --ahead: max(0, var(--away, 0));
     --aside: max(0, min(2 * var(--behind), 2 - 2 * var(--behind)));
     --behind: max(0, -1 * var(--away, 0));
+    --faded: min(1, 1.9 * var(--far, 0));
+    --gone: max(0, min(1, (var(--behind) - 0.58) / 0.4));
     --hold: calc(
         var(--away, 0) * var(--forward) * -1 * var(--slide-width, 0px)
     );
@@ -296,7 +298,8 @@
 
 .home-dishes-photo {
     opacity: calc(
-        min(1, 2.4 - var(--ahead), 20 - 20 * var(--behind))
+        min(1, 2.4 - var(--ahead)) *
+            (1 - var(--gone) * var(--gone) * (3 - 2 * var(--gone)))
     );
     transform: translateX(var(--hold))
         translate(
@@ -320,7 +323,9 @@
 }
 
 .home-dishes-words {
-    opacity: calc(1 - 2.2 * var(--far, 0));
+    opacity: calc(
+        1 - var(--faded) * var(--faded) * (3 - 2 * var(--faded))
+    );
     translate: var(--hold) 0;
 }
 
