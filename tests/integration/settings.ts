@@ -37,6 +37,8 @@ export function medusaSettings({
 }: MedusaPlace): Settings {
     return {
         ...keys,
+        BREVO_API_ROOT: '',
+        GOOGLE_API_ROOT: '',
         ...(mode === ShopMode.Local &&
             outsideAddress !== undefined &&
             outsideSettings(outsideAddress)),

@@ -128,8 +128,9 @@ async function historyOf({ variantId }: Dish) {
 async function saveAs(
     { id }: Dish,
     change: DishChange,
+    ask = asOwner,
 ): Promise<{ answer: unknown; status: number }> {
-    return asOwner('POST', `/admin/shop/dishes/${id}`, {
+    return ask('POST', `/admin/shop/dishes/${id}`, {
         change,
         version: await readLastVersionId(shop.scope, id),
     });
@@ -424,7 +425,8 @@ describe('a normal price at or below the offer', () => {
     it('asks first, and then ends the offer', async () => {
         const dish = await makeDish('Goedkoper');
         await makeList([dish]);
-        const asked = await saveAs(dish, { price_cents: 800 });
+        const asOther = await signIn(shop, Role.Owner);
+        const asked = await saveAs(dish, { price_cents: 800 }, asOther);
         const problem = ShopProblem.parse(asked.answer);
         if (problem.code !== ProblemCode.NeedsConfirmation) {
             throw new Error(`Another answer: ${problem.code}`);
@@ -432,12 +434,12 @@ describe('a normal price at or below the offer', () => {
         expect(problem.values.lines.join(' ')).toContain('Winteractie');
         expect((await offerOf(dish))?.offerCents).toBe(800);
 
-        const { status } = await asOwner(
-            'POST',
-            `/admin/shop/dishes/${dish.id}`,
-            { confirmation: problem.values.code },
-        );
-        expect(status).toBe(200);
+        const confirm = () =>
+            asOther('POST', `/admin/shop/dishes/${dish.id}`, {
+                confirmation: problem.values.code,
+            });
+        expect((await confirm()).status).toBe(200);
+        expect((await confirm()).status).toBe(409);
         expect(await offerOf(dish)).toBeUndefined();
         expect((await readDishContent(shop.scope, dish.id)).price_cents).toBe(
             800,
