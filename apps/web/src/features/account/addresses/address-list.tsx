@@ -20,12 +20,13 @@ import { AccountListFault } from '~/features/account/frame/faults';
 import { ownAddresses } from '~/features/account/queries';
 import { Parameter } from '~/lib/parameters';
 import { useAskedAgain } from '~/lib/query/handed-over';
+import { useLoadedAhead } from '~/lib/use-idle';
 import { cn } from '~/lib/utils';
 
 import { AddressCard } from './address-card';
 import { AddressForm } from './on-demand';
 import { FocusOpenedTitle } from './opened-title';
-import { OpeningLink } from './opening-link';
+import { loadForm, OpeningLink } from './opening-link';
 import { ADDRESSES } from './use-address-change';
 
 const TITLE_ID = 'addresses-title';
@@ -149,6 +150,7 @@ export function AddressList({
 }: AddressListProps) {
     const asked = useSearchParams();
     const { data } = useQuery({ ...ownAddresses(owner), ...useAskedAgain() });
+    useLoadedAhead(loadForm);
     if (data === undefined) {
         return <AccountListFault address={ADDRESSES} />;
     }

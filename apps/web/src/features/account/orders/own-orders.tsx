@@ -11,6 +11,7 @@ import { OwnList, type OwnListTexts } from '~/features/account/list/own-list';
 import { useOwnList } from '~/features/account/list/use-own-list';
 import { lateOrders, ownOrders } from '~/features/account/queries';
 import { useLiveView } from '~/lib/query/handed-over';
+import { useLoadedAhead } from '~/lib/use-idle';
 
 const ORDERS = accountAddress(AccountSection.Orders);
 
@@ -35,6 +36,7 @@ export function OwnOrders({
         ORDERS,
     );
     const live = useLiveView(shownKey, data, lateOrders);
+    useLoadedAhead(lateOrders.load);
 
     return data?.list.hasNone ? (
         empty

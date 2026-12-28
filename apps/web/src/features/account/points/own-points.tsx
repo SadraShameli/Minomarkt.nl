@@ -8,6 +8,7 @@ import { OwnList, type OwnListTexts } from '~/features/account/list/own-list';
 import { useOwnList } from '~/features/account/list/use-own-list';
 import { latePoints, ownPoints } from '~/features/account/queries';
 import { useLiveView } from '~/lib/query/handed-over';
+import { useLoadedAhead } from '~/lib/use-idle';
 
 import { LivePizza } from './live-pizza';
 import { POINTS } from './points-address';
@@ -76,6 +77,7 @@ export function OwnHistory({
     readonly texts: OwnListTexts & { readonly table: TableTexts };
 }) {
     const { answeredHere, data, live } = usePoints(owner);
+    useLoadedAhead(latePoints.load);
 
     return data?.list.hasNone ? (
         none

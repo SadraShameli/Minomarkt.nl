@@ -11,6 +11,10 @@ export const lateOrders = onDemand(() => import('./orders/late-orders'));
 export const lateOverview = onDemand(() => import('./overview/late-overview'));
 export const latePoints = onDemand(() => import('./points/late-points'));
 
+export function loadSavedList() {
+    return import('./saved/ask-saved-list');
+}
+
 export function ownAccount(owner: Id) {
     return queryOptions({
         queryFn: async (asking) => {
@@ -54,7 +58,7 @@ export function ownPoints({ locale, owner, question }: AskedList) {
 export function ownSavedList({ locale, owner, question }: AskedList) {
     return queryOptions({
         queryFn: async (asking) => {
-            const { askSavedList } = await import('./saved/ask-saved-list');
+            const { askSavedList } = await loadSavedList();
             return askSavedList(owner, question, asking);
         },
         queryKey: queryKeys.savedList(owner, locale, question),

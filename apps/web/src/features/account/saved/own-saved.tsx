@@ -10,7 +10,8 @@ import {
 } from '~/features/account/frame/sections';
 import { OwnList, type OwnListTexts } from '~/features/account/list/own-list';
 import { useOwnList } from '~/features/account/list/use-own-list';
-import { ownSavedList } from '~/features/account/queries';
+import { loadSavedList, ownSavedList } from '~/features/account/queries';
+import { useLoadedAhead } from '~/lib/use-idle';
 
 import { SavedPlace, SavedTiles } from './saved-place';
 
@@ -32,6 +33,7 @@ export function OwnSaved({
     texts,
 }: OwnSavedProps) {
     const { answeredHere, data } = useOwnList(ownSavedList, owner, SAVED);
+    useLoadedAhead(loadSavedList);
     const [dishIds, setDishIds] = useState<readonly Id[]>(data?.dishIds ?? []);
     if (data && data.dishIds !== dishIds) {
         setDishIds(data.dishIds);

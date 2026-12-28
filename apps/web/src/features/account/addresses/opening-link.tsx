@@ -7,8 +7,12 @@ import { openHere } from '~/lib/i18n/open-here';
 
 import { expectFocus } from './opened-title';
 
-function loadForm(): void {
-    import('./address-form').catch(() => undefined);
+export function loadForm(): Promise<unknown> {
+    return import('./address-form');
+}
+
+function prepare(): void {
+    loadForm().catch(() => undefined);
 }
 
 interface OpeningLinkProps extends Omit<
@@ -23,13 +27,13 @@ export function OpeningLink({ href, ...props }: OpeningLinkProps) {
         <Link
             {...props}
             href={href}
-            onFocus={loadForm}
+            onFocus={prepare}
             onNavigate={(event) => {
                 event.preventDefault();
                 expectFocus();
                 openHere(href);
             }}
-            onPointerEnter={loadForm}
+            onPointerEnter={prepare}
             scroll={false}
         />
     );
