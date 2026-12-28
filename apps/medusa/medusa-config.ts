@@ -103,7 +103,7 @@ module.exports = utils.defineConfig({
                         resolve: '@medusajs/medusa/locking-redis',
                         id: 'locking-redis',
                         is_default: true,
-                        options: { redisUrl },
+                        options: { redisUrl, waitLockingTimeout: 30 },
                     },
                 ],
             },
