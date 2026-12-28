@@ -7,9 +7,9 @@ Research of the morning of 27 December 2026, on commit `788ed73ac`, Next.js 16.5
 - A public link loads its page ahead when a pointer rests on it or the keyboard reaches it.
 - Nobody waits for renewed data: the kept answer goes out at once, for at most 1 hour ([Fresh data](../contracts/store-api.md#fresh-data)).
 - A page of Payload loads about 620 kB of compressed JavaScript instead of 845, counted from the build of 27 December 13:29. Of the 620, about 30 more go with change 2; that is worked out, not built yet.
-- Every page is still made again at every visit, and that stays so: see the decision below.
+- Every page was still made again at every visit. On 28 December the owner decided to keep whole pages after all (C100): [P32](../../032-kept-pages/spec.md).
 
-**Decision of 27 December 2026: no pages kept whole (changes 3 and 10).** Built twice from the same shop, once as it is and once with `cacheComponents`, both as compiled programs with the moved data, asked in turns, the middle of 12 times until the first byte:
+**The trial of 27 December 2026 (changes 3 and 10), decided against that day and for on 28 December.** Built twice from the same shop, once as it is and once with `cacheComponents`, both as compiled programs with the moved data, asked in turns, the middle of 12 times until the first byte:
 
 | Page     | As it is | Kept whole             |
 | -------- | -------- | ---------------------- |

@@ -97,6 +97,7 @@ The specs and contracts name a part by its number.
 | P29  | [Running](../029-running/spec.md)                                     |
 | P30  | [Moving the data](../030-data-move/spec.md), until the switch         |
 | P31  | [Languages](../031-languages/spec.md)                                 |
+| P32  | [Kept pages and fresh data](../032-kept-pages/spec.md)                |
 
 ## Decisions that shape everything
 
