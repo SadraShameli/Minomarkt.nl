@@ -5,6 +5,7 @@ import { useRender } from '@base-ui/react/use-render';
 import { useInView } from 'motion/react';
 import {
     createContext,
+    type Ref,
     useContext,
     useEffect,
     useEffectEvent,
@@ -19,7 +20,7 @@ import {
     moveInside,
     waitOfBeat,
 } from './effects';
-import { enterInTurn, isBelowScreen, waitForOpening } from './in-view';
+import { enterInTurn, isBeyondScreen, waitForOpening } from './in-view';
 import { hasReducedMotion } from './reduced';
 import type { MotionStyle } from './timing';
 
@@ -90,12 +91,14 @@ export interface EnterProps extends Omit<
 > {
     readonly beat?: number | undefined;
     readonly effect?: EntranceEffect;
+    readonly ref?: Ref<HTMLElement> | undefined;
 }
 
 export function Enter({
     beat,
     effect,
     onFocus,
+    ref,
     render,
     ...props
 }: EnterProps) {
@@ -139,15 +142,15 @@ export function Enter({
             return;
         }
         const { entered } = element.dataset;
-        const isBelow = isBelowScreen(element);
-        if (entered === Entered.Opening && !isBelow && !hasReducedMotion()) {
+        const isBeyond = isBeyondScreen(element);
+        if (entered === Entered.Opening && !isBeyond && !hasReducedMotion()) {
             const started = styleMovementsOf(element);
             const wait = timeUntilStart(started[0]);
             waitForOpening(step === 0 ? 0 : wait + step);
             follow(started, wait, true);
         } else if (entered !== Entered.Waiting || !isAboutToStart) {
             element.dataset.entered =
-                isBelow ? Entered.Waiting : Entered.Shown;
+                isBeyond ? Entered.Waiting : Entered.Shown;
         }
     });
 
@@ -213,7 +216,7 @@ export function Enter({
             'data-entered': beat === undefined ? undefined : Entered.Opening,
             onFocus: showAtOnce,
         },
-        ref: part,
+        ref: ref ? [part, ref] : part,
         render,
     });
 

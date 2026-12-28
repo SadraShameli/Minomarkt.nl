@@ -1,5 +1,7 @@
 import { useTranslations } from 'next-intl';
 
+import { EntranceEffect } from '~/components/motion/effects';
+import { Enter } from '~/components/motion/enter';
 import { SplitWords } from '~/components/motion/split-title';
 import { Photo } from '~/components/photo/photo';
 import { Link } from '~/lib/i18n/navigation';
@@ -48,7 +50,8 @@ export function ArticleRow({
                 trackClassName="gap-3.5 short:mt-5 desktop:gap-6 low:mt-3"
             >
                 {articles.map(({ address, id, photo, title: name }) => (
-                    <Link className={LINK} href={address} key={id}>
+                    <Enter effect={EntranceEffect.Card} key={id}>
+                        <Link className={LINK} href={address}>
                         <span className="relative block aspect-square overflow-clip rounded-corner-24-28 bg-primary-200">
                             {photo && (
                                 <Photo
@@ -61,7 +64,8 @@ export function ArticleRow({
                         <span>
                             <span className="link-line">{unbroken(name)}</span>
                         </span>
-                    </Link>
+                        </Link>
+                    </Enter>
                 ))}
             </RowWhenNear>
         )

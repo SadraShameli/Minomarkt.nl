@@ -65,6 +65,29 @@ test('the buttons stop at both ends', async ({ page }) => {
     await expect(row.getByRole('listitem').first()).toBeInViewport();
 });
 
+for (const address of ['/', '/winkelmandje/', '/winkel/']) {
+    test(`a card beside the screen of ${address} enters with the slide`, async ({
+        page,
+    }) => {
+        await page.setViewportSize({ height: 844, width: 390 });
+        await page.goto(address);
+        const row = page.locator('[data-slot=carousel]').first();
+        await row.scrollIntoViewIfNeeded();
+        const waiting = row.locator('[data-entered=waiting]');
+        await expect(waiting).not.toHaveCount(0);
+        const last = await waiting.last().elementHandle();
+        const next = row.locator('[data-slot=button]').last();
+        await expect(async () => {
+            await next.click({ timeout: 1000 });
+            expect(
+                await last?.evaluate(
+                    (card) => card instanceof HTMLElement && card.dataset.entered,
+                ),
+            ).toBe('shown');
+        }).toPass();
+    });
+}
+
 test('a row that fits has no buttons', async ({ menu, page }) => {
     await page.goto(dishPage(await dishInPackages(menu, 1)));
     const row = rowOf(page, 'Onderdeel van dit pakket');
