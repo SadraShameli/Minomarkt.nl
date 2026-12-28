@@ -8,7 +8,7 @@ import type { TelegramService } from '~/modules/telegram/service';
 
 export async function readOpenChats(scope: MedusaContainer) {
     const [settings, chats] = await Promise.all([
-        readSettings(SettingGroup.Telegram),
+        readSettings(SettingGroup.Telegram, { fresh: true }),
         scope
             .resolve<TelegramService>(TELEGRAM_MODULE)
             .listTelegramChats({ on: true }),
