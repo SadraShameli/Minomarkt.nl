@@ -34,7 +34,6 @@ import {
     NONCE_HEADER,
     POLICY_HEADER,
 } from '~/lib/checkout-policy';
-import { chosenLocale, localeOfBrowser } from '~/lib/i18n/choose-locale';
 import { LOCALE_COOKIE, LOCALE_COOKIE_SECONDS } from '~/lib/i18n/locale-cookie';
 import { LOCALE_HEADER } from '~/lib/i18n/locale-header';
 import { MISSING_PAGE } from '~/lib/missing-page';
@@ -188,6 +187,10 @@ function showAtHome(asked: Asked): NextResponse | null {
     return page === undefined ? null : showInside(asked, page);
 }
 
+function keptLocale({ cookies }: NextRequest): Locale {
+    return localeOr(cookies.get(LOCALE_COOKIE)?.value, DEFAULT_LOCALE);
+}
+
 function languageToGoTo({ named, plain }: Asked): Locale | null {
     if (named !== null) {
         return named === DEFAULT_LOCALE ? named : null;
@@ -199,10 +202,7 @@ function languageToGoTo({ named, plain }: Asked): Locale | null {
     ) {
         return null;
     }
-    const wanted = chosenLocale({
-        accepted: plain.headers.get('accept-language'),
-        kept: plain.cookies.get(LOCALE_COOKIE)?.value,
-    });
+    const wanted = keptLocale(plain);
     return wanted === DEFAULT_LOCALE ? null : wanted;
 }
 
@@ -315,9 +315,7 @@ function keepLanguage({ named, plain }: Asked, response: NextResponse): void {
     ) {
         return;
     }
-    const kept = plain.cookies.get(LOCALE_COOKIE)?.value;
-    const known = kept ?? localeOfBrowser(plain.headers.get('accept-language'));
-    if (known !== named) {
+    if (keptLocale(plain) !== named) {
         response.cookies.set({
             maxAge: LOCALE_COOKIE_SECONDS,
             name: LOCALE_COOKIE,

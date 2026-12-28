@@ -722,8 +722,7 @@ describe('the language in an address', () => {
 
 describe('the language a visitor gets', () => {
     it.each([
-        ['tr-TR,tr;q=0.9,en;q=0.8', undefined, '/tr/menu/'],
-        ['fr-FR,fr;q=0.9,en;q=0.8', undefined, '/en/menu/'],
+        ['tr-TR,tr;q=0.9,en;q=0.8', 'mino_language=en', '/en/menu/'],
         ['nl-NL', 'mino_language=uk', '/uk/menu/'],
     ])('for %s and %s is %s', async (accepted, cookie, target) => {
         const response = await askPage('/menu/?a=1', { accepted, cookie });
@@ -734,7 +733,7 @@ describe('the language a visitor gets', () => {
 
     it.each([
         ['nl-BE,en;q=0.5', undefined],
-        ['fr', undefined],
+        ['tr-TR,tr;q=0.9,en;q=0.8', undefined],
         ['en', 'mino_language=nl'],
         [undefined, 'mino_language=xx'],
     ])('stays Dutch for %s and %s', async (accepted, cookie) => {
@@ -748,7 +747,7 @@ describe('the language a visitor gets', () => {
         ['a page loaded ahead', { ...PAGE, 'sec-purpose': 'prefetch' }],
     ])('is never chosen for %s', async (_, headers) => {
         const response = await ask('/menu/', {
-            headers: { ...headers, 'accept-language': 'en' },
+            headers: { ...headers, cookie: 'mino_language=en' },
         });
         expect(response.headers.has('location')).toBe(false);
     });
@@ -757,7 +756,7 @@ describe('the language a visitor gets', () => {
         '/account/link/open?inloggen=a',
         '/afrekenen/bestelling-ontvangen/1042/?code=a',
     ])('is that of the mail at %s', async (path) => {
-        const response = await askPage(path, { accepted: 'en' });
+        const response = await askPage(path, { cookie: 'mino_language=en' });
         expect(response.headers.has('location')).toBe(false);
         expect(passedOn(response, 'x-next-intl-locale')).toBe('nl');
     });
@@ -765,7 +764,7 @@ describe('the language a visitor gets', () => {
     it('gets the words of its own at once', async () => {
         localPathOf.mockReturnValue('/gerecht/salatka/');
         const response = await askPage('/gerecht/kipsalade/', {
-            accepted: 'pl',
+            cookie: 'mino_language=pl',
         });
         expect(localPathOf).toHaveBeenCalledWith('/gerecht/kipsalade/', 'pl');
         expect(response.headers.get('location')).toBe(
@@ -774,21 +773,25 @@ describe('the language a visitor gets', () => {
     });
 
     it('is never chosen for a word of another language', async () => {
-        const response = await askPage('/koszyk/', { accepted: 'pl' });
+        const response = await askPage('/koszyk/', {
+            cookie: 'mino_language=pl',
+        });
         expect(response.headers.has('location')).toBe(false);
         expect(answerFor).toHaveBeenCalledOnce();
     });
 
     it('never moves an action', async () => {
         const response = await ask('/menu/', {
-            headers: { ...PAGE, 'accept-language': 'en' },
+            headers: { ...PAGE, cookie: 'mino_language=en' },
             method: 'POST',
         });
         expect(response.headers.has('location')).toBe(false);
     });
 
     it('goes back to Dutch and stays there', async () => {
-        const response = await askPage('/nl/menu/?a=1', { accepted: 'en' });
+        const response = await askPage('/nl/menu/?a=1', {
+            cookie: 'mino_language=en',
+        });
         expect(response.status).toBe(307);
         expect(response.headers.get('location')).toBe(`${SITE}/menu/?a=1`);
         expect(response.cookies.get('mino_language')).toMatchObject({
@@ -802,7 +805,7 @@ describe('the language a visitor gets', () => {
 
     it.each([
         ['nl', undefined, 'tr'],
-        ['tr', undefined, undefined],
+        ['tr', undefined, 'tr'],
         ['nl', 'mino_language=tr', undefined],
         ['tr', 'mino_language=en', 'tr'],
     ])('is kept only when needed: %s, %s', async (accepted, cookie, kept) => {

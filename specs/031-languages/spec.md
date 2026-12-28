@@ -25,7 +25,7 @@ The owner wants the languages that are really used a lot in the Netherlands for 
 | Polish    | 810 of Polish origin                                                                    |
 | Ukrainian | 844 of Ukrainian origin                                                                 |
 
-The figures by origin are of 2025, from allecijfers.nl on data of CBS. Russian is left out for now: no figure was found for it. A browser in Russian gets its next language, or Dutch.
+The figures by origin are of 2025, from allecijfers.nl on data of CBS. Russian is left out for now: no figure was found for it.
 
 **Adding a language** is its code and its line in `packages/shared/src/values/locale.ts`, its words in `address-words.ts`, a migration of `local_address`, its names of days and months in `date-words.ts`, its folder of texts in the site and in the mails, a migration of Payload, its list in `workflows/search/search-lists.ts`, and a new script in `migration-scripts/` that runs `shop-languages.ts` again. The type check names every place that is missing. **Removing one** is the same backwards; its code in a stored order then reads as Dutch.
 
@@ -92,11 +92,11 @@ sadra.nl, folder `src/lib/i18n` and `src/app/[locale]`. The same names in our sp
 ### Which language a visitor gets
 
 1. The prefix in the address.
-2. For an address without a prefix: the cookie `mino_language`, then the languages of the browser, then Dutch. When that is not Dutch, the visitor goes once (307) to the same address in that language.
+2. For an address without a prefix: the cookie `mino_language`, else Dutch. The languages of the browser are not asked: Dutch is the default for everybody (owner, 28 December 2026). When that is not Dutch, the visitor goes once (307) to the same address in that language.
 
 Step 2 is only for a person who opens a page. It never happens to a search robot, a page loaded ahead, a Server Action or another request that is not for a page, and never at a private address, such as an order page or a link in a mail: that address already says its language.
 
-The cookie is written only when the choice differs from what the browser asks for, so most visitors have none. It is functional: the visitor asked for it.
+The cookie is written only when somebody opens another language than the one that is kept, or than Dutch, so most visitors have none. It is functional: the visitor asked for it.
 
 The language menu stands in the header, in the phone menu and in the footer. It names each language in that language, without flags. It opens the same page with the same filters. The links work without scripts. In the header it is a list of links in the browser's own `popover`: Tab goes through it, Escape and a press beside it close it. CSS anchors keep it under its button; a browser without them gets the place measured when it opens.
 
@@ -252,7 +252,7 @@ Menu TV and the six designs have the parts `menuBoard`, `menuSheets` and `menuSt
 ## Scenarios
 
 1. **Given** a Dutch address, **When** a robot opens it, **Then** it gets the Dutch page at once, whatever language it asks for.
-2. **Given** a phone in Polish, **When** its owner opens the shop for the first time, **Then** the same page opens in Polish, and the back button does not trap them.
+2. **Given** a phone in Polish, **When** its owner opens the shop for the first time, **Then** the page is Dutch, and the language menu brings them to Polish.
 3. **Given** that visitor chose Dutch, **When** they come back, **Then** they get Dutch.
 4. **Given** a cart that was filled in Dutch, **When** the customer changes to Turkish and orders, **Then** the order, its page, its mails and its receipt are Turkish and the kitchen receipt is Dutch.
 5. **Given** a Ukrainian order, **When** a job sends the reminder on another day, **Then** the reminder is Ukrainian.
