@@ -64,7 +64,7 @@ export const dish: Translated<typeof source> = {
     },
     related: 'Może też Ci posmakuje',
     reviews: {
-        about: 'Każdy może napisać opinię. Czytamy każdą opinię przed publikacją. „Potwierdzony zakup” oznacza, że na podstawie zamówienia potwierdziliśmy, że autor opinii kupił to danie. Przy innych opiniach tego nie sprawdzaliśmy. Ocena to średnia wszystkich zatwierdzonych opinii z gwiazdkami.',
+        about: 'Czytamy każdą opinię przed publikacją. Przy potwierdzonym zakupie widzieliśmy zamówienie.',
         account: 'Przy opinii pojawi się Twoja nazwa wyświetlana z konta.',
         agree: 'Wysyłając opinię, akceptujesz naszą <link>politykę prywatności</link>.',
         answer: 'Nasza odpowiedź',
@@ -87,6 +87,7 @@ export const dish: Translated<typeof source> = {
         tooLong: 'Użyj najwyżej {maximum} znaków.',
         tooMany:
             'Dostaliśmy już dziś od Ciebie kilka opinii. Spróbuj ponownie jutro.',
+        unchecked: 'Zakup niesprawdzony',
         unknownName: 'Klient',
         what: 'Jak smakowało?',
         write: 'Napisz opinię',

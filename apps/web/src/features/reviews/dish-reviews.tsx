@@ -91,11 +91,13 @@ function Review({ review }: { readonly review: DishReview }) {
                 <strong className="font-bold">
                     <bdi>{review.name || t('unknownName')}</bdi>
                 </strong>
-                {review.realBuyer && (
+                {review.realBuyer ? (
                     <span className="inline-flex items-center gap-1.5">
                         <Check className="size-size-16-18" />
                         {t('buyer')}
                     </span>
+                ) : (
+                    <span>{t('unchecked')}</span>
                 )}
                 <time className="ms-auto" dateTime={review.at}>
                     {dateText(review.at, locale)}
