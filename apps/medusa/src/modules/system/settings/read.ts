@@ -14,8 +14,8 @@ import {
     type KeyGroup,
     keyOf,
     openConnection,
-    readRow,
-    type SettingRow,
+    readRows,
+    SettingRow,
 } from './row';
 
 const KEEP_MS = 5000;
@@ -25,8 +25,13 @@ interface Kept {
     readonly until: number;
 }
 
+interface Question {
+    readonly groups: Set<SettingGroup>;
+    readonly rows: Promise<ReadonlyMap<string, unknown>>;
+}
+
 const kept = new Map<SettingGroup, Kept>();
-const running = new Map<SettingGroup, Promise<SettingRow | null>>();
+let coming: Question | null = null;
 let ownConnection: Connection | null = null;
 
 function connectionOfNow(): Connection {
@@ -37,24 +42,23 @@ function connectionOfNow(): Connection {
     return ownConnection;
 }
 
-async function readNow(group: SettingGroup): Promise<SettingRow | null> {
-    const row = await readRow(connectionOfNow(), group);
-    kept.set(group, { row, until: Date.now() + KEEP_MS });
-    return row;
+function openQuestion(): Question {
+    const groups = new Set<SettingGroup>();
+    const rows = forNobody(async () => {
+        await Promise.resolve();
+        coming = null;
+        return readRows(connectionOfNow(), [...groups]);
+    });
+    return { groups, rows };
 }
 
-function readTogether(group: SettingGroup): Promise<SettingRow | null> {
-    const known = running.get(group);
-    if (known !== undefined) {
-        return known;
-    }
-    const reading = forNobody(() => readNow(group)).finally(() => {
-        if (running.get(group) === reading) {
-            running.delete(group);
-        }
-    });
-    running.set(group, reading);
-    return reading;
+async function readNow(group: SettingGroup): Promise<SettingRow | null> {
+    coming ??= openQuestion();
+    coming.groups.add(group);
+    const found = (await coming.rows).get(group);
+    const row = found === undefined ? null : SettingRow.parse(found);
+    kept.set(group, { row, until: Date.now() + KEEP_MS });
+    return row;
 }
 
 export async function readSettings<Group extends SettingGroup>(
@@ -65,8 +69,7 @@ export async function readSettings<Group extends SettingGroup>(
     if (!fresh && found !== undefined && found.until > Date.now()) {
         return contentOf(group, found.row);
     }
-    const row = await (fresh ? readNow(group) : readTogether(group));
-    return contentOf(group, row);
+    return contentOf(group, await readNow(group));
 }
 
 export async function readKey<Group extends KeyGroup>(
@@ -82,5 +85,4 @@ export async function readKey<Group extends KeyGroup>(
 
 export function forgetSettings(group: SettingGroup): void {
     kept.delete(group);
-    running.delete(group);
 }

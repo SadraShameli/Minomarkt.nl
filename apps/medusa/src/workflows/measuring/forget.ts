@@ -39,8 +39,10 @@ function tokensOf(records: readonly OrderRecordRow[]): string[] {
 }
 
 async function openInsights(): Promise<Insights | null> {
-    const { appId } = await readSettings(SettingGroup.Search);
-    const key = await readKey(SettingGroup.Search, 'writeKey');
+    const [{ appId }, key] = await Promise.all([
+        readSettings(SettingGroup.Search),
+        readKey(SettingGroup.Search, 'writeKey'),
+    ]);
     return appId === '' || !key.ok
         ? null
         : insightsClient(appId, key.value, undefined, {
