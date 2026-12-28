@@ -41,6 +41,7 @@ export function Photo({
             {...(fillsBox ? { fill: true } : { height, width })}
             alt={alternativeText}
             className={className}
+            data-fills={fillsBox ? '' : undefined}
             sizes={sizesFor({
                 boxShape,
                 isLazy: !isFirst && !isEarly,

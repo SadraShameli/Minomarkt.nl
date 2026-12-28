@@ -67,6 +67,10 @@
         text-wrap: pretty;
     }
 
+    :where(:has(> img[data-fills])) {
+        background-color: var(--color-primary-300);
+    }
+
     strong {
         font-weight: 500;
     }

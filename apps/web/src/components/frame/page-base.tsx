@@ -8,6 +8,7 @@ import { NuqsAdapter } from 'nuqs/adapters/next/app';
 import type { ReactNode } from 'react';
 
 import { MessagesPlace } from '~/components/messages/messages-place';
+import { PhotoFades } from '~/components/photo/photo-fades';
 import { CartProvider } from '~/features/cart';
 import { CartMessagesPlace } from '~/features/cart/cart-messages-place';
 import { ConsentPlace } from '~/features/consent/consent-place';
@@ -48,6 +49,7 @@ export async function PageBase({
                 <OtherLetters locale={locale} />
                 <EarlyScript nonce={nonce} />
                 <EarlyPresses nonce={nonce} />
+                <PhotoFades nonce={nonce} />
             </head>
             <body className="overflow-x-visible">
                 <NextIntlClientProvider messages={messages}>
