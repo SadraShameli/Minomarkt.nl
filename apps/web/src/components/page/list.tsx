@@ -236,6 +236,16 @@ export function List({
         complain(t('tooLong'));
     });
 
+    const noteStart = useEffectEvent(() => {
+        if (!hasFailed) {
+            goodAddress.current = window.location.href;
+        }
+    });
+
+    useEffect(() => {
+        noteStart();
+    }, []);
+
     useEffect(() => {
         if (!isBusy) {
             const { href } = window.location;
