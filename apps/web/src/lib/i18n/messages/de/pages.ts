@@ -40,25 +40,11 @@ export const pages: Translated<typeof source> = {
             'Sag uns das Datum, die Anzahl der Personen und deine Wünsche. Wir melden uns bei dir wegen Menü, Preis und Abholung.',
         cateringTitle: 'Essen für eine Gruppe?',
         changed: 'Aktualisiert am <time>{date}</time>',
-        minutes: '{minutes} Min. Lesezeit',
         more: 'Mehr aus unserem Ratgeber',
         orderAction: 'Online bestellen',
         orderText:
             'Bestell online bei {shop} und hol dein Essen hier warm ab: {place}.',
         orderTitle: 'Appetit bekommen?',
-    },
-    articles: {
-        all: 'Alle',
-        count: '{count, plural, one {{count} Artikel} other {{count} Artikel}}',
-        noAnswer:
-            'Die Suche klappt gerade nicht. Versuch es gleich noch einmal.',
-        none: 'Keine Artikel gefunden',
-        otherFilter: 'Wähle einen anderen Filter.',
-        otherWord: 'Versuch ein anderes Wort.',
-        otherWordOrFilter: 'Versuch ein anderes Wort oder lösche die Filter.',
-        pager: 'Seiten mit Artikeln',
-        search: 'Artikel suchen',
-        topic: 'Thema',
     },
     callUs: 'Ruf uns an',
     catering: {

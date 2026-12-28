@@ -82,6 +82,7 @@ async function ArticleEnd({ article }: { readonly article: Article }) {
 function ArticleFacts({ article }: { readonly article: Article }) {
     const locale = useLocale();
     const t = useTranslations('pages.article');
+    const articles = useTranslations('articles');
     const { date, wordCount } = article;
     const changed = changedOn(article);
 
@@ -102,7 +103,7 @@ function ArticleFacts({ article }: { readonly article: Article }) {
                             })}
                         </span>
                     ),
-                    t('minutes', { minutes: readingMinutes(wordCount) }),
+                    articles('minutes', { minutes: readingMinutes(wordCount) }),
                 ].filter((part) => part !== false)}
             />
         </p>
