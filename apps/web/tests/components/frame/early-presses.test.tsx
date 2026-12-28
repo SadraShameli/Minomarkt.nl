@@ -333,6 +333,29 @@ describe('a page that moves under a press', () => {
         expect(done.mock.calls.flat()).toEqual(['one', 'two']);
     });
 
+    it('lets a part move on when the release never comes', () => {
+        const button = part('<button type="button">Kies</button>');
+        const movement = {
+            effect: { getTiming: () => ({ iterations: 1 }) },
+            pause: vi.fn(() => {
+                movement.playState = 'paused';
+            }),
+            play: vi.fn(),
+            playState: 'running',
+        };
+        const all = [movement] as unknown as Animation[];
+        button.getAnimations = () => all;
+        document.getAnimations = () => all;
+        vi.stubGlobal('CSSTransition', Map);
+        touch(button);
+        expect(movement.pause).toHaveBeenCalledOnce();
+        vi.advanceTimersByTime(999);
+        expect(movement.play).not.toHaveBeenCalled();
+        vi.advanceTimersByTime(1);
+        expect(movement.play).toHaveBeenCalledOnce();
+        vi.unstubAllGlobals();
+    });
+
     it('keeps a part moving that is pressed, until a key is used', () => {
         const card = part(
             '<div data-entered="entering"><button type="button">Kies</button></div>',

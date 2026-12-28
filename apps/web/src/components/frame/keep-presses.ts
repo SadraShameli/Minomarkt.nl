@@ -57,6 +57,7 @@ export function keepPresses({
     const LONGEST_WAIT = 20_000;
     const LONGEST_SENDING = 30_000;
     const UNTIL_CLICK = 100;
+    const LONGEST_HOLD = 1000;
     const REFUSED = 400;
     const HARMLESS = 'pointercancel';
     const ASK_AGAIN = 100;
@@ -76,6 +77,7 @@ export function keepPresses({
     let endsAt = 0;
     let nextTry = 0;
     let nextHandover = 0;
+    let endOfHold = 0;
 
     const missingPart = (): HTMLElement | null =>
         document.querySelector<HTMLElement>(`#${missingPartId}`);
@@ -525,6 +527,7 @@ export function keepPresses({
             isOnTheWay(part.parentElement));
 
     const moveOn = (): void => {
+        window.clearTimeout(endOfHold);
         const paused = halted.filter(({ playState }) => playState === 'paused');
         for (const animation of paused) {
             animation.play();
@@ -596,6 +599,7 @@ export function keepPresses({
         for (const animation of halted) {
             animation.pause();
         }
+        endOfHold = window.setTimeout(moveOn, LONGEST_HOLD);
     };
 
     document.addEventListener(readyEvent, start);
@@ -622,9 +626,13 @@ export function keepPresses({
     window.addEventListener('input', (event) => keepTyped(event), {
         capture: true,
     });
-    window.addEventListener('pointerup', () => {
-        window.setTimeout(moveOn, UNTIL_CLICK);
-    });
+    window.addEventListener(
+        'pointerup',
+        () => {
+            window.setTimeout(moveOn, UNTIL_CLICK);
+        },
+        { capture: true },
+    );
     window.addEventListener('pageshow', ({ persisted }) => {
         if (persisted) {
             sending.clear();
