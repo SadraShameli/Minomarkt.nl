@@ -45,7 +45,7 @@ The owner wants every advice of [Medusa's page about a fast shop](https://docs.m
 
 **On a kept page** a query never gets `initialData` or a `HydrationBoundary`: TanStack Query then asks `Date.now()`, and Next.js stops making the page. The page gives its values as props, and the fresh answer comes over them. `placeholderData` does not fit either, because it goes away when a question fails.
 
-**A page per visit** hands its answers over: a new `createQueryClient()` in the page, `prefetchQuery` with the same key, and `HydrationBoundary` with `dehydrate`.
+**A page per visit** hands its answers over with `HandOver` of `lib/query/hand-over.tsx`: a new `QueryClient` for each request, and `answers` with the same key as in the browser. The page reads through `server/shop.ts` and leaves out a refusal, so the browser asks that itself. A query that a page hands over has `staleTime: 0` and `refetchOnMount: false`: the browser asks nothing twice after the page came, and asks again when somebody returns to the tab or after a change.
 
 **A kept list.**
 
@@ -54,6 +54,21 @@ The owner wants every advice of [Medusa's page about a fast shop](https://docs.m
 3. The route gets `generateStaticParams` with `BUILD_ONLY` when it has a changing part, and `export const prefetch = 'partial'`.
 4. Its folder joins `mayBeKept` in `features/addresses/kept-pages.ts`, and `isSameWithAnyQuery` in `answer-for.ts`. A block that no longer reads the query leaves `content/utilities/query-blocks.ts`.
 5. `MenuNowPlace` stands around the cards.
+
+**The clock.** What depends on it, and where it is worked out:
+
+| What                                                      | Where                                                                                            |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Open or closed, "order before", "tomorrow"                | Browser: `components/page/opening-status.tsx`, `features/pickup-status/order-hint.ts`             |
+| The large title about opening on the home page            | Browser: `views/home/opening-title.tsx`                                                          |
+| The row of today in the opening hours                     | Browser: `components/page/opening-hours.tsx`                                                     |
+| Ordering is off until a moment                            | Browser: `isOrderingOn` in `order-hint.ts`, `views/home/shop-text.tsx`                           |
+| The year in the footer                                    | Browser: `components/frame/shown-year.tsx`                                                       |
+| End of an offer, last moment of a preorder, stock         | Asked there: `ItemsNowPlace` and `MenuNowPlace`, on a dish, a package and in the window          |
+| The same on the cards of home, the menu and the lists     | Not yet: they get `MenuNowPlace` with the lists. Until then as old as the kept page, 1 hour at most |
+| First pickup times to choose                              | Asked in the checkout, which is made per visit                                                   |
+
+The page holds the hours and the moment it was made; the first look of the browser equals it, and `useClock` takes over after that.
 
 **A mutation.** A Server Action started by `useMutation`. Afterwards `invalidateQueries` with the start of the keys it changes, as `askWindowAgain` in `features/dish/window-queries.ts`.
 
@@ -92,12 +107,16 @@ Measured on 28 December on the compiled site, on a busy Mac: first byte, the mid
 | A dish                              | 11 ms     | 2 ms      | 383 to 396 kB   |
 | A package                           | 14 ms     | 2.2 ms    | 384 to 401 kB   |
 | An article                          | 18 ms     | 2.9 ms    | 412 to 403 kB   |
-| Packages, category, search, account | 12 to 26  | 14 to 26  | 376 to 389 kB   |
-| Cart                                | 15 ms     | 15 ms     | 416 to 389 kB   |
+| Packages                            | 16.7 ms   | 17.7 ms   | 376 to 389 kB   |
+| Category                            | 16.4 ms   | 17.7 ms   | 399 to 397 kB   |
+| Search                              | 14.4 ms   | 16 ms     | 399 to 414 kB   |
+| Account, signed in                  | 56 ms     | 59 ms     | 367 to 379 kB   |
+| Cart, empty                         | 12.7 ms   | 13.3 ms   | 416 to 389 kB   |
+| Cart, filled                        | 191 ms    | 161 ms    | 416 to 389 kB   |
 | Checkout                            | 10 ms     | 10 ms     | 305 to 313 kB   |
 
 - TanStack Query is about 13 kB on every page. The cart, the articles and the lists of dishes lost more or as much elsewhere.
-- A page per visit takes 1 to 3 ms longer on the server since the browser remembers kept pages. That ends for a list when it is kept.
-- `/producten/` is sent twice until its list is kept, 137 instead of 87 kB packed.
+- A page per visit takes 1 to 1.6 ms longer on the server since the browser remembers kept pages (the middle of 40). That ends for a list when it is kept.
+- **Not live before the lists are kept:** the route `[...path]` says `prefetch = 'partial'`, so its pages per visit are sent twice. `/producten/` is 137 instead of 87 kB packed. Without that line the menu and the text pages open again in 183 instead of 52 ms.
 
 On 27 December the packages, the cart and the search became slower because Next.js sent every page per visit twice ([what the browser remembers](../001-nextjs-shop/contracts/store-api.md#pages-kept-whole)).
