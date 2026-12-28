@@ -21,6 +21,7 @@ export interface ConsentSignals {
 declare global {
     interface Window {
         [optOut: `ga-disable-${string}`]: boolean | undefined;
+        dataLayer?: object[];
         gtag?: (...command: unknown[]) => void;
         isPrivateLanding?: boolean;
     }
