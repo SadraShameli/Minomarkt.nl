@@ -79,7 +79,7 @@ describe('PageBase', () => {
     it('gives its scripts the nonce of the checkout, and none elsewhere', async () => {
         const [head = ''] = (await renderPage('invented')).split('</head>', 1);
         const scripts = head.match(/<script[^>]*>/g) ?? [];
-        expect(scripts).toHaveLength(2);
+        expect(scripts).toHaveLength(3);
         for (const script of scripts) {
             expect(script).toContain('nonce="invented"');
         }

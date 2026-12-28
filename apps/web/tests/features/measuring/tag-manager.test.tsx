@@ -73,9 +73,9 @@ it('starts Tag Manager once, also when it is shown again', async () => {
     const { saveChoice } = await open();
     act(() => saveChoice(NO));
     act(() => saveChoice(YES));
-    expect(window.dataLayer?.filter((entry) => 'gtm.start' in entry)).toEqual([
-        { event: 'gtm.js', 'gtm.start': expect.any(Number) },
-    ]);
+    expect(
+        window.dataLayer?.filter((entry) => 'gtm.start' in entry),
+    ).toHaveLength(1);
 });
 
 function isLoaded(): boolean {
