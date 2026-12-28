@@ -117,9 +117,12 @@ async function informationOf(page: OpenPage) {
 
 async function ownNodes(page: OpenPage, shop: ShopFacts): Promise<Thing[]> {
     const { address, photo, title } = page;
-    const information = await informationOf(page);
+    const [information, links] = await Promise.all([
+        informationOf(page),
+        readPageLinks(),
+    ]);
     const { description } = information;
-    switch (pickView(page, await readPageLinks())) {
+    switch (pickView(page, links)) {
         case ViewName.About: {
             return [restaurantNode(shop), aboutPageNode(information, shop)];
         }

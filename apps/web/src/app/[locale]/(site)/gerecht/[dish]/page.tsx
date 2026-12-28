@@ -40,6 +40,14 @@ async function readShownDish(
     return { dish, menu };
 }
 
+async function readReviewedDish(
+    params: PageProps<'/[locale]/gerecht/[dish]'>['params'],
+) {
+    const shown = await readShownDish(params);
+    const answer = await readDishReviews(shown.dish.id);
+    return { ...shown, reviews: isProblem(answer) ? [] : answer.reviews };
+}
+
 export async function generateMetadata({
     params,
 }: PageProps<'/[locale]/gerecht/[dish]'>): Promise<Metadata> {
@@ -56,11 +64,9 @@ export async function generateMetadata({
 export default async function ShownDishPage({
     params,
 }: PageProps<'/[locale]/gerecht/[dish]'>) {
-    const [{ dish, menu }, { homeName, orderPage, privacyUrl, shop }] =
-        await Promise.all([readShownDish(params), readPageFacts()]);
+    const [{ dish, menu, reviews }, { homeName, orderPage, privacyUrl, shop }] =
+        await Promise.all([readReviewedDish(params), readPageFacts()]);
     const address = routes.dish(dish);
-    const answer = await readDishReviews(dish.id);
-    const reviews = isProblem(answer) ? [] : answer.reviews;
     const firstCategory = menu.categories.find(
         ({ id }) => id === dish.categoryIds[0],
     );

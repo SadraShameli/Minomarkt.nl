@@ -39,14 +39,16 @@ export async function describeContentPage(
     address: string,
     searchParams: Promise<SearchParams>,
 ): Promise<Metadata> {
-    const page = await readPage(address);
+    const [page, facts] = await Promise.all([
+        readPage(address),
+        readMetadataFacts(),
+    ]);
     if (page === null) {
         return missingMetadata(await readInLanguage());
     }
     if (page.needsPassword) {
         return closedMetadata(page.title);
     }
-    const facts = await readMetadataFacts();
     const words = wordsOf(page);
     const slugs = page.blocks.map(({ blockType }) => blockType);
     if (slugs.includes(MENU_BOARD)) {
