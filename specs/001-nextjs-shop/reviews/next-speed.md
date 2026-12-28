@@ -76,6 +76,34 @@ Left as it is:
 - A photo is kept by the browser for 4 hours, and its address holds the name of the release, so every deploy asks for all photos again.
 - The page after ordering was not measured: it needs an order.
 
+## 28 December 2026: what the browser downloads
+
+Counted from production builds of the same day, before and after the changes below. First load of JavaScript, gzip:
+
+| Page                                      | Before   | After    |
+| ----------------------------------------- | -------- | -------- |
+| Shared by all public pages                | 268.3 kB | 251.2 kB |
+| Home                                      | 384.3 kB | 368.7 kB |
+| `[...path]`: menu, contact, cart and more | 437.9 kB | 425.7 kB |
+| Dish                                      | 407.2 kB | 391.6 kB |
+| Category, tag, diet and more              | 420.9 kB | 408.7 kB |
+| Packages                                  | 397.2 kB | 385.2 kB |
+| One package                               | 408.6 kB | 392.9 kB |
+| Search                                    | 420.7 kB | 408.7 kB |
+| Article                                   | 433.9 kB | 421.8 kB |
+| Account                                   | 391.3 kB | 375.6 kB |
+| Checkout                                  | 328.0 kB | 312.0 kB |
+| Order received                            | 386.7 kB | 371.1 kB |
+
+- The page of a broken site loaded next-intl a second time on every page: 5 kB.
+- Tag Manager comes through `next/script` instead of a package of its own: 3 kB.
+- The filters in the address are only loaded where there are filters: 4.5 kB.
+- The movement of the cookie notice comes with the notice: 3.5 kB.
+- The order window loads the form for a stock alert only for a dish that is sold out: 59 instead of 76 kB when a dish opens.
+- With reports of errors on, each visit loads 8 kB less.
+
+Left as it is: zod is 23 kB on every page, because cookies are read through a zod shape. Sentry is 95 kB, loaded after the page. The menu of the computer is 40 kB and also comes on a phone, whose search button needs it.
+
 ## How sure each number is
 
 | Mark               | Meaning                                                                                                                                                                                                                                            |
