@@ -17,6 +17,7 @@ import {
 import { toEuros } from '@minomarkt/money';
 import type { VatClass } from '@minomarkt/shared/values/order';
 
+import { allInOrder } from '~/lib/do-each';
 import { DISH_MODULE } from '~/modules/dish/index';
 import type { DishService } from '~/modules/dish/service';
 
@@ -206,19 +207,23 @@ export async function planDish(
         title,
         weight,
     } = after;
-    const product = await planProduct(scope, productId, before, {
-        category_ids,
-        description,
-        handle,
-        photos,
-        status,
-        subtitle,
-        tag_ids,
-        title,
-        weight,
-    });
+    const [product, vat, variant] = await allInOrder([
+        planProduct(scope, productId, before, {
+            category_ids,
+            description,
+            handle,
+            photos,
+            status,
+            subtitle,
+            tag_ids,
+            title,
+            weight,
+        }),
+        planVat(scope, productId, before.vat_class, after.vat_class),
+        planVariant(scope, productId, before, after),
+    ]);
     return {
-        ...(await planVat(scope, productId, before.vat_class, after.vat_class)),
+        ...vat,
         addedTerms: after.term_ids
             .filter((id) => !before.term_ids.includes(id))
             .map((id) => termLink(productId, id)),
@@ -228,7 +233,7 @@ export async function planDish(
         removedTerms: before.term_ids
             .filter((id) => !after.term_ids.includes(id))
             .map((id) => termLink(productId, id)),
-        variant: await planVariant(scope, productId, before, after),
+        variant,
     };
 }
 

@@ -24,6 +24,18 @@ export async function doEach<Item>(
     return items.length;
 }
 
+export function readAhead<Result>(reading: Promise<Result>): Promise<Result> {
+    reading.catch(() => undefined);
+    return reading;
+}
+
+export async function allInOrder<Works extends readonly unknown[]>(
+    works: readonly [...Works],
+): Promise<{ -readonly [Place in keyof Works]: Awaited<Works[Place]> }> {
+    await Promise.allSettled(works);
+    return Promise.all(works);
+}
+
 export async function doTogether<Name extends string>(
     parts: Readonly<Record<Name, () => Promise<unknown>>>,
 ): Promise<Readonly<Record<string, unknown>>> {

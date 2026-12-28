@@ -6,7 +6,7 @@ import {
     MessageState,
 } from '@minomarkt/shared/values/message-kinds';
 
-import { doEach, doTogether } from '~/lib/do-each';
+import { doEachTogether, doTogether } from '~/lib/do-each';
 import { DISH_MODULE } from '~/modules/dish/index';
 import type { DishService } from '~/modules/dish/service';
 import { SYSTEM_MODULE } from '~/modules/system/index';
@@ -109,21 +109,23 @@ async function checkKind(
     productIds: readonly string[] | null,
 ): Promise<number> {
     const system = scope.resolve<SystemService>(SYSTEM_MODULE);
-    const told = await system.listMessages(
-        {
-            kind,
-            place: AlertPlace.Dashboard,
-            ...(productIds && { subject: productIds.map(dishText) }),
-        },
-        {
-            order: { created_at: 'ASC' },
-            select: ['id', 'state', 'subject'],
-        },
-    );
+    const [told, dishes] = await Promise.all([
+        system.listMessages(
+            {
+                kind,
+                place: AlertPlace.Dashboard,
+                ...(productIds && { subject: productIds.map(dishText) }),
+            },
+            {
+                order: { created_at: 'ASC' },
+                select: ['id', 'state', 'subject'],
+            },
+        ),
+        readDishes(scope, productIds),
+    ]);
     const last = new Map(
         told.map((alert) => [subjectOf(alert.subject).id, alert] as const),
     );
-    const dishes = await readDishes(scope, productIds);
     const faulty = await FIND_FAULTY[kind](
         scope,
         dishes.map(({ id }) => id),
@@ -146,7 +148,7 @@ async function checkKind(
             faulty.has(id) &&
             last.get(id)?.state !== MessageState.Sent,
     );
-    return doEach(untold, ({ id, title }) => {
+    return doEachTogether(untold, ({ id, title }) => {
         const previous = last.get(id);
         return raiseAlertAlone(scope).run({
             input: {

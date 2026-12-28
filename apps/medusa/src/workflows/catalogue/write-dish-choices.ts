@@ -116,13 +116,17 @@ async function putRows(
 ): Promise<void> {
     const service = scope.resolve<ChoicesService>(CHOICES_MODULE);
     const ofDish = { product_id: productId };
+    const [storedGroups, storedChoices] = await Promise.all([
+        service.listDishChoiceGroups(ofDish),
+        service.listDishChoices(ofDish),
+    ]);
     const groups = compare(
-        await service.listDishChoiceGroups(ofDish),
+        storedGroups,
         rows.groups,
         (one, row) => one.group_id === row.group_id,
     );
     const choices = compare(
-        await service.listDishChoices(ofDish),
+        storedChoices,
         rows.choices.map((row) => ({
             ...row,
             off_until: row.off_until === null ? null : new Date(row.off_until),

@@ -66,7 +66,10 @@ const planJoin = createStep(
         if (goneId === termId || kept.kind !== gone.kind) {
             refuseField('other');
         }
-        const use = await readTermUse(container, [termId, goneId]);
+        const [use, touchedIds] = await Promise.all([
+            readTermUse(container, [termId, goneId]),
+            dishesWithTerms(container, [goneId]),
+        ]);
         const idsOf = (id: string, part: 'choices' | 'dishes'): string[] =>
             (use.get(id)?.[part] ?? []).map((one) => one.id);
         const parts = [
@@ -82,7 +85,6 @@ const planJoin = createStep(
             },
         ] as const;
         const dishIds = idsOf(goneId, 'dishes');
-        const touchedIds = await dishesWithTerms(container, [goneId]);
         return new StepResponse({
             added: parts.flatMap(({ has, ids, module }) =>
                 ids

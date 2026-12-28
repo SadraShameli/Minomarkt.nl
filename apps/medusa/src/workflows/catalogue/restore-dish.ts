@@ -8,6 +8,7 @@ import {
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { VersionSubject } from '@minomarkt/shared/values/catalogue';
 
+import { allInOrder } from '~/lib/do-each';
 import { throwProblem } from '~/lib/problem';
 
 import { findGoneOfDish, withoutGone } from './gone-parts';
@@ -38,14 +39,13 @@ const planDishRestore = createStep(
         { container },
     ) => {
         await requireSameVersion(container, productId, version);
-        const { content: earlier } = await readEarlierVersion(
-            container,
-            earlierVersion,
-        );
+        const [{ content: earlier }, before] = await allInOrder([
+            readEarlierVersion(container, earlierVersion),
+            readDishContent(container, productId),
+        ]);
         if (earlier.subject !== VersionSubject.Dish) {
             throwProblem(ProblemCode.NotFound, {});
         }
-        const before = await readDishContent(container, productId);
         const [now, gone, stored] = await Promise.all([
             photosOfNow(earlier.photos, before.photos),
             findGoneOfDish(container, earlier),

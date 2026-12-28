@@ -10,6 +10,7 @@ import {
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { VersionSubject } from '@minomarkt/shared/values/catalogue';
 
+import { allInOrder } from '~/lib/do-each';
 import { withCatalogueLock } from '~/lib/locks';
 
 import { requireSubject } from './dish-variant';
@@ -47,8 +48,10 @@ export interface CopiedDish {
 const readOriginal = createStep(
     'read-original-dish',
     async ({ productId }: { productId: string }, { container }) => {
-        await requireSubject(container, productId, VersionSubject.Dish);
-        const { handle, title } = await readDishContent(container, productId);
+        const [, { handle, title }] = await allInOrder([
+            requireSubject(container, productId, VersionSubject.Dish),
+            readDishContent(container, productId),
+        ]);
         return new StepResponse({
             handle: `${handle}-${COPY}`,
             title: `${title} (${COPY})`,
