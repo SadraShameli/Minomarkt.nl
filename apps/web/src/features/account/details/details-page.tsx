@@ -23,7 +23,7 @@ export function DetailsPage({ showsPoints, ...parts }: DetailsPageProps) {
         >
             <Panel tone={PanelTone.Light}>
                 <div className="grid gap-[26px] desktop:gap-14">
-                    <ChosenWords 
+                    <ChosenWords
                         account={['addresses', 'details', 'frame', 'ownData']}
                         signIn={['errors', 'newPassword']}
                     >

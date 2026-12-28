@@ -37,8 +37,7 @@ export const queryKeys = {
         [KeyOwner.Everybody, 'found-ids', locale, group, word] as const,
     itemsNow: (ids: readonly Id[]) =>
         [...PRESENT, 'items', [...new Set(ids)].toSorted()] as const,
-    mayOrder: (page: string) =>
-        [KeyOwner.Visitor, 'may-order', page] as const,
+    mayOrder: (page: string) => [KeyOwner.Visitor, 'may-order', page] as const,
     menuNow: [...PRESENT, 'menu'],
     order: (id: Id, number: string, locale: Locale) =>
         [...ofPerson(id), 'orders', 'one', locale, number] as const,

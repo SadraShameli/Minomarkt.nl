@@ -71,9 +71,7 @@ function shownPackage(
     } = offered;
     const packed = packedDishes(offered, dishes);
     const drawn = drawnDishes(packed, categories);
-    const categoryIds = new Set(
-        packed.flatMap(({ dish }) => dish.categoryIds),
-    );
+    const categoryIds = new Set(packed.flatMap(({ dish }) => dish.categoryIds));
     return {
         address,
         categories: categories
@@ -138,9 +136,7 @@ function inBag(names: readonly DrawingName[]): DrawingName[] {
 }
 
 function drawnIn(packages: readonly ShownPackage[]): DrawingName[] {
-    return packages.flatMap(({ drawn }) =>
-        drawn.map(({ drawing }) => drawing),
-    );
+    return packages.flatMap(({ drawn }) => drawn.map(({ drawing }) => drawing));
 }
 
 export function packagesBase(

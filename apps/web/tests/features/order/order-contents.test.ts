@@ -7,10 +7,7 @@ import {
 import { describe, expect, it } from 'vitest';
 
 import { isPackage } from '~/features/order/is-package';
-import {
-    orderEntries,
-    orderSums,
-} from '~/features/order/order-contents';
+import { orderEntries, orderSums } from '~/features/order/order-contents';
 
 import { mixedOrder } from './mixed-order';
 

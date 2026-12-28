@@ -6,7 +6,12 @@ import { Panel } from '~/components/page/panels';
 import { cn } from '~/lib/utils';
 
 import type { HomeCatering } from './home-data';
-import { HalfPagePhoto, PanelFacts, PanelText, WITH_PHOTO } from './panel-parts';
+import {
+    HalfPagePhoto,
+    PanelFacts,
+    PanelText,
+    WITH_PHOTO,
+} from './panel-parts';
 
 const PANEL =
     'flex flex-col overflow-clip desktop:flex-row desktop:items-center';

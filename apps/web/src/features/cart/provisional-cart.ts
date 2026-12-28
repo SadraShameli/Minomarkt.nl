@@ -28,12 +28,7 @@ import {
     type WishPress,
 } from './cart-press';
 import type { CartWish } from './cart-wishes';
-import {
-    isSamePackage,
-    lineOf,
-    nextPosition,
-    packageOf,
-} from './new-lines';
+import { isSamePackage, lineOf, nextPosition, packageOf } from './new-lines';
 import { WishKind } from './wish-kind';
 
 export interface ProvisionalFacts {
@@ -561,7 +556,11 @@ function wholeAmounts(
     };
 }
 
-function amountsAfter(before: CartView, after: CartView, facts: ProvisionalFacts) {
+function amountsAfter(
+    before: CartView,
+    after: CartView,
+    facts: ProvisionalFacts,
+) {
     const { amounts, coupons, packages } = after;
     return coupons.length > 0 ||
         packages.length > 0 ||

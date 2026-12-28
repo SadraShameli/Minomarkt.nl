@@ -16,11 +16,7 @@ import { readOrderMeasuring, readOrderOrigin } from '~/features/measuring';
 import { whereToPay } from '~/features/order/pay/pay-address';
 import { readPassCode } from '~/features/pickup-status/pass-cookie';
 import { forOwner } from '~/server/owner-of-page';
-import {
-    placeOrder,
-    readSettings,
-    setDetails,
-} from '~/server/shop';
+import { placeOrder, readSettings, setDetails } from '~/server/shop';
 
 import type { OrderAnswer } from './place-order';
 

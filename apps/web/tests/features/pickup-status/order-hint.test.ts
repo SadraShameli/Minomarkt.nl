@@ -165,9 +165,9 @@ describe('whether the shop takes orders', () => {
 
     it('is what the page says before the browser works, or without an end', () => {
         expect(isOrderingOn(OFF, null)).toBe(false);
-        expect(
-            isOrderingOn({ ...OFF, reopensAt: null }, new Date()),
-        ).toBe(false);
+        expect(isOrderingOn({ ...OFF, reopensAt: null }, new Date())).toBe(
+            false,
+        );
         expect(isOrderingOn({ ...OFF, orderingOn: true }, null)).toBe(true);
     });
 });

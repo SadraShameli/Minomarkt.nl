@@ -15,16 +15,16 @@ export async function SiteFrame({ children }: { children: ReactNode }) {
 
     return (
         <ChosenPages addresses={pages}>
-                <SkipLink />
-                <SiteHeader {...header} />
-                <OrderBar {...bar} />
-                <div className="fades-inside" id={CONTENT_ID} tabIndex={-1}>
-                    {children}
-                </div>
-                <PageFooter />
-                <PlaceBoundary>
-                    <OrderWindowPlace />
-                </PlaceBoundary>
+            <SkipLink />
+            <SiteHeader {...header} />
+            <OrderBar {...bar} />
+            <div className="fades-inside" id={CONTENT_ID} tabIndex={-1}>
+                {children}
+            </div>
+            <PageFooter />
+            <PlaceBoundary>
+                <OrderWindowPlace />
+            </PlaceBoundary>
         </ChosenPages>
     );
 }

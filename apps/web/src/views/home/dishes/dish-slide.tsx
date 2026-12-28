@@ -89,10 +89,7 @@ export function DishSlide({
                 preorderTitle(dish, t, locale) === null ? undefined : ''
             }
         >
-            <div
-                className="home-dishes-words relative z-3"
-                data-dish-words=""
-            >
+            <div className="home-dishes-words relative z-3" data-dish-words="">
                 <h2 className={TITLE} style={letters}>
                     <Link
                         className="pointer-events-auto tap-target block justify-self-start"
@@ -143,11 +140,7 @@ export function DishSlide({
                     </OrderButton>
                 )}
             </div>
-            <div
-                className={PHOTO}
-                data-dish-photo=""
-                ref={photo}
-            >
+            <div className={PHOTO} data-dish-photo="" ref={photo}>
                 <Photo
                     boxShape={1}
                     isEarly={isEarly}

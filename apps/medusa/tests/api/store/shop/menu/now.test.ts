@@ -49,12 +49,9 @@ it('gives the whole list without ids and never keeps it', async () => {
     expect(response.json).toHaveBeenCalledWith(LIST);
 });
 
-it.each([{ ids: '' }, { ids: ['prod_1'] }])(
-    'refuses %j',
-    async (query) => {
-        const problem = await ask(query).catch(readProblem);
-        expect(problem).toMatchObject({ code: ProblemCode.DetailsMissing });
-        expect(readItemsNow).not.toHaveBeenCalled();
-        expect(readMenuNow).not.toHaveBeenCalled();
-    },
-);
+it.each([{ ids: '' }, { ids: ['prod_1'] }])('refuses %j', async (query) => {
+    const problem = await ask(query).catch(readProblem);
+    expect(problem).toMatchObject({ code: ProblemCode.DetailsMissing });
+    expect(readItemsNow).not.toHaveBeenCalled();
+    expect(readMenuNow).not.toHaveBeenCalled();
+});

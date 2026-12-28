@@ -118,9 +118,7 @@ function PointsRow({
                         className="-my-3 inline-block py-3 font-bold focus-visible:-outline-offset-3 desktop:-my-[9px] desktop:py-[9px]"
                         href={orderAddress(order.number)}
                     >
-                        <span className="link-line">
-                            {order.text}
-                        </span>
+                        <span className="link-line">{order.text}</span>
                     </Link>
                 )}
             </TableCell>

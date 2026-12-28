@@ -319,13 +319,7 @@ async function readProductsNow(
 ): Promise<ProductNow[]> {
     const { data } = await queryOf(scope).graph({
         entity: 'product',
-        fields: [
-            'id',
-            'handle',
-            'type.value',
-            'dish_terms.id',
-            'variants.id',
-        ],
+        fields: ['id', 'handle', 'type.value', 'dish_terms.id', 'variants.id'],
         filters: {
             ...(onlyIds !== null && { id: [...onlyIds] }),
             status: ProductStatus.PUBLISHED,

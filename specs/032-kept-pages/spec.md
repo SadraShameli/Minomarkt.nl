@@ -11,13 +11,13 @@ The owner wants every advice of [Medusa's page about a fast shop](https://docs.m
 
 ## Which page is made when
 
-| Page                                                                     | Made                                                                                               |
-| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
-| Home, dish, package, article, menu, contact and other pages of Payload   | Kept whole, renewed behind the page                                                                |
-| Category, tag, diet, allergen, ingredient, `/pakketten/`, the order page | Kept whole, and one more for each filter and page number. The browser answers a press itself            |
-| Search                                                                   | The page is kept. With a word it is made per visit and hands its results over                      |
-| Cart, checkout, account, order                                           | Per visit. The server starts the reading, the answer stands in the page, the browser renews it    |
-| A page with a password, a draft, a preview                               | Per visit, never kept                                                                              |
+| Page                                                                     | Made                                                                                           |
+| ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| Home, dish, package, article, menu, contact and other pages of Payload   | Kept whole, renewed behind the page                                                            |
+| Category, tag, diet, allergen, ingredient, `/pakketten/`, the order page | Kept whole, and one more for each filter and page number. The browser answers a press itself   |
+| Search                                                                   | The page is kept. With a word it is made per visit and hands its results over                  |
+| Cart, checkout, account, order                                           | Per visit. The server starts the reading, the answer stands in the page, the browser renews it |
+| A page with a password, a draft, a preview                               | Per visit, never kept                                                                          |
 
 - A build has no database and asks nothing. The first visitor after a deploy makes a page, in each language.
 - A kept page is the same for everybody: no name, no cart, no nonce, no address of a visitor, no answer that depends on a cookie.
@@ -31,14 +31,14 @@ The owner wants every advice of [Medusa's page about a fast shop](https://docs.m
 
 What reaches the browser works in Safari 16.4, because an iPhone 8 or X stays on iOS 16. Nothing adds what is missing there. Not used, with what to take instead:
 
-| Missing                                                          | Instead                                                    |
-| ---------------------------------------------------------------- | ---------------------------------------------------------- |
-| `Object.groupBy`, `Map.groupBy`                                  | `groupedBy` of `@minomarkt/shared/grouped`                 |
-| `checkVisibility()`                                              | `isShown` and `isVisible` of `lib/is-shown.ts`             |
-| `URL.parse`, `URL.canParse`                                      | `urlOf` of `lib/url-of.ts`                                 |
-| `URLSearchParams.size`                                           | The text of the parameters                                 |
-| The popover functions                                            | `components/frame/open-list.ts` opens the list without them |
-| `Promise.withResolvers`, `Promise.try`, `Array.fromAsync`, `AbortSignal.any`, new `Set` methods, `Iterator` helpers | Written out |
+| Missing                                                                                                             | Instead                                                     |
+| ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `Object.groupBy`, `Map.groupBy`                                                                                     | `groupedBy` of `@minomarkt/shared/grouped`                  |
+| `checkVisibility()`                                                                                                 | `isShown` and `isVisible` of `lib/is-shown.ts`              |
+| `URL.parse`, `URL.canParse`                                                                                         | `urlOf` of `lib/url-of.ts`                                  |
+| `URLSearchParams.size`                                                                                              | The text of the parameters                                  |
+| The popover functions                                                                                               | `components/frame/open-list.ts` opens the list without them |
+| `Promise.withResolvers`, `Promise.try`, `Array.fromAsync`, `AbortSignal.any`, new `Set` methods, `Iterator` helpers | Written out                                                 |
 
 A browser test deletes them before the page loads and goes through the main flows.
 
@@ -88,15 +88,15 @@ One page for all questions was considered first. The HTML of page 2 or a filter 
 
 **The clock.** What depends on it, and where it is worked out:
 
-| What                                                      | Where                                                                                            |
-| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Open or closed, "order before", "tomorrow"                | Browser: `components/page/opening-status.tsx`, `features/pickup-status/order-hint.ts`             |
-| The large title about opening on the home page            | Browser: `views/home/opening-title.tsx`                                                          |
-| The row of today in the opening hours                     | Browser: `components/page/opening-hours.tsx`                                                     |
-| Ordering is off until a moment                            | Browser: `isOrderingOn` in `order-hint.ts`, `views/home/shop-text.tsx`                           |
-| The year in the footer                                    | Browser: `components/frame/shown-year.tsx`                                                       |
-| First pickup times to choose                              | Asked in the checkout, which is made per visit, and again every minute                           |
-| End of an offer, last moment of a preorder, stock         | Asked there: `ItemsNowPlace` and `MenuNowPlace`, on a dish, a package, in the window and on every card |
+| What                                              | Where                                                                                                  |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Open or closed, "order before", "tomorrow"        | Browser: `components/page/opening-status.tsx`, `features/pickup-status/order-hint.ts`                  |
+| The large title about opening on the home page    | Browser: `views/home/opening-title.tsx`                                                                |
+| The row of today in the opening hours             | Browser: `components/page/opening-hours.tsx`                                                           |
+| Ordering is off until a moment                    | Browser: `isOrderingOn` in `order-hint.ts`, `views/home/shop-text.tsx`                                 |
+| The year in the footer                            | Browser: `components/frame/shown-year.tsx`                                                             |
+| First pickup times to choose                      | Asked in the checkout, which is made per visit, and again every minute                                 |
+| End of an offer, last moment of a preorder, stock | Asked there: `ItemsNowPlace` and `MenuNowPlace`, on a dish, a package, in the window and on every card |
 
 The page holds the hours and the moment it was made; the first look of the browser equals it, and `useClock` takes over after that.
 
@@ -129,26 +129,26 @@ The query of the cart is the only cart, and it holds only what the shop answered
 
 ## Addresses
 
-| Address                              | Answers                                                                                                  |
-| ------------------------------------ | -------------------------------------------------------------------------------------------------------- |
-| `GET /store/shop/menu/now`           | `MenuNow`: price, offer, stock and state of every dish and package, for every list. No choices, no words |
-| `GET /store/shop/menu/now?ids=`      | `ItemsNow`: the same of these dishes and packages, with the choices, for what somebody opened            |
-| `GET /store/shop/me`                 | `Account` without orders: who it is, points, choices                                                     |
-| `GET /store/shop/me/overview`        | `AccountOverview`: the next order, the last ones, and how many earlier orders can be added               |
-| `GET /store/shop/me/ordered-before`  | `OrderedBefore`: yes or no, for the welcome page                                                         |
-| `GET /store/customers/me?fields=`    | Only the fields the site uses. Where only the id counts, only the id                                     |
-| `GET /api/account/visitor` on the site | Who it is, with the saved dishes and the allergens. For a guest three times nothing |
-| `GET /api/account/overview`, `/details`, `/addresses`, `/dishes`, `/orders`, `/orders/:number`, `/points` on the site | The answer of that page of the account, only for the person in `x-page-person` |
-| `GET /api/orders/:number` on the site | An order that was opened with its key. The key stands in `x-order-key`, never in the address |
-| `GET /api/menu/ordering` on the site | May this visitor order while ordering is off |
-| `GET /api/cart` on the site          | The cart of the cookie, or none, never kept                                                              |
-| `GET /api/cart/checkout` on the site | That cart, its pickup times and whether ordering is on, never kept                                       |
-| `GET /api/orders/<number>/again` on the site | What of an order can be ordered now, with its choices and the prices of now, never kept. The person and the key of the order stand in the headers          |
-| `GET /api/menu/now` on the site      | `MenuNow`, never kept                                                                                    |
-| `GET /api/menu/now?ids=` on the site | `ItemsNow`, never kept                                                                                   |
-| `GET /api/menu/list` on the site     | `DishList`: every listed dish as a card shows it, with what the filters need, in one language           |
-| `GET /api/search/ids?soort=&zoek=`   | `FoundIds`: which dishes or articles fit a word, in order                                                |
-| `GET /api/search/results?zoek=`      | `SearchResults`: what the search page shows for a word. Counts the word                                  |
+| Address                                                                                                               | Answers                                                                                                                                           |
+| --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /store/shop/menu/now`                                                                                            | `MenuNow`: price, offer, stock and state of every dish and package, for every list. No choices, no words                                          |
+| `GET /store/shop/menu/now?ids=`                                                                                       | `ItemsNow`: the same of these dishes and packages, with the choices, for what somebody opened                                                     |
+| `GET /store/shop/me`                                                                                                  | `Account` without orders: who it is, points, choices                                                                                              |
+| `GET /store/shop/me/overview`                                                                                         | `AccountOverview`: the next order, the last ones, and how many earlier orders can be added                                                        |
+| `GET /store/shop/me/ordered-before`                                                                                   | `OrderedBefore`: yes or no, for the welcome page                                                                                                  |
+| `GET /store/customers/me?fields=`                                                                                     | Only the fields the site uses. Where only the id counts, only the id                                                                              |
+| `GET /api/account/visitor` on the site                                                                                | Who it is, with the saved dishes and the allergens. For a guest three times nothing                                                               |
+| `GET /api/account/overview`, `/details`, `/addresses`, `/dishes`, `/orders`, `/orders/:number`, `/points` on the site | The answer of that page of the account, only for the person in `x-page-person`                                                                    |
+| `GET /api/orders/:number` on the site                                                                                 | An order that was opened with its key. The key stands in `x-order-key`, never in the address                                                      |
+| `GET /api/menu/ordering` on the site                                                                                  | May this visitor order while ordering is off                                                                                                      |
+| `GET /api/cart` on the site                                                                                           | The cart of the cookie, or none, never kept                                                                                                       |
+| `GET /api/cart/checkout` on the site                                                                                  | That cart, its pickup times and whether ordering is on, never kept                                                                                |
+| `GET /api/orders/<number>/again` on the site                                                                          | What of an order can be ordered now, with its choices and the prices of now, never kept. The person and the key of the order stand in the headers |
+| `GET /api/menu/now` on the site                                                                                       | `MenuNow`, never kept                                                                                                                             |
+| `GET /api/menu/now?ids=` on the site                                                                                  | `ItemsNow`, never kept                                                                                                                            |
+| `GET /api/menu/list` on the site                                                                                      | `DishList`: every listed dish as a card shows it, with what the filters need, in one language                                                     |
+| `GET /api/search/ids?soort=&zoek=`                                                                                    | `FoundIds`: which dishes or articles fit a word, in order                                                                                         |
+| `GET /api/search/results?zoek=`                                                                                       | `SearchResults`: what the search page shows for a word. Counts the word                                                                           |
 
 `MenuNow` and `ItemsNow` are picked from `DishCard`, `Dish` and `Package`, so a price has one shape. The browser asks the list once for all pages, under one key, and an opened dish or package under its own.
 
@@ -160,17 +160,17 @@ Each page is measured on the compiled site against commit `320d597c8`, in turns.
 
 Measured on 28 December on the compiled site, on a busy Mac: first byte, the middle of 12 in turns, `320d597c8` and this.
 
-| Page                                | Before    | Now       | Scripts, packed |
-| ----------------------------------- | --------- | --------- | --------------- |
-| Home                                | 16 ms     | 2.6 ms    | 360 to 374 kB   |
-| Menu, also with a filter            | 19 ms     | 3 ms      | 416 to 421 kB   |
-| Contact                             | 14 ms     | 1.9 ms    | 416 to 421 kB   |
-| A dish                              | 11 ms     | 2 ms      | 383 to 396 kB   |
-| A package                           | 14 ms     | 2.2 ms    | 384 to 401 kB   |
-| An article                          | 18 ms     | 2.9 ms    | 412 to 403 kB   |
-| Cart, empty                         | 12.7 ms   | 13.3 ms   | 416 to 389 kB   |
-| Cart, filled                        | 191 ms    | 161 ms    | 416 to 389 kB   |
-| Checkout                            | 10 ms     | 10 ms     | 305 to 313 kB   |
+| Page                     | Before  | Now     | Scripts, packed |
+| ------------------------ | ------- | ------- | --------------- |
+| Home                     | 16 ms   | 2.6 ms  | 360 to 374 kB   |
+| Menu, also with a filter | 19 ms   | 3 ms    | 416 to 421 kB   |
+| Contact                  | 14 ms   | 1.9 ms  | 416 to 421 kB   |
+| A dish                   | 11 ms   | 2 ms    | 383 to 396 kB   |
+| A package                | 14 ms   | 2.2 ms  | 384 to 401 kB   |
+| An article               | 18 ms   | 2.9 ms  | 412 to 403 kB   |
+| Cart, empty              | 12.7 ms | 13.3 ms | 416 to 389 kB   |
+| Cart, filled             | 191 ms  | 161 ms  | 416 to 389 kB   |
+| Checkout                 | 10 ms   | 10 ms   | 305 to 313 kB   |
 
 - The cart in the query, 28 December, compiled, in turns, with load 16 to 18 on the Mac. First byte of the checkout, 40 rounds, twice: the middle 62.0 to 59.3 ms and 72.9 to 72.1 ms, per round 0.5 ms earlier and 2.0 ms later. Filled cart, 60 rounds: 83.8 to 83.9 ms, per round 3.3 ms later. That is not told apart from the noise: the Mac had more work than its 14 cores, and the version with only the lists and the home page was 0.5 ms earlier in one run and 4.3 ms later in the next. To be measured again on a quiet computer. Processor time per page: checkout 14.5 to 16.0 ms, cart 23.5 to 23.2 ms. Both pages ask the shop the same as before, nothing twice.
 - Scripts on a phone: the checkout 449 to 466 kB at rest and 463 to 485 kB after the first touch, which loads what works out a press; a filled cart 566 to 564 kB and 578 to 584 kB. Of the 16 kB of the checkout, TanStack Query is 12; the lists and the home page brought 11.6 and the cart 4.6. The largest paint of the checkout on an imitated slow phone is 2,176 to 2,160 ms.
@@ -181,33 +181,33 @@ Measured on 28 December on the compiled site, on a busy Mac: first byte, the mid
 
 First byte: the middle of 40 in turns. Largest paint: the middle of 5 in turns on an imitated slow phone, 4 times slower with 1.6 Mbit, without the cookie notice. Scripts: the first load of the route, gzip.
 
-| Page                             | First byte        | Largest paint    | Scripts          |
-| -------------------------------- | ----------------- | ---------------- | ---------------- |
-| Order page                       | 14.7 to 2.1 ms    | 1.78 to 1.74 s   | 426 to 405 kB    |
-| Order page, page 2 or a filter   | 14.1 to 2.1 ms    | 1.78 to 1.74 s   | 426 to 405 kB    |
-| Category, tag, diet and more     | 13.7 to 1.9 ms    | 1.70 to 1.68 s   | 409 to 405 kB    |
-| Packages                         | 13.9 to 1.9 ms    | 2.53 to 2.51 s   | 385 to 412 kB    |
-| Knowledge base                   | 10.6 to 1.7 ms    | 1.62 to 1.59 s   | 426 to 426 kB    |
-| `/menu-tv/`                      | 11.0 to 1.4 ms    | 2.14 to 2.11 s   | 426 to 400 kB    |
-| Search                           | 10.1 to 1.7 ms              | 1.20 to 1.19 s   | 409 to 426 kB    |
-| Order page in Persian            | 17.4 to 2.5 ms              | 2.02 to 1.98 s   | 426 to 405 kB    |
-| Order page with a typed word     | 19.0 to 22.1 ms              | not measured     | 426 to 405 kB    |
-| Search with a typed word         | 46.4 to 46.7 ms              | not measured     | 409 to 426 kB    |
-| Packages with a typed word       | 12.0 to 14.0 ms              | not measured     | 385 to 412 kB    |
-| Knowledge base with a typed word | 13.1 to 14.3 ms   | not measured     | 426 to 426 kB    |
-| Home                             | 14.1 to 2.4 ms              | 1.91 to 1.91 s   | 369 to 383 kB    |
-| Menu                             | 20.5 to 3.1 ms              | 2.48 to 2.47 s   | 426 to 409 kB    |
-| Contact                          | 10.9 to 1.7 ms              | 2.15 to 2.16 s   | 426 to 409 kB    |
+| Page                             | First byte      | Largest paint  | Scripts       |
+| -------------------------------- | --------------- | -------------- | ------------- |
+| Order page                       | 14.7 to 2.1 ms  | 1.78 to 1.74 s | 426 to 405 kB |
+| Order page, page 2 or a filter   | 14.1 to 2.1 ms  | 1.78 to 1.74 s | 426 to 405 kB |
+| Category, tag, diet and more     | 13.7 to 1.9 ms  | 1.70 to 1.68 s | 409 to 405 kB |
+| Packages                         | 13.9 to 1.9 ms  | 2.53 to 2.51 s | 385 to 412 kB |
+| Knowledge base                   | 10.6 to 1.7 ms  | 1.62 to 1.59 s | 426 to 426 kB |
+| `/menu-tv/`                      | 11.0 to 1.4 ms  | 2.14 to 2.11 s | 426 to 400 kB |
+| Search                           | 10.1 to 1.7 ms  | 1.20 to 1.19 s | 409 to 426 kB |
+| Order page in Persian            | 17.4 to 2.5 ms  | 2.02 to 1.98 s | 426 to 405 kB |
+| Order page with a typed word     | 19.0 to 22.1 ms | not measured   | 426 to 405 kB |
+| Search with a typed word         | 46.4 to 46.7 ms | not measured   | 409 to 426 kB |
+| Packages with a typed word       | 12.0 to 14.0 ms | not measured   | 385 to 412 kB |
+| Knowledge base with a typed word | 13.1 to 14.3 ms | not measured   | 426 to 426 kB |
+| Home                             | 14.1 to 2.4 ms  | 1.91 to 1.91 s | 369 to 383 kB |
+| Menu                             | 20.5 to 3.1 ms  | 2.48 to 2.47 s | 426 to 409 kB |
+| Contact                          | 10.9 to 1.7 ms  | 2.15 to 2.16 s | 426 to 409 kB |
 
 The same on a phone from the press to the new list, the middle of 5 in turns. The slowest answer to a press is 80 ms, before and now.
 
-| Press                        | Before  | Now    |
-| ---------------------------- | ------- | ------ |
-| Filter on the order page     | 674 ms  | 316 ms |
-| Next page of dishes          | 682 ms  | 270 ms |
-| Topic in the knowledge base  | 500 ms  | 136 ms |
-| Filter on the packages       | 1408 ms | 941 ms |
-| Opening a dish               | 912 ms  | 910 ms |
+| Press                       | Before  | Now    |
+| --------------------------- | ------- | ------ |
+| Filter on the order page    | 674 ms  | 316 ms |
+| Next page of dishes         | 682 ms  | 270 ms |
+| Topic in the knowledge base | 500 ms  | 136 ms |
+| Filter on the packages      | 1408 ms | 941 ms |
+| Opening a dish              | 912 ms  | 910 ms |
 
 - No page is sent twice any more. `/producten/` is 88 kB packed again instead of 140, `/kennisbank/` 85 instead of 136, `/menu-tv/` 60 instead of 103.
 - The menu and contact no longer load the code of the lists: 426 to 409 kB. The order page has a route of its own as well.

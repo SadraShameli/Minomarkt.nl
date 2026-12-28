@@ -250,13 +250,17 @@ export function PackagePage({
                                     key={id}
                                     offered={{
                                         id: offered.id,
-                                        unavailableDishIds: offered.unavailableDishIds,
+                                        unavailableDishIds:
+                                            offered.unavailableDishIds,
                                     }}
                                     pieces={pieces}
                                 />
                             ))}
                         </ul>
-                        <PackageReceipt offered={pricedPackage(offered)} packed={cards}>
+                        <PackageReceipt
+                            offered={pricedPackage(offered)}
+                            packed={cards}
+                        >
                             <PackageOrder
                                 className="mt-space-18-22 w-full"
                                 offered={toOrder}
@@ -268,7 +272,10 @@ export function PackagePage({
                         <StepList
                             className="mb-0! desktop:mt-[calc(32px+var(--step-drawing)*0.36)]! desktop:[--step-drawing:132px]!"
                             item={
-                                <Enter effect={EntranceEffect.Card} render={<li />} />
+                                <Enter
+                                    effect={EntranceEffect.Card}
+                                    render={<li />}
+                                />
                             }
                             steps={pickupSteps(toOrder.needsChoices, settings, {
                                 common,
@@ -294,8 +301,13 @@ export function PackagePage({
                         <Panel tone={PanelTone.Light}>
                             <DishRow
                                 depositMode={settings.ordering.depositMode}
-                                dishes={beside.map((dish) => ShownDish.parse(dish))}
-                                link={{ title: common('allDishes'), url: orderUrl }}
+                                dishes={beside.map((dish) =>
+                                    ShownDish.parse(dish),
+                                )}
+                                link={{
+                                    title: common('allDishes'),
+                                    url: orderUrl,
+                                }}
                                 listName={ListName.RelatedProducts}
                                 title={extras}
                             />
@@ -303,7 +315,11 @@ export function PackagePage({
                     )}
                     {more.length > 0 && (
                         <Panel
-                            tone={beside.length > 0 ? PanelTone.Sand : PanelTone.Light}
+                            tone={
+                                beside.length > 0
+                                    ? PanelTone.Sand
+                                    : PanelTone.Light
+                            }
                         >
                             <PackageRow
                                 dishes={dishes}

@@ -103,7 +103,9 @@ it('asks for a dish once while it is fresh', async () => {
 
 it('passes on whether the shop sends a message for a sold out dish', async () => {
     read.mockResolvedValue({
-        dish: sampleDish('kapsalon', { availability: DishAvailability.SoldOut }),
+        dish: sampleDish('kapsalon', {
+            availability: DishAvailability.SoldOut,
+        }),
         hasStockAlert: true,
     });
     await openDish();

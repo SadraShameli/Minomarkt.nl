@@ -91,12 +91,7 @@ interface PointsPageProps {
     readonly shown: ShownPoints | null;
 }
 
-export function PointsPage({
-    known,
-    owner,
-    settings,
-    shown,
-}: PointsPageProps) {
+export function PointsPage({ known, owner, settings, shown }: PointsPageProps) {
     const locale = useLocale();
     const t = useTranslations('account');
     const { conditions, opening } = shown ?? known;

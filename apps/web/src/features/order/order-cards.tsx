@@ -98,10 +98,7 @@ function ExtraCard({
             {buttons.length > 0 && (
                 <div className="mt-space-12-14">
                     <OrderTiles>
-                        <OrderButtonItems
-                            buttons={buttons}
-                            order={order}
-                        />
+                        <OrderButtonItems buttons={buttons} order={order} />
                     </OrderTiles>
                 </div>
             )}

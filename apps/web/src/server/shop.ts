@@ -842,7 +842,10 @@ export function readAccountOverview() {
 }
 
 export function readOrderedBefore() {
-    return askForVisitor({ address: `${OWN}/me/ordered-before` }, OrderedBefore);
+    return askForVisitor(
+        { address: `${OWN}/me/ordered-before` },
+        OrderedBefore,
+    );
 }
 
 export function saveDetails(input: DetailsInput) {

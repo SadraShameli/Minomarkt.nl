@@ -44,10 +44,7 @@ interface PickedPage {
     readonly id: Id;
 }
 
-export function pickView(
-    page: PickedPage,
-    links: PageLinksView,
-): ViewName {
+export function pickView(page: PickedPage, links: PageLinksView): ViewName {
     const slugs = page.blocks.map(({ blockType }) => blockType);
     const own = VIEW_OF_PAGE_BLOCK.find(([slug]) => slugs.includes(slug));
     if (own !== undefined) {

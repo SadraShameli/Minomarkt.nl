@@ -2,8 +2,8 @@ import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { SCREEN_BLOCKS } from '~/content/utilities/screen-blocks';
-import type { BlockProps } from '~/views/types';
 import { ScreenView } from '~/views/screen/screen-view';
+import type { BlockProps } from '~/views/types';
 
 import { blockOf, NO_SEARCH, openPage } from '../page';
 

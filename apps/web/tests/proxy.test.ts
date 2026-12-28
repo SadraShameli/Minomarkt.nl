@@ -20,27 +20,27 @@ const {
     readWelcomePage,
     SITE_KEY,
 } = vi.hoisted(() => ({
-        insideAddress:
-            vi.fn<
-                (
-                    path: string,
-                    search: string,
-                    isStaff: boolean,
-                ) => { readonly path: string; readonly search: string }
-            >(),
-        localPathOf: vi.fn<(path: string, locale: string) => string>(),
-        readWelcomePage: vi.fn(),
-        answerFor:
-            vi.fn<
-                (
-                    request: Request,
-                    headers: Headers,
-                    locale: string,
-                ) => Promise<Response | null>
-            >(),
-        MEDUSA_URL: 'http://medusa.example.test:9000',
-        SITE_KEY: 'invented-key-of-this-test-only-1',
-    }));
+    insideAddress:
+        vi.fn<
+            (
+                path: string,
+                search: string,
+                isStaff: boolean,
+            ) => { readonly path: string; readonly search: string }
+        >(),
+    localPathOf: vi.fn<(path: string, locale: string) => string>(),
+    readWelcomePage: vi.fn(),
+    answerFor:
+        vi.fn<
+            (
+                request: Request,
+                headers: Headers,
+                locale: string,
+            ) => Promise<Response | null>
+        >(),
+    MEDUSA_URL: 'http://medusa.example.test:9000',
+    SITE_KEY: 'invented-key-of-this-test-only-1',
+}));
 
 vi.mock('~/environment', () => ({ environment: { MEDUSA_URL, SITE_KEY } }));
 vi.mock('~/features/addresses', () => ({
@@ -271,7 +271,9 @@ describe('the page inside', () => {
 
     it('is not any other page', async () => {
         const response = await ask('/producten/?pagina=2');
-        expect(getRewrittenUrl(response)).toBe(`${SITE}/nl/producten/?pagina=2`);
+        expect(getRewrittenUrl(response)).toBe(
+            `${SITE}/nl/producten/?pagina=2`,
+        );
         expect(passedOn(response, 'user-agent')).toContain('MinoPerVisit');
     });
 });

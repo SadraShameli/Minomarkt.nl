@@ -22,8 +22,8 @@ import {
     websiteNode,
 } from '~/features/findability';
 import { readInLanguage } from '~/features/findability/read-in-language';
-import { PackagesScreen } from '~/features/menu/packages/packages-screen';
 import { packagesBase } from '~/features/menu/packages/packages-base';
+import { PackagesScreen } from '~/features/menu/packages/packages-screen';
 import { packagesView } from '~/features/menu/packages/packages-view';
 import { searchOf } from '~/lib/list-question';
 import { routes } from '~/lib/routes';

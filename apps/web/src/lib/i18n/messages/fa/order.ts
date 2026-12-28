@@ -25,8 +25,7 @@ export const order: Translated<typeof source> = {
         keepLink: 'لینک خود را نگه دارید',
         note: 'توضیحات',
         onward: 'باز هم چیزی خوشمزه؟',
-        onwardText:
-            'سفارش‌هایتان را ببینید یا ببینید چه غذاهای دیگری داریم.',
+        onwardText: 'سفارش‌هایتان را ببینید یا ببینید چه غذاهای دیگری داریم.',
         onwardTextGuest: 'ببینید چه غذاهای دیگری برایتان داریم.',
         order: 'سفارش شما',
         parking: 'پارکینگ {place} رایگان است.',

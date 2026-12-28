@@ -159,8 +159,9 @@ describe('measuring the cart', () => {
         window.history.replaceState(null, '', '/winkelmandje/');
         measureCartPage(filled);
         expect(measuring.measureViewCart).toHaveBeenCalledWith(filled);
-        expect(
-            measuring.measureOrderedAgain,
-        ).toHaveBeenCalledExactlyOnceWith(filled, added);
+        expect(measuring.measureOrderedAgain).toHaveBeenCalledExactlyOnceWith(
+            filled,
+            added,
+        );
     });
 });

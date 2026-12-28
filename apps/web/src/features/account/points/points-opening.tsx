@@ -28,8 +28,7 @@ export function PointsOpening({
                     className="min-[1320px]:whitespace-nowrap"
                     title={`${balance} ${unit}`}
                 >
-                    <CountUp>{String(balance)}</CountUp>{' '}
-                    {unit}
+                    <CountUp>{String(balance)}</CountUp> {unit}
                 </PageTitle>
                 {worth !== null && (
                     <Enter

@@ -32,7 +32,5 @@ export async function answerOwner(
             status: WRONG_QUESTION,
         });
     }
-    return answerPerson(
-        await forOwner(owner.data, () => whenSignedIn(read)),
-    );
+    return answerPerson(await forOwner(owner.data, () => whenSignedIn(read)));
 }

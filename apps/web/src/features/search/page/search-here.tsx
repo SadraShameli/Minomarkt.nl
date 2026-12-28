@@ -26,6 +26,7 @@ import { useRouter } from '~/lib/i18n/navigation';
 import { parametersOf } from '~/lib/list-question';
 import { routes } from '~/lib/routes';
 
+import { loadSearchSection, SearchSection } from './on-demand';
 import {
     type AskedSearch,
     askedSearch,
@@ -35,7 +36,6 @@ import {
     searchAddress,
     SearchParameter,
 } from './search-address';
-import { loadSearchSection, SearchSection } from './on-demand';
 import { NoticePlace, type SearchNotice } from './search-notice';
 import { SearchOpening } from './search-opening';
 
@@ -90,8 +90,7 @@ function useAskedSearch(firstSearch: string, hasStart: boolean) {
     const hasNothing =
         asked.word === '' || (data !== undefined && countOf(data) === 0);
     const needsPage = hasNothing && !hasStart;
-    const isAnswered =
-        !needsPage && (asked.word === '' || data !== undefined);
+    const isAnswered = !needsPage && (asked.word === '' || data !== undefined);
     const address = searchAddress(asked);
 
     useEffect(() => {
@@ -185,8 +184,10 @@ export function SearchHere({
     titleWords,
 }: SearchHereProps) {
     const t = useTranslations('search');
-    const { asked, hasFailed, results, setSearch, waitsFor } =
-        useAskedSearch(search, children !== null);
+    const { asked, hasFailed, results, setSearch, waitsFor } = useAskedSearch(
+        search,
+        children !== null,
+    );
     const { page, word } = asked;
     useTitleOf(word, titleWords);
     const counts = results && countsOf(results);

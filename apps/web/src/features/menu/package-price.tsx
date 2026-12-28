@@ -43,10 +43,7 @@ export function PackageSaving({
     ) : null;
 }
 
-export function PackagePrice({
-    className,
-    offered: shown,
-}: PackagePriceProps) {
+export function PackagePrice({ className, offered: shown }: PackagePriceProps) {
     const t = useTranslations('common.price');
     const locale = useLocale();
     const offered = usePackageNow(shown);

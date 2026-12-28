@@ -25,8 +25,7 @@ export const order: Translated<typeof source> = {
         keepLink: 'Bağlantını sakla',
         note: 'Notlar',
         onward: 'Başka bir lezzet?',
-        onwardText:
-            'Siparişlerine bak ya da başka neler yaptığımızı gör.',
+        onwardText: 'Siparişlerine bak ya da başka neler yaptığımızı gör.',
         onwardTextGuest: 'Senin için başka neler yaptığımızı gör.',
         order: 'Siparişin',
         parking: '{place} yakınında ücretsiz park edebilirsin.',

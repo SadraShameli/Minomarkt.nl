@@ -23,10 +23,7 @@ function drawn(
     text = '',
 ): string[] {
     const dish = sampleDish(address, { categoryIds: [category], text });
-    return drawnDishes(
-        [{ dish, id: 'item', pieces }],
-        CATEGORIES,
-    ).map(
+    return drawnDishes([{ dish, id: 'item', pieces }], CATEGORIES).map(
         ({ count, drawing, word }) => `${drawing}: ${KINDS(word, { count })}`,
     );
 }
@@ -93,10 +90,7 @@ describe('the drawings of a package', () => {
             categoryIds: [CategoryKind.Calzone, CategoryKind.Pizza],
         });
         expect(
-            drawnDishes(
-                [{ dish, id: 'item', pieces: 1 }],
-                CATEGORIES,
-            ),
+            drawnDishes([{ dish, id: 'item', pieces: 1 }], CATEGORIES),
         ).toEqual([
             { count: 1, drawing: 'dish-pizza', pieces: 1, word: 'pizza' },
         ]);
@@ -106,7 +100,7 @@ describe('the drawings of a package', () => {
         const pizza = (id: string) => ({
             dish: sampleDish(id, { categoryIds: [CategoryKind.Pizza] }),
             id,
-           
+
             pieces: 1,
         });
         expect(drawnDishes([pizza('one'), pizza('two')], CATEGORIES)).toEqual([

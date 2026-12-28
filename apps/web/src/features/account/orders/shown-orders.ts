@@ -36,9 +36,7 @@ export const ShownOrder = z.object({
     number: Id,
     numberText: z.string(),
     photos: z.array(Photo),
-    pickup: z
-        .object({ clock: z.string(), day: ShownPickupDay })
-        .nullable(),
+    pickup: z.object({ clock: z.string(), day: ShownPickupDay }).nullable(),
     pieces: z.string(),
     placedAt: z.array(z.string()),
     state: z.string(),

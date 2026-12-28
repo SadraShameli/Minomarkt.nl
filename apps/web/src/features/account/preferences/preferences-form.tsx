@@ -194,11 +194,7 @@ export function PreferencesForm({
                     times={pickupTimes}
                 />
                 <SaveRow>
-                    <Button
-                        aria-disabled={isBusy}
-                        type="submit"
-                        variant="dark"
-                    >
+                    <Button aria-disabled={isBusy} type="submit" variant="dark">
                         {t('preferences.save')}
                     </Button>
                 </SaveRow>

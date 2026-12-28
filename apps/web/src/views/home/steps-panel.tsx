@@ -8,8 +8,7 @@ import { ArticleRow } from '~/views/parts/article-row';
 
 import type { HomeSteps } from './home-data';
 
-const PANEL =
-    'desktop:flex desktop:flex-col desktop:justify-center';
+const PANEL = 'desktop:flex desktop:flex-col desktop:justify-center';
 
 const TITLE =
     'text-[clamp(44px,7.7vw,116px)] leading-[0.88] font-extrabold tracking-[-0.03em] text-balance desktop:text-[clamp(48px,min(8vw,11.8svh),124px)] low:text-[min(8vw,11.6svh)] lowest:text-[min(8vw,9.2svh)]';

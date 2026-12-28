@@ -6,8 +6,7 @@ export const articles: Translated<typeof source> = {
     all: 'Alle',
     count: '{count, plural, one {{count} Artikel} other {{count} Artikel}}',
     minutes: '{minutes} Min. Lesezeit',
-    noAnswer:
-        'Die Suche klappt gerade nicht. Versuch es gleich noch einmal.',
+    noAnswer: 'Die Suche klappt gerade nicht. Versuch es gleich noch einmal.',
     none: 'Keine Artikel gefunden',
     otherFilter: 'Wähle einen anderen Filter.',
     otherWord: 'Versuch ein anderes Wort.',

@@ -8,14 +8,13 @@ import {
 import { EXAMPLE_CART } from '@minomarkt/web/tests/features/checkout/example-cart';
 import { describe, expect, it } from 'vitest';
 
-import type { CartWish } from '~/features/cart/cart-wishes';
 import { type CartPress, PressKind } from '~/features/cart/cart-press';
+import type { CartWish } from '~/features/cart/cart-wishes';
 import {
-    type ProvisionalFacts,
     provisionalCart,
+    type ProvisionalFacts,
 } from '~/features/cart/provisional-cart';
 import { WishKind } from '~/features/cart/wish-kind';
-
 import type { SeenItem } from '~/features/menu';
 
 import {
@@ -167,9 +166,9 @@ describe('the provisional cart', () => {
         expect(after.knowsTotal).toBe(true);
 
         const welcome = { applied: false, remembered: true };
-        expect(provisionalCart({ ...kept, welcome }, off, FACTS).knowsTotal).toBe(
-            false,
-        );
+        expect(
+            provisionalCart({ ...kept, welcome }, off, FACTS).knowsTotal,
+        ).toBe(false);
     });
 
     it('takes the points off at once', () => {
@@ -356,9 +355,9 @@ describe('the provisional cart', () => {
                 depositMode,
             });
         expect(known(null).knowsTotal).toBe(false);
-        expect(
-            known(DepositMode.Separate).cart?.amounts.total.netCents,
-        ).toBe(1015);
+        expect(known(DepositMode.Separate).cart?.amounts.total.netCents).toBe(
+            1015,
+        );
         expect(known(DepositMode.Off).cart?.amounts.depositCents).toBe(0);
     });
 

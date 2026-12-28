@@ -1,11 +1,11 @@
 import type { Id } from '@minomarkt/shared/shapes/basics';
 
+import { ChosenWords } from '~/components/chosen-words';
 import {
     DrawingShadow,
     NamedDrawing,
 } from '~/components/drawings/named-drawing';
 import { DrawingName } from '~/components/drawings/names';
-import { ChosenWords } from '~/components/chosen-words';
 import { Panel, PanelTone } from '~/components/page/panels';
 import { AccountFrame } from '~/features/account/frame/account-frame';
 import { AccountSection } from '~/features/account/frame/sections';

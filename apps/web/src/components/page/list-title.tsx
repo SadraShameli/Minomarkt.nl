@@ -11,9 +11,7 @@ interface ListTitleProps {
 }
 
 function endOf(page: number, words: string): string {
-    return page > 1
-        ? ` | ${words.replace(PAGE_IN_WORDS, String(page))}`
-        : '';
+    return page > 1 ? ` | ${words.replace(PAGE_IN_WORDS, String(page))}` : '';
 }
 
 export function ListTitle({ name, page, words }: ListTitleProps) {

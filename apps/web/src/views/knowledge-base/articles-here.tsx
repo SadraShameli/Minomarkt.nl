@@ -67,8 +67,7 @@ function useFoundArticles({
     const ids = isFirstWord ? firstIds : (data?.ids ?? null);
     const isAnswered = asked.word === '' || ids !== null;
     const isKnown =
-        JSON.stringify([asked, ids]) ===
-        JSON.stringify([last.asked, last.ids]);
+        JSON.stringify([asked, ids]) === JSON.stringify([last.asked, last.ids]);
     if (isAnswered && !isKnown) {
         setLast({ asked, ids });
     }

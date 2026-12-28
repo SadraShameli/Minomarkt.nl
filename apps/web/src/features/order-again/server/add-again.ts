@@ -28,10 +28,7 @@ import { orderAgain, readMenu } from '~/server/shop';
 
 import { againMessages, refusedMessages } from '../result-messages';
 
-export type AgainWish = Extract<
-    CartWish,
-    { kind: typeof WishKind.OrderAgain }
->;
+export type AgainWish = Extract<CartWish, { kind: typeof WishKind.OrderAgain }>;
 
 interface Done extends OrderedAgain {
     readonly keptUntil: number;

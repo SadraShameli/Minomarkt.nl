@@ -95,7 +95,10 @@ export function RowButtons({
     );
 }
 
-export const PLAIN_CARD = { 'aria-roledescription': undefined, role: undefined };
+export const PLAIN_CARD = {
+    'aria-roledescription': undefined,
+    role: undefined,
+};
 
 export interface MovingRowProps {
     readonly buttonsClassName?: string;

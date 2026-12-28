@@ -24,9 +24,9 @@ export function packageWindow(address: string) {
     });
 }
 
-export function askWindowAgain(
-    { queryKey }: ReturnType<typeof dishWindow | typeof packageWindow>,
-): void {
+export function askWindowAgain({
+    queryKey,
+}: ReturnType<typeof dishWindow | typeof packageWindow>): void {
     const client = currentQueryClient();
     void client.invalidateQueries({ queryKey });
     void client.invalidateQueries({ queryKey: queryKeys.present });

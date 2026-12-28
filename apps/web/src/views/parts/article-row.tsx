@@ -52,18 +52,20 @@ export function ArticleRow({
                 {articles.map(({ address, id, photo, title: name }) => (
                     <Enter effect={EntranceEffect.Card} key={id}>
                         <Link className={LINK} href={address}>
-                        <span className="relative block aspect-square overflow-clip rounded-corner-24-28 bg-primary-200">
-                            {photo && (
-                                <Photo
-                                    boxShape={1}
-                                    photo={photo}
-                                    sizes={PHOTO_SIZES}
-                                />
-                            )}
-                        </span>
-                        <span>
-                            <span className="link-line">{unbroken(name)}</span>
-                        </span>
+                            <span className="relative block aspect-square overflow-clip rounded-corner-24-28 bg-primary-200">
+                                {photo && (
+                                    <Photo
+                                        boxShape={1}
+                                        photo={photo}
+                                        sizes={PHOTO_SIZES}
+                                    />
+                                )}
+                            </span>
+                            <span>
+                                <span className="link-line">
+                                    {unbroken(name)}
+                                </span>
+                            </span>
                         </Link>
                     </Enter>
                 ))}

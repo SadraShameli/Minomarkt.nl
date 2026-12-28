@@ -30,6 +30,7 @@ export function isSameOrderedDish(
     other: OrderedDish,
 ): boolean {
     return (
-        one.dishId === other.dishId && hasSameAnswers(one.choices, other.choices)
+        one.dishId === other.dishId &&
+        hasSameAnswers(one.choices, other.choices)
     );
 }

@@ -21,9 +21,7 @@ const sent = () => {
 
 beforeEach(() => {
     vi.stubGlobal('fetch', ask);
-    ask.mockImplementation(() =>
-        Promise.resolve(Response.json({ items: [] })),
-    );
+    ask.mockImplementation(() => Promise.resolve(Response.json({ items: [] })));
 });
 
 afterEach(() => {

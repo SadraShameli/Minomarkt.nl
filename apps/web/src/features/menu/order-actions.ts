@@ -119,9 +119,5 @@ export function useOrderActions(): OrderActions {
         throw new Error('useOrderActions needs the provider of the cart.');
     }
 
-    return useSyncExternalStore(
-        source.watch,
-        source.read,
-        () => source.first,
-    );
+    return useSyncExternalStore(source.watch, source.read, () => source.first);
 }

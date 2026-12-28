@@ -90,9 +90,12 @@ test('a page number that does not exist goes to the last one, with its ad', asyn
 });
 
 test('a page inside cannot be asked from outside', async ({ request }) => {
-    const answer = await request.get(onSite('/~list/pagina%3D2/~order/producten/'), {
-        headers: OPENING,
-    });
+    const answer = await request.get(
+        onSite('/~list/pagina%3D2/~order/producten/'),
+        {
+            headers: OPENING,
+        },
+    );
     expect(answer.status()).toBe(404);
 });
 

@@ -107,9 +107,7 @@ test('without internet the old list stays, with a message', async ({
     await context.setOffline(true);
     await field.fill(NOWHERE);
     await expect(
-        page
-            .getByText('Er is geen internet. Probeer het zo nog eens.')
-            .first(),
+        page.getByText('Er is geen internet. Probeer het zo nog eens.').first(),
     ).toBeVisible();
     await expect(count).toHaveText(all);
     await expect(page).toHaveURL(new RegExp(`${ARTICLES}$`));

@@ -1,8 +1,8 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Term } from '@minomarkt/shared/shapes/choices';
 import type { OwnAllergens } from '@minomarkt/shared/shapes/own-dishes';
-import { Locale } from '@minomarkt/shared/values/locale';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
+import { Locale } from '@minomarkt/shared/values/locale';
 import { AllergenConsent } from '@minomarkt/shared/values/people';
 import { WithQuery } from '@minomarkt/web/tests/with-query';
 import { useQuery } from '@tanstack/react-query';

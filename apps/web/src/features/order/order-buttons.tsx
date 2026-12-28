@@ -5,8 +5,8 @@ import { OrderAgainButton } from '~/features/order-again';
 
 import { CancelOrder, ChangeOrder } from './on-demand';
 import type { AskedOrder } from './order-address';
-import { OrderButtonLink } from './order-links';
 import { OrderAction } from './order-kinds';
+import { OrderButtonLink } from './order-links';
 import {
     OrderTile,
     SignOf,

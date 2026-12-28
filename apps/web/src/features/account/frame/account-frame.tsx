@@ -12,12 +12,8 @@ import { PageTitle } from '~/components/page/page-title';
 import { Panel, Panels, type PanelTone } from '~/components/page/panels';
 import { cn } from '~/lib/utils';
 
+import { ACCOUNT_PICTURED, ACCOUNT_ROOM, ACCOUNT_TEXT } from './account-looks';
 import { AccountNavigation, AccountTabs, hasTabs } from './account-navigation';
-import {
-    ACCOUNT_PICTURED,
-    ACCOUNT_ROOM,
-    ACCOUNT_TEXT,
-} from './account-looks';
 import { NeedsScripts } from './needs-scripts';
 import { SECTION_LOOKS } from './section-looks';
 import type { AccountSection } from './sections';

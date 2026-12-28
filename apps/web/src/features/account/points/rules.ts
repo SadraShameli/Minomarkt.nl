@@ -8,12 +8,7 @@ import { PointsExpiry } from '@minomarkt/shared/values/order';
 import { DrawingName } from '~/components/drawings/names';
 import type { AccountTexts } from '~/features/account/account-texts';
 
-import {
-    discountCents,
-    isRedeemable,
-    pointsGoal,
-    worthCents,
-} from './goal';
+import { discountCents, isRedeemable, pointsGoal, worthCents } from './goal';
 
 const HUNDREDTHS_IN_CENT = 100;
 const EURO_CENTS = 100;

@@ -321,8 +321,7 @@ function Legal({
                 <p className="col-span-full text-primary-900 desktop:leading-5 desktop:text-balance">
                     <span dir="ltr">
                         <span className="relative top-[0.135em]">©</span>{' '}
-                        <ShownYear year={year} />{' '}
-                        {shopName}
+                        <ShownYear year={year} /> {shopName}
                     </span>
                 </p>
             </div>
@@ -348,60 +347,58 @@ export function SiteFooter({
     year,
 }: SiteFooterProps) {
     return (
-            <footer
-                className={cn(
-                    LAST_PANEL_COLOR,
-                    'relative mt-[39px] overflow-x-clip bg-primary-200 px-gutter pt-[calc(var(--radius-panel)+var(--spacing-space-33-40))] pb-space-33-40 text-primary-950 [--footer-column:calc(var(--footer-links-size)*7.2+clamp(44px,5.4vw,100px))] [--footer-links-size:clamp(26px,min(3.1vw,5.6svh),48px)] before:absolute before:inset-x-0 before:-top-px before:h-(--radius-panel) before:rounded-b-panel before:bg-(--last-panel) desktop:mt-24 desktop:pt-[calc(var(--radius-panel)+56px)] desktop:pb-14 desktop:max-[900px]:[--footer-column:calc(var(--footer-links-size)*7.2+24px)] desktop:max-[900px]:[--footer-links-size:22px] print:hidden',
-                    '[:has([data-slot=panels])~&]:mt-0 desktop:[:has([data-slot=panels])~&]:mt-0',
-                    'max-desktop:in-[body:has([data-menu-board])]:pb-space-102-124 desktop:max-[1000px]:in-[body:has([data-menu-board])]:pb-space-102-124',
-                )}
-                data-site-footer
-            >
-                <div
-                    className="isolate grid grid-cols-1 grid-rows-[0_auto_28px_2px_28px_auto_28px_auto] desktop:grid-cols-[minmax(0,1fr)_auto_auto] desktop:grid-rows-[0_auto_56px_2px_56px_auto_0] desktop:gap-x-[clamp(24px,2.6vw,48px)]"
-                >
-                    <div className="col-span-full row-start-2 grid grid-cols-2 gap-x-space-14-16 gap-y-space-26-32 max-[380px]:gap-x-2 max-[349px]:grid-cols-[minmax(0,1fr)_max-content] desktop:grid-cols-subgrid desktop:gap-x-[inherit] desktop:gap-y-[clamp(18px,3.4svh,34px)] large-text:grid-cols-1">
-                        <FooterLinks links={links} />
-                        {company && (
-                            <>
-                                <Visit
-                                    address={company.address}
-                                    hours={hours}
-                                    routeAddress={routeAddress}
-                                />
-                                <Contact company={company} />
-                                {showsSocials && (
-                                    <Socials socials={company.socials} />
-                                )}
-                            </>
-                        )}
-                        <Partners partners={partners} />
-                    </div>
-                    <FooterLine />
-                    {newsletter && (
-                        <Newsletter {...newsletter} form={newsletterForm} />
+        <footer
+            className={cn(
+                LAST_PANEL_COLOR,
+                'relative mt-[39px] overflow-x-clip bg-primary-200 px-gutter pt-[calc(var(--radius-panel)+var(--spacing-space-33-40))] pb-space-33-40 text-primary-950 [--footer-column:calc(var(--footer-links-size)*7.2+clamp(44px,5.4vw,100px))] [--footer-links-size:clamp(26px,min(3.1vw,5.6svh),48px)] before:absolute before:inset-x-0 before:-top-px before:h-(--radius-panel) before:rounded-b-panel before:bg-(--last-panel) desktop:mt-24 desktop:pt-[calc(var(--radius-panel)+56px)] desktop:pb-14 desktop:max-[900px]:[--footer-column:calc(var(--footer-links-size)*7.2+24px)] desktop:max-[900px]:[--footer-links-size:22px] print:hidden',
+                '[:has([data-slot=panels])~&]:mt-0 desktop:[:has([data-slot=panels])~&]:mt-0',
+                'max-desktop:in-[body:has([data-menu-board])]:pb-space-102-124 desktop:max-[1000px]:in-[body:has([data-menu-board])]:pb-space-102-124',
+            )}
+            data-site-footer
+        >
+            <div className="isolate grid grid-cols-1 grid-rows-[0_auto_28px_2px_28px_auto_28px_auto] desktop:grid-cols-[minmax(0,1fr)_auto_auto] desktop:grid-rows-[0_auto_56px_2px_56px_auto_0] desktop:gap-x-[clamp(24px,2.6vw,48px)]">
+                <div className="col-span-full row-start-2 grid grid-cols-2 gap-x-space-14-16 gap-y-space-26-32 max-[380px]:gap-x-2 max-[349px]:grid-cols-[minmax(0,1fr)_max-content] desktop:grid-cols-subgrid desktop:gap-x-[inherit] desktop:gap-y-[clamp(18px,3.4svh,34px)] large-text:grid-cols-1">
+                    <FooterLinks links={links} />
+                    {company && (
+                        <>
+                            <Visit
+                                address={company.address}
+                                hours={hours}
+                                routeAddress={routeAddress}
+                            />
+                            <Contact company={company} />
+                            {showsSocials && (
+                                <Socials socials={company.socials} />
+                            )}
+                        </>
                     )}
-                    <div className="col-start-1 row-start-8 grid gap-4 desktop:row-start-6 desktop:grid-cols-[var(--footer-column)_minmax(0,1fr)] desktop:items-center desktop:justify-normal desktop:gap-0 desktop:self-center desktop:max-[900px]:grid-cols-1 desktop:max-[900px]:gap-5">
-                        <Legal
-                            legalLinks={legalLinks}
-                            shopName={shopName}
-                            year={year}
-                        />
-                        {largeLogo && (
-                            <FooterLogo className="relative aspect-[420/181] h-[90px] desktop:col-start-1 desktop:row-start-1 desktop:h-auto desktop:w-[min(366px,calc(var(--footer-column)-36px))] desktop:max-[900px]:w-60">
-                                <Photo
-                                    className="object-contain! object-left! rtl:object-right!"
-                                    photo={{
-                                        ...largeLogo,
-                                        alternativeText: shopName,
-                                    }}
-                                    sizes="(min-width: 801px) 366px, 209px"
-                                />
-                            </FooterLogo>
-                        )}
-                    </div>
+                    <Partners partners={partners} />
                 </div>
-                <KeyboardRoom />
-            </footer>
+                <FooterLine />
+                {newsletter && (
+                    <Newsletter {...newsletter} form={newsletterForm} />
+                )}
+                <div className="col-start-1 row-start-8 grid gap-4 desktop:row-start-6 desktop:grid-cols-[var(--footer-column)_minmax(0,1fr)] desktop:items-center desktop:justify-normal desktop:gap-0 desktop:self-center desktop:max-[900px]:grid-cols-1 desktop:max-[900px]:gap-5">
+                    <Legal
+                        legalLinks={legalLinks}
+                        shopName={shopName}
+                        year={year}
+                    />
+                    {largeLogo && (
+                        <FooterLogo className="relative aspect-[420/181] h-[90px] desktop:col-start-1 desktop:row-start-1 desktop:h-auto desktop:w-[min(366px,calc(var(--footer-column)-36px))] desktop:max-[900px]:w-60">
+                            <Photo
+                                className="object-contain! object-left! rtl:object-right!"
+                                photo={{
+                                    ...largeLogo,
+                                    alternativeText: shopName,
+                                }}
+                                sizes="(min-width: 801px) 366px, 209px"
+                            />
+                        </FooterLogo>
+                    )}
+                </div>
+            </div>
+            <KeyboardRoom />
+        </footer>
     );
 }

@@ -16,9 +16,7 @@ import { queryKeys } from '~/lib/query/query-keys';
 
 interface AddressChange<Input> {
     readonly ask: (input: Input) => Promise<Received | Refusal>;
-    readonly changed?: (
-        addresses: readonly MedusaAddress[],
-    ) => MedusaAddress[];
+    readonly changed?: (addresses: readonly MedusaAddress[]) => MedusaAddress[];
     readonly name: string;
     readonly onDone: () => void;
     readonly onRenewed?: () => void;

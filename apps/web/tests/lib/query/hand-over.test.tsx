@@ -35,8 +35,7 @@ function Count() {
 
 function page(count: number | null): Promise<ReactNode> {
     return HandOver({
-        answers:
-            count === null ? [] : [{ answer: { count }, queryKey: KEY }],
+        answers: count === null ? [] : [{ answer: { count }, queryKey: KEY }],
         children: <Count />,
     });
 }
@@ -147,6 +146,8 @@ describe('what the server drew', () => {
             client.setQueryData(KEY, { count: 3 });
         });
         expect(screen.getByText('getekend door de server')).toBeTruthy();
-        expect(await screen.findByText('3, getekend in de browser')).toBeTruthy();
+        expect(
+            await screen.findByText('3, getekend in de browser'),
+        ).toBeTruthy();
     });
 });

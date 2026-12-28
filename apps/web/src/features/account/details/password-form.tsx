@@ -203,11 +203,7 @@ function OtherPassword({ customerId, email }: PasswordFormProps) {
                 </div>
             </AccountPart>
             <SaveRow>
-                <Button
-                    aria-disabled={isBusy}
-                    type="submit"
-                    variant="dark"
-                >
+                <Button aria-disabled={isBusy} type="submit" variant="dark">
                     {signIn('newPassword.choose.button')}
                 </Button>
             </SaveRow>

@@ -90,11 +90,7 @@ export function ChangeOrder({ order, ...button }: OrderButtonProps) {
     const { isBusy, press } = useOrderPress(order, submitChange);
 
     return (
-        <PressForm
-            onPress={press}
-            order={order}
-            submit={changeWithoutScripts}
-        >
+        <PressForm onPress={press} order={order} submit={changeWithoutScripts}>
             <Button aria-disabled={isBusy} type="submit" {...button} />
         </PressForm>
     );

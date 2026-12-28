@@ -135,7 +135,9 @@ export function addedIds(
     seenOf: (press: CartPress) => SeenItem | null = () => null,
 ): AddedId[] {
     if (wish.kind === WishKind.OrderAgain) {
-        return presses.flatMap((press) => idsAgain(press, seenOf, before, after));
+        return presses.flatMap((press) =>
+            idsAgain(press, seenOf, before, after),
+        );
     }
     const realId = realIdOf(wish, after);
     if (realId === null) {

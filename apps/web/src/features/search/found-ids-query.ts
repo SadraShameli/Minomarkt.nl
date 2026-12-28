@@ -1,15 +1,11 @@
-import { queryOptions } from '@tanstack/react-query';
-
 import type { Locale } from '@minomarkt/shared/values/locale';
+import { queryOptions } from '@tanstack/react-query';
 
 import { queryKeys } from '~/lib/query/query-keys';
 
 import type { FoundIdsQuestion } from './found-ids';
 
-export function foundIds(
-    { group, word }: FoundIdsQuestion,
-    locale: Locale,
-) {
+export function foundIds({ group, word }: FoundIdsQuestion, locale: Locale) {
     return queryOptions({
         networkMode: 'always',
         queryFn: async ({ signal }) => {

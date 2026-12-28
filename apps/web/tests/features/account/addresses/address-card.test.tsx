@@ -171,9 +171,9 @@ describe('AddressCard', () => {
         );
         for (const [place, id] of ['cuaddr_1', 'cuaddr_2'].entries()) {
             fireEvent.click(
-                screen.getAllByRole('button', { name: /^Verwijder adres/ })[
-                    0
-                ] ?? document.body,
+                screen.getAllByRole('button', {
+                    name: /^Verwijder adres/,
+                })[0] ?? document.body,
             );
             fireEvent.click(
                 screen.getByRole('button', { name: 'Verwijderen' }),

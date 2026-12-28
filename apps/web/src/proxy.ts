@@ -21,11 +21,7 @@ import {
 import { NextRequest, NextResponse } from 'next/server';
 
 import { STAFF_SESSION } from '~/content/sign-in/cookies';
-import {
-    answerFor,
-    insideAddress,
-    localPathOf,
-} from '~/features/addresses';
+import { answerFor, insideAddress, localPathOf } from '~/features/addresses';
 import {
     isFile,
     isPlaceWithoutLanguage,

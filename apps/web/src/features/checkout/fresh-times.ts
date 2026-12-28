@@ -66,7 +66,10 @@ export interface FreshCheckout {
 
 export function useFreshCheckout(
     first: PickupForCart,
-    { isSending, owner }: { readonly isSending: boolean; readonly owner: Id | null },
+    {
+        isSending,
+        owner,
+    }: { readonly isSending: boolean; readonly owner: Id | null },
 ): FreshCheckout & { readonly readAgain: () => Promise<void> } {
     const locale = useLocale();
     const { cartClient } = useCart();

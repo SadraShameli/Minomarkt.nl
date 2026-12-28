@@ -122,9 +122,13 @@ export async function Cart({
                         <CartScreen
                             contactAddress={addressOf(PageLink.Contact)}
                             customerId={
-                                isProblem(customer) ? null : customer.customer.id
+                                isProblem(customer)
+                                    ? null
+                                    : customer.customer.id
                             }
-                            depositMode={ordering?.depositMode ?? DepositMode.Off}
+                            depositMode={
+                                ordering?.depositMode ?? DepositMode.Off
+                            }
                             favourites={favourites}
                             introduction={text}
                             loaded={loaded}

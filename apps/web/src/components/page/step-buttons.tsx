@@ -60,9 +60,7 @@ export function StepButtons({
                 size="icon"
                 variant="step"
             >
-                <ArrowRight
-                    className={cn('[stroke-width:2.2]', MIRRORED)}
-                />
+                <ArrowRight className={cn('[stroke-width:2.2]', MIRRORED)} />
             </Button>
         </div>
     );

@@ -29,7 +29,7 @@ export function PreferencesPage({
         >
             <Panel tone={PanelTone.Light}>
                 <div className={PARTS} key={parts.owner}>
-                    <ChosenWords 
+                    <ChosenWords
                         account={['allergens', 'frame', 'preferences']}
                     >
                         <PreferencesParts {...parts} />

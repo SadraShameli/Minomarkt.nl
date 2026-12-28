@@ -43,10 +43,7 @@ export function ShopPanel({
 
     return (
         <Panel
-            className={cn(
-                PANEL,
-                !isTextOnly && WITH_PHOTO,
-            )}
+            className={cn(PANEL, !isTextOnly && WITH_PHOTO)}
             id={SHOP_ANCHOR}
             isTall
             tone={PanelTone.Dark}
@@ -72,10 +69,7 @@ export function ShopPanel({
                 />
                 <PanelFacts className={FACTS} facts={facts} />
                 {status && (
-                    <Enter
-                        className={HOURS}
-                        effect={EntranceEffect.Table}
-                    >
+                    <Enter className={HOURS} effect={EntranceEffect.Table}>
                         <OpeningHours
                             part={{
                                 now: status.now,

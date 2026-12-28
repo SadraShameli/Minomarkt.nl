@@ -38,8 +38,8 @@ export function askedOrders(params: SearchParams): OwnOrdersQuestion {
     const { page, search } = OwnOrdersQuestion.shape;
     return {
         kind:
-            KINDS.find(({ value }) => value === params[Parameter.Kind])
-                ?.kind ?? null,
+            KINDS.find(({ value }) => value === params[Parameter.Kind])?.kind ??
+            null,
         page: page.safeParse(params[Parameter.Page]).data ?? 1,
         search: search.safeParse(params[Parameter.Word]).data ?? '',
     };

@@ -92,10 +92,10 @@ describe('the buttons of an order', () => {
             PLACES,
         );
         render(
-        <WithQuery>
-            <OrderButtonItems buttons={buttons} order={ORDER} />
-        </WithQuery>,
-    );
+            <WithQuery>
+                <OrderButtonItems buttons={buttons} order={ORDER} />
+            </WithQuery>,
+        );
         for (const link of screen.getAllByRole('link')) {
             expect(link.querySelector('svg[aria-hidden]')).not.toBeNull();
         }

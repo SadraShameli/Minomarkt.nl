@@ -118,10 +118,7 @@ afterEach(() => {
 
 describe('the list beside the dishes', () => {
     it('marks the category and leads to its own page', () => {
-        show(
-            { categories: ['drinken'] },
-            <CategoryList rows={ROWS} />,
-        );
+        show({ categories: ['drinken'] }, <CategoryList rows={ROWS} />);
         expect(current()).toEqual(['Drinken2']);
         fireEvent.click(screen.getByRole('link', { name: /Wraps/ }));
         expect(lastAddress()).toBe('/categorie/wraps-en-broodjes/');
@@ -138,10 +135,7 @@ describe('the list beside the dishes', () => {
 
     it('waits a moment after typing and then searches everywhere', () => {
         vi.useFakeTimers();
-        show(
-            { categories: ['drinken'] },
-            <CategoryList rows={ROWS} />,
-        );
+        show({ categories: ['drinken'] }, <CategoryList rows={ROWS} />);
         fireEvent.change(screen.getByRole('searchbox'), {
             target: { value: 'cola' },
         });

@@ -10,10 +10,7 @@ import {
 import * as z from 'zod';
 
 import { requestIn } from '~/content/utilities/request-in';
-import {
-    PageBlock,
-    SCREEN_BLOCKS,
-} from '~/content/utilities/screen-blocks';
+import { PageBlock, SCREEN_BLOCKS } from '~/content/utilities/screen-blocks';
 import { isShopAddress } from '~/features/addresses/fixed-addresses';
 import { folders, routes } from '~/lib/routes';
 

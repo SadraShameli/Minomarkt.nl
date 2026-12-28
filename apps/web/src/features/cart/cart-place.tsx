@@ -7,7 +7,11 @@ import { readSettings } from '~/server/shop';
 
 import { CartProvider } from './cart-provider';
 
-export async function CartPlace({ children }: { readonly children: ReactNode }) {
+export async function CartPlace({
+    children,
+}: {
+    readonly children: ReactNode;
+}) {
     const settings = await readSettings();
 
     return (

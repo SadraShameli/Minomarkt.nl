@@ -109,8 +109,7 @@ function matching(
     return [
         ...byName,
         ...packages.filter(
-            (offered) =>
-                !byName.includes(offered) && hasAll(offered.dishNames),
+            (offered) => !byName.includes(offered) && hasAll(offered.dishNames),
         ),
     ];
 }

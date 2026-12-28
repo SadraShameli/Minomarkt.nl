@@ -1,8 +1,8 @@
 import { render } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 
-import type { OuterBlockProps } from '~/views/types';
 import { CartView } from '~/views/cart/cart-view';
+import type { OuterBlockProps } from '~/views/types';
 
 import { blockOf, NO_SEARCH, openPage } from '../page';
 

@@ -5,7 +5,8 @@ import { type ReactNode, useState } from 'react';
 import { onDemand, useLatePart } from '~/lib/on-demand';
 
 const pizza = onDemand(
-    async () => (await import('~/components/drawings/points-pizza')).PointsPizza,
+    async () =>
+        (await import('~/components/drawings/points-pizza')).PointsPizza,
 );
 
 export function LivePizza({

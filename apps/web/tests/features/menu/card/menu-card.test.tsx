@@ -1,3 +1,4 @@
+import { WithQuery } from '@minomarkt/web/tests/with-query';
 import {
     cleanup,
     fireEvent,
@@ -14,8 +15,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { cardCategories } from '~/features/menu/card/card-data';
 import { MenuCard } from '~/features/menu/card/menu-card';
-
-import { WithQuery } from '@minomarkt/web/tests/with-query';
 
 import { MENU } from '../catalogue/examples';
 

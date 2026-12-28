@@ -28,11 +28,11 @@ import { Alert, AlertContent, AlertTitle } from '~/components/ui/alert';
 import { Button } from '~/components/ui/button';
 import { Skeleton } from '~/components/ui/skeleton';
 import type { CartAnswer } from '~/features/cart/cart-answer';
+import { isNewCart } from '~/features/cart/cart-plan';
 import { useCart } from '~/features/cart/cart-provider';
 import { closedText } from '~/features/cart/cart-texts';
 import type { CartEvent } from '~/features/cart/cart-wishes';
 import { measureCartPage } from '~/features/cart/measure-cart';
-import { isNewCart } from '~/features/cart/cart-plan';
 import type { ShownDish } from '~/features/menu';
 import { routes } from '~/lib/routes';
 import { useSaidWaiting } from '~/lib/said-waiting';
@@ -98,8 +98,15 @@ interface ShownCart {
 }
 
 function useShownCart(loaded: CartAnswer, customerId: Id | null): ShownCart {
-    const { cartClient, count, hasFailed, isChanging, isKnown, isReading, shown } =
-        useCart();
+    const {
+        cartClient,
+        count,
+        hasFailed,
+        isChanging,
+        isKnown,
+        isReading,
+        shown,
+    } = useCart();
     const [start] = useState(loaded);
     const isInBrowser = useInBrowser();
     const first = loaded.kept?.cart ?? null;
@@ -159,7 +166,10 @@ function ChangeStatus() {
         });
     });
 
-    useEffect(() => cartClient.listen((event) => announce(event)), [cartClient]);
+    useEffect(
+        () => cartClient.listen((event) => announce(event)),
+        [cartClient],
+    );
 
     return (
         <p className="sr-only" role="status">

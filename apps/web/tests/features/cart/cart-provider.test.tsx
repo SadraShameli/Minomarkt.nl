@@ -291,7 +291,10 @@ describe('CartProvider', () => {
         const { promise, resolve } = Promise.withResolvers<CartAnswer>();
         actions.submitWish.mockReturnValue(promise);
         act(() => {
-            void order.addDish({ choices: [], dishId: 'ayran', pieces: 2 }, sampleSeenDish('ayran'));
+            void order.addDish(
+                { choices: [], dishId: 'ayran', pieces: 2 },
+                sampleSeenDish('ayran'),
+            );
         });
         expect(cart.count).toBe(3);
         expect(order.amountOf('ayran')).toBe(2);
@@ -307,7 +310,10 @@ describe('CartProvider', () => {
         await open(1);
         actions.submitWish.mockReturnValue(new Promise(() => undefined));
         act(() => {
-            void order.addDish({ choices: [], dishId: 'ayran', pieces: 2 }, sampleSeenDish('ayran'));
+            void order.addDish(
+                { choices: [], dishId: 'ayran', pieces: 2 },
+                sampleSeenDish('ayran'),
+            );
         });
         act(() => {
             void order.setAmount(sampleSeenDish('ayran'), 3);
@@ -321,7 +327,10 @@ describe('CartProvider', () => {
         const { promise, resolve } = Promise.withResolvers<CartAnswer>();
         actions.submitWish.mockReturnValue(promise);
         act(() => {
-            void cart.cartClient.change({ kind: 'remove_line', lineId: 'line_1' });
+            void cart.cartClient.change({
+                kind: 'remove_line',
+                lineId: 'line_1',
+            });
         });
         expect(cart.count).toBe(0);
         expect(cart.shown?.lines).toEqual([]);
@@ -345,7 +354,10 @@ describe('CartProvider', () => {
             counts.push(cart.cartClient.read().count);
         });
         act(() => {
-            void order.addDish({ choices: [], dishId: 'kapsalon', pieces: 2 }, sampleSeenDish('kapsalon'));
+            void order.addDish(
+                { choices: [], dishId: 'kapsalon', pieces: 2 },
+                sampleSeenDish('kapsalon'),
+            );
         });
         await pass(0);
         expect(new Set(counts)).toEqual(new Set([3]));
@@ -428,7 +440,10 @@ describe('CartProvider', () => {
         const answer = vi.fn();
         act(() => {
             void order
-                .addDish({ choices: [], dishId: 'kapsalon', pieces: 1 }, sampleSeenDish('kapsalon'))
+                .addDish(
+                    { choices: [], dishId: 'kapsalon', pieces: 1 },
+                    sampleSeenDish('kapsalon'),
+                )
                 .then(answer);
         });
         await pass(0);
@@ -474,11 +489,14 @@ describe('CartProvider', () => {
         });
         for (const pieces of [1, 2, 1]) {
             act(() => {
-                void order.addDish({
-                    choices: [],
-                    dishId: 'kapsalon',
-                    pieces,
-                }, sampleSeenDish('kapsalon'));
+                void order.addDish(
+                    {
+                        choices: [],
+                        dishId: 'kapsalon',
+                        pieces,
+                    },
+                    sampleSeenDish('kapsalon'),
+                );
             });
             await pass(0);
             await pass(0);
@@ -499,11 +517,14 @@ describe('CartProvider', () => {
         cart.cartClient.listen(listener);
         for (let press = 1; press <= 2; press += 1) {
             act(() => {
-                void order.addDish({
-                    choices: [],
-                    dishId: 'kapsalon',
-                    pieces: 1,
-                }, sampleSeenDish('kapsalon'));
+                void order.addDish(
+                    {
+                        choices: [],
+                        dishId: 'kapsalon',
+                        pieces: 1,
+                    },
+                    sampleSeenDish('kapsalon'),
+                );
             });
             await pass(0);
             await pass(0);
@@ -607,11 +628,14 @@ describe('CartProvider', () => {
             },
         });
         act(() => {
-            void order.addDish({
-                choices: [],
-                dishId: 'kapsalon',
-                pieces: 1,
-            }, sampleSeenDish('kapsalon'));
+            void order.addDish(
+                {
+                    choices: [],
+                    dishId: 'kapsalon',
+                    pieces: 1,
+                },
+                sampleSeenDish('kapsalon'),
+            );
         });
         await pass(0);
         expect(openPrivatePage).toHaveBeenCalledWith(orderAddress);
@@ -640,7 +664,10 @@ describe('a change while an order is being paid', () => {
         });
         act(() => {
             void order
-                .addDish({ choices: [], dishId: 'soep', pieces: 1 }, sampleSeenDish('soep'))
+                .addDish(
+                    { choices: [], dishId: 'soep', pieces: 1 },
+                    sampleSeenDish('soep'),
+                )
                 .then(answer);
         });
         await pass(0);
@@ -877,8 +904,9 @@ describe('an older answer', () => {
 
     it('of the checkout is left alone after a press', async () => {
         await open(1);
-        const { promise, resolve } =
-            Promise.withResolvers<{ cart: ReadCart }>();
+        const { promise, resolve } = Promise.withResolvers<{
+            cart: ReadCart;
+        }>();
         const following = cart.cartClient.follow(() => promise);
         actions.submitWish.mockResolvedValue(kept(2));
         act(() => {

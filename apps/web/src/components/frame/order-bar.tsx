@@ -37,7 +37,7 @@ export function Bar({
     return (
         <div
             className={cn(
-                'fixed inset-x-4 bottom-[calc(16px+max(16px,env(safe-area-inset-bottom,0px)))] z-40 mx-auto flex w-fit max-w-[calc(100%-32px)] gap-2 rounded-pill bg-white p-1.5 text-primary-950 shadow-float transition-[opacity,translate,visibility,display] transition-discrete duration-500 ease-soft starting:opacity-0 motion-safe:starting:translate-y-3.5 desktop:bottom-[calc(24px+max(24px,env(safe-area-inset-bottom,0px)))] print:hidden large-text:flex-col large-text:gap-0 large-text:rounded-[28px] [@media(max-height:480px)_and_(min-aspect-ratio:1/2)]:bottom-[calc(12px+env(safe-area-inset-bottom,0px))]',
+                'fixed inset-x-4 bottom-[calc(16px+max(16px,env(safe-area-inset-bottom,0px)))] z-40 mx-auto flex w-fit max-w-[calc(100%-32px)] gap-2 rounded-pill bg-white p-1.5 text-primary-950 shadow-float transition-[opacity,translate,visibility,display] transition-discrete duration-500 ease-soft desktop:bottom-[calc(24px+max(24px,env(safe-area-inset-bottom,0px)))] starting:opacity-0 motion-safe:starting:translate-y-3.5 print:hidden large-text:flex-col large-text:gap-0 large-text:rounded-[28px] [@media(max-height:480px)_and_(min-aspect-ratio:1/2)]:bottom-[calc(12px+env(safe-area-inset-bottom,0px))]',
                 isShown === null && WAITING,
                 isShown === false &&
                     'invisible opacity-0 motion-safe:translate-y-3.5',

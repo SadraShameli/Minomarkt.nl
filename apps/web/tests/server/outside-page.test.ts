@@ -8,13 +8,10 @@ const { pages } = vi.hoisted(() => ({
     pages: { current: null as AsyncLocalStorage<string> | null },
 }));
 
-vi.mock(
-    'next/dist/server/app-render/work-unit-async-storage.external',
-    () => {
-        pages.current = new AsyncLocalStorage<string>();
-        return { workUnitAsyncStorage: pages.current };
-    },
-);
+vi.mock('next/dist/server/app-render/work-unit-async-storage.external', () => {
+    pages.current = new AsyncLocalStorage<string>();
+    return { workUnitAsyncStorage: pages.current };
+});
 
 const RUNNER = Symbol.for('__SENTRY_SAFE_RANDOM_ID_WRAPPER__');
 const PAGE = 'a page that is being made';

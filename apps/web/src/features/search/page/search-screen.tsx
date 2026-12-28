@@ -58,19 +58,14 @@ export async function SearchScreen({
 }) {
     const parameters = await searchParams;
     const asked = askedSearch(parameters);
-    const [
-        results,
-        { drawings, list, prices },
-        depositMode,
-        locale,
-        language,
-    ] = await Promise.all([
-        asked.word === '' ? null : readAnswer(asked),
-        readSearchData(),
-        readDepositMode(),
-        getLocale(),
-        readInLanguage(),
-    ]);
+    const [results, { drawings, list, prices }, depositMode, locale, language] =
+        await Promise.all([
+            asked.word === '' ? null : readAnswer(asked),
+            readSearchData(),
+            readDepositMode(),
+            getLocale(),
+            readInLanguage(),
+        ]);
     const screen = (
         <PartMessages parts={['articles', 'search']}>
             <SearchHere

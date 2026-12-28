@@ -79,7 +79,9 @@ describe.each(LOCALES)('an order in %s', (locale) => {
             },
             words,
         });
-        const { container } = render(withMessages(locale, <OrderParts isSignedIn shown={shown} />));
+        const { container } = render(
+            withMessages(locale, <OrderParts isSignedIn shown={shown} />),
+        );
         const { amounts } = messagesIn(locale).common;
         expect(container.textContent).toContain(amounts.subtotal);
         expect(container.textContent).toContain(amounts.total);

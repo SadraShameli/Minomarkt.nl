@@ -54,11 +54,7 @@ function PickupNote({
     readonly icon: LucideIcon;
 }) {
     return (
-        <p
-            className={NOTE}
-            id={fieldId(CheckoutField.Pickup)}
-            tabIndex={-1}
-        >
+        <p className={NOTE} id={fieldId(CheckoutField.Pickup)} tabIndex={-1}>
             <Icon />
             <span>{children}</span>
         </p>

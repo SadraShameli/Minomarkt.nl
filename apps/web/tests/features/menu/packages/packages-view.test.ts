@@ -65,9 +65,7 @@ function viewOf(
 }
 
 function idsFor(parameters: Record<string, string | string[]>): string[] {
-    return viewOf(PACKAGES, parameters).packages.map(
-        ({ id }) => id,
-    );
+    return viewOf(PACKAGES, parameters).packages.map(({ id }) => id);
 }
 
 function choicesFor(parameters: Record<string, string>, menu: Menu = PACKAGES) {

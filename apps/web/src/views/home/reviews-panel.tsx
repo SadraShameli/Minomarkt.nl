@@ -15,8 +15,7 @@ const PHOTO_SIZES =
     '(max-width: 50em) calc(100vw - 40px), (max-width: 73.75em) calc(31.2vw - 49px), min(41vw - 55px, 535px)';
 const PHOTO_SHAPE = 0.8;
 
-const PANEL =
-    'overflow-clip desktop:flex desktop:flex-col';
+const PANEL = 'overflow-clip desktop:flex desktop:flex-col';
 
 const GRID =
     'grid grid-cols-[minmax(0,1fr)] gap-4 desktop:flex-1 desktop:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1fr)] desktop:grid-rows-[1fr_1fr] desktop:items-center desktop:gap-x-0 desktop:gap-y-5 narrow:grid-cols-[minmax(0,1.2fr)_minmax(0,1.1fr)_minmax(0,1.2fr)] low:gap-y-3.5 upright:grid-cols-2 upright:grid-rows-[auto_auto_auto] upright:content-center upright:gap-x-7 upright:gap-y-12';

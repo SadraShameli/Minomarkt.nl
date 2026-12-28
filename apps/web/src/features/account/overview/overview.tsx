@@ -1,13 +1,13 @@
 import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
 import { getLocale, getTranslations } from 'next-intl/server';
 
+import { ChosenWords } from '~/components/chosen-words';
 import {
     DrawingShadow,
     NamedDrawing,
 } from '~/components/drawings/named-drawing';
 import { DrawingName } from '~/components/drawings/names';
 import { PointsPizza } from '~/components/drawings/points-pizza';
-import { ChosenWords } from '~/components/chosen-words';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { PageTitle } from '~/components/page/page-title';

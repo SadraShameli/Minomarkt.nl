@@ -31,7 +31,9 @@ vi.mock('~/features/order/ask-order', () => ({ askOrder }));
 vi.mock('~/features/order/actions', () => ({
     claimReviewQuestion: asked,
 }));
-vi.mock('~/features/cart', () => ({ useCart: () => ({ cartClient: { readAgain } }) }));
+vi.mock('~/features/cart', () => ({
+    useCart: () => ({ cartClient: { readAgain } }),
+}));
 vi.mock('~/features/measuring', () => ({
     CustomerReviews: (props: Review) => {
         reviews.shown = props;
@@ -232,11 +234,7 @@ describe('the page without the key in the address', () => {
         rerender(page(null));
         expect(screen.queryByText('Niet te zien')).toBeNull();
         await pass(LONG);
-        expect(askOrder).toHaveBeenCalledWith(
-            ORDER,
-            null,
-            expect.anything(),
-        );
+        expect(askOrder).toHaveBeenCalledWith(ORDER, null, expect.anything());
         expect(window.history.state).toMatchObject({ other: 1 });
         expect(JSON.stringify(window.history.state)).toContain(KEY);
     });

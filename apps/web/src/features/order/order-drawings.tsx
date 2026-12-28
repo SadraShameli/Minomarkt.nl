@@ -14,7 +14,11 @@ const PICTURE =
 const COIN_SHADOW =
     '[&_svg]:drop-shadow-[0_10px_9px] [&_svg]:drop-shadow-primary-950/26';
 
-export function OpeningDrawing({ name }: { readonly name: ShownOrder['drawing'] }) {
+export function OpeningDrawing({
+    name,
+}: {
+    readonly name: ShownOrder['drawing'];
+}) {
     return name === DrawingName.Clock ? (
         <MovingDrawing className={PICTURE} movement={MovementName.Clock}>
             <Clock />

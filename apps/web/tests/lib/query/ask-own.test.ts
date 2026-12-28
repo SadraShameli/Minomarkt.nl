@@ -33,9 +33,9 @@ afterEach(() => {
 it('says for whom it asks', async () => {
     ask.mockResolvedValue(Response.json({ name: 'Noor' }));
     await expect(askName()).resolves.toEqual({ name: 'Noor' });
-    expect(new Headers(ask.mock.lastCall?.[1]?.headers).get('x-page-person')).toBe(
-        'cus_1',
-    );
+    expect(
+        new Headers(ask.mock.lastCall?.[1]?.headers).get('x-page-person'),
+    ).toBe('cus_1');
     expect(renew).not.toHaveBeenCalled();
 });
 

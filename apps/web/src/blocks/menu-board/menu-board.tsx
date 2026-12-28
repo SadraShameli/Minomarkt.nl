@@ -58,9 +58,7 @@ async function DesignsOfToday({
 }) {
     const [loaded, staff] = await Promise.all([
         loadDesigns(),
-        isForVisitor
-            ? headers().then((incoming) => readStaff(incoming))
-            : null,
+        isForVisitor ? headers().then((incoming) => readStaff(incoming)) : null,
     ]);
     if (isProblem(loaded)) {
         return <BoardFault />;

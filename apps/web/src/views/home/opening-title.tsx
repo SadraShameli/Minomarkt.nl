@@ -10,7 +10,6 @@ import { useClock } from '~/components/page/opening-status';
 import { openingAt, openingOfDay } from '~/components/page/opening-text';
 import { cn } from '~/lib/utils';
 
-
 const LONGEST_SHORT = 20;
 
 const TITLE = 'font-extrabold tracking-[-0.03em] text-balance';

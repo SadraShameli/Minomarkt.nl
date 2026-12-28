@@ -128,7 +128,7 @@ export function SummaryDishes({
 }) {
     return (
         <div className="@container">
-            <ul className="grid gap-space-14-16 min-[1001px]:-me-6 min-[1001px]:grid-cols-[100cqw] narrow:min-[1001px]:-me-5 pt-space-9-10 pb-2 min-[1001px]:max-h-[clamp(280px,calc(100svh-560px),560px)] min-[1001px]:[scrollbar-width:thin] min-[1001px]:[scrollbar-color:currentcolor_transparent] min-[1001px]:overflow-x-hidden min-[1001px]:overflow-y-auto">
+            <ul className="grid gap-space-14-16 pt-space-9-10 pb-2 min-[1001px]:-me-6 min-[1001px]:max-h-[clamp(280px,calc(100svh-560px),560px)] min-[1001px]:[scrollbar-width:thin] min-[1001px]:[scrollbar-color:currentcolor_transparent] min-[1001px]:grid-cols-[100cqw] min-[1001px]:overflow-x-hidden min-[1001px]:overflow-y-auto narrow:min-[1001px]:-me-5">
                 {[...lines, ...packages]
                     .toSorted((one, other) => one.position - other.position)
                     .map((entry) =>

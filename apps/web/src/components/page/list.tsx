@@ -72,10 +72,12 @@ export function askedValue(
 
 function addressHere(address: string, locale: Locale): string | null {
     const { origin, pathname } = window.location;
-    const { hash, origin: goal, pathname: path, search } = new URL(
-        address,
-        origin,
-    );
+    const {
+        hash,
+        origin: goal,
+        pathname: path,
+        search,
+    } = new URL(address, origin);
     const written = localizedPath(path, locale);
     return goal === origin && decodeURI(written) === decodeURI(pathname)
         ? `${written}${search}${hash}`
@@ -123,11 +125,7 @@ export function List({
         setGood(children);
     }
 
-    const writeAddress = (
-        address: string,
-        written: string,
-        step: ListStep,
-    ) => {
+    const writeAddress = (address: string, written: string, step: ListStep) => {
         if (!isBusy && !hasFailed) {
             goodAddress.current = window.location.href;
         }

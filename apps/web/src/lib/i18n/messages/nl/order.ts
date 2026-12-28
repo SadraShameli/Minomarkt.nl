@@ -21,8 +21,7 @@ export const order = {
         keepLink: 'Bewaar je link',
         note: 'Opmerkingen',
         onward: 'Nog iets lekkers?',
-        onwardText:
-            'Bekijk je bestellingen of kijk wat we nog meer maken.',
+        onwardText: 'Bekijk je bestellingen of kijk wat we nog meer maken.',
         onwardTextGuest: 'Kijk wat we nog meer voor je maken.',
         order: 'Jouw bestelling',
         parking: 'Parkeren is gratis bij {place}.',

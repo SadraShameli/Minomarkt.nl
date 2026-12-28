@@ -86,7 +86,9 @@ describe('the lines', () => {
 
 describe('the amounts', () => {
     it('stand in the order of today', () => {
-        const { container } = render(<OrderAmounts sums={orderSums(mixedOrder())} />);
+        const { container } = render(
+            <OrderAmounts sums={orderSums(mixedOrder())} />,
+        );
         const labels = [...container.querySelectorAll('dt')].map(
             ({ textContent }) => textContent,
         );

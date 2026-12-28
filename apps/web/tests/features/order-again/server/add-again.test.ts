@@ -35,7 +35,15 @@ const DONE = {
         skipped: [],
     },
     cart: {
-        lines: [{ googleId: '1', id: 'line_1', name: 'Ayran', pieceCents: 200, pieces: 2 }],
+        lines: [
+            {
+                googleId: '1',
+                id: 'line_1',
+                name: 'Ayran',
+                pieceCents: 200,
+                pieces: 2,
+            },
+        ],
         packages: [],
     },
     cartId: 'cart_new',

@@ -28,8 +28,8 @@ describe('two ordered dishes', () => {
                 choices: [{ ...GARLIC, groupId: 'second-sauce' }],
             }),
         ).toBe(false);
-        expect(isSameOrderedDish(kapsalon, { ...kapsalon, dishId: 'soup' })).toBe(
-            false,
-        );
+        expect(
+            isSameOrderedDish(kapsalon, { ...kapsalon, dishId: 'soup' }),
+        ).toBe(false);
     });
 });

@@ -27,7 +27,11 @@ let state: Pick<CartSnapshot, 'askedOrder' | 'cart' | 'count' | 'isChanging'>;
 function Page() {
     const cartClient: Pick<CartClient, 'change' | 'read' | 'settled'> = {
         change,
-        read: () => ({ ...NOTHING_KNOWN, isWaiting: state.isChanging, ...state }),
+        read: () => ({
+            ...NOTHING_KNOWN,
+            isWaiting: state.isChanging,
+            ...state,
+        }),
         settled,
     };
     useWaitingLinks(cartClient as CartClient);

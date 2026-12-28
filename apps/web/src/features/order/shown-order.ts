@@ -78,9 +78,7 @@ const ShownSums = z.object({
 
 export const ShownOrder = z.object({
     buttons: z.array(PlacedButton),
-    collector: z
-        .object({ name: z.string(), phone: z.string() })
-        .nullable(),
+    collector: z.object({ name: z.string(), phone: z.string() }).nullable(),
     contact: z.object({ name: z.string(), phone: z.string() }),
     drawing: z.enum([DrawingName.Clock, DrawingName.FilledBag]),
     entries: z.array(z.union([ShownCopies, ShownDish])),

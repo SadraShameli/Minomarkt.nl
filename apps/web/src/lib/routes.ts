@@ -1,7 +1,6 @@
 import { type Placed, shownAddress } from '@minomarkt/shared/placed';
 import type { Locale } from '@minomarkt/shared/values/locale';
 
-
 export const folders = {
     account: '/account',
     admin: '/admin',

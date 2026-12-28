@@ -271,11 +271,7 @@ export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
                     </FieldGroup>
                 </AccountPart>
                 <SaveRow>
-                    <Button
-                        aria-disabled={isBusy}
-                        type="submit"
-                        variant="dark"
-                    >
+                    <Button aria-disabled={isBusy} type="submit" variant="dark">
                         {t('details.save')}
                     </Button>
                 </SaveRow>

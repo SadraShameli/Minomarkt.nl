@@ -295,7 +295,7 @@ export function DishShow({
                     ))}
                 </CarouselContent>
                 <StepButtons
-                    className="absolute start-(--steps-left) top-(--photo-top) z-3 grid h-(--steps-height) w-(--steps-width) grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-[var(--photo-height)_minmax(0,1fr)] items-center justify-items-center gap-0 pointer-events-none *:pointer-events-auto [&>[data-slot=button]]:size-(--step-size) [&>[data-slot=button]:last-child]:col-start-3 [&>[data-slot=button]:last-child]:row-start-1"
+                    className="pointer-events-none absolute start-(--steps-left) top-(--photo-top) z-3 grid h-(--steps-height) w-(--steps-width) grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-[var(--photo-height)_minmax(0,1fr)] items-center justify-items-center gap-0 *:pointer-events-auto [&>[data-slot=button]]:size-(--step-size) [&>[data-slot=button]:last-child]:col-start-3 [&>[data-slot=button]:last-child]:row-start-1"
                     hasNext={place < slides.length - 1}
                     hasPrevious={place > 0}
                     names={{

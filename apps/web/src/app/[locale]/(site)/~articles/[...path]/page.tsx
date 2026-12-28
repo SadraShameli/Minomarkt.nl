@@ -3,9 +3,9 @@ import type { Metadata } from 'next';
 import { BUILD_ONLY } from '~/lib/build-only';
 import { NOTHING_ASKED } from '~/lib/list-question';
 import { pathOf } from '~/lib/paths';
+import { ARTICLES_VIEWS } from '~/views/articles-views';
 import { ContentPage } from '~/views/content-page';
 import { describeContentPage } from '~/views/describe-content-page';
-import { ARTICLES_VIEWS } from '~/views/articles-views';
 
 type Kept = PageProps<'/[locale]/~articles/[...path]'>;
 

@@ -38,9 +38,10 @@ describe('the words of an order in the browser', () => {
     it('hold every part that a file of the order names', () => {
         const named = files.flatMap((file) =>
             [
-                ...readFileSync(path.join(SOURCE_FOLDER, file), 'utf8').matchAll(
-                    PART,
-                ),
+                ...readFileSync(
+                    path.join(SOURCE_FOLDER, file),
+                    'utf8',
+                ).matchAll(PART),
             ].map(([, part]) => part),
         );
         expect(named.length).toBeGreaterThan(4);

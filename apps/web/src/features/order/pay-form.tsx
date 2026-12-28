@@ -25,11 +25,7 @@ import {
     PayPlace,
     type WaysThatAreOn,
 } from './pay/ways-to-pay';
-import {
-    AfterPaying,
-    type PaymentResult,
-    sendPayment,
-} from './send-payment';
+import { AfterPaying, type PaymentResult, sendPayment } from './send-payment';
 
 interface PayFormProps {
     readonly card: CardSettings | null;

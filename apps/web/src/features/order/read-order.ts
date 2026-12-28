@@ -25,8 +25,8 @@ import { readSession } from '~/server/session';
 import { readOrder, readSettings, settlePayment } from '~/server/shop';
 
 import { followingOf } from './following';
-import { type AskedOrder, privateAddress } from './order-address';
 import { isPackage } from './is-package';
+import { type AskedOrder, privateAddress } from './order-address';
 import { type OrderedDish, orderEntries, orderSums } from './order-contents';
 import { OrderAction, OrderExtra, OrderRow } from './order-kinds';
 import {

@@ -179,7 +179,10 @@ function DishRow({
     );
 }
 
-function PackageRows({ ordered }: { readonly ordered: OrderedCopies<ShownLine>;
+function PackageRows({
+    ordered,
+}: {
+    readonly ordered: OrderedCopies<ShownLine>;
 }) {
     const { copies, dishes, name, savingCents, totalCents } = ordered;
     const locale = useLocale();

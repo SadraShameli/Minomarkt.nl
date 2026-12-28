@@ -54,10 +54,7 @@ export function planDish(
         : { kind: WishKind.RemoveLine, lineId: line.id };
 }
 
-export function withRealIds(
-    wish: CartWish,
-    realId: (id: Id) => Id,
-): CartWish {
+export function withRealIds(wish: CartWish, realId: (id: Id) => Id): CartWish {
     switch (wish.kind) {
         case WishKind.ChangeLine: {
             const lineId = realId(wish.change.lineId);

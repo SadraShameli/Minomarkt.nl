@@ -104,7 +104,9 @@ it('knows a link that is loaded again before the answer', async () => {
     show(<OrderAgainFromLink order={ORDER} />).unmount();
     show(<OrderAgainFromLink order={ORDER} />).unmount();
     await waitFor(() =>
-        expect(window.sessionStorage.getItem('mino-order-again-1042')).toBeNull(),
+        expect(
+            window.sessionStorage.getItem('mino-order-again-1042'),
+        ).toBeNull(),
     );
     show(<OrderAgainFromLink order={ORDER} />);
     await waitFor(() => expect(orderAgain).toHaveBeenCalledTimes(3));

@@ -16,8 +16,7 @@ function headerBottom(column: DOMRect): number {
         0,
         ...partsOf(
             HEADER,
-            (header, box) =>
-                isShown(header) && sharesColumn(box, column),
+            (header, box) => isShown(header) && sharesColumn(box, column),
         ).map((header) => header.getBoundingClientRect().bottom),
     );
 }

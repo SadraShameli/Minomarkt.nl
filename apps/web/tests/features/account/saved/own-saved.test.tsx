@@ -1,5 +1,5 @@
-import { WithQuery } from '@minomarkt/web/tests/with-query';
 import { DepositMode } from '@minomarkt/shared/values/order';
+import { WithQuery } from '@minomarkt/web/tests/with-query';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 

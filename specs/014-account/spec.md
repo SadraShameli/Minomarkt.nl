@@ -212,16 +212,16 @@ Fields: Label, Voornaam, Achternaam, Telefoon, Bedrijf, Postcode, Nummer en toev
 
 Each page of the account comes whole from the server and hands its answers to the browser ([P32](../032-kept-pages/spec.md#how-to-add-something)). After that a change renews only its own questions, and no page is made again.
 
-| Change                                | Renews                                                                 |
-| ------------------------------------- | ---------------------------------------------------------------------- |
-| Address saved, removed, default       | Addresses, overview                                                    |
-| Details                               | Details, addresses, overview                                           |
+| Change                                | Renews                                                                                 |
+| ------------------------------------- | -------------------------------------------------------------------------------------- |
+| Address saved, removed, default       | Addresses, overview                                                                    |
+| Details                               | Details, addresses, overview                                                           |
 | Google disconnected, password changed | Details. A new password also writes the session, and Next.js then sends the page along |
-| Preferences                           | Details                                                                |
-| Allergens                             | Nothing: the answer is the new list, and every warning follows it      |
-| A heart                               | The lists of saved dishes, overview. The heart itself shows at once    |
-| Earlier orders added                  | Details, overview, orders, points                                      |
-| Order cancelled                       | That order, the lists of orders, overview, points                      |
+| Preferences                           | Details                                                                                |
+| Allergens                             | Nothing: the answer is the new list, and every warning follows it                      |
+| A heart                               | The lists of saved dishes, overview. The heart itself shows at once                    |
+| Earlier orders added                  | Details, overview, orders, points                                                      |
+| Order cancelled                       | That order, the lists of orders, overview, points                                      |
 
 - A next page, a kind or a word of the orders, the points and the saved dishes changes the address and asks only that list. What stood there stays until the answer comes, and also when it fails; then the address goes back.
 - A form keeps what was typed when newer details arrive.

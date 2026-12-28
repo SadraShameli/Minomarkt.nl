@@ -10,8 +10,8 @@ import { cleanup, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 
-import { packagesBase } from '~/features/menu/packages/packages-base';
 import { PackageTile } from '~/features/menu/packages/package-tile';
+import { packagesBase } from '~/features/menu/packages/packages-base';
 import { TileShape, TileTone } from '~/features/menu/packages/tile-plan';
 
 import { makeCategory } from '../catalogue/examples';

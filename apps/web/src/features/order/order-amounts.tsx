@@ -92,9 +92,7 @@ export function OrderAmounts({ sums }: { readonly sums: OrderSums }) {
                 </AmountRow>
             )}
             {owedCents > 0 && (
-                <AmountRow label={refunds('owed')}>
-                    {text(owedCents)}
-                </AmountRow>
+                <AmountRow label={refunds('owed')}>{text(owedCents)}</AmountRow>
             )}
             {refundOnItsWayCents > 0 && (
                 <AmountRow label={refunds('onItsWay')}>

@@ -55,11 +55,7 @@ function renderVisitor(isOrderingOn = true) {
 }
 
 function markSignedIn(isSignedIn: boolean, mark = 'first'): void {
-    writeCookie(
-        'mino_signed_in',
-        mark,
-        isSignedIn ? UNTIL_BROWSER_CLOSES : -1,
-    );
+    writeCookie('mino_signed_in', mark, isSignedIn ? UNTIL_BROWSER_CLOSES : -1);
 }
 
 function comeBack(): void {
@@ -218,7 +214,9 @@ describe('the lists of a visitor', () => {
     it('throws away everything of the person before', async () => {
         const { result } = renderVisitor();
         await waitFor(() => expect(result.current.isSignedIn).toBe(true));
-        client.setQueryData(['person', 'cus_1', 'addresses'], { addresses: [] });
+        client.setQueryData(['person', 'cus_1', 'addresses'], {
+            addresses: [],
+        });
         client.setQueryData(['everybody', 'invented'], { count: 1 });
         askVisitor.mockResolvedValue({ ...LISTS, customerId: 'cus_2' });
         comeBack();

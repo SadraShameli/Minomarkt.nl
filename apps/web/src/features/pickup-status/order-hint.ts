@@ -24,9 +24,7 @@ export function isOrderingOn(
 ): boolean {
     return (
         orderingOn ||
-        (moment !== null &&
-            reopensAt !== null &&
-            moment >= new Date(reopensAt))
+        (moment !== null && reopensAt !== null && moment >= new Date(reopensAt))
     );
 }
 

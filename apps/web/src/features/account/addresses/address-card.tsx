@@ -70,8 +70,7 @@ export function AddressCard({
 
     const removal = useAddressChange({
         ask: submitRemoval,
-        changed: (addresses) =>
-            addresses.filter((other) => other.id !== id),
+        changed: (addresses) => addresses.filter((other) => other.id !== id),
         name: 'remove-address',
         onDone: () => {
             showMessage({ kind: MessageType.Info, text: t('removed') });

@@ -4,8 +4,8 @@ import type { OrderView } from '@minomarkt/shared/shapes/order';
 import { Locale } from '@minomarkt/shared/values/locale';
 import { MessageChannel } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
-import { withMessages } from '@minomarkt/web/tests/with-messages';
 import { translatorIn } from '@minomarkt/web/tests/translator-in';
+import { withMessages } from '@minomarkt/web/tests/with-messages';
 import { render, screen, within } from '@testing-library/react';
 import type { PropsWithChildren } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -15,9 +15,9 @@ import {
     Unseen,
     unseenAfter,
 } from '~/features/order/order-hidden';
+import { OrderRow } from '~/features/order/order-kinds';
 import { readShownOrder, showOrder } from '~/features/order/read-order';
 import { ShownOrder } from '~/features/order/shown-order';
-import { OrderRow } from '~/features/order/order-kinds';
 
 import { EXAMPLE_PAGES, EXAMPLE_SETTINGS } from './example-settings';
 import { ORDER_EXAMPLES } from './order-examples';
@@ -85,7 +85,12 @@ function show(
         view,
         words: orderWordsIn(locale),
     });
-    render(withMessages(locale, <OrderParts isSignedIn={isSignedIn} shown={shown} />));
+    render(
+        withMessages(
+            locale,
+            <OrderParts isSignedIn={isSignedIn} shown={shown} />,
+        ),
+    );
     return shown;
 }
 
@@ -216,18 +221,21 @@ describe('the order on its page', () => {
     });
 });
 
-it.each(ORDER_EXAMPLES)('hands over no more than the shape: $name', ({ view }) => {
-    const shown = showOrder({
-        account: translatorIn(Locale.Dutch, 'account'),
-        isSignedIn: false,
-        order: ORDER,
-        pages: EXAMPLE_PAGES,
-        settings: EXAMPLE_SETTINGS,
-        view,
-        words: orderWordsIn(Locale.Dutch),
-    });
-    expect(ShownOrder.parse(shown)).toEqual(shown);
-});
+it.each(ORDER_EXAMPLES)(
+    'hands over no more than the shape: $name',
+    ({ view }) => {
+        const shown = showOrder({
+            account: translatorIn(Locale.Dutch, 'account'),
+            isSignedIn: false,
+            order: ORDER,
+            pages: EXAMPLE_PAGES,
+            settings: EXAMPLE_SETTINGS,
+            view,
+            words: orderWordsIn(Locale.Dutch),
+        });
+        expect(ShownOrder.parse(shown)).toEqual(shown);
+    },
+);
 
 describe('reading an order', () => {
     const waiting = exampleOf(OrderRow.PaymentOpen);

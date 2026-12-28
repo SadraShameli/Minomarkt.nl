@@ -47,7 +47,7 @@ export async function MissingView() {
                         </p>
                     </div>
                     <div>
-                        <SearchOpener className="min-[501px]:w-[380px] motion-safe:animate-[entrance-stretch_1s_var(--ease-soft)_0.45s_backwards]" />
+                        <SearchOpener className="motion-safe:animate-[entrance-stretch_1s_var(--ease-soft)_0.45s_backwards] min-[501px]:w-[380px]" />
                         <ArrowLink
                             className={cn(
                                 'mt-space-14-16 [--rise-wait:0.55s] desktop:mt-2.5 desktop:-mb-2.5',

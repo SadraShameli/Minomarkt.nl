@@ -30,12 +30,8 @@ const KINDS = [
 ] as const;
 
 export function askedPoints(params: SearchParams): PointsQuestion {
-    const kind = KINDS.find(
-        ({ value }) => value === params[Parameter.Kind],
-    );
-    const page = PointsQuestion.shape.page.safeParse(
-        params[Parameter.Page],
-    );
+    const kind = KINDS.find(({ value }) => value === params[Parameter.Kind]);
+    const page = PointsQuestion.shape.page.safeParse(params[Parameter.Page]);
     return { kind: kind?.kind ?? null, page: page.data ?? 1 };
 }
 

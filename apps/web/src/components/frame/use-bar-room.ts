@@ -178,8 +178,7 @@ export function useBarRoom(
 
     const measure = useEffectEvent(() => {
         const element = bar.current;
-        operated.current =
-            holds || !element ? [] : operatedRegions(element);
+        operated.current = holds || !element ? [] : operatedRegions(element);
         look();
     });
 

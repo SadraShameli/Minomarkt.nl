@@ -34,9 +34,9 @@ export function DishInContents({
     const t = useTranslations('common');
     const locale = useLocale();
     const dish = useDishNow(shown);
-    const isAvailable = !usePackageNow(
-        offered,
-    ).unavailableDishIds.includes(dish.id);
+    const isAvailable = !usePackageNow(offered).unavailableDishIds.includes(
+        dish.id,
+    );
     const address = routes.dish(dish);
     const cents = lowestPrice(dish);
 

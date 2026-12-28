@@ -13,11 +13,7 @@ export default function MissingAccountPage() {
     return (
         <SignedIn address={accountAddress(AccountSection.Overview)}>
             {(known) => (
-                <Overview
-                    {...known}
-                    isInsteadOfMissingPage
-                    reading={reading}
-                />
+                <Overview {...known} isInsteadOfMissingPage reading={reading} />
             )}
         </SignedIn>
     );

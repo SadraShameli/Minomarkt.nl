@@ -14,10 +14,7 @@ import type * as z from 'zod';
 
 import { DrawingName } from '~/components/drawings/names';
 import { ShownDish } from '~/features/menu/shown-dish';
-import {
-    drawingOfDish,
-    mostDrawn,
-} from '~/features/search/page/dish-drawing';
+import { drawingOfDish, mostDrawn } from '~/features/search/page/dish-drawing';
 import type { Translator } from '~/lib/i18n/translator';
 import { routes } from '~/lib/routes';
 

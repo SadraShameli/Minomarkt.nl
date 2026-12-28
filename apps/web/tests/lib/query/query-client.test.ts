@@ -52,8 +52,8 @@ describe('what the browser knows of the shop', () => {
     });
 
     it('is asked once on the server', async () => {
-        await expect(
-            timesAsked(new TypeError('fetch failed')),
-        ).resolves.toBe(1);
+        await expect(timesAsked(new TypeError('fetch failed'))).resolves.toBe(
+            1,
+        );
     });
 });

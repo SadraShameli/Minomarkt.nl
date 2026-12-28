@@ -154,8 +154,7 @@ describe('a private page', () => {
 });
 
 describe('a page of the session before', () => {
-    const waiting = () =>
-        Promise.withResolvers<typeof SAME>().promise;
+    const waiting = () => Promise.withResolvers<typeof SAME>().promise;
 
     it.each([['second'], [null]])(
         'is hidden before the answer when the session is %s',

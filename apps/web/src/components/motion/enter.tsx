@@ -156,8 +156,9 @@ export function Enter({
             waitForOpening(step === 0 ? 0 : wait + step);
             follow(started, wait, true);
         } else if (entered !== Entered.Waiting || !isAboutToStart) {
-            element.dataset.entered =
-                isBeyond ? Entered.Waiting : Entered.Shown;
+            element.dataset.entered = isBeyond
+                ? Entered.Waiting
+                : Entered.Shown;
         }
     });
 
@@ -228,7 +229,5 @@ export function Enter({
         render,
     });
 
-    return (
-        <InnerParts value={innerParts}>{element}</InnerParts>
-    );
+    return <InnerParts value={innerParts}>{element}</InnerParts>;
 }

@@ -139,7 +139,9 @@ describe('CartScreen', () => {
 
     it('tells the cart whose page it is', () => {
         show(NO_CART);
-        expect(cartClient.standOnPageOf).toHaveBeenCalledExactlyOnceWith('cus_1');
+        expect(cartClient.standOnPageOf).toHaveBeenCalledExactlyOnceWith(
+            'cus_1',
+        );
     });
 
     it('shows a filled cart', () => {

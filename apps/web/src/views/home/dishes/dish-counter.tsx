@@ -112,7 +112,10 @@ export function DishCounter({
                         size="none"
                         variant="ghost"
                     >
-                        <span className="home-counter-drawing" style={drawingRoom(drawing)}>
+                        <span
+                            className="home-counter-drawing"
+                            style={drawingRoom(drawing)}
+                        >
                             {drawings[order]}
                         </span>
                         <span className="home-counter-name">{name}</span>
@@ -134,7 +137,10 @@ export function DishCounter({
                                       key={key}
                                       prefetch={false}
                                   >
-                                      <span className="home-counter-drawing" style={drawingRoom(drawing)}>
+                                      <span
+                                          className="home-counter-drawing"
+                                          style={drawingRoom(drawing)}
+                                      >
                                           {drawings[order]}
                                       </span>
                                       <span className="home-counter-name">

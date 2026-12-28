@@ -22,10 +22,7 @@ vi.mock('~/features/menu/visitor', () => ({
     useVisitor: () => ({ conflictsOf }),
 }));
 
-type NoticedDish = Pick<
-    DishCard,
-    'availability' | 'id' | 'preorder' | 'terms'
->;
+type NoticedDish = Pick<DishCard, 'availability' | 'id' | 'preorder' | 'terms'>;
 
 const DISH: NoticedDish = {
     availability: DishAvailability.Available,
