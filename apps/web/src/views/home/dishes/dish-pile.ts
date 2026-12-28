@@ -7,8 +7,9 @@ export interface PilePlace {
 const TOP = 60;
 const LAYER = 10;
 const FADE_SPEED = 1.9;
-const FADED_AT = 0.55;
 const DEEPEST = 2.4;
+const REST_OF_ROAD = 0.1;
+const SOFT_START = 6;
 
 function smooth(value: number): number {
     const part = Math.min(1, Math.max(0, value));
@@ -16,36 +17,21 @@ function smooth(value: number): number {
     return part * part * (3 - 2 * part);
 }
 
-function fadingAway(part: number): PilePlace {
-    return { height: TOP, pose: 0, shown: 1 - smooth(FADE_SPEED * part) };
-}
-
-function below(away: number): PilePlace {
+export function pilePlace(away: number): PilePlace {
     return {
-        height: TOP - LAYER - Math.round(away * LAYER),
-        pose: away,
-        shown: Math.min(1, Math.max(0, DEEPEST - away)),
+        height: TOP - Math.round(away * LAYER),
+        pose: Math.max(0, away),
+        shown:
+            away < 0
+                ? 1 - smooth(-FADE_SPEED * away)
+                : Math.min(1, Math.max(0, DEEPEST - away)),
     };
 }
 
-export function pilePlace(away: number, isBack: boolean): PilePlace {
-    if (!isBack) {
-        return away < 0 ? fadingAway(-away) : below(away);
-    }
-    if (away <= -1) {
-        return { height: 0, pose: 1, shown: 0 };
-    }
-    if (away < 0) {
-        return { height: TOP - 1, pose: -away, shown: 1 };
-    }
-    if (away < FADED_AT) {
-        return fadingAway(away);
-    }
+export function playedBackwards(progress: number): number {
+    const start = Math.floor(progress) + 1;
+    const left = Math.max(REST_OF_ROAD, 1 - start + progress);
+    const played = REST_OF_ROAD * (1 / left - left ** SOFT_START);
 
-    return away < 1
-        ? {
-              ...below(away),
-              shown: smooth((away - FADED_AT) / (1 - FADED_AT)),
-          }
-        : below(away);
+    return start - played;
 }
