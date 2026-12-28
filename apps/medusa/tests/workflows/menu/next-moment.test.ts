@@ -7,8 +7,6 @@ const PAST = new Date('2027-01-05T11:59:59.999Z');
 const SOON = new Date('2027-01-05T12:00:01.000Z');
 const LATER = new Date('2027-01-07T17:00:00.000Z');
 
-type Stored = Parameters<typeof nextMoment>[0];
-
 const NOTHING = {
     choices: [],
     details: [],
@@ -18,7 +16,7 @@ const NOTHING = {
 };
 
 function next(stored: object): Date | null {
-    return nextMoment({ ...NOTHING, ...stored } as unknown as Stored, NOW);
+    return nextMoment({ ...NOTHING, ...stored }, NOW);
 }
 
 function offered(from: Date | null, to: Date | null): object {
@@ -57,7 +55,11 @@ it.each([
         },
         new Date('2027-01-05T23:00:00.000Z'),
     ],
-    ['the first of all', { ...offered(LATER, null), ...priced(SOON, null) }, SOON],
+    [
+        'the first of all',
+        { ...offered(LATER, null), ...priced(SOON, null) },
+        SOON,
+    ],
     ['nothing any more', { ...offered(null, PAST), details: [dish] }, null],
 ])('is %s', (_, stored, expected) => {
     expect(next(stored)).toEqual(expected);

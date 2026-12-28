@@ -571,12 +571,7 @@ export async function readStoredNow(
 ): Promise<StoredNow> {
     return withPricesAndStock(
         scope,
-        await readSaleRows(
-            scope,
-            readProductsNow(scope),
-            null,
-            COLUMNS_OF_NOW,
-        ),
+        await readSaleRows(scope, readProductsNow(scope), null, COLUMNS_OF_NOW),
         now,
     );
 }

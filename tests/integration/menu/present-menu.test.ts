@@ -212,7 +212,7 @@ describe('the menu of now', () => {
             stock: 2,
         });
         await slow`commit`;
-        slow.release();
+        await slow.release();
         expect((await dishNow())?.availability).toBe(DishAvailability.SoldOut);
     });
 
@@ -224,7 +224,7 @@ describe('the menu of now', () => {
                     await undone`begin`;
                     await undone`delete from product_variant_price_set`;
                     await undone`rollback`;
-                    undone.release();
+                    await undone.release();
                 }),
             )
             .toBe(true);
