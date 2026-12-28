@@ -575,6 +575,7 @@ describe('a browser that has another cart', () => {
             before.lines.map(({ id, pieces }) => [id, pieces]),
         );
         expect(after.note).toBe(before.note);
+        expect(after.pickup).toEqual(before.pickup);
         expect((await recordOf(order)).state).toBe(
             OrderState.WaitingForPayment,
         );
