@@ -2,7 +2,7 @@
 
 import { nameVisitor } from '@minomarkt/observability/browser-reports';
 import type { Id } from '@minomarkt/shared/shapes/basics';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useEffectEvent, useLayoutEffect, useRef } from 'react';
 
 import { TYPED_FIELD } from '~/components/frame/keep-presses';
@@ -41,6 +41,7 @@ export function SessionWatch({
     text,
     visit,
 }: SessionWatchProps) {
+    const client = useQueryClient();
     const isNewVisit = useIsNewVisit(visit);
     const { data, dataUpdatedAt, isFetchedAfterMount, refetch } = useQuery({
         ...visitorQuery,
@@ -93,7 +94,10 @@ export function SessionWatch({
 
     async function look(): Promise<void> {
         hideFromOther();
-        const { isError } = await refetch({ cancelRefetch: isOfOther() });
+        if (isOfOther()) {
+            await client.cancelQueries({ queryKey: visitorQuery.queryKey });
+        }
+        const { isError } = await refetch({ cancelRefetch: false });
         if (isError && isOfOther()) {
             close();
         }
