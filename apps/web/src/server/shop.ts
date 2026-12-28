@@ -8,6 +8,7 @@ import {
     ClaimedOrders,
     type DetailsInput,
     type MessageChoices,
+    OrderedBefore,
     OwnOrders,
     type OwnOrdersQuestion,
     OwnPoints,
@@ -847,6 +848,10 @@ export async function readAccount(): ShopAnswer<Account> {
 
 export function readAccountOverview() {
     return askForVisitor({ address: `${OWN}/me/overview` }, AccountOverview);
+}
+
+export function readOrderedBefore() {
+    return askForVisitor({ address: `${OWN}/me/ordered-before` }, OrderedBefore);
 }
 
 export function saveDetails(input: DetailsInput) {

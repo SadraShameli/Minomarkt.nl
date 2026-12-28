@@ -315,7 +315,7 @@ async function readProducts(
 
 async function readProductsNow(
     scope: MedusaContainer,
-    ids: readonly string[],
+    onlyIds: readonly string[] | null,
 ): Promise<ProductNow[]> {
     const { data } = await queryOf(scope).graph({
         entity: 'product',
@@ -326,7 +326,10 @@ async function readProductsNow(
             'dish_terms.id',
             'variants.id',
         ],
-        filters: { id: [...ids], status: ProductStatus.PUBLISHED },
+        filters: {
+            ...(onlyIds !== null && { id: [...onlyIds] }),
+            status: ProductStatus.PUBLISHED,
+        },
     });
     return z.array(ProductNow).parse(data).filter(isShown);
 }
@@ -574,14 +577,14 @@ async function readSale(
 export async function readStoredNow(
     scope: MedusaContainer,
     now: Date,
-    ids: readonly string[],
+    onlyIds: readonly string[] | null = null,
 ): Promise<StoredNow> {
     return withPricesAndStock(
         scope,
         await readSaleRows(
             scope,
-            readProductsNow(scope, ids),
-            ids,
+            readProductsNow(scope, onlyIds),
+            onlyIds,
             COLUMNS_OF_NOW,
         ),
         now,

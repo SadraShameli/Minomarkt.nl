@@ -1,29 +1,24 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import type {
-    MenuNow,
-    MenuNowQuestion,
-} from '@minomarkt/shared/shapes/catalogue';
+import { forNobody } from '@minomarkt/observability/caller';
+import { MenuNow } from '@minomarkt/shared/shapes/catalogue';
 
 import { assembleNow } from './read-catalogue';
 import { readStoredNow, readStoredPackages } from './stored-catalogue';
 
-export async function readMenuNow(
-    scope: MedusaContainer,
-    { ids }: MenuNowQuestion,
-): Promise<MenuNow> {
-    const contents = await readStoredPackages(scope, ids);
+let reading: Promise<MenuNow> | null = null;
+
+async function readNow(scope: MedusaContainer): Promise<MenuNow> {
     const now = new Date();
-    const stored = await readStoredNow(scope, now, [
-        ...new Set([
-            ...ids,
-            ...contents.packageItems.map(({ product_id }) => product_id),
-        ]),
+    const [stored, contents] = await Promise.all([
+        readStoredNow(scope, now),
+        readStoredPackages(scope),
     ]);
-    const { dishes, packages } = assembleNow({ ...stored, ...contents }, now);
-    const isAsked = ({ id }: { readonly id: string }): boolean =>
-        ids.includes(id);
-    return {
-        dishes: dishes.filter(isAsked),
-        packages: packages.filter(isAsked),
-    };
+    return MenuNow.parse(assembleNow({ ...stored, ...contents }, now));
+}
+
+export function readMenuNow(scope: MedusaContainer): Promise<MenuNow> {
+    reading ??= forNobody(() => readNow(scope)).finally(() => {
+        reading = null;
+    });
+    return reading;
 }
