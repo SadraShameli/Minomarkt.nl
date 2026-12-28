@@ -41,6 +41,16 @@ export async function requireCartOfVisitor(
     return cartId;
 }
 
+export async function readOwnCart<Answer>(
+    request: VisitorRequest,
+    read: (cartId: string) => Promise<Answer>,
+): Promise<Answer> {
+    const answer = read(request.params.id ?? '');
+    answer.catch(() => undefined);
+    await requireCartOfVisitor(request);
+    return answer;
+}
+
 async function readPresentCart(
     scope: MedusaContainer,
     cartId: string,
