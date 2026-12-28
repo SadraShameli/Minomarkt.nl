@@ -48,7 +48,7 @@ function record(address: string) {
 
 beforeEach(() => {
     readers.readArticles.mockResolvedValue([
-        { address: '/kennisbank/lahmacun/', readsQuery: false },
+        { address: '/kennisbank/lahmacun/' },
     ]);
     readers.readMenu.mockResolvedValue(MENU);
     readers.readPageLinks.mockResolvedValue({
@@ -59,8 +59,8 @@ beforeEach(() => {
         welcome: { enabled: true },
     });
     readers.readPages.mockResolvedValue([
-        { address: '/', readsQuery: false },
-        { address: '/contact/' },
+        { address: '/', id: '1', slugs: ['home'] },
+        { address: '/contact/', id: '2', slugs: [] },
     ]);
 });
 
@@ -84,27 +84,45 @@ describe('all addresses of the site', () => {
                 '/allergeen/melk/',
             ],
             local: [],
+            reads: [],
             welcome: {
                 address: '/hallo/',
                 days: { cartDays: 3, cartDaysAccount: 9 },
             },
-            withAnyQuery: ['/', '/kennisbank/lahmacun/'],
         });
     });
 
-    it('leave out of the kept ones what reads a query or needs a word', async () => {
-        readers.readArticles.mockResolvedValue([]);
+    it('say which pages read a question, a member of staff or a visitor', async () => {
+        readers.readPageLinks.mockResolvedValue({
+            articles: { ...record('/kennisbank/'), id: '4' },
+        });
         readers.readPages.mockResolvedValue([
-            { address: '/producten/', readsQuery: true },
-            { address: '/besloten/', needsPassword: true, readsQuery: false },
+            { address: '/producten/', id: '1', slugs: ['product-overview'] },
             {
-                address: '/team/',
-                paths: { nl: '/team/', pl: '/zespol/' },
-                readsQuery: false,
+                address: '/besloten/',
+                id: '2',
+                needsPassword: true,
+                slugs: ['product-overview'],
             },
+            {
+                address: '/scherm/',
+                id: '3',
+                paths: { nl: '/scherm/', pl: '/ekran/' },
+                slugs: ['counter', 'menu-board'],
+            },
+            { address: '/kennisbank/', id: '4', slugs: [] },
+            { address: '/hallo/', id: '5', slugs: ['welcome-offer'] },
+            { address: '/team/', id: '6', slugs: ['accordion'] },
         ]);
         expect(await read()).toMatchObject({
-            withAnyQuery: ['/team/', '/zespol/'],
+            reads: [
+                ['/producten/', 'order'],
+                ['/besloten/', 'visitor'],
+                ['/scherm/', 'staff'],
+                ['/ekran/', 'staff'],
+                ['/kennisbank/', 'articles'],
+                ['/hallo/', 'visitor'],
+            ],
         });
     });
 

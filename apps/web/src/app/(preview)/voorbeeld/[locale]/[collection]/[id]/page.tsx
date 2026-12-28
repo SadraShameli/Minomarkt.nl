@@ -5,6 +5,7 @@ import { connection } from 'next/server';
 import { LivePreview } from '~/content/admin/live-preview';
 import { environment } from '~/environment';
 import { readDraft } from '~/server/content/draft';
+import { ALL_VIEWS } from '~/views/all-views';
 import { ArticleView } from '~/views/article/article-view';
 import { OpenPageView } from '~/views/content-page';
 
@@ -32,7 +33,12 @@ export default async function PreviewPage({
                     searchParams={searchParams}
                 />
             ) : (
-                <OpenPageView page={draft.page} searchParams={searchParams} />
+                <OpenPageView
+                    isForVisitor
+                    page={draft.page}
+                    searchParams={searchParams}
+                    views={ALL_VIEWS}
+                />
             )}
         </main>
     );

@@ -34,7 +34,7 @@ const book: AddressBook = {
         '/producten/',
     ]),
     welcome: null,
-    withAnyQuery: new Set(),
+    reads: new Map(),
 };
 
 function resolveAddress(address: string, known: AddressBook) {

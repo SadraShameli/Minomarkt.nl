@@ -11,7 +11,11 @@ import { isReading } from '~/lib/requests';
 import { PREVIEW_COOKIE } from '~/server/preview-cookie';
 
 import { keepAddressBook } from './address-book';
-import { headersOfPage, isKeptItem } from './kept-pages';
+import {
+    type InsideAddress,
+    insideAddress as insideAddressIn,
+} from './inside-address';
+import { headersOfPage } from './kept-pages';
 import { isForOthers, pathInLanguage, resolveAddress } from './resolve';
 import { AddressAnswerKind, type WelcomePage } from './types';
 
@@ -59,10 +63,12 @@ export function localPathOf(path: string, locale: Locale): string {
     return known === null ? path : pathInLanguage(path, locale, known);
 }
 
-export function isSameWithAnyQuery(path: string): boolean {
-    return (
-        isKeptItem(path) || keeper.read()?.withAnyQuery.has(path) === true
-    );
+export function insideAddress(
+    path: string,
+    search: string,
+    isStaff: boolean,
+): InsideAddress {
+    return insideAddressIn(keeper.read(), { isStaff, path, search });
 }
 
 async function findAnswer(
