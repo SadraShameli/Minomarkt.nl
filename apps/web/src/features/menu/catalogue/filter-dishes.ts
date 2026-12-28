@@ -10,11 +10,13 @@ import type { Locale } from '@minomarkt/shared/values/locale';
 import type { Translator } from '~/lib/i18n/translator';
 
 import {
+    type CatalogueBook,
     CatalogueParameter,
     type CataloguePlace,
     isFixed,
     isPlaceOfLabel,
     LABEL_PLACES,
+    type Named,
     PlaceKind,
     type Selection,
 } from './selection';
@@ -36,8 +38,13 @@ export interface CatalogueFilter {
     readonly parameter: FilterParameter;
 }
 
-export interface DishSlice {
-    readonly dishes: readonly Dish[];
+export type FilteredDish = Pick<Dish, 'categoryIds' | 'labels'> & {
+    readonly tags: readonly Pick<Dish['tags'][number], 'address'>[];
+    readonly terms: readonly Pick<Dish['terms'][number], 'address' | 'kind'>[];
+};
+
+export interface DishSlice<Item> {
+    readonly dishes: readonly Item[];
     readonly page: number;
     readonly pages: number;
 }
@@ -53,15 +60,20 @@ export interface FilterWords {
     readonly t: Translator<'menu.catalogue'>;
 }
 
-type Categories = Menu['categories'];
+export type ListedCategory = Pick<
+    Menu['categories'][number],
+    'address' | 'id' | 'kind' | 'name'
+>;
 
-function categoriesOf(dish: Dish, categories: Categories): string[] {
+type Categories = readonly ListedCategory[];
+
+function categoriesOf(dish: FilteredDish, categories: Categories): string[] {
     return categories
         .filter(({ id }) => dish.categoryIds.includes(id))
         .map(({ address }) => address);
 }
 
-function termsOf({ terms }: Dish, kind: TermKind): string[] {
+function termsOf({ terms }: FilteredDish, kind: TermKind): string[] {
     return terms
         .filter((term) => term.kind === kind)
         .map(({ address }) => address);
@@ -74,7 +86,10 @@ function hasAny(
     return chosen.length === 0 || own().some((one) => chosen.includes(one));
 }
 
-function belongsTo(dish: Dish, { address, kind }: CataloguePlace): boolean {
+function belongsTo(
+    dish: FilteredDish,
+    { address, kind }: CataloguePlace,
+): boolean {
     switch (kind) {
         case PlaceKind.Allergen: {
             return termsOf(dish, TermKind.Allergen).includes(address);
@@ -92,37 +107,47 @@ function belongsTo(dish: Dish, { address, kind }: CataloguePlace): boolean {
     }
 }
 
-export function listedDishes(
-    { categories, dishes }: Menu,
-    firstCategoryIds: readonly Id[] = [],
-): Dish[] {
+export function firstCategoriesFirst<Item extends Pick<Dish, 'categoryIds'>>(
+    dishes: readonly Item[],
+    categories: Categories,
+    firstCategoryIds: readonly Id[],
+): Item[] {
     const ranks = new Map(
         [...new Set(firstCategoryIds)].map((id, rank) => [id, rank]),
     );
-    const rankOf = ({ categoryIds }: Dish): number => {
+    const rankOf = ({ categoryIds }: Item): number => {
         const first = categories.find(
             ({ id }) => categoryIds.includes(id) && ranks.has(id),
         );
         return ranks.get(first?.id ?? '') ?? ranks.size;
     };
-    return dishes
-        .filter(({ hiddenFromList }) => !hiddenFromList)
-        .toSorted((one, other) => rankOf(one) - rankOf(other));
+    return dishes.toSorted((one, other) => rankOf(one) - rankOf(other));
 }
 
-export function dishesInOrder(
-    dishes: readonly Dish[],
-    foundIds: readonly Id[],
+export function listedDishes(
+    { categories, dishes }: Menu,
+    firstCategoryIds: readonly Id[] = [],
 ): Dish[] {
+    return firstCategoriesFirst(
+        dishes.filter(({ hiddenFromList }) => !hiddenFromList),
+        categories,
+        firstCategoryIds,
+    );
+}
+
+export function dishesInOrder<Item extends Pick<Dish, 'id'>>(
+    dishes: readonly Item[],
+    foundIds: readonly Id[],
+): Item[] {
     const known = new Map(dishes.map((dish) => [dish.id, dish]));
     return [...new Set(foundIds)].flatMap((id) => known.get(id) ?? []);
 }
 
-export function filterDishes(
-    dishes: readonly Dish[],
+export function filterDishes<Item extends FilteredDish>(
+    dishes: readonly Item[],
     selection: Selection,
     categories: Categories,
-): Dish[] {
+): Item[] {
     const { allergens, ingredients, labels, place } = selection;
     return dishes.filter(
         (dish) =>
@@ -136,7 +161,10 @@ export function filterDishes(
     );
 }
 
-export function sliceOf(dishes: readonly Dish[], askedPage: number): DishSlice {
+export function sliceOf<Item>(
+    dishes: readonly Item[],
+    askedPage: number,
+): DishSlice<Item> {
     const pages = Math.max(1, Math.ceil(dishes.length / DISHES_PER_PAGE));
     const page = Math.min(pages, Math.max(1, askedPage));
     const start = (page - 1) * DISHES_PER_PAGE;
@@ -148,7 +176,7 @@ export function sliceOf(dishes: readonly Dish[], askedPage: number): DishSlice {
 }
 
 export function mixesCategories(
-    dishes: readonly Dish[],
+    dishes: readonly FilteredDish[],
     { word }: Pick<Selection, 'word'>,
 ): boolean {
     return (
@@ -187,7 +215,7 @@ function countsOf(values: readonly string[]): Map<string, number> {
 }
 
 function labelOptions(
-    found: readonly Dish[],
+    found: readonly FilteredDish[],
     { labels, place }: Selection,
     t: LabelTranslator,
 ): FilterOption[] {
@@ -206,7 +234,7 @@ function labelOptions(
 }
 
 function categoryOptions(
-    found: readonly Dish[],
+    found: readonly FilteredDish[],
     chosen: readonly string[],
     categories: Categories,
 ): FilterOption[] {
@@ -220,9 +248,9 @@ function categoryOptions(
 }
 
 function ingredientOptions(
-    found: readonly Dish[],
+    found: readonly FilteredDish[],
     chosen: readonly string[],
-    terms: Menu['terms'],
+    ingredients: readonly Named[],
     locale: Locale,
 ): FilterOption[] {
     const counts = countsOf(
@@ -234,11 +262,9 @@ function ingredientOptions(
             .slice(0, MOST_INGREDIENTS)
             .map(([address]) => address),
     );
-    return terms
+    return ingredients
         .filter(
-            ({ address, kind }) =>
-                kind === TermKind.Ingredient &&
-                (counts.has(address) || chosen.includes(address)),
+            ({ address }) => counts.has(address) || chosen.includes(address),
         )
         .map(({ address, name }) => ({
             address,
@@ -253,12 +279,13 @@ function ingredientOptions(
 }
 
 export function catalogueFilters(
-    searched: readonly Dish[],
+    searched: readonly FilteredDish[],
     selection: Selection,
-    { categories, terms }: Menu,
+    categories: Categories,
+    { places }: CatalogueBook,
     { labels, locale, t }: FilterWords,
 ): CatalogueFilter[] {
-    const without = (change: Partial<Selection>): Dish[] =>
+    const without = (change: Partial<Selection>): FilteredDish[] =>
         filterDishes(searched, { ...selection, ...change }, categories);
     const filters: CatalogueFilter[] = [
         {
@@ -280,7 +307,7 @@ export function catalogueFilters(
             options: ingredientOptions(
                 without({ ingredients: [] }),
                 selection.ingredients,
-                terms,
+                places[PlaceKind.Ingredient],
                 locale,
             ),
             parameter: CatalogueParameter.Ingredients,

@@ -43,6 +43,9 @@ const { list, move } = vi.hoisted(() => {
 vi.mock('next/link', async () => ({
     default: (await import('@minomarkt/web/tests/pretend-link')).PretendLink,
 }));
+vi.mock('~/features/menu/catalogue/catalogue-here', () => ({
+    useCatalogue: () => ({ view: { count: '2 gerechten' } }),
+}));
 vi.mock('~/components/page/list', async (original) => ({
     ...(await original<object>()),
     useList: () => list,
@@ -117,7 +120,7 @@ describe('the list beside the dishes', () => {
     it('marks the category and leads to its own page', () => {
         show(
             { categories: ['drinken'] },
-            <CategoryList count="2" rows={ROWS} />,
+            <CategoryList rows={ROWS} />,
         );
         expect(current()).toEqual(['Drinken2']);
         fireEvent.click(screen.getByRole('link', { name: /Wraps/ }));
@@ -128,7 +131,7 @@ describe('the list beside the dishes', () => {
 
     it('follows the press at once and keeps a word under way', () => {
         list.asked = '/producten/?zoek=kip';
-        show({}, <CategoryList count="2" rows={ROWS} />);
+        show({}, <CategoryList rows={ROWS} />);
         fireEvent.click(screen.getByRole('link', { name: /Drinken/ }));
         expect(lastAddress()).toBe('/categorie/drinken/?zoek=kip');
     });
@@ -137,7 +140,7 @@ describe('the list beside the dishes', () => {
         vi.useFakeTimers();
         show(
             { categories: ['drinken'] },
-            <CategoryList count="2" rows={ROWS} />,
+            <CategoryList rows={ROWS} />,
         );
         fireEvent.change(screen.getByRole('searchbox'), {
             target: { value: 'cola' },

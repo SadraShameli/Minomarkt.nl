@@ -5,7 +5,11 @@ import { DrawingName } from '~/components/drawings/names';
 import { DISH_KINDS } from '~/features/menu/dish-kinds';
 import type { Translator } from '~/lib/i18n/translator';
 
-import { chosenCategories, type LabelTranslator } from './filter-dishes';
+import {
+    chosenCategories,
+    type LabelTranslator,
+    type ListedCategory,
+} from './filter-dishes';
 import {
     addressOfSelection,
     type CatalogueBook,
@@ -52,7 +56,7 @@ export interface ChosenFilter {
     readonly without: Selection;
 }
 
-type Categories = Menu['categories'];
+type Categories = readonly ListedCategory[];
 type CatalogueTranslator = Translator<'menu.catalogue'>;
 
 const PIZZA_ENDING = /\s*pizza.s$/iu;

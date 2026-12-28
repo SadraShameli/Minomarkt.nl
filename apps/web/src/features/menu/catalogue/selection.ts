@@ -282,6 +282,10 @@ export function selectionOf(
     };
 }
 
+export function askedWord(asked: SearchParams): string {
+    return cleanWord(loadValues({ ...asked }).word);
+}
+
 export function askedPage(asked: SearchParams): number {
     return Math.max(1, loadValues({ ...asked }).page);
 }
