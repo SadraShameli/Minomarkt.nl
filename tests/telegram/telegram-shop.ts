@@ -55,7 +55,6 @@ export interface InventedOrder {
 
 export interface TelegramShop {
     readonly cardsIn: (chat: string, number: string) => PretendMessage[];
-    readonly connect: () => Promise<void>;
     readonly order: (start?: string, end?: string) => Promise<InventedOrder>;
     readonly owner: Actor;
     readonly press: (
@@ -249,7 +248,6 @@ export async function startTelegramShop(
                         onlyFor === null &&
                         text.includes(`Bestelling #${number} · `),
                 ),
-            connect,
             order: async (start = '18:00', end = '18:15') => {
                 const id = await inventOrder(shop.scope, dish, {
                     day,
@@ -276,6 +274,7 @@ export async function startTelegramShop(
                         `The message has no button ${start}: ${text}`,
                     );
                 }
+                await connect();
                 await telegram.act({
                     action: 'tap',
                     data,
@@ -285,6 +284,7 @@ export async function startTelegramShop(
             },
             say: async (userId, text, chat = String(userId)) => {
                 const known = new Set(telegram.messages.keys());
+                await connect();
                 await telegram.act({
                     action: 'type',
                     chatId: chat,
