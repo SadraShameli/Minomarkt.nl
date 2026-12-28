@@ -11,10 +11,8 @@ test('the dish page explains how reviews are checked', async ({
     await page.goto(dishPage(await menu.dish()));
     const reviews = page.getByRole('region', { name: 'Beoordelingen' });
     for (const sentence of [
-        'Iedereen kan een beoordeling schrijven.',
         'We lezen elke beoordeling voordat deze online komt.',
-        'Bij andere beoordelingen is dat niet gecontroleerd.',
-        'De score is het gemiddelde van alle goedgekeurde beoordelingen met sterren.',
+        'Bij een geverifieerde koper hebben we de bestelling gezien.',
     ]) {
         await expect(reviews).toContainText(sentence);
     }
