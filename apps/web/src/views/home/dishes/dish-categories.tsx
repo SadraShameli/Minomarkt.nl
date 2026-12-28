@@ -10,7 +10,6 @@ import type { DishGroup } from '~/views/home/dish-groups';
 
 export interface CategoryChoice {
     readonly direction: number;
-    readonly isRow: boolean;
     readonly key: string;
 }
 
@@ -52,14 +51,10 @@ export function DishCategories({
         { currentTarget: button }: MouseEvent<HTMLButtonElement>,
         key: string,
     ) => {
-        const previous = row.current?.querySelector<HTMLElement>(
-            '[aria-pressed="true"]',
-        );
         const placeOf = (wanted: string) =>
             groups.findIndex((group) => group.key === wanted);
         onChoose({
             direction: Math.sign(placeOf(key) - placeOf(chosen)),
-            isRow: previous?.offsetTop === button.offsetTop,
             key,
         });
         bringToMiddle(button);

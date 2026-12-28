@@ -38,16 +38,6 @@ function opacityOf(element: Element, before: SlideState): string {
         : usual;
 }
 
-function fadeLate(image: HTMLImageElement | null): void {
-    if (image && !image.complete) {
-        image.addEventListener(
-            'load',
-            () => image.animate([{ opacity: 0 }, { opacity: 1 }], PHOTO),
-            { once: true },
-        );
-    }
-}
-
 export function holdPhoto(slide: Element | null, distance: number): void {
     const photo = slide?.querySelector<HTMLElement>(PHOTO_PART);
     if (photo) {
@@ -121,9 +111,7 @@ export function useSlideMoves(
                 isActive ? WORDS_IN : WORDS_OUT,
             );
         }
-        if (isActive) {
-            fadeLate(photo.querySelector('img'));
-        } else {
+        if (!isActive) {
             move.addEventListener('finish', onGone);
         }
     }, [onGone, shift, slide, state]);

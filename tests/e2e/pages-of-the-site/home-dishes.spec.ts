@@ -117,30 +117,16 @@ test('the arrows stay in place in every category', async ({ page }) => {
     }
 });
 
-test('the arrows stand beside the photo on a phone only', async ({ page }) => {
-    for (const { isBeside, ...screen } of [
-        { height: 667, isBeside: true, width: 375 },
-        { height: 1024, isBeside: false, width: 768 },
-        { height: 900, isBeside: false, width: 1440 },
-    ]) {
-        await page.setViewportSize(screen);
-        await expect
-            .poll(
-                async () =>
-                    (await topOf(previousOf(page))) ===
-                    (await topOf(nextOf(page))),
-            )
-            .toBe(isBeside);
-    }
-});
-
-test('every phone shows a square photo with the arrows on its edges', async ({
+test('every screen shows a square photo with the arrows on its edges', async ({
     page,
 }) => {
     for (const screen of [
         { height: 568, width: 320 },
         { height: 667, width: 375 },
         { height: 852, width: 393 },
+        { height: 390, width: 844 },
+        { height: 1024, width: 768 },
+        { height: 900, width: 1440 },
     ]) {
         await page.setViewportSize(screen);
         const photo = activeOf(page).locator('[data-dish-photo]');

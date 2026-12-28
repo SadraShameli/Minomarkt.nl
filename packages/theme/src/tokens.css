@@ -359,12 +359,6 @@
     }
 }
 
-@custom-variant phone-upright {
-    @media (min-width: 311px) and (max-width: 600px) and (max-aspect-ratio: 799/1000) {
-        @slot;
-    }
-}
-
 @custom-variant low {
     @media (min-width: 801px) and (max-height: 800px) {
         @slot;

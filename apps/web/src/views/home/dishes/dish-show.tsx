@@ -37,9 +37,6 @@ const WIDEST_SWIPE = 420;
 const TRACKPAD_REACH = 40;
 const TRACKPAD_QUIET = 160;
 
-const Axis = { Across: 'across', Down: 'down' } as const;
-type Axis = (typeof Axis)[keyof typeof Axis];
-
 interface Slide {
     readonly dish: HomeDish;
     readonly groupKey: string;
@@ -63,10 +60,8 @@ function slidesOf({ dishes, key }: DishGroup): Slide[] {
     }));
 }
 
-function shiftOf(axis: Axis, direction: number): string {
-    const across = axis === Axis.Across ? '1' : 'var(--steps-across, 0)';
-    const shift = `${SHIFT * direction}px`;
-    return `calc(${across} * var(--forward) * ${shift}) calc((1 - ${across}) * ${shift})`;
+function shiftOf(direction: number): string {
+    return `calc(var(--forward) * ${SHIFT * direction}px) 0px`;
 }
 
 function wait(duration: number): Promise<void> {
@@ -160,16 +155,16 @@ export function DishShow({
         setShown(slide);
     };
 
-    const show = (wanted: number, axis: Axis = Axis.Down) => {
+    const show = (wanted: number) => {
         const chosen = keepWithin(wanted, 0, slides.length - 1);
         const slide = slides[chosen];
         if (chosen !== place && slide) {
             setPlace(chosen);
-            void change(slide, shiftOf(axis, Math.sign(chosen - place)));
+            void change(slide, shiftOf(Math.sign(chosen - place)));
         }
     };
 
-    const chooseGroup = ({ direction, isRow, key }: CategoryChoice) => {
+    const chooseGroup = ({ direction, key }: CategoryChoice) => {
         const wanted = groups.find((one) => one.key === key);
         const first = wanted && slidesOf(wanted)[0];
         if (direction === 0) {
@@ -177,10 +172,7 @@ export function DishShow({
         } else if (first) {
             setGroupKey(key);
             setPlace(0);
-            void change(
-                first,
-                shiftOf(isRow ? Axis.Across : Axis.Down, direction),
-            );
+            void change(first, shiftOf(direction));
         }
     };
 
@@ -224,7 +216,7 @@ export function DishShow({
                 isSwiped(pan, width) &&
                 slides[next] !== undefined;
             if (steps) {
-                show(next, Axis.Across);
+                show(next);
             } else {
                 letPhotoGo(elementOf(shown?.id));
             }
@@ -253,7 +245,7 @@ export function DishShow({
     });
     const loadPrepared = useEffectEvent(() => load(prepared?.id));
     const stepAcross = useEffectEvent((direction: number) =>
-        show(place + direction, Axis.Across),
+        show(place + direction),
     );
 
     useEffect(() => {
@@ -365,10 +357,9 @@ export function DishShow({
                         </div>
                     </div>
                     <StepButtons
-                        className="absolute start-(--steps-left) top-(--steps-top) z-3 grid h-(--steps-height) grid-rows-[auto_minmax(0,1fr)_auto] items-center justify-items-center gap-0 [&>[data-slot=button]]:size-(--step-size) [@media(min-width:901px)_and_(min-height:501px)]:start-auto [@media(min-width:901px)_and_(min-height:501px)]:end-gutter [@media(min-width:901px)_and_(min-height:501px)]:top-(--middle) [@media(min-width:901px)_and_(min-height:501px)]:-translate-y-1/2 phone-upright:w-(--copy-width) phone-upright:grid-cols-[auto_minmax(0,1fr)_auto] phone-upright:grid-rows-[var(--photo-height)_minmax(0,1fr)] phone-upright:[&>[data-slot=button]:last-child]:col-start-3 phone-upright:[&>[data-slot=button]:last-child]:row-start-1"
+                        className="absolute start-(--steps-left) top-(--photo-top) z-3 grid h-(--steps-height) w-(--steps-width) grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-[var(--photo-height)_minmax(0,1fr)] items-center justify-items-center gap-0 [&>[data-slot=button]]:size-(--step-size) [&>[data-slot=button]:last-child]:col-start-3 [&>[data-slot=button]:last-child]:row-start-1"
                         hasNext={place < slides.length - 1}
                         hasPrevious={place > 0}
-                        isVertical
                         names={{
                             next: t('nextDish'),
                             previous: t('previousDish'),
