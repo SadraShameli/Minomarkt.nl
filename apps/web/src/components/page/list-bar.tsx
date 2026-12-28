@@ -297,7 +297,7 @@ export function ListBar({
             }
         }
         const isFirst =
-            search.value === '' && address.searchParams.has(search.parameter);
+            shown === '' && address.searchParams.has(search.parameter);
         move(address.href, isFirst ? ListStep.New : ListStep.Same);
     };
 

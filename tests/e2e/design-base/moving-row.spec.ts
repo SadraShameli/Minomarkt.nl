@@ -103,14 +103,19 @@ for (const address of ['/', '/winkelmandje/', '/winkel/']) {
     }) => {
         await page.setViewportSize({ height: 844, width: 390 });
         await page.goto(address);
-        const row = page.locator('[data-slot=carousel]').first();
+        const row = page
+            .locator('[data-slot=carousel]')
+            .filter({ has: page.locator('[data-entered]') })
+            .first();
         await row.scrollIntoViewIfNeeded();
         const waiting = row.locator('[data-entered=waiting]');
         await expect(waiting).not.toHaveCount(0);
         const last = await waiting.last().elementHandle();
-        const next = row.locator('[data-slot=button]').last();
+        const next = row.getByRole('button', { name: /^Volgende/ });
         await expect(async () => {
-            await next.click({ timeout: 1000 });
+            if (await next.isEnabled()) {
+                await next.click({ timeout: 1000 });
+            }
             expect(
                 await last.evaluate(
                     (card) =>

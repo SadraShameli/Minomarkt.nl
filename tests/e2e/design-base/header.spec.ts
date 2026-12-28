@@ -67,7 +67,7 @@ test('the search stays open once a word stands in it', async ({ page }) => {
     const { first, header } = partsOf(page);
     const opener = header.getByRole('button', { exact: true, name: 'Zoeken' });
     await pointAt(page, opener);
-    const field = page.locator('[data-slot=navigation-menu-popup] input');
+    const field = page.getByRole('combobox', { name: /zoek/i });
     await expect(field).toBeFocused();
     await field.fill('pizza');
     await pointAt(page, first);

@@ -329,7 +329,7 @@ export function HeaderBar({
                                 ))}
                             </NavigationMenuList>
                         </nav>
-                        <div className="flex flex-none items-center justify-end gap-0.5 navigation:flex-1">
+                        <div className="flex flex-none items-center justify-end gap-0.5 navigation:flex-1 large-text:contents">
                             <LanguagePicker />
                             <SearchButton search={search} />
                             <Link

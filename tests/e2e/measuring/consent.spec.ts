@@ -234,7 +234,9 @@ test.describe('the notice', () => {
         await press(cardOf(page), 'Weiger');
         await expect(noticeOf(page)).toHaveCount(0);
         await other.evaluate(() =>
-            document.dispatchEvent(new Event('visibilitychange')),
+            document.dispatchEvent(
+                new Event('visibilitychange', { bubbles: true }),
+            ),
         );
         await expect(noticeOf(other)).toHaveCount(0);
         await letTimePass(other, services);

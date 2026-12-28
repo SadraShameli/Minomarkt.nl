@@ -238,8 +238,8 @@ export function List({
 
     useEffect(() => {
         if (!isBusy) {
-            settle();
-            return undefined;
+            const settling = window.setTimeout(() => settle(), 0);
+            return () => window.clearTimeout(settling);
         }
         const timer = window.setTimeout(() => giveUp(), LONGEST_WAIT);
         return () => window.clearTimeout(timer);
