@@ -2,7 +2,7 @@ import type { Locator, Page } from '@playwright/test';
 
 import { expect, test } from '../fixtures/shop.ts';
 
-const HOMES = ['/', '/en/', '/fa/'];
+const HOMES = ['/', '/en', '/fa'];
 const SCREENS = [
     { height: 568, width: 320 },
     { height: 932, width: 430 },
