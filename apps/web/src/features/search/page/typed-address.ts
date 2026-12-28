@@ -1,4 +1,4 @@
-import { cleanWord } from '~/features/menu/catalogue/selection';
+import { cleanWord } from '~/lib/clean-word';
 
 import { searchAddress, SearchParameter } from './search-address';
 

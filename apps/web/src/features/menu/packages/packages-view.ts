@@ -9,8 +9,9 @@ import {
 
 import type { DrawingName } from '~/components/drawings/names';
 import type { PackageToOrder } from '~/features/dish';
-import { cleanWord, severalValues } from '~/features/menu/catalogue/selection';
+import { severalValues } from '~/features/menu/catalogue/selection';
 import type { PricedPackage } from '~/features/menu/priced-package';
+import { cleanWord } from '~/lib/clean-word';
 import type { Translator } from '~/lib/i18n/translator';
 import { Parameter } from '~/lib/parameters';
 import { plainWords } from '~/lib/plain-words';

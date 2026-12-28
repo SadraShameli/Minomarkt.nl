@@ -1,6 +1,7 @@
 import { ListGroup } from '@minomarkt/shared/values/search';
 import type { SearchParams } from 'nuqs/server';
 
+import { cleanWord } from '~/lib/clean-word';
 import { Parameter } from '~/lib/parameters';
 import { routes } from '~/lib/routes';
 
@@ -17,7 +18,6 @@ const KIND_VALUES: Readonly<Record<ListGroup, string>> = {
     [ListGroup.Pages]: 'pagina',
 };
 
-const LONGEST_WORD = 100;
 const CARDS_IN_ROW = 4;
 const GROUPS = Object.values(ListGroup);
 
@@ -46,13 +46,10 @@ export function kindValue(group: ListGroup): string {
 export function askedSearch(asked: SearchParams): AskedSearch {
     const kind = firstOf(asked[SearchParameter.Kind]);
     const page = Number(firstOf(asked[SearchParameter.Page]));
-    const word = firstOf(asked[SearchParameter.Word])
-        .trim()
-        .replaceAll(/\s+/g, ' ');
     return {
         group: GROUPS.find((group) => KIND_VALUES[group] === kind) ?? null,
         page: Number.isSafeInteger(page) && page > 0 ? page : 1,
-        word: Array.from(word).slice(0, LONGEST_WORD).join(''),
+        word: cleanWord(firstOf(asked[SearchParameter.Word])),
     };
 }
 

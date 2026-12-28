@@ -8,8 +8,8 @@ import { useLocale } from 'next-intl';
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 
 import { measureTypedWord } from '~/features/measuring';
-import { cleanWord } from '~/features/menu/catalogue/selection';
 import { foundIds } from '~/features/search/found-ids-query';
+import { cleanWord } from '~/lib/clean-word';
 
 import type { AddressFilter } from './filter-in-address';
 import { type CardFilter, pressLabel } from './menu-filter-state';
