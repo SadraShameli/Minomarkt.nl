@@ -62,7 +62,9 @@ test('6.5 the checkout opens on the first day with the preferred time', async ({
 }) => {
     await account.makeAccount(MessageKind.SignInLinkNew);
     await account.open(PREFERENCES);
-    const time = page.getByLabel('Voorkeur afhaaltijd');
+    const time = page
+        .getByLabel('Voorkeur afhaaltijd')
+        .filter({ visible: true });
     await expect(time.locator('option').first()).toHaveText('Geen voorkeur');
     const options = time.locator('option');
     const preferred =

@@ -163,7 +163,7 @@ export async function refusalOf(
     return Refusal.parse(await answer.json());
 }
 
-const CHOICE_GROUPS = '/admin/shop/choice-groups';
+const PRODUCTS = '/admin/products/';
 
 export class CatalogueMaker {
     private readonly made: string[] = [];
@@ -384,11 +384,11 @@ export class CatalogueMaker {
     }
 
     public async removeMade(page: Asker = this.page): Promise<void> {
-        const isGroup = (path: string) => path.startsWith(CHOICE_GROUPS);
+        const isProduct = (path: string) => path.startsWith(PRODUCTS);
         const lastFirst = this.made.toReversed();
         for (const path of [
-            ...lastFirst.filter((path) => !isGroup(path)),
-            ...lastFirst.filter(isGroup),
+            ...lastFirst.filter(isProduct),
+            ...lastFirst.filter((path) => !isProduct(path)),
         ]) {
             const answer = await send(page, path, {}, 'delete');
             expect(

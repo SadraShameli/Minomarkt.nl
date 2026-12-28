@@ -254,10 +254,7 @@ test('2.2 and 2.3 signing in joins both carts and their coupons', async ({
     await guest.open();
     await applyCoupon(guest, guestCoupon);
     const account = new AccountPage(visitor, messages);
-    await account.askLink(email);
-    await account.open(await account.linkInMail(MessageKind.SignInLink, email));
-    await account.button('Inloggen').click();
-    await account.expectSignedIn();
+    await account.signInByLink(email);
 
     await guest.open();
     await expect(guest.lines).toHaveCount(2);

@@ -53,8 +53,10 @@ export function forgetDishOfOrder(orderId: string, address: string) {
 }
 
 export function forgetPackageOfOrder(orderId: string) {
-    return inDatabase(
-        (sql) =>
-            sql`update "order_line_item" set "metadata" = jsonb_set("metadata", '{package,packageId}', 'null') where "id" in (select "item_id" from "order_item" where "order_id" = ${orderId}) and jsonb_typeof("metadata" -> 'package') = 'object'`,
+    return inDatabase((sql) =>
+        sql.begin(async (work) => {
+            await work`update "order_line_item" set "metadata" = jsonb_set("metadata", '{package,packageId}', 'null') where "id" in (select "item_id" from "order_item" where "order_id" = ${orderId}) and jsonb_typeof("metadata" -> 'package') = 'object'`;
+            await work`update "order_item" set "metadata" = jsonb_set("metadata", '{package,packageId}', 'null') where "order_id" = ${orderId} and jsonb_typeof("metadata" -> 'package') = 'object'`;
+        }),
     );
 }
