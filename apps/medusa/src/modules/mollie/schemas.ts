@@ -55,6 +55,10 @@ const refundMetadata = z.object({ key: z.string() }).nullable().catch(null);
 
 const payMethod = z.enum(PayMethod).nullable().catch(null);
 
+export const CardWallet = z.enum([PayMethod.ApplePay, PayMethod.GooglePay]);
+
+const cardDetails = z.object({ wallet: CardWallet }).nullable().catch(null);
+
 export const PaymentAtMollie = z
     .object({
         id: z.string(),
@@ -68,6 +72,7 @@ export const PaymentAtMollie = z
         ]),
         amount,
         method: payMethod,
+        details: cardDetails,
         metadata: paymentMetadata,
         createdAt: moment,
         paidAt: momentOrNull,
@@ -82,7 +87,11 @@ export const PaymentAtMollie = z
         id: payment.id,
         status: payment.status,
         ...payment.amount,
-        method: payment.method,
+        method:
+            payment.status === PaymentState.Paid &&
+            payment.method === PayMethod.CreditCard
+                ? (payment.details?.wallet ?? payment.method)
+                : payment.method,
         metadata: payment.metadata,
         payAddress: payment.links.checkout?.href ?? null,
         createdAt: payment.createdAt,

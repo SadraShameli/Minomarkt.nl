@@ -337,7 +337,10 @@ export async function createPayment(
                     webhookUrl: webhookUrl.href,
                     metadata: { key, orderId, attemptId },
                     method: methodAtMollie(method),
-                    cardToken: cardToken ?? undefined,
+                    cardToken:
+                        method === PayMethod.CreditCard
+                            ? (cardToken ?? undefined)
+                            : undefined,
                 },
             }),
         ),

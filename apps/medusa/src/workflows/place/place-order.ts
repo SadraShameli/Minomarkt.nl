@@ -14,7 +14,11 @@ import {
 } from '@medusajs/medusa/core-flows';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { PlacedOrder } from '@minomarkt/shared/shapes/order';
-import { OrderState, PaymentState } from '@minomarkt/shared/values/order';
+import {
+    OrderState,
+    PaymentState,
+    PayMethod,
+} from '@minomarkt/shared/values/order';
 import { ActorKind } from '@minomarkt/shared/values/people';
 
 import { withCartLock } from '~/lib/locks';
@@ -49,9 +53,11 @@ const OPEN_STATES: ReadonlySet<PaymentState> = new Set([
     PaymentState.Pending,
 ]);
 
+type OrderChoice = Pick<OrderCartInput, 'cartId' | 'method'>;
+
 async function readOrderOfCart(
     scope: MedusaContainer,
-    cartId: string,
+    { cartId, method: chosen }: OrderChoice,
 ): Promise<OrderOfCart | null> {
     const orderId = await findOrderOfCart(scope, cartId);
     if (orderId === null) {
@@ -72,7 +78,12 @@ async function readOrderOfCart(
             { order: { attempt: 'DESC' } },
         );
     const isWaiting = record.state === OrderState.WaitingForPayment;
-    const open = attempts.find(({ state }) => OPEN_STATES.has(state));
+    const open = attempts.find(
+        ({ method, state }) =>
+            OPEN_STATES.has(state) &&
+            method === chosen &&
+            method !== PayMethod.CreditCard,
+    );
     const number = String(record.visible_number);
     return {
         orderId,
@@ -85,18 +96,18 @@ async function readOrderOfCart(
 
 const findPlacedOrder = createStep(
     'find-placed-order',
-    async ({ cartId }: { cartId: string }, { container }) =>
+    async (choice: OrderChoice, { container }) =>
         new StepResponse({
-            isNew: (await readOrderOfCart(container, cartId)) === null,
+            isNew: (await readOrderOfCart(container, choice)) === null,
         }),
 );
 
 const readPlacedOrder = createStep(
     'read-placed-order',
-    async ({ cartId }: { cartId: string }, { container }) => {
-        const order = await readOrderOfCart(container, cartId);
+    async (choice: OrderChoice, { container }) => {
+        const order = await readOrderOfCart(container, choice);
         if (order === null) {
-            throw new Error(`Cart ${cartId} did not become an order.`);
+            throw new Error(`Cart ${choice.cartId} did not become an order.`);
         }
         return new StepResponse(order);
     },
@@ -155,7 +166,8 @@ const placeOrderOnce = createWorkflow(
     'place-order',
     (input: WorkflowData<OrderCartInput>) => {
         const order = withCartLock(input.cartId, () => {
-            const found = findPlacedOrder({ cartId: input.cartId });
+            const choice = { cartId: input.cartId, method: input.method };
+            const found = findPlacedOrder(choice);
             when(
                 'cart-has-no-order',
                 { found },
@@ -163,7 +175,7 @@ const placeOrderOnce = createWorkflow(
             ).then(() => {
                 orderCart.runAsStep({ input });
             });
-            return readPlacedOrder({ cartId: input.cartId });
+            return readPlacedOrder(choice);
         });
         return new WorkflowResponse(order);
     },

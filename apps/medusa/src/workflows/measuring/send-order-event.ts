@@ -4,6 +4,7 @@ import { toEuros } from '@minomarkt/money';
 import { PaymentType } from '@minomarkt/shared/values/measuring';
 import {
     OrderState,
+    PaymentOutcome,
     PaymentPurpose,
     PaymentState,
     PayMethod,
@@ -102,6 +103,7 @@ async function readPaymentType(
         return PaymentType.Cash;
     }
     const chosen =
+        attempts.find(({ outcome }) => outcome === PaymentOutcome.Booked) ??
         attempts.find(({ state }) => state === PaymentState.Paid) ??
         attempts[0];
     return chosen?.method ? PAYMENT_TYPES[chosen.method] : null;

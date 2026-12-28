@@ -19,7 +19,7 @@ import {
     MollieResult,
     readPayment,
 } from '~/modules/mollie/client';
-import type { PaymentAtMollie } from '~/modules/mollie/schemas';
+import { CardWallet, type PaymentAtMollie } from '~/modules/mollie/schemas';
 import type { OrderRow } from '~/modules/orders/history';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { MolliePayment } from '~/modules/payments/models/mollie-payment';
@@ -49,11 +49,6 @@ const AT_MOLLIE: readonly PaymentState[] = [
     PaymentState.Open,
     PaymentState.Pending,
 ];
-
-const WALLETS: ReadonlySet<PayMethod> = new Set([
-    PayMethod.ApplePay,
-    PayMethod.GooglePay,
-]);
 
 const STAYS_REPLACED: ReadonlySet<PaymentState> = new Set([
     ...AT_MOLLIE,
@@ -86,14 +81,21 @@ export function isOpenAttempt({ outcome, state }: AttemptRow): boolean {
     return outcome === PaymentOutcome.None && OPEN_ATTEMPTS.includes(state);
 }
 
+export function isPaidButNotSettled({
+    outcome,
+    state,
+}: Pick<AttemptRow, 'outcome' | 'state'>): boolean {
+    return state === PaymentState.Paid && outcome === PaymentOutcome.None;
+}
+
 function methodOf(
     { method }: AttemptRow,
-    { method: paidWith }: PaymentAtMollie,
+    { method: paidWith, status }: PaymentAtMollie,
 ): PayMethod | null {
     const isWalletWithCard =
+        status !== PaymentState.Paid &&
         paidWith === PayMethod.CreditCard &&
-        method !== null &&
-        WALLETS.has(method);
+        CardWallet.safeParse(method).success;
     return isWalletWithCard ? method : (paidWith ?? method);
 }
 

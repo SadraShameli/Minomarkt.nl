@@ -49,6 +49,7 @@ const REFUND_NAMES = {
 const METHOD_NAMES = {
     [PaymentMethod.Ideal]: 'iDEAL',
     [PaymentMethod.Card]: 'Kaart',
+    [PaymentMethod.ApplePay]: 'Apple Pay',
 } as const satisfies Record<PaymentMethod, string>;
 
 const CHOICES = {

@@ -155,6 +155,25 @@ describe('an order that is placed', () => {
         );
     });
 
+    it('counts the booked wallet even after a double payment', async () => {
+        order.payments = [
+            {
+                method: PayMethod.CreditCard,
+                outcome: PaymentOutcome.PaidBack,
+                state: PaymentState.Paid,
+            },
+            {
+                method: PayMethod.GooglePay,
+                outcome: PaymentOutcome.Booked,
+                state: PaymentState.Paid,
+            },
+        ];
+        await send();
+        expect(sentEvent().properties.params.payment_type).toBe(
+            'mollie_wc_gateway_googlepay',
+        );
+    });
+
     it('waits shortly for its payment to start', async () => {
         order.payments = [];
         order.records = [makeRecord({ placed_at: NOW })];

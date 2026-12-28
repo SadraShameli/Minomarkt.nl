@@ -126,6 +126,18 @@ describe('the card fields', () => {
         });
     });
 
+    it('shows a local error when tokenization fails', async () => {
+        const { ref } = await show(true);
+        askToken.mockRejectedValueOnce(new Error('tkn_invented'));
+        expect(await act(() => ref.current?.askToken())).toEqual({
+            fault: 'Betalen met kaart lukt nu niet. Kies een andere manier.',
+            token: null,
+        });
+        expect(reportError).toHaveBeenCalledExactlyOnceWith(
+            new Error('Mollie card token request failed'),
+        );
+    });
+
     it('ask to check the card when Mollie gives no reason', async () => {
         const { ref } = await show(true);
         askToken.mockResolvedValue({ fault: null, token: null });

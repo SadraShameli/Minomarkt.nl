@@ -30,6 +30,7 @@ import {
     type AttemptRow,
     closeOneAttempt,
     isOpenAttempt,
+    isPaidButNotSettled,
     makeAttempt,
     readAttempts,
     repeatAttempt,
@@ -75,23 +76,32 @@ export function isWanted(
     );
 }
 
+function isForAnotherCard(
+    { state }: AttemptRow,
+    cardToken: string | null,
+): boolean {
+    return cardToken !== null && state === PaymentState.Open;
+}
+
 export async function openAttempt(
     scope: MedusaContainer,
     order: OrderRow,
     wanted: WantedPayment,
     cardToken: string | null,
 ): Promise<AttemptRow> {
-    const open = (await readAttempts(scope, order.order_id)).filter(
-        isOpenAttempt,
-    );
-    for (const known of open) {
+    const attempts = await readAttempts(scope, order.order_id);
+    const paid = attempts.find(isPaidButNotSettled);
+    if (paid) {
+        return paid;
+    }
+    for (const known of attempts.filter(isOpenAttempt)) {
         const attempt =
             known.state === PaymentState.Creating
                 ? await repeatAttempt(scope, known, order)
                 : known;
         if (
             attempt.state === PaymentState.Creating ||
-            isWanted(attempt, wanted)
+            (isWanted(attempt, wanted) && !isForAnotherCard(attempt, cardToken))
         ) {
             return attempt;
         }

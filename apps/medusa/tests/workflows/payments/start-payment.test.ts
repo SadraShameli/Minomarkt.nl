@@ -11,6 +11,7 @@ import { startMollie } from '@minomarkt/tests/fakes/mollie/server';
 import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { PaymentAtMollie } from '~/modules/mollie/schemas';
 import {
     closeOneAttempt,
     lookUpAttempt,
@@ -70,6 +71,15 @@ function open(changes: { amountCents?: number; method?: PayMethod } = {}) {
     return openAttempt(payments.scope, ORDER, { ...WANTED, ...changes }, null);
 }
 
+function payWithCard() {
+    return openAttempt(
+        payments.scope,
+        ORDER,
+        { ...WANTED, method: PayMethod.CreditCard },
+        'tkn_invented',
+    );
+}
+
 function choose(mollieId: string | null, choice: PaymentChoice) {
     return fetch(`${mollie.address}/pay/${mollieId}`, {
         method: 'POST',
@@ -104,7 +114,7 @@ describe('openAttempt', () => {
         expect(payments.rows.size).toBe(1);
     });
 
-    it('keeps Google Pay, that Mollie calls a card, also when paid', async () => {
+    it('keeps Google Pay open and records a card fallback', async () => {
         const first = await open({ method: PayMethod.GooglePay });
         expect(first.method).toBe(PayMethod.GooglePay);
         expect(await open({ method: PayMethod.GooglePay })).toEqual(first);
@@ -112,9 +122,99 @@ describe('openAttempt', () => {
         await choose(first.mollie_id, PaymentChoice.Paid);
         const paid = await lookUpAttempt(payments.scope, first);
         expect(paid).toMatchObject({
-            method: PayMethod.GooglePay,
+            method: PayMethod.CreditCard,
             state: PaymentState.Paid,
         });
+    });
+
+    it.each([
+        [PayMethod.GooglePay, PayMethod.GooglePay],
+        [PayMethod.GooglePay, PayMethod.ApplePay],
+        [PayMethod.ApplePay, PayMethod.ApplePay],
+        [PayMethod.CreditCard, PayMethod.ApplePay],
+        [null, PayMethod.GooglePay],
+    ] as const)('records %s settled with %s', async (method, wallet) => {
+        const row = await makeAttempt(payments.scope, { ...WANTED, method });
+        const answer = {
+            id: 'tr_wallet',
+            amount: { currency: 'EUR', value: '25.00' },
+            createdAt: '2027-01-09T12:00:00Z',
+            links: {},
+            metadata: null,
+            method: PayMethod.CreditCard,
+        };
+        const pending = await saveAnswerOfMollie(
+            payments.scope,
+            row,
+            PaymentAtMollie.parse({ ...answer, status: PaymentState.Pending }),
+        );
+        expect(pending.method).toBe(method ?? PayMethod.CreditCard);
+        const paid = await saveAnswerOfMollie(
+            payments.scope,
+            pending,
+            PaymentAtMollie.parse({
+                ...answer,
+                status: PaymentState.Paid,
+                details: { wallet },
+            }),
+        );
+        expect(paid.method).toBe(wallet);
+    });
+
+    it('does not open a second payment while the first waits for its booking', async () => {
+        const first = await open({ method: PayMethod.GooglePay });
+        await choose(first.mollie_id, PaymentChoice.Paid);
+        const found = await open({ method: PayMethod.Ideal });
+        expect(found).toMatchObject({
+            id: first.id,
+            outcome: PaymentOutcome.None,
+            state: PaymentState.Paid,
+        });
+        expect(await payWithCard()).toEqual(found);
+        expect(payments.rows.size).toBe(1);
+    });
+
+    it('never sends another card to the bank page of the first', async () => {
+        const first = await payWithCard();
+        const next = await payWithCard();
+        expect(next.mollie_id).not.toBe(first.mollie_id);
+        expect(next.pay_address).not.toBe(first.pay_address);
+        expect(payments.rows.get(first.id)?.state).toBe(PaymentState.Canceled);
+        expect(payments.rows.get(next.id)?.state).toBe(PaymentState.Open);
+    });
+
+    it('goes on with a card that the bank is looking at', async () => {
+        const first = await payWithCard();
+        await choose(first.mollie_id, PaymentChoice.Late);
+        await lookUpAttempt(payments.scope, first);
+        expect((await payWithCard()).id).toBe(first.id);
+        expect(payments.rows.size).toBe(1);
+    });
+
+    it('keeps Apple Pay across the redirect and reconciliation', async () => {
+        const first = await open({ method: PayMethod.ApplePay });
+        expect(first.method).toBe(PayMethod.ApplePay);
+        expect(await open({ method: PayMethod.ApplePay })).toEqual(first);
+        await choose(first.mollie_id, PaymentChoice.Paid);
+        const paid = await lookUpAttempt(payments.scope, first);
+        expect(paid).toMatchObject({
+            method: PayMethod.ApplePay,
+            state: PaymentState.Paid,
+        });
+        expect(payments.rows.size).toBe(1);
+    });
+
+    it('recovers the hosted wallet with its original key', async () => {
+        const first = await open({ method: PayMethod.GooglePay });
+        await payments.service.updateMolliePayments({
+            id: first.id,
+            mollie_id: null,
+            state: PaymentState.Creating,
+        });
+        const again = await open({ method: PayMethod.GooglePay });
+        expect(again.mollie_id).toBe(first.mollie_id);
+        expect(again.method).toBe(PayMethod.GooglePay);
+        expect(payments.rows.size).toBe(1);
     });
 
     it('makes a new attempt after a failed one (2)', async () => {

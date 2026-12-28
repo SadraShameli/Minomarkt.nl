@@ -41,6 +41,7 @@ export type RefundStatus = (typeof RefundStatus)[keyof typeof RefundStatus];
 export const PaymentMethod = {
     Ideal: 'ideal',
     Card: 'creditcard',
+    ApplePay: 'applepay',
 } as const;
 export type PaymentMethod = (typeof PaymentMethod)[keyof typeof PaymentMethod];
 

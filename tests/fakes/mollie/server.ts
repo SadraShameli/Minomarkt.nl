@@ -26,6 +26,7 @@ const OWN_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
 const METHOD_NAMES = {
     [PaymentMethod.Ideal]: 'iDEAL',
     [PaymentMethod.Card]: 'Card',
+    [PaymentMethod.ApplePay]: 'Apple Pay',
 } as const satisfies Record<PaymentMethod, string>;
 
 interface Answer {
@@ -272,6 +273,7 @@ export function startMollie(settings: Settings): PretendMollie {
         const self = `${root}/v2/payments/${payment.id}`;
         const page = `http://localhost:${server.port}/pay/${payment.id}`;
         const isOpen = payment.status === PaymentStatus.Open;
+        const applePay = payment.method === PaymentMethod.ApplePay;
         const changedAt = moment(payment.changedAt);
         return {
             resource: 'payment',
@@ -280,11 +282,14 @@ export function startMollie(settings: Settings): PretendMollie {
             createdAt: moment(payment.createdAt),
             amount: money(payment.cents),
             description: payment.description,
-            method: payment.method,
+            method: applePay ? PaymentMethod.Card : payment.method,
             metadata: payment.metadata,
             status: payment.status,
             isCancelable: isOpen,
-            details: null,
+            details:
+                applePay && payment.status === PaymentStatus.Paid
+                    ? { wallet: PaymentMethod.ApplePay }
+                    : null,
             locale: payment.locale,
             profileId: PROFILE_ID,
             sequenceType: 'oneoff',
@@ -690,8 +695,13 @@ export function startMollie(settings: Settings): PretendMollie {
             '/v2/methods': {
                 GET: (request) =>
                     reply(request, () => {
-                        const { origin } = new URL(request.url);
-                        const methods = Object.values(PaymentMethod);
+                        const { origin, searchParams } = new URL(request.url);
+                        const wallets = searchParams.get('includeWallets');
+                        const methods = Object.values(PaymentMethod).filter(
+                            (method) =>
+                                method !== PaymentMethod.ApplePay ||
+                                wallets?.split(',').includes(method),
+                        );
                         return {
                             status: 200,
                             paymentId: null,

@@ -7,11 +7,8 @@ import {
 import { describe, expect, it, vi } from 'vitest';
 
 import { throwProblem } from '~/lib/problem';
-import {
-    hasEnded,
-    isPaidButNotSettled,
-    mayPayAgain,
-} from '~/workflows/payments/expire-hold';
+import { isPaidButNotSettled } from '~/workflows/payments/attempts';
+import { hasEnded, mayPayAgain } from '~/workflows/payments/expire-hold';
 import { isCouponGone } from '~/workflows/payments/take-again';
 
 vi.mock('~/modules/system/settings/read', () => ({

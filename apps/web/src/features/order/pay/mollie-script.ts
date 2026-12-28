@@ -75,7 +75,7 @@ const LONGEST_WAIT_MS = 10_000;
 const PHONE = '(width < 801px)';
 
 let script: Promise<MakeMollie> | null = null;
-const forms = new Map<string, CardForm>();
+let current: { name: string; form: CardForm } | null = null;
 
 function addScript(): Promise<MakeMollie> {
     return new Promise((resolve, reject) => {
@@ -133,7 +133,6 @@ function makeForm(mollie: MollieObject): CardForm {
         if (isListening) {
             return;
         }
-        isListening = true;
         for (const { component, field } of components) {
             component.addEventListener('change', ({ error, touched }) => {
                 listener?.({
@@ -143,27 +142,50 @@ function makeForm(mollie: MollieObject): CardForm {
                 });
             });
         }
+        isListening = true;
     }
 
     return {
         askToken: async () => {
-            const { error, token } = await mollie.createToken();
-            return token
-                ? { fault: null, token }
-                : { fault: error?.message || null, token: null };
+            let timer: number | undefined;
+            const timeout = new Promise<never>((_, reject) => {
+                timer = window.setTimeout(() => {
+                    reject(new Error('Mollie did not answer the card form'));
+                }, LONGEST_WAIT_MS);
+            });
+            try {
+                const { error, token } = await Promise.race([
+                    mollie.createToken(),
+                    timeout,
+                ]);
+                return token
+                    ? { fault: null, token }
+                    : { fault: error?.message || null, token: null };
+            } finally {
+                window.clearTimeout(timer);
+            }
         },
         mount: (places, onChange) => {
-            listener = onChange;
-            for (const { component, field } of components) {
-                component.mount(places[field]);
-            }
-            listenOnce();
-            return () => {
+            const mounted: MollieComponent[] = [];
+            const leave = () => {
                 listener = null;
-                for (const { component } of components) {
+                for (const component of mounted) {
                     component.unmount();
                 }
             };
+            try {
+                for (const { component, field } of components) {
+                    component.mount(places[field]);
+                    mounted.push(component);
+                }
+                listener = onChange;
+                listenOnce();
+                return leave;
+            } catch (error) {
+                current = null;
+                leave();
+                throw error;
+            }
         },
     };
 }
@@ -174,17 +196,18 @@ export async function openCardForm(
 ): Promise<CardForm> {
     script ??= addScript();
     const makeMollie = await script;
-    const name = `${profileId}:${testMode}:${locale}`;
-    const known = forms.get(name);
-    if (known !== undefined) {
-        return known;
+    const language = mollieLocale(locale);
+    const name = `${profileId}:${testMode}:${language}`;
+    if (current?.name === name) {
+        return current.form;
     }
+    current = null;
     const form = makeForm(
         makeMollie(profileId, {
-            locale: mollieLocale(locale),
+            locale: language,
             testmode: testMode,
         }),
     );
-    forms.set(name, form);
+    current = { name, form };
     return form;
 }
