@@ -134,6 +134,28 @@ test('the arrows stand beside the photo on a phone only', async ({ page }) => {
     }
 });
 
+test('the arrows lie over the edges of the photo on every phone', async ({
+    page,
+}) => {
+    for (const screen of [
+        { height: 568, width: 320 },
+        { height: 667, width: 375 },
+        { height: 852, width: 393 },
+    ]) {
+        await page.setViewportSize(screen);
+        const photo = activeOf(page).locator('[data-dish-photo]');
+        await expect
+            .poll(async () => {
+                const arrow = await nextOf(page).boundingBox();
+                const box = await photo.boundingBox();
+                const edge = (box?.x ?? 0) + (box?.width ?? 0);
+
+                return arrow && arrow.x < edge && edge < arrow.x + arrow.width;
+            })
+            .toBe(true);
+    }
+});
+
 test('pulling follows the reading direction', async ({ page }) => {
     await page.goto('/fa');
     const current = stageOf(page).locator('[aria-current="true"]');

@@ -24,7 +24,7 @@ import { nameInLines } from './dish-steps';
 import { type SlideState, useSlideMoves } from './use-slide-moves';
 
 const PHOTO_SIZES =
-    '(max-width: 37.5em) max(186px, min(100vw - 84px, 100vh - 440px)), (max-width: 56.25em) max(186px, min(100vw - 138px, 100vh - 440px, 680px)), min(38vw, 580px)';
+    '(max-width: 37.5em) calc(100vw - 84px), (max-width: 56.25em) max(186px, min(100vw - 138px, 100vh - 440px, 680px)), min(38vw, 580px)';
 
 const SLIDE =
     'col-start-1 row-start-1 grid grid-cols-[minmax(0,1fr)] content-center [@media(max-width:900px),(max-height:500px)]:content-start [@media(min-width:540px)_and_(max-width:900px)_and_(min-aspect-ratio:4/5),(min-width:540px)_and_(max-height:500px)]:content-center noscript:relative noscript:flex-[0_0_100%] noscript:snap-start noscript:pt-(--copy-top) noscript:ps-(--copy-left)';
