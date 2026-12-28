@@ -3,6 +3,7 @@ import { use, useState } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import GlobalError from '~/app/global-error';
+import { PRESSES_READY } from '~/components/frame/keep-presses';
 import { noteLeaving, watchLeaving } from '~/lib/page-leaving';
 
 vi.mock('next-intl', async (load) => ({
@@ -42,6 +43,15 @@ it.each([
     expect(/Foutnummer.*$/.exec(document.body.textContent)?.[0] ?? null).toBe(
         number,
     );
+});
+
+it('says that a press can be answered, so an early one is not lost', async () => {
+    const onReady = Promise.withResolvers<void>();
+    document.addEventListener(PRESSES_READY, () => onReady.resolve(), {
+        once: true,
+    });
+    render(<GlobalError error={BROKEN} reset={vi.fn()} retry={vi.fn()} />);
+    await expect(onReady.promise).resolves.toBeUndefined();
 });
 
 it('shows without the texts of a page that it tries again', async () => {
