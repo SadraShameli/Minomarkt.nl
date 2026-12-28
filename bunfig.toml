@@ -1089,9 +1089,7 @@ files = ["tests/fakes/printer.ts"]
 "no-control-regex" = "off"
 
 [[lint.overrides]]
-files = [
-    "apps/medusa/tests/api/limits/apply.test.ts",
-]
+files = ["apps/medusa/tests/api/limits/apply.test.ts"]
 
 [lint.overrides.rules]
 "unicorn/prefer-event-target" = "off"
