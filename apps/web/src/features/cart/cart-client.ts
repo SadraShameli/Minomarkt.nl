@@ -97,7 +97,10 @@ const NOT_FOR_THIS_PERSON: Sent = {
     before: null,
     isLeftAlone: true,
     kept: undefined,
-    problem: { code: ProblemCode.ChangedMeanwhile, values: {} },
+    problem: {
+        code: ProblemCode.ChangedMeanwhile,
+        values: { at: null, person: null, start: null, state: null },
+    },
     wish: null,
 };
 

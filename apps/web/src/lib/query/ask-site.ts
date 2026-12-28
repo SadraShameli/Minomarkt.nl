@@ -1,4 +1,3 @@
-import type { Id } from '@minomarkt/shared/shapes/basics';
 import type * as z from 'zod';
 
 import { documentLocale } from '~/lib/i18n/document-locale';
