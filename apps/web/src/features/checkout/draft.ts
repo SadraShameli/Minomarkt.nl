@@ -6,7 +6,7 @@ import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { PayMethod, WayToPay } from '@minomarkt/shared/values/order';
 import * as z from 'zod/mini';
 
-import type { CartAnswer, KeptCart } from '~/features/cart/cart-answer';
+import type { CartAnswer } from '~/features/cart/cart-answer';
 
 import { restBeforeAskingAgain } from './place-order';
 
@@ -44,7 +44,6 @@ interface Attempt extends Omit<SentDetails, 'owner'> {
 }
 
 interface SaverOptions {
-    readonly onSaved: (kept: KeptCart) => void;
     readonly owner: Id | null;
     readonly save: (sent: SentDetails) => Promise<CartAnswer>;
 }
@@ -190,7 +189,7 @@ export class DetailsSaver {
             attempt = this.nextAttempt()
         ) {
             this.unanswered = attempt;
-            const { kept, problem } = await this.send(attempt);
+            const { problem } = await this.send(attempt);
             if (problem !== null) {
                 if (problem.code !== ProblemCode.Busy) {
                     this.unanswered = null;
@@ -200,9 +199,6 @@ export class DetailsSaver {
             this.unanswered = null;
             this.waiting = withoutSaved(this.waiting, attempt.typed);
             writeDraft(this.waiting, this.options.owner);
-            if (kept) {
-                this.options.onSaved(kept);
-            }
         }
         return null;
     }

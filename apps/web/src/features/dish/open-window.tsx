@@ -12,6 +12,7 @@ import {
     showMissingPart,
 } from '~/components/messages';
 import { ItemsNowPlace } from '~/features/menu/menu-now';
+import type { SeenPackage } from '~/features/menu/order-actions';
 import { answerInTime } from '~/lib/answer-in-time';
 import { holdPress } from '~/lib/press-guard';
 import { currentQueryClient } from '~/lib/query/query-client';
@@ -254,6 +255,11 @@ function savesData(): boolean {
         connection !== null &&
         Reflect.get(connection, 'saveData') === true
     );
+}
+
+export async function seePackage(address: string): Promise<SeenPackage> {
+    const part = await import('./see-package');
+    return part.seePackage(address);
 }
 
 export async function prepareWindow(

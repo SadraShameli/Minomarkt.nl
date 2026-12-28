@@ -1,14 +1,17 @@
 'use client';
 
-import { isProblem } from '@minomarkt/shared/shapes/answers';
-import type { ClockTime, Day } from '@minomarkt/shared/shapes/basics';
+import type { ClockTime, Day, Id } from '@minomarkt/shared/shapes/basics';
 import type { ChosenTime } from '@minomarkt/shared/shapes/cart-details';
 import type { PickupForCart } from '@minomarkt/shared/shapes/checkout';
 import type { PickupDay, PickupTime } from '@minomarkt/shared/shapes/pickup';
 import { PickupTimeState } from '@minomarkt/shared/values/order';
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useLocale } from 'next-intl';
 
-import { readTimes } from './actions';
+import { useCart } from '~/features/cart';
+import { queryKeys } from '~/lib/query/query-keys';
+
+import type { CheckoutNow } from './checkout-now';
 
 const FRESH_MS = 60_000;
 
@@ -56,51 +59,38 @@ export function timeForDay(
     );
 }
 
-export function useFreshTimes(first: PickupForCart) {
-    const [pickup, setPickup] = useState(first);
-    const reading = useRef<Promise<void> | null>(null);
+export interface FreshCheckout {
+    readonly closed: CheckoutNow['closed'];
+    readonly pickup: PickupForCart;
+}
 
-    async function read(): Promise<void> {
-        try {
-            const answer = await readTimes();
-            if (!isProblem(answer)) {
-                setPickup(answer);
-            }
-        } catch (error) {
-            reportError(error);
-        } finally {
-            reading.current = null;
-        }
-    }
-
-    function readAgain(): Promise<void> {
-        reading.current ??= read();
-        return reading.current;
-    }
-
-    const readWhenSeen = useEffectEvent(() => {
-        if (document.visibilityState === 'visible') {
-            void readAgain();
-        }
+export function useFreshCheckout(
+    first: PickupForCart,
+    { isSending, owner }: { readonly isSending: boolean; readonly owner: Id | null },
+): FreshCheckout & { readonly readAgain: () => Promise<void> } {
+    const locale = useLocale();
+    const { cartClient } = useCart();
+    const { data, refetch } = useQuery({
+        enabled: !isSending,
+        networkMode: 'always',
+        queryFn: async ({ signal }) => {
+            const { askCheckoutNow } = await import('./ask-checkout');
+            const { closed, pickup } = await cartClient.follow(() =>
+                askCheckoutNow(owner, signal),
+            );
+            return { closed, pickup };
+        },
+        queryKey: queryKeys.checkout(locale),
+        refetchInterval: FRESH_MS,
+        refetchOnMount: false,
+        staleTime: 0,
     });
 
-    useEffect(() => {
-        const follow = () => readWhenSeen();
-        const showAgain = ({ persisted }: PageTransitionEvent) => {
-            if (persisted) {
-                readWhenSeen();
-            }
-        };
-        const timer = window.setInterval(follow, FRESH_MS);
-        document.addEventListener('visibilitychange', follow);
-        window.addEventListener('pageshow', showAgain);
-
-        return () => {
-            window.clearInterval(timer);
-            document.removeEventListener('visibilitychange', follow);
-            window.removeEventListener('pageshow', showAgain);
-        };
-    }, []);
-
-    return { pickup, readAgain };
+    return {
+        closed: data?.closed ?? null,
+        pickup: data?.pickup ?? first,
+        readAgain: async () => {
+            await refetch();
+        },
+    };
 }

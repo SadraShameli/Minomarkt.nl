@@ -1,7 +1,10 @@
+import type { Id } from '@minomarkt/shared/shapes/basics';
 import type * as z from 'zod';
 
 import { documentLocale } from '~/lib/i18n/document-locale';
 import { LOCALE_HEADER } from '~/lib/i18n/locale-header';
+
+export const OTHER_PERSON = 409;
 
 export class SiteRefusal extends Error {
     public constructor(public readonly status: number) {

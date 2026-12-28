@@ -24,6 +24,11 @@ export const queryKeys = {
     addresses: (id: Id) => [...ofPerson(id), 'addresses'] as const,
     allergens: (id: Id, locale: Locale) =>
         [...ofPerson(id), 'allergens', locale] as const,
+    cart: (locale: Locale) => [KeyOwner.Visitor, 'cart', locale] as const,
+    cartChange: (locale: Locale) =>
+        [KeyOwner.Visitor, 'cart-change', locale] as const,
+    checkout: (locale: Locale) =>
+        [KeyOwner.Visitor, 'checkout', locale] as const,
     dishList: (locale: Locale) =>
         [KeyOwner.Everybody, 'dish-list', locale] as const,
     dishWindow: (address: string, locale: Locale) =>
@@ -37,6 +42,17 @@ export const queryKeys = {
     menuNow: [...PRESENT, 'menu'],
     order: (id: Id, number: string, locale: Locale) =>
         [...ofPerson(id), 'orders', 'one', locale, number] as const,
+    orderAgain: (id: Id | null, number: string, locale: Locale) =>
+        id === null
+            ? ([KeyOwner.Order, number, locale, 'again'] as const)
+            : ([
+                  ...ofPerson(id),
+                  'orders',
+                  'one',
+                  locale,
+                  number,
+                  'again',
+              ] as const),
     orderList: (id: Id, locale: Locale, address: string) =>
         [...ofPerson(id), 'orders', 'list', locale, address] as const,
     orderWithKey: (number: string, locale: Locale) =>

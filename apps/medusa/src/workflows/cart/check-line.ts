@@ -2,6 +2,7 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
 import { priceOfPiece } from '@minomarkt/money';
 import { checkChoices } from '@minomarkt/shared/choices/check-choices';
+import { isSameOrderedDish } from '@minomarkt/shared/choices/same-dish';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { PackageLine } from '@minomarkt/shared/shapes/catalogue';
 import type {
@@ -101,16 +102,10 @@ export function isSameDish(
     one: Pick<AcceptedLine, 'choices' | 'dishId' | 'package'>,
     other: Pick<AcceptedLine, 'choices' | 'dishId' | 'package'>,
 ): boolean {
-    const chosenIn = (choices: LineChoices): Set<string> =>
-        new Set(
-            choices.map(({ choiceId, groupId }) => `${groupId}:${choiceId}`),
-        );
     return (
         one.package === null &&
         other.package === null &&
-        one.dishId === other.dishId &&
-        chosenIn(one.choices).symmetricDifference(chosenIn(other.choices))
-            .size === 0
+        isSameOrderedDish(one, other)
     );
 }
 

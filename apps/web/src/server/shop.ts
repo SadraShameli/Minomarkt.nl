@@ -59,7 +59,6 @@ import {
     type OrderAgainInput,
     OrderedAgain,
     OrderPassState,
-    PickupForCart,
     type ReopenCartInput,
     ReviewQuestion,
 } from '@minomarkt/shared/shapes/checkout';
@@ -693,13 +692,6 @@ export function placeOrder(
 
 export function checkOrderPass(input: CodeInput) {
     return tell('/internal/order-pass', input, OrderPassState);
-}
-
-export function readPickup(cartId: Id) {
-    return askForVisitor(
-        { address: `${OWN}/pickup`, query: { cart: cartId } },
-        PickupForCart,
-    );
 }
 
 function tellOrder<Shape extends z.ZodType>(

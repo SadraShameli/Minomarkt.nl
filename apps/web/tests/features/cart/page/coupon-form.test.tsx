@@ -8,7 +8,7 @@ import { CouponForm } from '~/features/cart/page/coupon-form';
 const { change } = vi.hoisted(() => ({ change: vi.fn() }));
 
 vi.mock('~/features/cart/cart-provider', () => ({
-    useCart: () => ({ isWaiting: false, store: { change } }),
+    useCart: () => ({ isWaiting: false, cartClient: { change } }),
 }));
 
 const WITH_COUPON: CartView = {

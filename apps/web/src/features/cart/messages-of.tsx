@@ -251,7 +251,16 @@ export function messagesOf(
     event: CartEvent,
     facts: MessageFacts,
 ): CartMessages {
-    const { problem, wish } = event;
+    const { problem, told, wish } = event;
+    if (told) {
+        return {
+            confirmations: [],
+            standing: told.messages.map((message) => ({
+                ...message,
+                stays: true,
+            })),
+        };
+    }
     if (problem === null) {
         return {
             confirmations: [

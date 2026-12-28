@@ -3,7 +3,7 @@
 import { showMissingPart } from '~/components/messages';
 import { onDemand, useLatePart } from '~/lib/on-demand';
 
-import { type AskedOrder, OrderChoice } from './cart-store';
+import { type AskedOrder, OrderChoice } from './cart-state';
 
 const question = onDemand(() => import('./unpaid-order-question'));
 

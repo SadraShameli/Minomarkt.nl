@@ -21,13 +21,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CheckoutForm } from '~/features/checkout/checkout-form';
 import type { WaysThatAreOn } from '~/features/order';
 
+import { WithQuery } from '../../with-query';
 import { EXAMPLE_CART } from './example-cart';
 import { EXAMPLE_PICKUP, TODAY } from './example-pickup';
 
 const {
     lostCoupons,
     openPrivatePage,
-    readTimes,
+    askCheckoutNow,
     replaceMessages,
     saveDetails,
     snapshot,
@@ -37,7 +38,7 @@ const {
     return {
         lostCoupons: vi.fn(),
         openPrivatePage: vi.fn(),
-        readTimes: vi.fn(),
+        askCheckoutNow: vi.fn(),
         replaceMessages: vi.fn(),
         saveDetails: vi.fn(),
         snapshot,
@@ -54,8 +55,8 @@ vi.mock('~/features/checkout/checkout-parts', () => ({
     CheckoutSection: ({ children }: { children: ReactNode }) => children,
     useCheckoutParts: () => ({ showFilled: vi.fn() }),
 }));
+vi.mock('~/features/checkout/ask-checkout', () => ({ askCheckoutNow }));
 vi.mock('~/features/checkout/actions', () => ({
-    readTimes,
     saveDetails,
     submitOrder,
 }));
@@ -109,6 +110,7 @@ function openCheckout({
             privacyUrl="/privacybeleid/"
             ways={ways}
         />,
+        { wrapper: WithQuery },
     );
 }
 
@@ -126,18 +128,30 @@ beforeEach(() => {
     window.sessionStorage.clear();
     Element.prototype.scrollIntoView = vi.fn();
     lostCoupons.mockReturnValue([]);
-    readTimes.mockResolvedValue(EXAMPLE_PICKUP);
+    askCheckoutNow.mockResolvedValue({
+        cart: LOADED,
+        closed: null,
+        pickup: EXAMPLE_PICKUP,
+    });
     saveDetails.mockResolvedValue(LOADED);
     snapshot.current = {
         cart: CART,
         isWaiting: false,
         orderAddress: null,
-        store: {
+        cartClient: {
+            follow: (ask: () => Promise<unknown>) => ask(),
+            hold: () => () => undefined,
+            open: vi.fn(),
             read: () => snapshot.current,
+            save: async (send: () => Promise<object>) => ({
+                before: CART,
+                ...(await send()),
+            }),
             settled: () => Promise.resolve(true),
             standOnPageOf: vi.fn(),
             take: vi.fn(),
         },
+        isKnown: true,
     };
 });
 
@@ -223,6 +237,27 @@ describe('CheckoutForm', () => {
         await waitFor(() => expect(submitOrder).toHaveBeenCalledOnce());
         expect(JSON.stringify(saveDetails.mock.calls)).not.toMatch(
             /Sam|Zonder ui|0600000042/,
+        );
+    });
+
+    it('saves what was typed before the page worked', async () => {
+        const element = HTMLInputElement.prototype;
+        const value = Object.getOwnPropertyDescriptor(element, 'value');
+        const read = vi
+            .spyOn(element, 'value', 'get')
+            .mockImplementation(function (this: HTMLInputElement) {
+                return this.name === 'firstName'
+                    ? 'Vroeg'
+                    : String(value?.get?.call(this));
+            });
+        openCheckout();
+        read.mockRestore();
+        await waitFor(() =>
+            expect(saveDetails).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    details: expect.objectContaining({ firstName: 'Vroeg' }),
+                }),
+            ),
         );
     });
 

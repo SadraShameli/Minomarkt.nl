@@ -5,6 +5,8 @@ import type { CartPackage, PackageOrder } from '@minomarkt/shared/shapes/cart';
 import type { Package, PackageItem } from '@minomarkt/shared/shapes/catalogue';
 import type { LineChoices } from '@minomarkt/shared/shapes/choices';
 
+import { seenDish, type SeenPackage } from '~/features/menu';
+
 import {
     avoidAllergens,
     checkState,
@@ -295,4 +297,46 @@ export function itemsToOrder(
             steps.find((step) => step.item.id === item.id)?.state.answers ?? [],
         itemId: item.id,
     }));
+}
+
+export function seenPackage(
+    offered: Omit<SeenPackage, 'dishes' | 'hasChoices' | 'isPriceOfNow'>,
+    parts: readonly PackagePart[],
+    { steps }: PackageState,
+    isPriceOfNow: boolean,
+): SeenPackage {
+    const {
+        address,
+        googleId,
+        googleName,
+        id,
+        localAddress,
+        name,
+        photo,
+        savingCents,
+    } = offered;
+    return {
+        address,
+        dishes: parts.map(({ dish, item }) => {
+            const step = steps.find((one) => one.item.id === item.id);
+            return {
+                ...seenDish(
+                    dish,
+                    step ? chosenAnswers(step.dish, step.state) : [],
+                    isPriceOfNow,
+                ),
+                itemId: item.id,
+                pieces: item.pieces,
+            };
+        }),
+        googleId,
+        googleName,
+        hasChoices: parts.some(({ dish }) => mustChoose(dish)),
+        id,
+        isPriceOfNow,
+        localAddress,
+        name,
+        photo,
+        savingCents,
+    };
 }

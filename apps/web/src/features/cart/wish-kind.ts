@@ -5,6 +5,7 @@ export const WishKind = {
     ChangeLine: 'change_line',
     ChangePackage: 'change_package',
     OpenOrder: 'open_order',
+    OrderAgain: 'order_again',
     RememberWelcome: 'remember_welcome',
     RemoveCoupon: 'remove_coupon',
     RemoveLine: 'remove_line',

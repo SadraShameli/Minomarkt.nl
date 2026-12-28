@@ -1,4 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { answerMarks } from '@minomarkt/shared/choices/same-dish';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { PackageOrder } from '@minomarkt/shared/shapes/cart';
 import type { Package } from '@minomarkt/shared/shapes/catalogue';
@@ -46,14 +47,7 @@ function likenessOf({ lines }: PackageCopy): string {
         first?.package.items,
         lines
             .map(({ choices, package: { itemId } }) =>
-                [
-                    itemId,
-                    ...choices
-                        .map(
-                            ({ choiceId, groupId }) => `${groupId}:${choiceId}`,
-                        )
-                        .toSorted(),
-                ].join(' '),
+                [itemId, ...answerMarks(choices)].join(' '),
             )
             .toSorted(),
     ]);

@@ -28,6 +28,7 @@ import {
     DishPhoto,
     LEAST_PIECES,
     PHOTO_SIZES,
+    useIsPriceOfNow,
     usePackageNow,
     useVisitor,
     useWindowDishesNow,
@@ -52,6 +53,7 @@ import {
     type PackageStep,
     partsOf,
     pricePerPackage,
+    seenPackage,
     settlePackage,
     startPackage,
     withDishesOf,
@@ -194,6 +196,7 @@ export function PackageWindow({
     const step = steps[current];
     const isLast = current >= steps.length - 1;
     const { lostGroupId } = start;
+    const isPriceOfNow = useIsPriceOfNow(offered.id);
 
     useLayoutEffect(() => {
         startAtRef.current =
@@ -260,10 +263,11 @@ export function PackageWindow({
     async function send(): Promise<void> {
         const release = holdPress();
         const items = itemsToOrder(parts, state);
+        const seen = seenPackage(offered, parts, state, isPriceOfNow);
         isSent.current = true;
         const answering = change
-            ? changePackage({ items, packageKey: change.key, pieces })
-            : addPackage({ items, packageId: offered.id, pieces });
+            ? changePackage({ items, packageKey: change.key, pieces }, seen)
+            : addPackage({ items, packageId: offered.id, pieces }, seen);
         onDone();
         release();
         const answer = await answering;

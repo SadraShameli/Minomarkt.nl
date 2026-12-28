@@ -21,7 +21,10 @@ export function OrderAgainButton({
     order,
     ...button
 }: OrderAgainButtonProps) {
-    const { isBusy, orderAgain } = useOrderAgain({ fromLink: false, order });
+    const { isBusy, orderAgain, prepare } = useOrderAgain({
+        fromLink: false,
+        order,
+    });
     useFreshPage();
 
     return (
@@ -29,6 +32,9 @@ export function OrderAgainButton({
             aria-disabled={isBusy}
             className={cn('noscript:hidden', className)}
             onClick={orderAgain}
+            onFocus={prepare}
+            onPointerDown={prepare}
+            onPointerEnter={prepare}
             {...button}
         />
     );

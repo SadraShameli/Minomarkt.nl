@@ -7,6 +7,8 @@ import {
     useOrderActions,
 } from '~/features/menu/order-actions';
 
+import { stillActions } from '../../still-actions';
+
 const actions: OrderActions = {
     addDish: vi.fn(),
     addDishWithoutScripts: vi.fn(),
@@ -24,7 +26,7 @@ describe('useOrderActions', () => {
     it('gives the actions of the cart', () => {
         const { result } = renderHook(() => useOrderActions(), {
             wrapper: ({ children }) => (
-                <OrderActionsContext value={actions}>
+                <OrderActionsContext value={stillActions(actions)}>
                     {children}
                 </OrderActionsContext>
             ),

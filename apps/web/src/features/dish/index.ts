@@ -2,6 +2,7 @@ export {
     OPENER_MARK,
     openWindow,
     prepareWindow,
+    seePackage,
     WindowKind,
 } from './open-window';
 export { OrderWindowPlace } from './order-window-place';

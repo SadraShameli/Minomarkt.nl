@@ -116,7 +116,7 @@ function Discounts({
 export function CouponForm({ cart }: { readonly cart: DiscountedCart }) {
     const t = useTranslations('cart.coupon');
     const words = useShopWords();
-    const { store } = useCart();
+    const { cartClient } = useCart();
     const [code, setCode] = useState('');
     const [fault, setFault] = useState<string | null>(null);
     const [sent, setSent] = useState<WishKind | null>(null);
@@ -128,7 +128,7 @@ export function CouponForm({ cart }: { readonly cart: DiscountedCart }) {
     async function send(wish: CartWish) {
         const release = holdPress();
         setSent(wish.kind);
-        const answer = await store.change(wish);
+        const answer = await cartClient.change(wish);
         setSent(null);
         release();
         return answer;

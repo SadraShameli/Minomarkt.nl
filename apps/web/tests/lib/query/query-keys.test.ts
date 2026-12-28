@@ -41,6 +41,7 @@ it('holds the id of the person in every key of a person', () => {
         queryKeys.addresses('cus_1'),
         queryKeys.allergens('cus_1', 'nl'),
         queryKeys.order('cus_1', '1001', 'nl'),
+        queryKeys.orderAgain('cus_1', '1001', 'nl'),
         queryKeys.orderList('cus_1', 'nl', ''),
         queryKeys.points('cus_1', 'nl', ''),
         queryKeys.savedDishes('cus_1'),
@@ -57,5 +58,16 @@ it('finds every list and every order of a person by one start', () => {
         queryKeys.orderList('cus_1', 'nl', '?pagina=2'),
     ]) {
         expect(key.slice(0, 3)).toEqual(queryKeys.orders('cus_1'));
+    }
+});
+
+it('keeps the cart and the checkout apart from what everybody sees', () => {
+    for (const key of [
+        queryKeys.cart('nl'),
+        queryKeys.cartChange('nl'),
+        queryKeys.checkout('nl'),
+    ]) {
+        expect(key[0]).toBe(KeyOwner.Visitor);
+        expect(key.at(-1)).toBe('nl');
     }
 });

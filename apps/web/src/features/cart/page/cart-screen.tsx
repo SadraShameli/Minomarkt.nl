@@ -28,14 +28,16 @@ import { Alert, AlertContent, AlertTitle } from '~/components/ui/alert';
 import { Button } from '~/components/ui/button';
 import { Skeleton } from '~/components/ui/skeleton';
 import type { CartAnswer } from '~/features/cart/cart-answer';
-import { type Cart, useCart } from '~/features/cart/cart-provider';
+import { useCart } from '~/features/cart/cart-provider';
 import { closedText } from '~/features/cart/cart-texts';
 import type { CartEvent } from '~/features/cart/cart-wishes';
 import { measureCartPage } from '~/features/cart/measure-cart';
+import { isNewCart } from '~/features/cart/cart-plan';
 import type { ShownDish } from '~/features/menu';
 import { routes } from '~/lib/routes';
 import { useSaidWaiting } from '~/lib/said-waiting';
 import { unbroken } from '~/lib/unbroken';
+import { useInBrowser } from '~/lib/use-in-browser';
 import { cn } from '~/lib/utils';
 
 import { CartBar } from './cart-bar';
@@ -96,39 +98,33 @@ interface ShownCart {
 }
 
 function useShownCart(loaded: CartAnswer, customerId: Id | null): ShownCart {
-    const {
-        count,
-        isChanging,
-        isWaiting,
-        shown: cart,
-        startedWith,
-        store,
-    }: Cart = useCart();
+    const { cartClient, count, hasFailed, isChanging, isKnown, isReading, shown } =
+        useCart();
     const [start] = useState(loaded);
-    const isReading = isWaiting && !isChanging;
-    const isUnknown = startedWith !== start || isReading;
+    const isInBrowser = useInBrowser();
     const first = loaded.kept?.cart ?? null;
-    const shown = cart ?? (isUnknown ? first : null);
+    const cart = shown ?? (isInBrowser && isKnown ? null : first);
 
-    useLayoutEffect(() => store.standOnPageOf(customerId), [customerId, store]);
+    useLayoutEffect(
+        () => cartClient.standOnPageOf(customerId),
+        [cartClient, customerId],
+    );
 
     useLayoutEffect(() => {
-        store.startWith(start);
-    }, [start, store]);
+        cartClient.open(start);
+    }, [cartClient, start]);
 
-    if (shown !== null && shown.count > 0) {
-        return { cart: shown, isReading, state: ScreenState.Filled };
+    if (cart !== null && cart.count > 0) {
+        return { cart, isReading, state: ScreenState.Filled };
     }
-    if (isUnknown && loaded.kept === undefined) {
-        return { cart: null, isReading, state: ScreenState.Reading };
+    const isUnread = !isKnown && loaded.kept === undefined;
+    if (hasFailed && !isChanging && (isUnread || count > 0)) {
+        return { cart: null, isReading, state: ScreenState.Failed };
     }
     return {
         cart: null,
         isReading,
-        state:
-            shown === null && !isUnknown && !isChanging && count > 0
-                ? ScreenState.Failed
-                : ScreenState.Empty,
+        state: isUnread ? ScreenState.Reading : ScreenState.Empty,
     };
 }
 
@@ -146,7 +142,7 @@ function useMeasuredPage(cart: CartView | null, isReading: boolean): void {
 function ChangeStatus() {
     const t = useTranslations('cart');
     const locale = useLocale();
-    const { store } = useCart();
+    const { cartClient } = useCart();
     const [text, setText] = useState('');
 
     const announce = useEffectEvent(({ after, problem }: CartEvent): void => {
@@ -163,7 +159,7 @@ function ChangeStatus() {
         });
     });
 
-    useEffect(() => store.listen((event) => announce(event)), [store]);
+    useEffect(() => cartClient.listen((event) => announce(event)), [cartClient]);
 
     return (
         <p className="sr-only" role="status">
@@ -259,7 +255,7 @@ function UnreadCart() {
 function FailedCart() {
     const t = useTranslations('cart');
     const faults = useTranslations('faults');
-    const { store } = useCart();
+    const { cartClient } = useCart();
 
     return (
         <Alert variant="destructive">
@@ -269,7 +265,7 @@ function FailedCart() {
                 <Button
                     className="self-start"
                     onClick={() => {
-                        store.readAgain();
+                        cartClient.readAgain();
                     }}
                     size="sm"
                 >
@@ -360,6 +356,7 @@ export function CartScreen({
         url: orderUrl,
     };
     const isEmpty = state === ScreenState.Empty;
+    const isNew = cart !== null && isNewCart(cart);
     useMeasuredPage(cart, isReading);
     useLineFocus();
 
@@ -396,14 +393,14 @@ export function CartScreen({
                 <ChangeStatus />
                 <ArrivedMessages />
             </Panel>
-            {isEmpty && (
+            {(isEmpty || isNew) && (
                 <CartFavourites
                     depositMode={depositMode}
                     dishes={favourites}
                     link={allDishes}
                 />
             )}
-            {showsExtras && cart !== null && (
+            {showsExtras && cart !== null && !isNew && (
                 <CartExtras
                     depositMode={depositMode}
                     dishes={cart.extras}

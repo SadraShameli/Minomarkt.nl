@@ -1,6 +1,7 @@
 import { type Placed, shownAddress } from '@minomarkt/shared/placed';
 import type { Locale } from '@minomarkt/shared/values/locale';
 
+
 export const folders = {
     account: '/account',
     admin: '/admin',
@@ -112,6 +113,8 @@ export const apiRoutes = {
         points: (question: string) => `${ACCOUNT}/points${question}` as const,
         visitor: `${ACCOUNT}/visitor`,
     },
+    cart: `${folders.api}/cart`,
+    checkout: `${folders.api}/cart/checkout`,
     dishList: `${folders.api}/menu/list`,
     dishWindow: (address: string) =>
         `${folders.api}/menu/dishes/${encodeURIComponent(address)}` as const,
@@ -125,6 +128,8 @@ export const apiRoutes = {
     order: (number: string) =>
         `${folders.api}/orders/${encodeURIComponent(number)}` as const,
     ordering: `${folders.api}/menu/ordering`,
+    orderAgain: (number: string) =>
+        `${folders.api}/orders/${encodeURIComponent(number)}/again` as const,
     refusal: `${folders.api}/measuring/refusal`,
     requestChallenge: `${folders.api}/requests/challenge`,
     requestStart: `${folders.api}/requests/start`,

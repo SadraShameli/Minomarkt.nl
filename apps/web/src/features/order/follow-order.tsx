@@ -13,9 +13,7 @@ import {
 
 import { Arrived } from '~/components/motion/enter';
 import { useCart } from '~/features/cart';
-import { askCart } from '~/features/cart/server/cart-actions';
 import { CustomerReviews } from '~/features/measuring';
-import { answerInTime } from '~/lib/answer-in-time';
 import { onDemand } from '~/lib/on-demand';
 import { useAskedAgain, useLiveView } from '~/lib/query/handed-over';
 
@@ -46,7 +44,7 @@ function pauseUntilNext({
 
 function OrderInSight({ around, first, owner }: SeenOrder) {
     const { order } = around;
-    const { store } = useCart();
+    const { cartClient } = useCart();
     const asked = shownOrder(lateOrder, order, owner, useLocale());
     const { data: shown } = useQuery({
         ...asked,
@@ -59,22 +57,19 @@ function OrderInSight({ around, first, owner }: SeenOrder) {
     const isReceived = shown?.isReceived ?? false;
     const before = useRef({ isReceived, spoken });
 
-    const follow = useEffectEvent(async (): Promise<void> => {
+    const follow = useEffectEvent((): void => {
         const known = before.current;
         before.current = { isReceived, spoken };
         if (spoken !== undefined && spoken !== known.spoken) {
             setNews(spoken);
         }
         if (isReceived && !known.isReceived) {
-            const cart = await answerInTime(() => askCart(null));
-            if (typeof cart !== 'string') {
-                store.take(cart);
-            }
+            cartClient.readAgain();
         }
     });
 
     useEffect(() => {
-        void follow();
+        follow();
     }, [isReceived, spoken]);
 
     useEffect(() => {

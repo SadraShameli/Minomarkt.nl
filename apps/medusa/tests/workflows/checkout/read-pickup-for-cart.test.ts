@@ -1,5 +1,4 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { addDays, dayOf, momentOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { Settings } from '@minomarkt/shared/settings/groups';
@@ -11,14 +10,13 @@ import { BookingState } from '@minomarkt/shared/values/order';
 import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { readProblem } from '~/lib/problem';
 import { DISH_MODULE } from '~/modules/dish/index';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { TimeSpan } from '~/modules/pickup/count';
 import { PICKUP_MODULE } from '~/modules/pickup/index';
 import type { DaysRequest } from '~/modules/pickup/service';
 import { offerDays } from '~/modules/pickup/times';
-import { readPickupForCart } from '~/workflows/checkout/read-pickup-for-cart';
+import { offerPickup } from '~/workflows/checkout/read-pickup-for-cart';
 
 const { saved } = vi.hoisted(() => {
     const saved: Record<string, Record<string, unknown>> = {};
@@ -35,16 +33,11 @@ const SUNDAY = '2027-01-10';
 const MONDAY = '2027-01-11';
 const PLACES = 5;
 
-interface Cart {
-    readonly customer?: { readonly id: string; readonly has_account: boolean };
-    readonly items?: readonly object[];
-    readonly metadata?: object | null;
-}
-
 interface Shop {
     readonly bookings?: readonly TimeSpan[];
-    readonly cart?: Cart | null;
+    readonly dishNames?: ReadonlyMap<string, string>;
     readonly held?: { readonly time: TimeSpan; readonly until: Date };
+    readonly onCart?: ChosenTime;
     readonly otherDays?: readonly OtherDay[];
     readonly preferred?: string | null;
     readonly preorders?: Readonly<Record<string, string | null>>;
@@ -54,7 +47,6 @@ const readDays = vi.fn();
 
 function makeScope({
     bookings = [],
-    cart = {},
     held,
     otherDays = [],
     preferred = null,
@@ -79,9 +71,6 @@ function makeScope({
                   },
               ];
     const parts: Record<string, unknown> = {
-        [ContainerRegistrationKeys.QUERY]: {
-            graph: async () => ({ data: cart === null ? [] : [cart] }),
-        },
         [DISH_MODULE]: {
             listDishDetails: async ({ product_id }: { product_id: string[] }) =>
                 product_id.map((id) => ({
@@ -108,7 +97,13 @@ function read(
     shop: Shop = {},
     customerId: string | null = null,
 ): Promise<PickupForCart> {
-    return readPickupForCart(makeScope(shop), { cartId: 'cart_1', customerId });
+    const { dishNames = new Map(), onCart = null } = shop;
+    return offerPickup(makeScope(shop), {
+        cartId: 'cart_1',
+        customerId,
+        dishNames,
+        onCart,
+    });
 }
 
 function timeOn(day: string, start: string, end: string): ChosenTime {
@@ -121,10 +116,6 @@ function spanOf({ day, start, end }: ChosenTime): TimeSpan {
 
 function full(time: ChosenTime): TimeSpan[] {
     return Array.from({ length: PLACES }, () => spanOf(time));
-}
-
-function dish(id: string, name: string) {
-    return { product_id: id, product_title: name, title: name };
 }
 
 function stateOf({ days }: PickupForCart, wanted: ChosenTime) {
@@ -234,11 +225,14 @@ describe('the days with the live settings', () => {
 });
 
 describe('a preorder', () => {
-    const items = [dish('prod_1', 'Feestschotel'), dish('prod_2', 'Kapsalon')];
+    const dishNames = new Map([
+        ['prod_1', 'Feestschotel'],
+        ['prod_2', 'Kapsalon'],
+    ]);
 
     it('offers only its own day', async () => {
         const answer = await read({
-            cart: { items },
+            dishNames,
             preorders: { prod_1: MONDAY },
         });
         expect(answer.days.map(({ day }) => day)).toEqual([MONDAY]);
@@ -248,7 +242,7 @@ describe('a preorder', () => {
     it('may lie after the days that are offered', async () => {
         const later = addDays(dayOf(new Date()), 20);
         const { days } = await read({
-            cart: { items },
+            dishNames,
             preorders: { prod_1: later },
         });
         expect(days.map(({ day }) => day)).toEqual([later]);
@@ -256,7 +250,7 @@ describe('a preorder', () => {
 
     it('gives nothing with two days, and says why', async () => {
         const answer = await read({
-            cart: { items },
+            dishNames,
             preorders: { prod_1: SUNDAY, prod_2: MONDAY },
         });
         expect(answer).toEqual({
@@ -276,7 +270,7 @@ describe('a preorder', () => {
 
     it('may hold two dishes of one day', async () => {
         const { days, problem } = await read({
-            cart: { items },
+            dishNames,
             preorders: { prod_1: MONDAY, prod_2: MONDAY },
         });
         expect(days).toHaveLength(1);
@@ -309,16 +303,22 @@ describe('no time left', () => {
 
 describe('the time that is chosen beforehand', () => {
     const chosen = timeOn(SUNDAY, '17:00', '17:15');
-    const cart = { metadata: { shop: { pickup: chosen } } };
 
     it('is the one on the cart', async () => {
-        const answer = await read({ cart, preferred: '18:00' }, 'cus_1');
+        const answer = await read(
+            { onCart: chosen, preferred: '18:00' },
+            'cus_1',
+        );
         expect(answer.start).toEqual(chosen);
     });
 
     it('is the preferred one when that of the cart is full', async () => {
         const answer = await read(
-            { bookings: full(chosen), cart, preferred: '18:00' },
+            {
+                bookings: full(chosen),
+                onCart: chosen,
+                preferred: '18:00',
+            },
             'cus_1',
         );
         expect(answer.start).toEqual(timeOn(SATURDAY, '18:00', '18:15'));
@@ -357,7 +357,7 @@ describe('the time that this cart holds', () => {
     it('stays free for this cart, also when it is full', async () => {
         const answer = await read({
             bookings: full(time),
-            cart: { metadata: { shop: { pickup: time } } },
+            onCart: time,
             held: {
                 time: spanOf(time),
                 until: momentOf(SATURDAY, '13:20'),
@@ -378,38 +378,5 @@ describe('the time that this cart holds', () => {
         });
         expect(answer.held).toBeNull();
         expect(stateOf(answer, time)).toBe('full');
-    });
-});
-
-describe('who may ask', () => {
-    async function problemOf(work: Promise<unknown>) {
-        return work.then(
-            () => null,
-            (error: unknown) => readProblem(error),
-        );
-    }
-    const notFound = { code: ProblemCode.NotFound, values: {} };
-    const ofAccount = { customer: { id: 'cus_1', has_account: true } };
-
-    it('does not know a cart that is not there', async () => {
-        expect(await problemOf(read({ cart: null }))).toEqual(notFound);
-    });
-
-    it.each([null, 'cus_2'])(
-        'does not know the cart of an account for %j',
-        async (customerId) => {
-            expect(
-                await problemOf(read({ cart: ofAccount }, customerId)),
-            ).toEqual(notFound);
-        },
-    );
-
-    it('answers the customer of the cart', async () => {
-        expect((await read({ cart: ofAccount }, 'cus_1')).days).toHaveLength(7);
-    });
-
-    it('answers a guest whose address Medusa knows', async () => {
-        const cart = { customer: { id: 'cus_3', has_account: false } };
-        expect((await read({ cart })).days).toHaveLength(7);
     });
 });

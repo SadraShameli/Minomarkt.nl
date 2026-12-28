@@ -9,13 +9,14 @@ import type { CartAnswer } from '~/features/cart/cart-answer';
 import { refusalText } from '~/features/cart/cart-texts';
 import type { CartWish } from '~/features/cart/cart-wishes';
 import {
-    askCart,
     submitDishForm,
     submitWish,
 } from '~/features/cart/server/cart-actions';
+import { readCartAgain } from '~/features/cart/server/cart-calls';
 import { loadCart } from '~/features/cart/server/load-cart';
 import { WishKind } from '~/features/cart/wish-kind';
 import { DirectOrderField } from '~/features/menu/direct-order-field';
+import { forOwner } from '~/server/owner-of-page';
 
 import { sampleLine, samplePackage } from '../sample-cart';
 
@@ -484,7 +485,7 @@ describe('a visit to the welcome page', () => {
     ])('%s', async (_, refusal, times) => {
         shop.rememberWelcome.mockResolvedValue(refusal);
         shop.readCart.mockResolvedValue(CHANGED);
-        expect((await askCart(null)).kept?.cart).toBe(CHANGED);
+        expect((await readCartAgain()).kept?.cart).toBe(CHANGED);
         expect(cookie.forgetVisit).toHaveBeenCalledTimes(times);
     });
 
@@ -502,7 +503,7 @@ describe('reading the cart', () => {
         shop.keepCartLonger.mockResolvedValue(CHANGED);
         cookie.endOf.mockReturnValue(DAY_LATER);
         cookie.keepCart.mockResolvedValue(DAY_LATER);
-        expect(await askCart(null)).toEqual({
+        expect(await readCartAgain()).toEqual({
             kept: { cart: CHANGED, keptUntil: DAY_LATER },
             problem: null,
         });
@@ -516,7 +517,7 @@ describe('reading the cart', () => {
         cookie.endsSoon.mockReturnValue(true);
         shop.readCart.mockResolvedValue(CHANGED);
         shop.keepCartLonger.mockResolvedValue(BUSY);
-        expect((await askCart(null)).kept?.keptUntil).toBe(100);
+        expect((await readCartAgain()).kept?.keptUntil).toBe(100);
         expect(cookie.keepCart).not.toHaveBeenCalled();
     });
 
@@ -525,7 +526,7 @@ describe('reading the cart', () => {
         ['was received', ORDERED, ORDERED],
     ])('takes the cookies away when it %s', async (_, refusal, problem) => {
         shop.readCart.mockResolvedValue(refusal);
-        expect(await askCart(null)).toEqual({ kept: null, problem });
+        expect(await readCartAgain()).toEqual({ kept: null, problem });
         expect(cookie.forgetCart).toHaveBeenCalledOnce();
     });
 });
@@ -556,7 +557,7 @@ describe('a page of another customer', () => {
 
     it('is refused by the shop, which gives nothing of the cart', async () => {
         expect(await sendFrom('cus_2')).toMatchObject(REFUSED);
-        expect(await askCart('cus_2')).toMatchObject(REFUSED);
+        expect(await forOwner('cus_2', readCartAgain)).toMatchObject(REFUSED);
         expect(shop.readCustomer).not.toHaveBeenCalled();
         expect(cookie.forgetCart).not.toHaveBeenCalled();
     });
@@ -564,7 +565,7 @@ describe('a page of another customer', () => {
     it('is refused without a cart too', async () => {
         cookie.readCartOfVisitor.mockResolvedValue(null);
         expect(await sendFrom('cus_2')).toMatchObject(REFUSED);
-        expect(await askCart('cus_2')).toMatchObject(REFUSED);
+        expect(await forOwner('cus_2', readCartAgain)).toMatchObject(REFUSED);
         expect(shop.setPoints).not.toHaveBeenCalled();
         expect(shop.makeCart).not.toHaveBeenCalled();
     });

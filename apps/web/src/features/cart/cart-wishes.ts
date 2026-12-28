@@ -1,4 +1,4 @@
-import { ActionInput, Id } from '@minomarkt/shared/shapes/basics';
+import { ActionInput, ActionKey, Id } from '@minomarkt/shared/shapes/basics';
 import {
     AddCouponInput,
     type CartView,
@@ -15,6 +15,7 @@ import {
 import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import * as z from 'zod';
 
+import type { ToldAgain } from './cart-answer';
 import { WishKind } from './wish-kind';
 
 export const CartWish = z.discriminatedUnion('kind', [
@@ -40,6 +41,15 @@ export const CartWish = z.discriminatedUnion('kind', [
         kind: z.literal(WishKind.ChangePackage),
     }),
     z.object({ kind: z.literal(WishKind.OpenOrder) }),
+    z.object({
+        fromLink: z.boolean(),
+        key: ActionKey,
+        kind: z.literal(WishKind.OrderAgain),
+        order: z.object({
+            key: z.string().min(1).max(200).nullable(),
+            number: z.string().min(1).max(50),
+        }),
+    }),
     z.object({ kind: z.literal(WishKind.RememberWelcome) }),
     RemoveCouponInput.pick({ code: true }).extend({
         kind: z.literal(WishKind.RemoveCoupon),
@@ -70,5 +80,6 @@ export interface CartEvent {
     readonly after: CartView | null;
     readonly before: CartView | null;
     readonly problem: ShopProblem | null;
+    readonly told?: ToldAgain | undefined;
     readonly wish: CartWish;
 }

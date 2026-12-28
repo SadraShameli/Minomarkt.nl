@@ -26,7 +26,9 @@ import {
     OrderButton,
     PriceLook,
     priceNow,
+    seenDish,
     useDishNow,
+    useIsPriceOfNow,
     useOrderActions,
     useVisitor,
 } from '~/features/menu';
@@ -129,13 +131,17 @@ function DirectOrder({
     const [isSending, setIsSending] = useState(false);
     const isWaiting = useRef(false);
     const cents = priceNow(dish);
+    const isPriceOfNow = useIsPriceOfNow(dish.id);
 
     async function order(): Promise<void> {
         const release = holdPress();
         isWaiting.current = true;
         setIsSending(true);
         try {
-            await addDish({ choices: [], dishId: dish.id, pieces });
+            await addDish(
+                { choices: [], dishId: dish.id, pieces },
+                seenDish(dish, [], isPriceOfNow),
+            );
         } finally {
             isWaiting.current = false;
             setIsSending(false);

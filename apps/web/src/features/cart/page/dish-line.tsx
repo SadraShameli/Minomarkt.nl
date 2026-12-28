@@ -85,7 +85,7 @@ export function DishLine({
     const t = useTranslations('cart.line');
     const common = useTranslations('common');
     const locale = useLocale();
-    const { store } = useCart();
+    const { cartClient } = useCart();
     const {
         googleId,
         googleName,
@@ -151,7 +151,7 @@ export function DishLine({
                 id={id}
                 name={name}
                 onPieces={(wanted) => {
-                    void store.wantLine(id, wanted);
+                    void cartClient.wantLine(id, wanted);
                 }}
                 onRemove={onRemove}
                 pieces={pieces}

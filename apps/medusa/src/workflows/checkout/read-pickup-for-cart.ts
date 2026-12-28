@@ -1,13 +1,11 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { ClockTime, type Day, type Id } from '@minomarkt/shared/shapes/basics';
-import { CartNotes } from '@minomarkt/shared/shapes/cart';
 import type { ChosenTime } from '@minomarkt/shared/shapes/cart-details';
 import type { PickupForCart } from '@minomarkt/shared/shapes/checkout';
 import type { PickupDay } from '@minomarkt/shared/shapes/pickup';
 import { BookingState, PickupTimeState } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-import { z } from 'zod';
 
 import { DISH_MODULE } from '~/modules/dish/index';
 import type { DishService } from '~/modules/dish/service';
@@ -19,29 +17,7 @@ import type { PickupService } from '~/modules/pickup/service';
 import { chosenTimeOf, type OfferedDay } from '~/modules/pickup/times';
 import { readSettings } from '~/modules/system/settings/read';
 
-import { type AskedCart, requireOwnCart } from './own-cart';
-
-const CART_FIELDS = [
-    'metadata',
-    'items.product_id',
-    'items.product_title',
-    'items.title',
-] as const;
-
-const CartWithDishes = z.object({
-    items: z
-        .array(
-            z.object({
-                product_id: z.string().nullish(),
-                product_title: z.string().nullish(),
-                title: z.string(),
-            }),
-        )
-        .nullish(),
-    metadata: z
-        .object({ shop: CartNotes.pick({ pickup: true }).optional() })
-        .nullish(),
-});
+import type { AskedCart } from './own-cart';
 
 export interface CartToPickUp extends AskedCart {
     readonly dishNames: ReadonlyMap<Id, string>;
@@ -198,24 +174,4 @@ export async function offerPickup(
                 ? { code: ProblemCode.NoTimeLeft, values: {} }
                 : null,
     };
-}
-
-export async function readPickupForCart(
-    scope: MedusaContainer,
-    question: AskedCart,
-): Promise<PickupForCart> {
-    const { items, metadata } = CartWithDishes.parse(
-        await requireOwnCart(scope, question, CART_FIELDS),
-    );
-    return offerPickup(scope, {
-        ...question,
-        dishNames: new Map(
-            (items ?? []).flatMap(({ product_id, product_title, title }) =>
-                product_id
-                    ? [[product_id, product_title ?? title] as const]
-                    : [],
-            ),
-        ),
-        onCart: metadata?.shop?.pickup ?? null,
-    });
 }
