@@ -82,7 +82,7 @@ The owner wants every advice of [Medusa's page about a fast shop](https://docs.m
 
 The page holds the hours and the moment it was made; the first look of the browser equals it, and `useClock` takes over after that.
 
-**A mutation.** A Server Action started by `useMutation`, with `networkMode: 'always'`: without a connection it fails at once, and is never sent later by somebody else. `answered` of `lib/query/answered.ts` makes a refusal and a missing answer an error. In the account `useOwnChange` does all of it: one press at a time, the renewed questions in `touches`, and whose page it is. Afterwards `invalidateQueries` with the start of the keys it changes, as `askWindowAgain` in `features/dish/window-queries.ts`.
+**A mutation.** A Server Action started by `useMutation`, with `networkMode: 'always'`: without a connection it fails at once, and is never sent later by somebody else. `answered` of `lib/query/answered.ts` makes a refusal and a missing answer an error. In the account `useOwnChange` does all of it: one press at a time, the renewed questions in `touches`, and whose page it is. Afterwards `invalidateQueries` with the start of the keys it changes, as `askWindowAgain` in `features/dish/window-queries.ts`. What is certain after the answer, such as a removed address, is changed in the kept answer first, together with its message; the new question only confirms it.
 
 ## Who it is
 
