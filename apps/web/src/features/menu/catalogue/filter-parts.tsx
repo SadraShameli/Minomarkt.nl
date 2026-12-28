@@ -154,7 +154,7 @@ export function PlainFilters({ filters }: PlainFiltersProps) {
                                             shown,
                                             parameter,
                                         ).includes(address)}
-                                        name={`${parameter}[]`}
+                                        name={parameter}
                                         type="checkbox"
                                         value={address}
                                     />
