@@ -14,6 +14,7 @@ import { encryptText } from '@minomarkt/medusa/src/modules/system/settings/ciphe
 import { reopenCart } from '@minomarkt/medusa/src/workflows/checkout/reopen-cart';
 import { expireHold } from '@minomarkt/medusa/src/workflows/payments/expire-hold';
 import { startPayment } from '@minomarkt/medusa/src/workflows/payments/start-payment';
+import { readOrderMoney } from '@minomarkt/medusa/src/workflows/place/read-order-money';
 import { addMinutes } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { ReopenedCart } from '@minomarkt/shared/shapes/cart';
@@ -170,6 +171,15 @@ afterAll(async () => {
     await mollie.stop();
 });
 
+async function payOnline(order: Ordered) {
+    const { openCents } = await readOrderMoney(shop.scope, order.orderId);
+    return press(order, 'pay', { ...IDEAL, expectedOpenCents: openCents });
+}
+
+function payInTheShop(order: Ordered) {
+    return press(order, 'way', { way: WayToPay.Cash });
+}
+
 describe('the buttons of an order that is not paid', () => {
     it('pays again after a failed payment', async () => {
         const order = await newOrder(WayToPay.Online);
@@ -177,14 +187,14 @@ describe('the buttons of an order that is not paid', () => {
         const view = OrderView.parse(await press(order, 'returned'));
         expect(view.lastAttempt?.state).toBe('failed');
         expect(view.possible.pay.possible).toBe(true);
-        const paid = PlacedOrder.parse(await press(order, 'pay', IDEAL));
+        const paid = PlacedOrder.parse(await payOnline(order));
         expect(paid.payAddress).not.toBeNull();
     });
 
     it('pays in the shop instead, also when it had expired', async () => {
         const order = await newOrder(WayToPay.Online);
         await expire(order);
-        await press(order, 'way', { way: WayToPay.Cash });
+        await payInTheShop(order);
         expect(await recordOf(order.orderId)).toMatchObject({
             state: OrderState.Received,
             way_to_pay: WayToPay.Cash,
@@ -192,11 +202,11 @@ describe('the buttons of an order that is not paid', () => {
     });
 
     it.each([
-        ['pay', IDEAL],
-        ['way', { way: WayToPay.Cash }],
+        ['pay', payOnline],
+        ['way', payInTheShop],
     ])(
         'gives the reason of the page at %s when the time is over',
-        async (action, body) => {
+        async (_, choose) => {
             const order = await newOrder(WayToPay.Online);
             await expire(order, true);
             const view = OrderView.parse(await press(order, 'returned'));
@@ -204,9 +214,7 @@ describe('the buttons of an order that is not paid', () => {
                 possible: false,
                 reason: { code: ProblemCode.TimeInvalid },
             });
-            expect(codeOf(await press(order, action, body))).toBe(
-                ProblemCode.TimeInvalid,
-            );
+            expect(codeOf(await choose(order))).toBe(ProblemCode.TimeInvalid);
         },
     );
 
@@ -309,7 +317,7 @@ describe('the buttons of an order that is not paid', () => {
 describe('the buttons of an order that is received', () => {
     it('pays online without a change of state or hold', async () => {
         const order = await newOrder(WayToPay.Cash);
-        const paid = PlacedOrder.parse(await press(order, 'pay', IDEAL));
+        const paid = PlacedOrder.parse(await payOnline(order));
         expect(paid.payAddress).not.toBeNull();
         expect(await recordOf(order.orderId)).toMatchObject({
             hold_until: null,
@@ -332,9 +340,7 @@ describe('the buttons of an order that is received', () => {
         expect(OrderView.parse(await press(order, 'returned')).state).toBe(
             OrderState.Received,
         );
-        expect(codeOf(await press(order, 'pay', IDEAL))).toBe(
-            ProblemCode.NotPossibleNow,
-        );
+        expect(codeOf(await payOnline(order))).toBe(ProblemCode.NotPossibleNow);
     });
 });
 
