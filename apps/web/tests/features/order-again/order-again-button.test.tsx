@@ -13,7 +13,7 @@ import { PageOf } from '~/features/account/frame/page-owner';
 import { OrderAgainButton, OrderAgainFromLink } from '~/features/order-again';
 
 const { askAgainItems, orderAgain, push, replace } = vi.hoisted(() => ({
-    askAgainItems: vi.fn(),
+    askAgainItems: vi.fn(() => Promise.resolve({ items: [] })),
     orderAgain:
         vi.fn<
             (
@@ -46,7 +46,6 @@ function show(children: ReactNode, owner: string | null = null) {
 const keys = (): string[] => orderAgain.mock.calls.map(([{ key }]) => key);
 
 beforeEach(() => {
-    askAgainItems.mockResolvedValue({ items: [] });
     orderAgain.mockResolvedValue(true);
 });
 
@@ -61,7 +60,7 @@ it('goes to the cart before the shop answers, once for two presses', () => {
     const button = screen.getByRole('button', { name: 'Opnieuw' });
     fireEvent.click(button);
     fireEvent.click(button);
-    expect(push).toHaveBeenCalledExactlyOnceWith('/winkelmandje/', undefined);
+    expect(push).toHaveBeenCalledExactlyOnceWith('/winkelmandje/');
     expect(orderAgain).toHaveBeenCalledOnce();
     expect(orderAgain.mock.lastCall?.[2]).toBe('cus_1');
 });
@@ -91,10 +90,7 @@ it('uses the same key until the shop answers, and then a new one', async () => {
 it('takes the place of the link, so Back does not order again', async () => {
     show(<OrderAgainFromLink order={ORDER} />);
     await waitFor(() => expect(orderAgain).toHaveBeenCalledOnce());
-    expect(replace).toHaveBeenCalledExactlyOnceWith(
-        '/winkelmandje/',
-        undefined,
-    );
+    expect(replace).toHaveBeenCalledExactlyOnceWith('/winkelmandje/');
     expect(push).not.toHaveBeenCalled();
 });
 

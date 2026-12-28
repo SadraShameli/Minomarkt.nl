@@ -1,6 +1,7 @@
 import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
 import { render } from '@testing-library/react';
 import type * as Motion from 'motion/react';
+import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { CartExtras, CartFavourites } from '~/features/cart/page/cart-extras';
@@ -19,6 +20,7 @@ vi.mock('~/features/menu', () => ({
         dishes: readonly DishCard[];
         title: string;
     }) => `${title}: ${dishes.map(({ name }) => name).join(', ')}`,
+    MenuNowPlace: ({ children }: { readonly children: ReactNode }) => children,
 }));
 
 const LINK = { title: 'Bekijk alle gerechten', url: '/producten/' };

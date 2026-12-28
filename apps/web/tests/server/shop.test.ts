@@ -84,6 +84,9 @@ vi.mock('~/environment', () => ({
 }));
 vi.mock('next/headers', () => ({ headers: readHeaders }));
 vi.mock('~/lib/present-moment', () => ({ presentMoment: () => Date.now() }));
+vi.mock('~/server/outside-page', () => ({
+    outsidePage: (work: () => unknown) => work(),
+}));
 vi.mock('~/server/name-customer', () => ({ nameCustomer }));
 vi.mock('~/server/session', () => ({ readSession }));
 vi.mock('~/server/incomplete-page', () => ({

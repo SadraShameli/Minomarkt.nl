@@ -434,26 +434,28 @@ describe('the time in the checkout', () => {
 
     it('is saved as filled in by the shop', async () => {
         openCheckout();
-        await waitFor(() => expect(saveDetails).toHaveBeenCalled());
         const details: unknown = expect.objectContaining({
             pickup: EXAMPLE_PICKUP.start,
             pickupByShop: true,
         });
-        expect(saveDetails).toHaveBeenCalledWith(
-            expect.objectContaining({ details }),
+        await waitFor(() =>
+            expect(saveDetails).toHaveBeenCalledWith(
+                expect.objectContaining({ details }),
+            ),
         );
     });
 
     it('is saved as chosen when the customer changes it', async () => {
         openCheckout();
         fireEvent.change(timeField(), { target: { value: '18:30' } });
-        await waitFor(() => expect(saveDetails).toHaveBeenCalled());
         const details: unknown = expect.objectContaining({
             pickup: { day: TODAY, end: '18:45', start: '18:30' },
             pickupByShop: false,
         });
-        expect(saveDetails).toHaveBeenLastCalledWith(
-            expect.objectContaining({ details }),
+        await waitFor(() =>
+            expect(saveDetails).toHaveBeenLastCalledWith(
+                expect.objectContaining({ details }),
+            ),
         );
     });
 });
