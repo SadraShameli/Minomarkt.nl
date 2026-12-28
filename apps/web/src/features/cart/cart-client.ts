@@ -19,6 +19,7 @@ import {
     LONGEST_WAIT_MS,
 } from '~/lib/answer-in-time';
 import { inTime } from '~/lib/in-time';
+import { OTHER_PERSON, SiteRefusal } from '~/lib/query/ask-site';
 import { queryKeys } from '~/lib/query/query-keys';
 import { SIGNED_IN_MARKER } from '~/lib/signed-in-marker';
 
@@ -90,6 +91,14 @@ const SIGNS_OF_USE = [
 const NO_ANSWER: CartAnswer = {
     kept: undefined,
     problem: { code: ProblemCode.Busy, values: {} },
+};
+
+const NOT_FOR_THIS_PERSON: Sent = {
+    before: null,
+    isLeftAlone: true,
+    kept: undefined,
+    problem: { code: ProblemCode.ChangedMeanwhile, values: {} },
+    wish: null,
 };
 
 function readCountCookie(): string | null {
@@ -261,6 +270,9 @@ export class CartClient {
     }
 
     public awaitPage(): void {
+        if (this.isOfOther) {
+            this.forgetPerson();
+        }
         if (this.queue.isRunning) {
             return;
         }
@@ -442,6 +454,9 @@ export class CartClient {
     }
 
     public followCookie(): void {
+        if (this.isOfOther) {
+            this.forgetPerson();
+        }
         const cookie = readCountCookie();
         const session = readSession();
         const isSamePerson = session === this.seenSession;
@@ -475,6 +490,14 @@ export class CartClient {
     public settled(): Promise<boolean> {
         this.queue.hurry();
         return this.queue.settled();
+    }
+
+    private get isOfOther(): boolean {
+        return this.seenSession !== null && !this.isSameSession;
+    }
+
+    private get isSameSession(): boolean {
+        return readSession() === this.seenSession;
     }
 
     private get kept(): KeptCart | null | undefined {
@@ -551,6 +574,19 @@ export class CartClient {
         }
     }
 
+    private forgetPerson(): void {
+        this.turn += 1;
+        this.hasToRead = true;
+        this.unanswered = null;
+        for (const press of this.pressed) {
+            this.answered.add(press);
+        }
+        this.askedOrder?.choose(OrderChoice.Stay);
+        void this.queries.cancelQueries({ queryKey: this.queryKey });
+        this.queries.removeQueries({ queryKey: this.queryKey });
+        this.publish();
+    }
+
     private renew(): void {
         if (
             this.kept &&
@@ -563,6 +599,8 @@ export class CartClient {
     }
 
     private async ask(): Promise<boolean> {
+        const session = readSession();
+        const { seenSession } = this;
         let hasCome = false;
         this.hasFailed = false;
         this.seenCookie = readCountCookie();
@@ -575,6 +613,9 @@ export class CartClient {
                         LONGEST_WAIT_MS,
                     );
                     signal.throwIfAborted();
+                    if (readSession() !== session) {
+                        throw new SiteRefusal(OTHER_PERSON);
+                    }
                     hasCome = true;
                     this.hasToRead = false;
                     return answer;
@@ -584,11 +625,17 @@ export class CartClient {
         } catch {
             hasCome = false;
         }
+        if (seenSession !== this.seenSession) {
+            return false;
+        }
         this.hasFailed = !hasCome;
         if (hasCome) {
             this.keepCookie();
         }
         this.publish();
+        if (!this.isSameSession) {
+            this.followCookie();
+        }
         return hasCome;
     }
 
@@ -680,8 +727,12 @@ export class CartClient {
         resolve(answer);
         await ending;
         mutation.reset();
-        if (this.hasToRead && !this.queue.isRunning) {
-            this.readAgain();
+        if (!this.queue.isRunning) {
+            if (this.isOfOther) {
+                this.followCookie();
+            } else if (this.hasToRead) {
+                this.readAgain();
+            }
         }
         this.publish();
         return answer;
@@ -712,6 +763,9 @@ export class CartClient {
     }
 
     private async send(plan: Plan, owner = this.owner): Promise<Sent> {
+        if (this.isOfOther) {
+            return NOT_FOR_THIS_PERSON;
+        }
         if (this.hasToRead && !(await this.ask())) {
             const before = this.cart;
             return {
@@ -784,6 +838,9 @@ export class CartClient {
     }
 
     private keep({ kept, problem }: CartAnswer): void {
+        if (this.isOfOther) {
+            return;
+        }
         if (kept === undefined) {
             this.hasToRead ||= problem?.code === ProblemCode.Busy;
             return;

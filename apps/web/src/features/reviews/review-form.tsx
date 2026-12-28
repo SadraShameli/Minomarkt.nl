@@ -37,7 +37,7 @@ import { Textarea } from '~/components/ui/textarea';
 import { measureReviewSubmit } from '~/features/measuring';
 import { useVisitor } from '~/features/menu/visitor';
 import { answered, Refused, Unanswered } from '~/lib/query/answered';
-import { KeyOwner } from '~/lib/query/query-keys';
+import { KeyOwner, queryKeys } from '~/lib/query/query-keys';
 import { cn } from '~/lib/utils';
 
 import { submitReview } from './review-action';
@@ -168,7 +168,13 @@ export function ReviewForm({ dishId, orderKey, privacyUrl }: ReviewFormProps) {
     const isSignedIn = reviewer !== null && !asksWho;
     const trap = useRef<HTMLInputElement>(null);
     const client = useQueryClient();
-    const mutationKey = [KeyOwner.Visitor, 'review', dishId];
+    const mutationKey = [
+        ...(reviewer === null
+            ? [KeyOwner.Visitor]
+            : queryKeys.person(reviewer)),
+        'review',
+        dishId,
+    ];
     const schema: z.ZodType<ReviewEntry, ReviewEntry> = isSignedIn
         ? CustomerEntry
         : GuestEntry;
