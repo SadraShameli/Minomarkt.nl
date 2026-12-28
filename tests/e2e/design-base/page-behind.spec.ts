@@ -86,6 +86,11 @@ test.beforeEach(async ({ context }, { project }) => {
         project.name !== ONE_PROJECT,
         'Only a computer has a scrollbar that takes room.',
     );
+    await context.addInitScript(() => {
+        const sheet = new CSSStyleSheet();
+        sheet.replaceSync('html::-webkit-scrollbar { width: 15px; }');
+        document.adoptedStyleSheets.push(sheet);
+    });
     await chooseBefore(context, NOTHING);
 });
 

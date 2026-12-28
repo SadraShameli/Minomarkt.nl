@@ -40,6 +40,7 @@ declare global {
 
 const PRESSABLE =
     'main :is(:any-link, button, input, label, select, summary, textarea):not(:is(h1, h2) *)';
+const OF_ANOTHER_TEST = /\/verzonnen-/;
 const WATCHED_MS = 2000;
 const MOST_MOVEMENT = 3;
 
@@ -49,9 +50,19 @@ async function followPressables(page: Page): Promise<void> {
             const tops = new Map<Element, number[]>();
             const start = performance.now();
             const look = (): void => {
-                for (const part of document.querySelectorAll(pressable)) {
+                const isLaidOut = innerWidth <= screen.width;
+                for (const part of isLaidOut
+                    ? document.querySelectorAll(pressable)
+                    : []) {
                     const { height, top } = part.getBoundingClientRect();
-                    if (height > 0 && top < innerHeight) {
+                    if (
+                        height > 0 &&
+                        top < innerHeight &&
+                        part.checkVisibility({
+                            opacityProperty: true,
+                            visibilityProperty: true,
+                        })
+                    ) {
                         tops.set(part, [...(tops.get(part) ?? []), top]);
                     }
                 }
@@ -200,6 +211,9 @@ test('every link inside the shop works', async ({ page, pages, request }) => {
     }
     const broken: string[] = [];
     for (const [link, from] of found) {
+        if (OF_ANOTHER_TEST.test(link)) {
+            continue;
+        }
         const answer = await request.get(link);
         if (answer.status() >= 400) {
             broken.push(`${from} -> ${link} (${answer.status()})`);

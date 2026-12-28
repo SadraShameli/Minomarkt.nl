@@ -144,7 +144,7 @@ test('typed text is not lost by a link or Back', async ({ page }) => {
         .locator('a[href="/catering/"]')
         .filter({ visible: true })
         .first()
-        .click();
+        .press('Enter');
     await page.waitForURL('**/catering/');
     const wishes = formWith(page, SEND_CATERING).getByLabel('Wensen');
     await wishes.fill('Blijft staan');

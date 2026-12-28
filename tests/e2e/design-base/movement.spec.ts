@@ -64,6 +64,7 @@ test.describe('with reduced motion', () => {
 });
 
 test('focus shows a waiting part at once', async ({ page }) => {
+    await page.setViewportSize({ height: 568, width: 320 });
     await page.goto(PAGE);
     const map = entrancesOf(page).filter({
         has: page.locator('[data-map-route]'),

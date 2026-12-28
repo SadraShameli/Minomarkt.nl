@@ -283,7 +283,7 @@ test('a choice to avoid is off, and a required group takes the next', async ({
         page.getByText('Je allergenen zijn opgeslagen.').first(),
     ).toBeVisible();
     const steps = new OrderSteps(page);
-    await steps.open(dishPage(own.roll));
+    await steps.open(dishPage(own.mildRoll));
     await expect(steps.choice('Saus', 'Muntsaus')).toBeDisabled();
     await expect(steps.group('Saus')).toContainText(contains(own.milk));
     await expect(steps.choice('Saus', 'Pepersaus')).toBeChecked();
@@ -300,7 +300,7 @@ test('a moved list without consent keeps warning', async ({
     );
     await keepAllergensWithoutConsent(email, [own.milk.id]);
     const steps = new OrderSteps(page);
-    await steps.open(dishPage(own.roll));
+    await steps.open(dishPage(own.mildRoll));
     await expect(steps.choice('Saus', 'Muntsaus')).toBeDisabled();
     await expect(steps.group('Saus')).toContainText(contains(own.milk));
 });

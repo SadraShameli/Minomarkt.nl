@@ -43,6 +43,6 @@ test('a folder with something in it stays, and says how much', async ({
     const answer = await content.ask('DELETE', `/${FOLDERS}/${full.id}`);
     expect(answer.status()).toBe(400);
     expect(await refusalOf(answer)).toContain(
-        'In deze map zitten nog 1 foto en 1 map.',
+        'In deze map zitten nog 1 bestand en 1 map.',
     );
 });

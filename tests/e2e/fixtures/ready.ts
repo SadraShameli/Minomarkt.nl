@@ -1,5 +1,5 @@
 import { PRESSES_READY } from '@minomarkt/web/src/components/frame/keep-presses';
-import type { BrowserContext, Page } from '@playwright/test';
+import { type BrowserContext, expect, type Page } from '@playwright/test';
 
 const MARK = 'isShopReady';
 
@@ -25,6 +25,15 @@ export async function openReady(page: Page, address: string): Promise<void> {
         (mark) => Reflect.get(window, mark) === true,
         MARK,
     );
+}
+
+export async function loadMessages(page: Page): Promise<void> {
+    await expect(async () => {
+        await page.keyboard.press('Shift');
+        await expect(
+            page.getByRole('region', { name: 'Meldingen' }),
+        ).toHaveCount(1, { timeout: 500 });
+    }).toPass();
 }
 
 export async function isDrawn(page: Page): Promise<void> {

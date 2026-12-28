@@ -4,7 +4,7 @@ import { Locale } from '@minomarkt/shared/values/locale';
 import { onSite } from '../findability/look.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import { ONE_PROJECT } from '../menu/shop-data.ts';
-import { isIn, languageLink } from './in-language.ts';
+import { chooseLanguage, isIn } from './in-language.ts';
 
 test.use({ javaScriptEnabled: false });
 
@@ -29,7 +29,7 @@ for (const locale of [Locale.English, Locale.Arabic]) {
         )?.name;
 
         await page.goto(address);
-        await languageLink(page, Locale.Dutch, locale).click();
+        await chooseLanguage(page, Locale.Dutch, locale);
         await expect(page).toHaveURL(onSite(localizedPath(address, locale)));
         await isIn(page, locale);
         await expect(
@@ -43,7 +43,7 @@ for (const locale of [Locale.English, Locale.Arabic]) {
         await expect(page).toHaveURL(
             onSite(localizedPath('/contact/', locale)),
         );
-        await languageLink(page, locale, Locale.Dutch).click();
+        await chooseLanguage(page, locale, Locale.Dutch);
         await expect(page).toHaveURL(onSite('/contact/'));
         await isIn(page, Locale.Dutch);
     });

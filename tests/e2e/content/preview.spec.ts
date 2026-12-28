@@ -26,7 +26,7 @@ test('a preview is for the owner only and stays out of Google', async ({
 }) => {
     const title = ownName('Nog geheim');
     const { id } = await content.make('pages', { _status: 'draft', title });
-    const address = siteAddress(`/voorbeeld/pages/${id}/`);
+    const address = siteAddress(`/voorbeeld/nl/pages/${id}/`);
     const own = await content.page.goto(address);
     expect(own?.status()).toBe(200);
     expect(own?.headers()['cache-control']).toContain('no-store');
@@ -53,7 +53,7 @@ test('the owner sees a draft question as visitors will see it', async ({
     await content.open(`/collections/questions/${id}`);
     const { page } = content;
     await page.locator('#field-question').waitFor();
-    const address = siteAddress(`/voorbeeld/questions/${id}/`);
+    const address = siteAddress(`/voorbeeld/nl/questions/${id}/`);
     expect((await page.goto(address))?.status()).toBe(200);
     const visitor = await newVisitor();
     expect((await visitor.goto(address))?.status()).toBe(404);
@@ -78,7 +78,7 @@ test('a changed menu shows in its preview only, until it is published', async ({
         ]);
         expect(saved.status(), await saved.text()).toBe(200);
         const { page } = content;
-        await page.goto(siteAddress(`/voorbeeld/menus/${menu.id}/`));
+        await page.goto(siteAddress(`/voorbeeld/nl/menus/${menu.id}/`));
         await expect(page.getByRole('link', { name: text })).toHaveCount(1);
         const visitor = await newVisitor();
         await visitor.goto(siteAddress('/'));

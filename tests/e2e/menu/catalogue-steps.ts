@@ -166,6 +166,12 @@ export class CatalogueSteps {
             .click();
     }
 
+    public async closeSearch(): Promise<void> {
+        await this.bar()
+            .getByRole('button', { exact: true, name: 'Zoeken sluiten' })
+            .click();
+    }
+
     public async openFilters(): Promise<Locator> {
         await this.page
             .getByRole('main')

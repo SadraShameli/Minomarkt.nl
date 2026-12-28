@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 
+import { loadMessages } from '../fixtures/ready.ts';
 import { readSetting } from '../fixtures/settings.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import { addDish } from '../measuring/visit.ts';
@@ -36,8 +37,9 @@ test('keeps an error until it is closed', async ({ context, page }) => {
     const messages = messagesOf(page);
     await page.clock.install();
     await page.goto('/kennisbank/');
+    await loadMessages(page);
     await context.setOffline(true);
-    await page.getByRole('link', { exact: true, name: 'Koken' }).click();
+    await page.getByRole('link', { exact: true, name: 'Pagina 2' }).click();
     await expect(messages).toContainText(NO_INTERNET);
     await page.clock.runFor(LONGER_THAN_OTHERS_MS);
     await expect(messages).toContainText(NO_INTERNET);
@@ -106,6 +108,7 @@ test('stands off every bar', async ({ menu, page }) => {
 test('keeps an error above a window', async ({ context, page }) => {
     const messages = messagesOf(page);
     await page.goto('/producten/');
+    await loadMessages(page);
     await context.setOffline(true);
     await page.getByRole('link', { exact: true, name: 'Pagina 2' }).click();
     await expect(messages).toContainText(NO_INTERNET);

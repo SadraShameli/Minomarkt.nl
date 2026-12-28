@@ -253,7 +253,7 @@ test('a card that is still sliding in opens at the first tap', async ({
     await page.goto('/producten/');
     const button = page
         .locator('[data-entered=waiting], [data-entered=entering]')
-        .getByRole('button', { name: /^Bestellen/ })
+        .locator('button[aria-label^="Bestellen"]')
         .first();
     await button.evaluate((element: HTMLElement) => {
         element.scrollIntoView({ behavior: 'instant', block: 'center' });
@@ -301,7 +301,10 @@ test.describe('panels on a phone', () => {
             await expect(page).toHaveURL(CATALOGUE);
             await open(page);
             await expect(panel).toBeVisible();
-            await panel.getByRole('button', { name: 'Sluiten' }).click();
+            await panel
+                .or(page.getByRole('banner'))
+                .getByRole('button', { exact: true, name: 'Sluiten' })
+                .click();
             await expect(panel).toHaveCount(0);
             await page.goBack();
             await expect(page).toHaveURL('/');
@@ -317,7 +320,7 @@ test('the back button closes the search on a phone', async ({
     test.skip((viewport?.width ?? 0) >= PHONE_WIDTH, 'Only on a phone.');
     await page.goto('/');
     await page.goto(dishPage(own.otherPizza));
-    const field = page.getByRole('banner').getByRole('combobox');
+    const field = page.getByRole('combobox');
     await page
         .getByRole('banner')
         .getByRole('button', { name: 'Zoeken' })
@@ -343,7 +346,7 @@ test.describe('without scripts', () => {
             .filter({ visible: true })
             .first()
             .click();
-        await expect(page).toHaveURL(dishPage(own.plain));
-        await new OrderSteps(page).cartHolds(1);
+        await expect(page).toHaveURL('/winkelmandje/');
+        await expect(page.locator('#cart-lines > li')).toHaveCount(1);
     });
 });

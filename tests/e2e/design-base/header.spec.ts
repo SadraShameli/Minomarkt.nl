@@ -79,15 +79,10 @@ test('Tab goes through the panel and then to the next item', async ({
 });
 
 test('the picture follows the link', async ({ page }) => {
-    const { menu, panel } = partsOf(page);
+    const { first, panel } = partsOf(page);
     const pictures = panel.locator('[data-picture]');
-    for (const item of await menu.getByRole('button').all()) {
-        await item.click();
-        await expect(panel.getByRole('link').first()).toBeVisible();
-        if ((await pictures.count()) > 1) {
-            break;
-        }
-    }
+    await first.click();
+    await expect(pictures.nth(1)).toBeAttached();
     await expect(pictures.first()).toBeVisible();
     await panel.locator('ul').getByRole('link').last().hover();
     await expect(pictures.last()).toBeVisible();

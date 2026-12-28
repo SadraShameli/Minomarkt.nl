@@ -1,10 +1,10 @@
 import { Locale } from '@minomarkt/shared/values/locale';
 
 import { expect, test } from '../fixtures/shop.ts';
+import { expectNothingSideways } from '../fixtures/sideways.ts';
 import { chooseBefore, NOTHING, noticeOf } from '../measuring/visit.ts';
 import { ONE_PROJECT } from '../menu/shop-data.ts';
 import {
-    fitsAcross,
     hasWholeWords,
     openIn,
     putInCart,
@@ -48,7 +48,7 @@ for (const locale of [Locale.German, Locale.Ukrainian, Locale.Polish]) {
                 ]) {
                     await test.step(address, async () => {
                         await openIn(page, locale, address);
-                        await fitsAcross(page);
+                        await expectNothingSideways(page);
                         await hasWholeWords(page);
                     });
                 }
@@ -59,7 +59,7 @@ for (const locale of [Locale.German, Locale.Ukrainian, Locale.Polish]) {
             }) => {
                 await openIn(page, locale, '/contact/');
                 await expect(noticeOf(page)).toBeVisible();
-                await fitsAcross(page);
+                await expectNothingSideways(page);
                 await hasWholeWords(page);
             });
         });

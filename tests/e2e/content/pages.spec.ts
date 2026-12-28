@@ -268,7 +268,7 @@ test('an address that is taken names the page that has it', async ({
     });
     for (const [wanted, reason] of [
         [address, `"${title}" heeft dit adres al.`],
-        ['product', 'De webshop gebruikt "product" zelf.'],
+        ['gerecht', 'De webshop gebruikt "gerecht" zelf.'],
         ['kennisbank/iets', 'staan alleen artikelen'],
     ]) {
         const answer = await content.ask('POST', '/pages', {

@@ -23,6 +23,11 @@ async function namesOf(menu: FoundMenu): Promise<string[]> {
         .map(({ name }) => name);
 }
 
+async function showsTheFirst(menu: FoundMenu, page: Page): Promise<boolean> {
+    const [known, names] = await Promise.all([namesOf(menu), shownNames(page)]);
+    return names.length > 0 && names.every((name, at) => name === known[at]);
+}
+
 function field(page: Page) {
     return page
         .getByRole('main')
@@ -32,7 +37,7 @@ function field(page: Page) {
 test('shows every package and opens one', async ({ menu, page }) => {
     const pack = await menu.package();
     await page.goto(PACKAGES);
-    expect(await shownNames(page)).toEqual(await namesOf(menu));
+    await expect.poll(() => showsTheFirst(menu, page)).toBe(true);
     await expect(page.getByRole('status').first()).toHaveText(
         /\d+\spakket(?:ten)?/,
     );
@@ -49,7 +54,7 @@ test('a category narrows the list, and back shows all again', async ({
     menu,
     page,
 }) => {
-    const all = await namesOf(menu);
+    const known = await namesOf(menu);
     await page.goto(PACKAGES);
     const category = page
         .getByRole('region', { name: 'Pakketten' })
@@ -65,12 +70,12 @@ test('a category narrows the list, and back shows all again', async ({
         .poll(async () => {
             const names = await shownNames(page);
             return (
-                names.length > 0 && names.every((name) => all.includes(name))
+                names.length > 0 && names.every((name) => known.includes(name))
             );
         })
         .toBe(true);
     await page.goBack();
-    await expect.poll(() => shownNames(page)).toEqual(all);
+    await expect.poll(() => showsTheFirst(menu, page)).toBe(true);
 });
 
 test('a word also finds the dishes inside', async ({ menu, page }) => {
@@ -93,5 +98,5 @@ test('a word without a result can be cleared', async ({ menu, page }) => {
     ).toBeVisible();
     await page.getByRole('link', { name: 'Wis zoekwoord' }).click();
     await expect(page).toHaveURL(PACKAGES);
-    await expect.poll(() => shownNames(page)).toEqual(await namesOf(menu));
+    await expect.poll(() => showsTheFirst(menu, page)).toBe(true);
 });

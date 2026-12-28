@@ -1,9 +1,12 @@
 import type { Page } from '@playwright/test';
 
 import { expect, test } from '../fixtures/shop.ts';
+import { SearchField } from '../search/search-field.ts';
 
 const UNKNOWN = '/dit-adres-is-er-niet/';
 const SLICES = 8;
+
+const searchOf = (page: Page) => page.locator('main [data-search-open]');
 
 const dishOf = (page: Page, name: string) =>
     page.getByRole('button', { exact: true, name: `Neem een punt ${name}` });
@@ -50,7 +53,7 @@ for (const [address, locale] of [
         expect(answer?.status()).toBe(404);
         await expect(page.locator('html')).toHaveAttribute('lang', locale);
         await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
-        await expect(page.locator('main').getByRole('search')).toBeVisible();
+        await expect(searchOf(page)).toBeVisible();
     });
 }
 
@@ -60,7 +63,7 @@ test.describe('without scripts', () => {
     test('the page stands there whole', async ({ page }) => {
         await open(page);
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-        await expect(page.locator('main').getByRole('search')).toBeVisible();
+        await expect(searchOf(page)).toBeVisible();
     });
 });
 
@@ -89,8 +92,9 @@ test('the next dish rolls in after the last slice', async ({ page }) => {
 
 test('searching from here goes to the results', async ({ page }) => {
     await open(page);
-    const search = page.locator('main').getByRole('search');
-    await search.locator('input').first().fill('pizza');
-    await search.getByRole('button', { name: 'Zoeken' }).click();
-    await expect(page).toHaveURL(/[?&]s=pizza/);
+    await searchOf(page).click();
+    const { input } = new SearchField(page);
+    await input.fill('pizza');
+    await input.press('Enter');
+    await expect(page).toHaveURL(/\/zoeken\/\?zoek=pizza$/);
 });

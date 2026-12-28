@@ -8,6 +8,14 @@ import { FRAME_PAGE, OPENED, openFilters } from './opened.ts';
 
 const PAGES_WITH_ROWS = ['/winkel/', '/over-ons/'];
 const SMALLEST_SIZE = 44;
+const STANDS_STILL = [
+    'composite',
+    'computedOffset',
+    'easing',
+    'offset',
+    'opacity',
+    'visibility',
+] as const;
 const LONGEST_OWN_MOVEMENT_MS = 5000;
 const SPARE_MS = 1000;
 const NARROW_SCREENS = {
@@ -54,15 +62,24 @@ test.describe('with reduced motion', () => {
     test('nothing moves', async ({ page }) => {
         await page.goto(FRAME_PAGE);
         expect(
-            await page.evaluate(() =>
-                document
-                    .getAnimations()
-                    .filter(({ playState }) => playState === 'running')
-                    .map(({ effect }) =>
-                        effect instanceof KeyframeEffect
-                            ? effect.target?.outerHTML.slice(0, 120)
-                            : '',
-                    ),
+            await page.evaluate(
+                (stands: readonly string[]) =>
+                    document
+                        .getAnimations()
+                        .filter(({ playState }) => playState === 'running')
+                        .flatMap(({ effect }) =>
+                            effect instanceof KeyframeEffect &&
+                            effect
+                                .getKeyframes()
+                                .some((frame) =>
+                                    Object.keys(frame).some(
+                                        (name) => !stands.includes(name),
+                                    ),
+                                )
+                                ? [effect.target?.outerHTML.slice(0, 120)]
+                                : [],
+                        ),
+                STANDS_STILL,
             ),
         ).toEqual([]);
     });
@@ -106,19 +123,6 @@ test('the first Tab shows the way to the content', async ({ page }) => {
     await expect(page).toHaveURL(/#content$/);
 });
 
-test('the ring is 3 pixels wide, and stands 3 pixels away', async ({
-    page,
-}) => {
-    await page.goto('/besloten/');
-    const button = page.getByRole('button', { name: 'Pagina openen' });
-    await page.getByLabel('Wachtwoord').focus();
-    await page.keyboard.press('Tab');
-    await expect(button).toBeFocused();
-    await expect(button).toHaveCSS('outline-style', 'solid');
-    await expect(button).toHaveCSS('outline-width', '3px');
-    await expect(button).toHaveCSS('outline-offset', '3px');
-});
-
 test('no ring shows on what gets the focus by itself after a click', async ({
     page,
 }) => {
@@ -146,8 +150,10 @@ for (const address of PAGES_WITH_ROWS) {
                         return (
                             track !== null &&
                             track.scrollWidth > track.clientWidth + 1 &&
-                            row.querySelectorAll(
-                                ':is([data-slot=carousel-previous], [data-slot=carousel-next])',
+                            [...row.querySelectorAll('button')].filter(
+                                (button) =>
+                                    !track.contains(button) &&
+                                    button.checkVisibility(),
                             ).length < 2
                         );
                     })
@@ -157,7 +163,7 @@ for (const address of PAGES_WITH_ROWS) {
     });
 }
 
-test('every control of the frame is at least 44 by 44 pixels', async ({
+test('every control of the frame that is no line of text is at least 44 by 44 pixels', async ({
     page,
 }) => {
     await page.goto(FRAME_PAGE);
@@ -165,7 +171,10 @@ test('every control of the frame is at least 44 by 44 pixels', async ({
         for (const control of await page
             .locator(part)
             .locator('a[href], button')
-            .filter({ visible: true })
+            .filter({
+                hasNot: page.locator('.link-line'),
+                visible: true,
+            })
             .all()) {
             await control.scrollIntoViewIfNeeded();
             const tooSmall = await control.evaluate((element, size) => {

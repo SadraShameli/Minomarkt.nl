@@ -44,7 +44,9 @@ function ownText(): string {
 }
 
 async function choose(form: Locator, text: string): Promise<void> {
-    await form.getByRole('radio', { name: '4 sterren' }).click();
+    const stars = form.getByRole('radio', { name: '4 sterren' });
+    await stars.press('Space');
+    await expect(stars).toBeChecked();
     await form.getByLabel('Wat vond je ervan?').fill(text);
 }
 
@@ -54,7 +56,9 @@ async function introduce(form: Locator): Promise<void> {
 }
 
 async function send(form: Locator): Promise<void> {
-    await form.getByRole('button', { name: 'Beoordeling versturen' }).click();
+    await form
+        .getByRole('button', { name: 'Beoordeling versturen' })
+        .press('Enter');
 }
 
 async function findWaiting(owner: Page, text: string) {
