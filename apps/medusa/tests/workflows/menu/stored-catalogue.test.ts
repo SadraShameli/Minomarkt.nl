@@ -8,6 +8,7 @@ import { DISH_MODULE } from '~/modules/dish/index';
 import { PACKAGES_MODULE } from '~/modules/packages/index';
 import {
     readStoredCatalogue,
+    readStoredNow,
     readStoredSale,
 } from '~/workflows/menu/stored-catalogue';
 
@@ -61,8 +62,14 @@ function shopWith(products: readonly object[], vat = Promise.resolve(null)) {
     const asked: string[] = [];
     const parts: Record<string, unknown> = {
         [ContainerRegistrationKeys.QUERY]: {
-            graph: async ({ entity }: { entity: string }) => {
-                asked.push(entity);
+            graph: async ({
+                entity,
+                fields,
+            }: {
+                entity: string;
+                fields: string[];
+            }) => {
+                asked.push(entity, ...fields);
                 return { data: entity === 'product' ? products : [] };
             },
         },
@@ -181,5 +188,19 @@ describe('what is stored of the menu', () => {
         expectTypeOf(sale).not.toHaveProperty('vatClasses');
         expectTypeOf(sale).not.toHaveProperty('versionMoments');
         expectTypeOf(sale).not.toHaveProperty('packageItems');
+    });
+
+    it('asks no words and no photos for the price of now', async () => {
+        const { asked, scope } = shopWith([
+            product('soup'),
+            product('box', PACKAGE_TYPE),
+        ]);
+        const stored = await readStoredNow(scope, NOW, ['soup', 'box']);
+        expect(stored.dishes.map(({ id }) => id)).toEqual(['soup']);
+        expect(stored.packages.map(({ id }) => id)).toEqual(['box']);
+        expect(stored.prices.get('variant_soup')?.priceCents).toBe(1000);
+        for (const field of ['title', 'description', 'images.url']) {
+            expect(asked).not.toContain(field);
+        }
     });
 });

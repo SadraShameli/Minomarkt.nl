@@ -1,4 +1,4 @@
-import type { Dish } from '@minomarkt/shared/shapes/catalogue';
+import { type Dish, MenuNow } from '@minomarkt/shared/shapes/catalogue';
 import {
     ChoiceKind,
     DishAvailability,
@@ -13,6 +13,7 @@ import { describe, expect, it } from 'vitest';
 import {
     assembleCards,
     assembleCatalogue,
+    assembleNow,
     assemblePackages,
     assembleSale,
 } from '~/workflows/menu/read-catalogue';
@@ -644,6 +645,7 @@ describe('the menu of a cart', () => {
             titleLanguages: offered?.titleLanguages,
             updatedAt: offered?.updatedAt,
         }).toEqual(offered);
+        expect(assembleNow(stored, NOW)).toEqual(MenuNow.parse(menu));
     });
 });
 

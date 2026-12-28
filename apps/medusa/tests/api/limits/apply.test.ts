@@ -270,6 +270,7 @@ const EXPECTED: readonly (readonly [string, string, readonly LimitName[]])[] = [
     ],
     ['POST', '/webhooks/brevo', [LimitName.NewsletterWebhook]],
     ['GET', '/store/shop/menu', [LimitName.ProductOptions]],
+    ['GET', '/store/shop/menu/now', [LimitName.MenuNow]],
     ['GET', '/store/shop/reviews', [LimitName.ProductOptions]],
     ['GET', '/store/shop/postcode', [LimitName.Postcode]],
     ['GET', '/store/shop/pickup', [LimitName.PickupSlots]],

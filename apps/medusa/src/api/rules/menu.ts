@@ -12,6 +12,12 @@ export const menu: PartRules = {
             role: Access.Site,
         },
         {
+            address: '/store/shop/menu/now',
+            limit: [LimitName.MenuNow],
+            method: Method.Get,
+            role: Access.Site,
+        },
+        {
             address: '/store/shop/reviews',
             limit: [LimitName.ProductOptions],
             method: Method.Get,
