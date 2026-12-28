@@ -9,6 +9,7 @@ const ADDRESSES = '/account/adres/';
 const CART = '/winkelmandje/';
 const DETAILS = '/account/bewerken/';
 const PRIVATE_ANSWER = /\/api\/account\/(\w+)/;
+const NO_PAGE = 'about:blank';
 const PAGE_AGAIN = 'rsc';
 
 const ADDRESS = {
@@ -48,6 +49,7 @@ test('a page of the account asks once who it is, and nothing else', async ({
 }) => {
     const account = new AccountPage(page, messages);
     await account.makeAccount(MessageKind.SignInLinkNew);
+    await page.goto(NO_PAGE);
     const asked = followQuestions(page);
     const known = page.waitForResponse('**/api/account/visitor');
     await account.open(ADDRESSES);
@@ -62,6 +64,7 @@ test('the cart of a customer asks once who it is', async ({
 }) => {
     const account = new AccountPage(page, messages);
     await account.makeAccount(MessageKind.SignInLinkNew);
+    await page.goto(NO_PAGE);
     const asked = followQuestions(page);
     const known = page.waitForResponse('**/api/account/visitor');
     await page.goto(CART);
