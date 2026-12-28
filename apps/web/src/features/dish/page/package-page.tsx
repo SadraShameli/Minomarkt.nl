@@ -262,7 +262,7 @@ export function PackagePage({
                             packed={cards}
                         >
                             <PackageOrder
-                                className="mt-space-18-22 w-full max-[349px]:px-3"
+                                className="mt-space-18-22 w-full max-[349px]:h-auto max-[349px]:min-h-size-52-60 max-[349px]:px-3 max-[349px]:py-1.5 max-[349px]:text-center max-[349px]:leading-[1.15] max-[349px]:whitespace-normal"
                                 offered={toOrder}
                             />
                         </PackageReceipt>
