@@ -1,5 +1,6 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { SaveDishInput } from '@minomarkt/shared/shapes/own-dishes';
+import { answered } from '@minomarkt/web/tests/answered';
 import { WithQuery } from '@minomarkt/web/tests/with-query';
 import { useQuery } from '@tanstack/react-query';
 import { act, fireEvent, render, screen } from '@testing-library/react';
@@ -85,8 +86,6 @@ function lastMessage(): ScreenMessage {
     return message;
 }
 
-const answers = () => act(async () => vi.dynamicImportSettled());
-
 afterEach(() => {
     vi.clearAllMocks();
 });
@@ -110,13 +109,16 @@ describe('SaveDish', () => {
         ]);
     });
 
-    it('changes every heart of the dish at once', async () => {
-        submitSavedDish.mockResolvedValue({ dishIds: ['one'] });
+    it('changes every heart of the dish before the answer', async () => {
         showHearts();
 
+        const answer = Promise.withResolvers<{ dishIds: string[] }>();
+        submitSavedDish.mockReturnValue(answer.promise);
         press(0);
+        await answered();
         expect(pressed()).toEqual([true, false, true]);
-        await answers();
+        answer.resolve({ dishIds: ['one'] });
+        await answered();
 
         expect(pressed()).toEqual([true, false, true]);
         expect(lastMessage().text).toBe('Toegevoegd aan verlanglijst');
@@ -124,16 +126,23 @@ describe('SaveDish', () => {
 
     it('keeps the order of quick presses', async () => {
         const sent: SaveDishInput[] = [];
+        const first = Promise.withResolvers<undefined>();
         submitSavedDish.mockImplementation(async (input: SaveDishInput) => {
             sent.push(input);
+            await first.promise;
             return { dishIds: input.saved ? ['one'] : [] };
         });
         showHearts();
 
         press(0);
+        await answered();
         press(0);
+        await answered();
         press(0);
-        await answers();
+        await answered();
+        expect(sent).toHaveLength(1);
+        first.resolve(undefined);
+        await answered();
 
         expect(sent.map(({ saved }) => saved)).toEqual([true, false, true]);
         expect(pressed()).toEqual([true, false, true]);
@@ -143,10 +152,10 @@ describe('SaveDish', () => {
         submitSavedDish.mockResolvedValue({ dishIds: ['two'] });
         showHearts(['one', 'two']);
         press(0);
-        await answers();
+        await answered();
 
         await act(async () => lastMessage().undo?.run());
-        await answers();
+        await answered();
 
         expect(submitSavedDish).toHaveBeenLastCalledWith(
             { dishId: 'one', position: 0, saved: true },
@@ -162,7 +171,7 @@ describe('SaveDish', () => {
         showHearts();
 
         press(0);
-        await answers();
+        await answered();
 
         expect(pressed()).toEqual([false, false, false]);
         expect(lastMessage().kind).toBe('error');
@@ -176,7 +185,7 @@ describe('SaveDish', () => {
         showHearts();
 
         press(0);
-        await answers();
+        await answered();
 
         expect(lastMessage()).toMatchObject({
             kind: 'error',
@@ -193,7 +202,7 @@ describe('SaveDish', () => {
         showHearts();
 
         press(0);
-        await answers();
+        await answered();
 
         expect(lastMessage()).toMatchObject({
             kind: 'info',

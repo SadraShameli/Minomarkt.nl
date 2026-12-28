@@ -15,7 +15,8 @@ const HANDLER = /export async function (GET|POST|DELETE)\(/g;
 const FOLDERS = [
     'store/shop/account/**',
     'store/shop/me',
-    'store/shop/me/{claim,messages,orders,pickup-time,points}',
+    'store/shop/me/{claim,messages,ordered-before,orders,overview}',
+    'store/shop/me/{pickup-time,points}',
     'store/shop/orders/*/again',
     'store/shop/postcode',
     'store/shop/privacy',

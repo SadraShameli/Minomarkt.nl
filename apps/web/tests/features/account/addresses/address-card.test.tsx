@@ -1,6 +1,7 @@
 import type { MedusaAddress } from '@minomarkt/shared/shapes/addresses';
+import { answered } from '@minomarkt/web/tests/answered';
 import { WithQuery } from '@minomarkt/web/tests/with-query';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import type { PropsWithChildren } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -19,7 +20,9 @@ vi.mock('~/components/messages', () => ({
     showMessage: mocks.showMessage,
 }));
 vi.mock('~/components/motion/enter', () => ({
-    Enter: ({ children }: PropsWithChildren) => <div>{children}</div>,
+    Enter: ({ children }: PropsWithChildren) => (
+        <div data-testid="card">{children}</div>
+    ),
 }));
 vi.mock('~/features/account/addresses/actions', () => ({
     submitDefault: mocks.submitDefault,
@@ -140,7 +143,7 @@ describe('AddressCard', () => {
         });
     });
 
-    it('sends a second press only after the first was answered', () => {
+    it('sends a second press only after the first was answered', async () => {
         mocks.submitDefault.mockReturnValue(
             Promise.withResolvers<object>().promise,
         );
@@ -150,6 +153,9 @@ describe('AddressCard', () => {
         });
         fireEvent.click(button);
         fireEvent.click(button);
+        await answered();
+        fireEvent.click(button);
+        await answered();
         expect(mocks.submitDefault).toHaveBeenCalledOnce();
     });
 
@@ -170,14 +176,13 @@ describe('AddressCard', () => {
             </WithQuery>,
         );
         for (const [place, id] of ['cuaddr_1', 'cuaddr_2'].entries()) {
-            fireEvent.click(
-                screen.getAllByRole('button', {
-                    name: /^Verwijder adres/,
-                })[0] ?? document.body,
+            const card = within(
+                screen.getAllByTestId('card')[place] ?? document.body,
             );
             fireEvent.click(
-                screen.getByRole('button', { name: 'Verwijderen' }),
+                card.getByRole('button', { name: /^Verwijder adres/ }),
             );
+            fireEvent.click(card.getByRole('button', { name: 'Verwijderen' }));
             await vi.waitFor(() => {
                 expect(mocks.showMessage).toHaveBeenCalledTimes(place + 1);
             });

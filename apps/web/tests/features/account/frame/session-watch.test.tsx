@@ -1,3 +1,4 @@
+import { answered } from '@minomarkt/web/tests/answered';
 import { WithQuery } from '@minomarkt/web/tests/with-query';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { Activity, type ReactNode } from 'react';
@@ -38,10 +39,6 @@ const GUEST = { ...SAME, customerId: null };
 const TEXT = 'Je was intussen uitgelogd.';
 const SIGN_IN = { address: '/account/?terug=checkout', text: 'Inloggen' };
 const reload = vi.fn();
-
-async function answered(): Promise<void> {
-    await act(async () => vi.dynamicImportSettled());
-}
 
 function signIn(mark: string | null): void {
     writeCookie(
@@ -277,7 +274,7 @@ describe('a page of the session before', () => {
         await show();
         act(() => {
             window.dispatchEvent(
-                new PageTransitionEvent('pagehide', { persisted: true }),
+                Object.assign(new Event('pagehide'), { persisted: true }),
             );
         });
         expect(document.documentElement.hidden).toBe(true);

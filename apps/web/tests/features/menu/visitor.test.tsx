@@ -1,6 +1,7 @@
 import type { Term } from '@minomarkt/shared/shapes/choices';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
 import { AllergenConsent } from '@minomarkt/shared/values/people';
+import { answered } from '@minomarkt/web/tests/answered';
 import { WithQuery } from '@minomarkt/web/tests/with-query';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
@@ -89,11 +90,14 @@ describe('a guest', () => {
 
     it('is known after signing in in the same tab', async () => {
         const { result } = renderVisitor();
+        await answered();
         markSignedIn(true);
         await act(() => result.current.reload());
+        await answered();
         expect(result.current.isSignedIn).toBe(true);
         markSignedIn(false);
         await act(() => result.current.reload());
+        await answered();
         expect(result.current.isSignedIn).toBe(false);
         expect(result.current.allergens).toEqual([]);
         expect(askVisitor).toHaveBeenCalledOnce();
@@ -182,7 +186,8 @@ describe('the lists of a visitor', () => {
         const reading = Promise.withResolvers<typeof LISTS>();
         askVisitor.mockReturnValue(reading.promise);
         comeBack();
-        await act(async () => vi.dynamicImportSettled());
+        await answered();
+        expect(askVisitor).toHaveBeenCalledTimes(2);
         act(() => {
             client.setQueryData(savedDishes('cus_1').queryKey, [
                 'pizza',
@@ -193,6 +198,7 @@ describe('the lists of a visitor', () => {
             reading.resolve(LISTS);
             await reading.promise;
         });
+        await answered();
         expect(result.current.savedDishIds).toEqual(['pizza', 'wrap']);
     });
 

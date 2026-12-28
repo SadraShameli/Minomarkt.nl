@@ -69,7 +69,7 @@ describe.each(ORDER_EXAMPLES)('$name', ({ view }) => {
         expect(
             screen.getByRole('heading', { level: 1, name: shown.title }),
         ).toBeDefined();
-        expect(screen.getAllByText(shown.text).length).toBeGreaterThan(0);
+        expect(screen.getByRole('status').textContent).toBe(shown.text);
         for (const { label } of shown.buttons) {
             expect(
                 screen.getAllByRole('button', { name: label }).length,

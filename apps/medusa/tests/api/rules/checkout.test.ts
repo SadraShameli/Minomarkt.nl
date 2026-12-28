@@ -55,7 +55,6 @@ const FOLDERS = [
     'cart/[id]/details',
     'cart/[id]/place',
     'orders',
-    'pickup',
     'status',
 ];
 

@@ -1,5 +1,6 @@
 import { MailLimitPeriod, ProblemCode } from '@minomarkt/shared/problems';
 import { PrivacyKind } from '@minomarkt/shared/values/people';
+import { WithQuery } from '@minomarkt/web/tests/with-query';
 import {
     fireEvent,
     render,
@@ -41,7 +42,7 @@ const reload = vi.fn();
 
 beforeEach(() => {
     vi.stubGlobal('location', { reload });
-    render(<OwnData customerId="cus_1" />);
+    render(<OwnData customerId="cus_1" />, { wrapper: WithQuery });
 });
 
 afterEach(() => {
