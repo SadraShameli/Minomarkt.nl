@@ -35,7 +35,7 @@ import {
     RefundWay,
 } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import {
     inventDish,
@@ -143,6 +143,27 @@ describe('an event of an order, twice', () => {
         const jobs = await jobsOf(shop, orderId);
         expect(jobs.map(({ state }) => state)).toEqual([JobState.Held]);
         expect(await receiptsOf(orderId)).toHaveLength(1);
+    });
+
+    it('never leaves a receipt waiting that changed while it was made', async () => {
+        const orderId = await newSoupOrder(shop, dish);
+        const printing = printingOf(shop);
+        const makeJob = printing.makeJob.bind(printing);
+        const making = vi
+            .spyOn(printing, 'makeJob')
+            .mockImplementationOnce(async (job) => {
+                await changeSoup(orderId);
+                await stopChangedJobs(shop.scope, orderId);
+                return makeJob({
+                    ...job,
+                    fingerprint: 'before-the-change',
+                    isReleased: true,
+                });
+            });
+        await printFirst(shop.scope, orderId);
+        making.mockRestore();
+        const jobs = await jobsOf(shop, orderId);
+        expect(jobs.map(({ state }) => state)).toEqual([JobState.Failed]);
     });
 
     it('cancels what waits when the order ended', async () => {
