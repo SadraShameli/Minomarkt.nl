@@ -93,7 +93,7 @@ function setCookie(value: string, seconds = 1000): void {
 const pass = (milliseconds: number) =>
     act(() => vi.advanceTimersByTimeAsync(milliseconds));
 
-async function open(pieces: number): Promise<void> {
+async function open(pieces: number, isUsed = true): Promise<void> {
     if (pieces > 0) {
         setCookie(`${pieces}.${pieces}`);
         askCartNow.mockResolvedValueOnce(kept(pieces));
@@ -105,6 +105,10 @@ async function open(pieces: number): Promise<void> {
             </CartProvider>
         </WithQuery>,
     );
+    if (isUsed) {
+        fireEvent.keyDown(document.body);
+        await act(() => vi.dynamicImportSettled());
+    }
     await pass(0);
 }
 
@@ -927,6 +931,21 @@ it('asks a signed-in customer for the cart once', async () => {
     await pass(0);
     expect(askCartNow).toHaveBeenCalledOnce();
     writeCookie('mino_signed_in', '', -1);
+});
+
+it('counts a press before it can work out the rest', async () => {
+    await open(1, false);
+    actions.submitWish.mockReturnValue(new Promise(() => undefined));
+    act(() => {
+        void order.addDish(
+            { choices: [], dishId: 'ayran', pieces: 2 },
+            sampleSeenDish('ayran'),
+        );
+    });
+    expect(cart.count).toBe(3);
+    await act(() => vi.dynamicImportSettled());
+    expect(cart.count).toBe(3);
+    expect(cart.shown?.lines).toHaveLength(2);
 });
 
 describe('a page that brings its own cart', () => {

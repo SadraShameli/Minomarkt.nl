@@ -32,7 +32,7 @@ import { useCart } from '~/features/cart/cart-provider';
 import { closedText } from '~/features/cart/cart-texts';
 import type { CartEvent } from '~/features/cart/cart-wishes';
 import { measureCartPage } from '~/features/cart/measure-cart';
-import { isNewCart } from '~/features/cart/new-lines';
+import { isNewCart } from '~/features/cart/cart-plan';
 import type { ShownDish } from '~/features/menu';
 import { routes } from '~/lib/routes';
 import { useSaidWaiting } from '~/lib/said-waiting';

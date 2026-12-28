@@ -23,6 +23,15 @@ import { SIGNED_IN_MARKER } from '~/lib/signed-in-marker';
 
 import { type CartAnswer, isLastDay, type KeptCart } from './cart-answer';
 import {
+    addedIds,
+    amountIn,
+    isNewId,
+    newId,
+    planDish,
+    wholeAmount,
+    withRealIds,
+} from './cart-plan';
+import {
     type AmountPress,
     type CartPress,
     type DishAmountPress,
@@ -43,13 +52,7 @@ import {
 import type { CartEvent, CartWish } from './cart-wishes';
 import { ChangeQueue } from './change-queue';
 import { COUNT_COOKIE, countIn, countMark } from './count-cookie';
-import { addedIds, isNewId, newId } from './new-lines';
-import {
-    amountIn,
-    planDish,
-    wholeAmount,
-    withRealIds,
-} from './provisional-cart';
+import type { provisionalCart } from './provisional-cart';
 import { submitWish } from './server/cart-actions';
 import { VISIT_COOKIE } from './welcome/visit-cookie';
 import { WishKind } from './wish-kind';
@@ -72,6 +75,14 @@ interface Attempt {
 type Plan = (cart: CartView | null) => CartWish | null;
 
 const SAVING = 'details';
+
+const SIGNS_OF_USE = [
+    'keydown',
+    'pointerdown',
+    'pointermove',
+    'touchstart',
+    'wheel',
+] as const;
 
 const NO_ANSWER: CartAnswer = {
     kept: undefined,
@@ -155,6 +166,8 @@ export class CartClient {
 
     private readonly watchers = new Set<() => void>();
 
+    private workOut: typeof provisionalCart | null = null;
+
     public constructor(
         private readonly queries: QueryClient,
         locale: Locale,
@@ -222,6 +235,13 @@ export class CartClient {
         window.addEventListener('pageshow', follow, { signal });
         window.addEventListener('pagehide', hurry, { signal });
         document.addEventListener('visibilitychange', look, { signal });
+        for (const sign of SIGNS_OF_USE) {
+            window.addEventListener(sign, this.prepare, {
+                once: true,
+                passive: true,
+                signal,
+            });
+        }
         this.publish();
         return () => {
             ended.abort();
@@ -462,6 +482,12 @@ export class CartClient {
             });
     }
 
+    private readonly prepare = (): void => {
+        if (this.workOut === null) {
+            void this.loadWork();
+        }
+    };
+
     private readonly realId = (id: Id): Id => this.realIds.get(id) ?? id;
 
     private planWish(wish: CartWish, cart: CartView | null): CartWish | null {
@@ -546,6 +572,16 @@ export class CartClient {
         return hasCome;
     }
 
+    private async loadWork(): Promise<void> {
+        try {
+            const part = await import('./provisional-cart');
+            this.workOut = part.provisionalCart;
+            this.publish();
+        } catch (error) {
+            reportError(error);
+        }
+    }
+
     private async seeLater(
         press: CartPress,
         seeing: Promise<SeenItem>,
@@ -600,6 +636,7 @@ export class CartClient {
         send: () => Promise<Outcome>,
     ): Promise<OrderAnswer> {
         this.turn += 1;
+        this.prepare();
         if (!this.queue.isRunning) {
             void this.queries.cancelQueries({ queryKey: this.queryKey });
         }
@@ -796,6 +833,7 @@ export class CartClient {
             seenOf: (press) => this.seenLater.get(press) ?? press.seen,
             shownKeys: this.shownKeys,
             starts: this.starts,
+            workOut: this.workOut,
         });
         for (const tell of this.watchers) {
             tell();

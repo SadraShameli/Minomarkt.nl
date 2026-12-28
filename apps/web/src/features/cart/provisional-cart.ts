@@ -11,7 +11,6 @@ import type {
     CartPackage,
     CartView,
 } from '@minomarkt/shared/shapes/cart';
-import { LONGEST_AMOUNT } from '@minomarkt/shared/values/lengths';
 import {
     AmountPart,
     DepositMode,
@@ -21,6 +20,7 @@ import {
 
 import type { SeenDish, SeenItem, SeenPackage } from '~/features/menu';
 
+import { newId, planDish, wholeAmount, withRealIds } from './cart-plan';
 import {
     type CartPress,
     type DishAmountPress,
@@ -31,7 +31,6 @@ import type { CartWish } from './cart-wishes';
 import {
     isSamePackage,
     lineOf,
-    newId,
     nextPosition,
     packageOf,
 } from './new-lines';
@@ -109,41 +108,6 @@ const EMPTY_CART: CartView = {
     way: null,
     welcome: { applied: false, remembered: false },
 };
-
-export function amountIn(cart: CartView | null, dishId: Id): number {
-    return (cart?.lines ?? [])
-        .filter((line) => line.dishId === dishId)
-        .reduce((sum, { pieces }) => sum + pieces, 0);
-}
-
-export function wholeAmount(amount: number, start: number): number {
-    return Math.min(amount + start, LONGEST_AMOUNT);
-}
-
-export function planDish(
-    dishId: Id,
-    amount: number,
-    cart: CartView | null,
-): CartWish | null {
-    const difference = amount - amountIn(cart, dishId);
-    if (difference === 0) {
-        return null;
-    }
-    const line = cart?.lines.findLast((one) => one.dishId === dishId);
-    if (line === undefined) {
-        return {
-            kind: WishKind.AddDish,
-            order: { choices: [], dishId, pieces: amount },
-        };
-    }
-    const pieces = line.pieces + difference;
-    return pieces > 0
-        ? {
-              change: { lineId: line.id, pieces },
-              kind: WishKind.ChangeLine,
-          }
-        : { kind: WishKind.RemoveLine, lineId: line.id };
-}
 
 const DISCOUNT_WISHES: ReadonlySet<WishKind> = new Set([
     WishKind.AddCoupon,
@@ -472,31 +436,6 @@ function step(
         }
         default: {
             return known(cart, false);
-        }
-    }
-}
-
-export function withRealIds(
-    wish: CartWish,
-    realId: ProvisionalFacts['realId'],
-): CartWish {
-    switch (wish.kind) {
-        case WishKind.ChangeLine: {
-            const lineId = realId(wish.change.lineId);
-            return { ...wish, change: { ...wish.change, lineId } };
-        }
-        case WishKind.ChangePackage: {
-            const packageKey = realId(wish.change.packageKey);
-            return { ...wish, change: { ...wish.change, packageKey } };
-        }
-        case WishKind.RemoveLine: {
-            return { ...wish, lineId: realId(wish.lineId) };
-        }
-        case WishKind.RemovePackage: {
-            return { ...wish, packageKey: realId(wish.packageKey) };
-        }
-        default: {
-            return wish;
         }
     }
 }

@@ -1,6 +1,7 @@
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 
+import { amountIn, wholeAmount } from './cart-plan';
 import {
     type CartPress,
     idsOfPress,
@@ -8,12 +9,12 @@ import {
     PressKind,
 } from './cart-press';
 import type { ReadCart } from './cart-shape';
-import {
-    amountIn,
-    type ProvisionalFacts,
+import type {
+    ProvisionalCart,
     provisionalCart,
-    wholeAmount,
+    ProvisionalFacts,
 } from './provisional-cart';
+import { WishKind } from './wish-kind';
 
 export const OrderChoice = {
     Cancel: 'cancel',
@@ -56,6 +57,7 @@ export interface CartFacts extends ProvisionalFacts {
     readonly presses: readonly CartPress[];
     readonly read: ReadCart | undefined;
     readonly shownKeys: ReadonlyMap<Id, Id>;
+    readonly workOut: typeof provisionalCart | null;
 }
 
 export const NOTHING_KNOWN: CartSnapshot = {
@@ -84,6 +86,52 @@ function orderAddressIn(read: ReadCart | undefined): string | null {
         : null;
 }
 
+function addedBy(
+    press: CartPress,
+    cart: CartView | null,
+    starts: CartFacts['starts'],
+): number {
+    switch (press.kind) {
+        case PressKind.Amount: {
+            return 0;
+        }
+        case PressKind.DishAmount: {
+            const { amount, dishId } = press;
+            return (
+                wholeAmount(amount, starts.get(dishId) ?? 0) -
+                amountIn(cart, dishId)
+            );
+        }
+        case PressKind.Wish: {
+            const { wish } = press;
+            return wish.kind === WishKind.AddDish ||
+                wish.kind === WishKind.AddPackage
+                ? wish.order.pieces
+                : 0;
+        }
+    }
+}
+
+function workedOut(
+    cart: CartView | null,
+    presses: readonly CartPress[],
+    facts: CartFacts,
+): ProvisionalCart {
+    if (facts.workOut !== null && presses.length > 0) {
+        return facts.workOut(cart, presses, facts);
+    }
+    return {
+        addedPieces: presses.reduce(
+            (sum, press) => sum + addedBy(press, cart, facts.starts),
+            0,
+        ),
+        cart,
+        knowsGoods: presses.length === 0,
+        knowsTotal: false,
+        knowsVat: false,
+    };
+}
+
 export function cartState(facts: CartFacts): CartSnapshot {
     const { cookieCount, isReading, isUnknown, presses, read } = facts;
     const cart = read?.kept?.cart ?? null;
@@ -95,7 +143,7 @@ export function cartState(facts: CartFacts): CartSnapshot {
         knowsGoods,
         knowsTotal,
         knowsVat,
-    } = provisionalCart(cart, latest, facts);
+    } = workedOut(cart, latest, facts);
     const amounts = new Map<Id, number>();
     for (const { dishId } of after?.lines ?? []) {
         amounts.set(dishId, amountIn(after, dishId));

@@ -1,38 +1,16 @@
 import { centsForPieces, priceOfPiece } from '@minomarkt/money';
-import {
-    hasSameAnswers,
-    isSameOrderedDish,
-} from '@minomarkt/shared/choices/same-dish';
+import { hasSameAnswers } from '@minomarkt/shared/choices/same-dish';
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import type {
     CartLine,
     CartPackage,
     CartView,
-    PackageOrder,
 } from '@minomarkt/shared/shapes/cart';
-import type { ChoiceAnswers } from '@minomarkt/shared/shapes/choices';
 import { DepositMode } from '@minomarkt/shared/values/order';
 
 import type { SeenDish, SeenPackage } from '~/features/menu';
 
-import { type CartPress, PressKind } from './cart-press';
-import type { CartWish } from './cart-wishes';
-import { WishKind } from './wish-kind';
-
-const NEW = 'new:';
 const MOST_PIECES = 99;
-
-export function newId(of: string): Id {
-    return `${NEW}${of}`;
-}
-
-export function isNewId(id: Id): boolean {
-    return id.startsWith(NEW);
-}
-
-export function isNewCart({ keptUntil }: Pick<CartView, 'keptUntil'>): boolean {
-    return keptUntil === '';
-}
 
 export function nextPosition({
     lines,
@@ -164,86 +142,4 @@ export function isSamePackage(one: CartPackage, other: CartPackage): boolean {
             );
         })
     );
-}
-
-export interface AddedId {
-    readonly hasStood: boolean;
-    readonly realId: Id;
-    readonly shownId: Id;
-}
-
-function answersIn(answers: ChoiceAnswers) {
-    return answers.flatMap(({ choiceIds, groupId }) =>
-        choiceIds.map((choiceId) => ({ choiceId, groupId })),
-    );
-}
-
-function isOrdered(
-    { lines, packageId }: CartPackage,
-    { items, packageId: orderedId }: PackageOrder,
-): boolean {
-    return (
-        packageId === orderedId &&
-        items.every(({ choices, itemId }) =>
-            lines.some(
-                (line) =>
-                    line.itemId === itemId &&
-                    hasSameAnswers(line.choices, answersIn(choices)),
-            ),
-        )
-    );
-}
-
-function realIdOf(wish: CartWish, { lines, packages }: CartView): Id | null {
-    switch (wish.kind) {
-        case WishKind.AddDish: {
-            const { choices, dishId } = wish.order;
-            const ordered = { choices: answersIn(choices), dishId };
-            const line =
-                lines.findLast((one) => isSameOrderedDish(one, ordered)) ??
-                lines.findLast((one) => one.dishId === dishId);
-            return line?.id ?? null;
-        }
-        case WishKind.AddPackage: {
-            const { order } = wish;
-            const copy =
-                packages.findLast((one) => isOrdered(one, order)) ??
-                packages.findLast((one) => one.packageId === order.packageId);
-            return copy?.key ?? null;
-        }
-        default: {
-            return null;
-        }
-    }
-}
-
-export function addedIds(
-    presses: readonly CartPress[],
-    wish: CartWish,
-    before: CartView | null,
-    after: CartView,
-): AddedId[] {
-    const realId = realIdOf(wish, after);
-    if (realId === null) {
-        return [];
-    }
-    const hasStood =
-        before !== null &&
-        [
-            ...before.lines.map(({ id }) => id),
-            ...before.packages.map(({ key }) => key),
-        ].includes(realId);
-    return presses.flatMap((press) => {
-        switch (press.kind) {
-            case PressKind.Amount: {
-                return [];
-            }
-            case PressKind.DishAmount: {
-                return [{ hasStood, realId, shownId: newId(press.dishId) }];
-            }
-            case PressKind.Wish: {
-                return [{ hasStood, realId, shownId: newId(press.key) }];
-            }
-        }
-    });
 }
