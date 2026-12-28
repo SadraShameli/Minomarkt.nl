@@ -93,6 +93,33 @@ async function handleOpen(scope: MedusaContainer, id: string): Promise<void> {
     });
 }
 
+async function readEarlier(
+    scope: MedusaContainer,
+    { bot, number }: { readonly bot: string; readonly number: number },
+    sender: string,
+): Promise<readonly string[]> {
+    const rows = await serviceOf(scope).listTelegramUpdates(
+        { attempts: 0, bot, handled_at: null, number: { $lt: number } },
+        { order: { number: 'ASC' }, take: null },
+    );
+    return rows
+        .filter(
+            ({ content }) => senderOf(SavedUpdate.parse(content)) === sender,
+        )
+        .map(({ id }) => id);
+}
+
+async function handleInOrder(
+    scope: MedusaContainer,
+    row: { readonly bot: string; readonly id: string; readonly number: number },
+    sender: string,
+): Promise<void> {
+    for (const earlier of await readEarlier(scope, row, sender)) {
+        await handleOpen(scope, earlier).catch(() => undefined);
+    }
+    await handleOpen(scope, row.id);
+}
+
 export async function handleSaved(
     scope: MedusaContainer,
     id: string,
@@ -107,7 +134,7 @@ export async function handleSaved(
         return;
     }
     await underSmallLock(scope, SmallLock.telegram(row.bot, sender), () =>
-        handleOpen(scope, id),
+        handleInOrder(scope, row, sender),
     );
 }
 
