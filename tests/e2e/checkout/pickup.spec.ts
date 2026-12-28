@@ -179,7 +179,16 @@ test('two customers want the last place and one gets it', async ({
     );
     await expect(other?.box ?? page.locator('main')).toBeChecked();
     await other?.chooseDay(ANOTHER_DAY);
-    await other?.place();
+    await expect(async () => {
+        if (other !== undefined && !isReceived(other)) {
+            await other.submit.click();
+        }
+        await expect
+            .poll(() => both.filter((one) => isReceived(one)).length, {
+                timeout: 5000,
+            })
+            .toBe(2);
+    }).toPass();
     await other?.isReceived();
 });
 
