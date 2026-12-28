@@ -189,7 +189,7 @@ describe('sending', () => {
                 provider_data: {
                     key: row.key,
                     message: 'msg_1',
-                    route: 'transactional',
+                    route: 'outgoing',
                 },
                 template: 'order_ready',
                 to: 'anna@example.test',

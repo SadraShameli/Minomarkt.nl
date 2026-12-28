@@ -38,7 +38,7 @@ const MAIL = {
         text: 'Bedankt',
     },
     from: 'Winkel <shop@example.test>',
-    provider_data: { key: KEY, message: 'msg_1', route: 'transactional' },
+    provider_data: { key: KEY, message: 'msg_1', route: 'outgoing' },
     template: 'order_confirmed',
     to: RECEIVER,
 };
@@ -118,7 +118,7 @@ describe('sending', () => {
             headers: MAIL.content.headers,
             html: MAIL.content.html,
             reply_to: ['mailbox@example.test'],
-            route: 'transactional',
+            route: 'outgoing',
             settings: { track_clicks: false, track_opens: false },
             subject: MAIL.content.subject,
             tags: [

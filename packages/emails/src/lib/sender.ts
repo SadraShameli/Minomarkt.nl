@@ -6,7 +6,7 @@ import { ALERT_VALUES } from './alerts.ts';
 
 export const MailRoute = {
     Broadcast: 'broadcast',
-    Transactional: 'transactional',
+    Transactional: 'outgoing',
 } as const;
 
 export type MailRoute = (typeof MailRoute)[keyof typeof MailRoute];

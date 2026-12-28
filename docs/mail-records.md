@@ -4,11 +4,11 @@ Belongs to step "Days before" of [switch-plan.md](../specs/001-nextjs-shop/switc
 
 ## Who sends and who receives
 
-| Who         | Does                                                                                  | From                                     | Answers go to                                                                                                |
-| ----------- | ------------------------------------------------------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Lettermint  | Every mail of the shop, on the route `transactional`; a review request on `broadcast` | The address of the shop, `company.email` | The same address, or the customer's for a mail to the shop about a customer. The function `senderOf` decides |
-| Brevo       | The newsletter and the mail that confirms a signup                                    | `nieuwsbrief@<domain>`                   | The address set at Brevo                                                                                     |
-| The mailbox | What people write themselves, and everything that comes in                            | The address of the shop                  |                                                                                                              |
+| Who         | Does                                                                                                                       | From                                     | Answers go to                                                                                                |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Lettermint  | Every mail of the shop, on the route `outgoing`; a review request on `broadcast`. Lettermint gives every project these two | The address of the shop, `company.email` | The same address, or the customer's for a mail to the shop about a customer. The function `senderOf` decides |
+| Brevo       | The newsletter and the mail that confirms a signup                                                                         | `nieuwsbrief@<domain>`                   | The address set at Brevo                                                                                     |
+| The mailbox | What people write themselves, and everything that comes in                                                                 | The address of the shop                  |                                                                                                              |
 
 ## What stays
 
