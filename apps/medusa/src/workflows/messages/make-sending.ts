@@ -7,6 +7,7 @@ import {
 import { senderOf } from '@minomarkt/emails/lib/sender';
 import { z } from 'zod';
 
+import { readEnvironment } from '~/environment';
 import type { MailContent, MailDetails } from '~/modules/lettermint/service';
 import type { ChatContent, ChatDetails } from '~/modules/telegram-chat/service';
 
@@ -40,7 +41,12 @@ export async function makeMail(
         shop,
         language,
     );
-    const { from, replyTo, route } = senderOf(message, values, shop);
+    const { from, replyTo, route } = senderOf(
+        message,
+        values,
+        shop,
+        readEnvironment().EMAIL_FROM,
+    );
     const content: MailContent = { headers, html, replyTo, subject, text };
     const details: MailDetails = { key: row.key, message: row.id, route };
     return { ...addressOf(row, to), content, from, provider_data: details };

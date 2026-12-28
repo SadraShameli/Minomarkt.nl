@@ -61,6 +61,7 @@ x-web-environment: &web-environment
 
 x-medusa-environment: &medusa-environment
     COOKIE_SECRET: ${COOKIE_SECRET:?set a random secret of at least 32 characters}
+    EMAIL_FROM: ${EMAIL_FROM:?set the address that mails come from, such as shop@example.org}
     HOME: /tmp
     JWT_SECRET: ${JWT_SECRET:?set a random secret of at least 32 characters}
     MEDUSA_DATABASE_URL: postgresql://medusa:${MEDUSA_DATABASE_PASSWORD:?set a password of letters and digits only}@minomarkt-database:5432/medusa

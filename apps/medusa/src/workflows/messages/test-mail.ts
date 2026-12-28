@@ -91,7 +91,12 @@ export async function sendTestMail(
         values,
         shop,
     );
-    const { from, replyTo, route } = senderOf(message, values, shop);
+    const { from, replyTo, route } = senderOf(
+        message,
+        values,
+        shop,
+        readEnvironment().EMAIL_FROM,
+    );
     const id = `test_${crypto.randomUUID()}`;
     const shown =
         readMode() === ShopMode.Live ? { html } : await takePicturesAlong(html);

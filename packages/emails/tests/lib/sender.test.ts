@@ -75,6 +75,17 @@ describe('the sender of a mail', () => {
         ).toThrow('email address of the shop');
     });
 
+    it('sends from the own domain, and answers go to the shop', () => {
+        const { from, replyTo } = senderOf(
+            { kind: MessageKind.SignInLink },
+            {},
+            shop,
+            'mail@example.test',
+        );
+        expect(from).toBe('"Voorbeeldwinkel" <mail@example.test>');
+        expect(replyTo).toBe(shop.email);
+    });
+
     it('keeps the sender whole when the name has quotes', () => {
         const { from } = senderOf(
             { kind: MessageKind.SignInLink },

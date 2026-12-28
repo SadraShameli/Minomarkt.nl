@@ -39,6 +39,9 @@ vi.mock('node:timers/promises', async (original) => ({
     ...(await original<object>()),
     setTimeout: calls.wait,
 }));
+vi.mock('~/environment', () => ({
+    readEnvironment: () => ({ EMAIL_FROM: 'mail@example.test' }),
+}));
 vi.mock('~/modules/lettermint/service', () => ({
     LettermintService: class {
         public send = calls.send;

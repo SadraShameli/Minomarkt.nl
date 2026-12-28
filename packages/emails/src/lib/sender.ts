@@ -49,13 +49,14 @@ export function senderOf(
     { kind }: Pick<MailMessage, 'kind'>,
     values: unknown,
     { email, name }: ShopDetails,
+    address = email,
 ): Sender {
     if (email === '') {
         throw new Error('Fill in the email address of the shop first');
     }
 
     return {
-        from: `"${name.replaceAll(/["\\]/g, '')}" <${email}>`,
+        from: `"${name.replaceAll(/["\\]/g, '')}" <${address}>`,
         replyTo: CUSTOMER_OF[kind]?.(values) ?? email,
         route:
             kind === MessageKind.ReviewRequest

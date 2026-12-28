@@ -33,6 +33,7 @@ const SETTINGS = {
     COOKIE_SECRET: key,
     DASHBOARD: z.enum(Dashboard).default(Dashboard.On),
     DASHBOARD_ADDRESS: webAddress,
+    EMAIL_FROM: z.email().optional(),
     GOOGLE_API_ROOT: pretend('Google'),
     JWT_SECRET: key,
     MEDUSA_DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
