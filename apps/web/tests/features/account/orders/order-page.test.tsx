@@ -15,7 +15,6 @@ import {
     OrderIntroduction,
 } from '~/features/account/orders/order-parts';
 import { showOrder } from '~/features/order/read-order';
-import { STEP_PICTURES } from '~/features/order/server-pictures';
 import type { UsableButton } from '~/features/order/shown-order';
 
 vi.mock('~/features/order/order-buttons', () => ({
@@ -28,7 +27,6 @@ vi.mock('~/features/order/order-buttons', () => ({
 }));
 vi.mock('~/features/receipt', () => ({ ReceiptLinks: () => 'Bon' }));
 vi.mock('~/features/account/server/actions', () => ({ endSession: vi.fn() }));
-vi.mock('~/components/map/shop-map', () => ({ ShopMap: () => null }));
 vi.mock('~/server/shop', () => ({}));
 vi.mock('~/server/session', () => ({}));
 vi.mock('~/environment', () => ({
@@ -63,10 +61,9 @@ describe.each(ORDER_EXAMPLES)('$name', ({ view }) => {
                 <OrderIntroduction
                     back={null}
                     numberText="Bestelling #1042"
-                    pictures={STEP_PICTURES}
                     shown={shown}
                 />
-                <OrderBody coin={null} shown={shown} texts={TEXTS} />
+                <OrderBody shown={shown} texts={TEXTS} />
             </>,
         );
         expect(

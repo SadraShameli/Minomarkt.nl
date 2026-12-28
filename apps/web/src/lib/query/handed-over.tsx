@@ -123,7 +123,9 @@ export function useLiveView<Answer extends object, View>(
 
 export function useAskedAgain() {
     return {
-        refetchOnMount: useContext(HandedAnswers).isJustHanded ? isInvalidated : true,
+        refetchOnMount: useContext(HandedAnswers).isJustHanded
+            ? isInvalidated
+            : true,
         staleTime: 0,
     } as const;
 }

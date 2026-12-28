@@ -17,10 +17,10 @@ import { KeepLink } from './keep-link';
 import type { AskedOrder } from './order-address';
 import { OrderAmounts } from './order-amounts';
 import { OrderButtonItems } from './order-buttons';
+import { CoinDrawing } from './order-drawings';
 import { OrderExtra } from './order-kinds';
 import { OrderLines } from './order-lines';
 import { shoppingLink } from './order-links';
-import type { Pictures } from './order-pictures';
 import { OrderSteps } from './order-steps';
 import { OrderOnward, OrderTile, OrderTiles } from './order-tile';
 import type { ShopPages } from './shop-pages';
@@ -40,7 +40,7 @@ interface OrderCardsProps {
     readonly isSignedIn: boolean;
     readonly order: AskedOrder;
     readonly pages: Pick<ShopPages, 'orderUrl'>;
-    readonly pictures: Omit<Pictures, 'openings'>;
+    readonly place: ReactNode;
     readonly shown: ShownOrder;
 }
 
@@ -110,11 +110,9 @@ function ExtraCard({
 }
 
 function PointsCard({
-    coin,
     extras,
     order,
 }: {
-    readonly coin: ReactNode;
     readonly extras: readonly ShownExtra[];
     readonly order: AskedOrder;
 }) {
@@ -130,7 +128,7 @@ function PointsCard({
                             <p key={kind}>{unbroken(text)}</p>
                         ))}
                     </div>
-                    {coin}
+                    <CoinDrawing className="[&>svg]:size-size-44-52" />
                 </div>
                 {buttons.length > 0 && (
                     <div className="mt-space-12-14">
@@ -173,7 +171,7 @@ export function OrderCards({
     isSignedIn,
     order,
     pages,
-    pictures: { coin, place, steps: stepPictures },
+    place,
     shown,
 }: OrderCardsProps) {
     const t = useTranslations('order');
@@ -187,7 +185,7 @@ export function OrderCards({
         <Panel className={cn(GAP, 'content-start')} tone={PanelTone.Light}>
             {steps.length > 0 && (
                 <PageCard>
-                    <OrderSteps pictures={stepPictures} steps={steps} />
+                    <OrderSteps steps={steps} />
                 </PageCard>
             )}
             <div
@@ -203,7 +201,11 @@ export function OrderCards({
                         </PageCard>
                     )}
                     {others.map((extra) => (
-                        <ExtraCard extra={extra} key={extra.kind} order={order} />
+                        <ExtraCard
+                            extra={extra}
+                            key={extra.kind}
+                            order={order}
+                        />
                     ))}
                     <PageCard isLarge title={t('cards.order')}>
                         <OrderLines entries={entries} />
@@ -227,7 +229,7 @@ export function OrderCards({
                     {collector !== null && (
                         <CollectorCard collector={collector} />
                     )}
-                    <PointsCard coin={coin} extras={points} order={order} />
+                    <PointsCard extras={points} order={order} />
                     <PageCard title={t('cards.onward')}>
                         <p className="mb-space-14-16">
                             {t(

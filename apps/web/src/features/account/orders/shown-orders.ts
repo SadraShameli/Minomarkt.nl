@@ -8,7 +8,7 @@ import { OrderStepToTake } from './order-step';
 
 export const ShownPickupDay = z.object({
     day: Day,
-    now: z.string(),
+    isToday: z.boolean(),
     other: z.string(),
     today: z.string(),
 });

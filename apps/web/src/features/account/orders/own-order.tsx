@@ -9,7 +9,6 @@ import { Arrived } from '~/components/motion/enter';
 import { Panel, PanelTone } from '~/components/page/panels';
 import { ACCOUNT_PICTURED } from '~/features/account/frame/account-looks';
 import { OrderTone } from '~/features/order/order-kinds';
-import type { StepPictures } from '~/features/order/order-pictures';
 import { shownOrder } from '~/features/order/order-query';
 import { onDemand } from '~/lib/on-demand';
 import { useAskedAgain, useLiveView } from '~/lib/query/handed-over';
@@ -71,7 +70,6 @@ export function LiveIntroduction({
     readonly around: {
         readonly back: ReactNode;
         readonly numberText: string;
-        readonly pictures: StepPictures;
     };
 }) {
     const { live } = useOwnOrder({ number, owner });
@@ -87,23 +85,17 @@ export function LiveIntroduction({
 
 export function LiveOrder({
     children,
-    coin,
     number,
     owner,
     texts,
 }: OwnOrderProps & {
-    readonly coin: ReactNode;
     readonly texts: OrderTexts;
 }) {
     const { live } = useOwnOrder({ number, owner });
 
     return live ? (
         <Arrived>
-            <live.view.OrderBody
-                coin={coin}
-                shown={live.answer}
-                texts={texts}
-            />
+            <live.view.OrderBody shown={live.answer} texts={texts} />
         </Arrived>
     ) : (
         children

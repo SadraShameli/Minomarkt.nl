@@ -10,13 +10,10 @@ import { orderEntries, orderSums } from '~/features/order/order-contents';
 import { OrderLines } from '~/features/order/order-lines';
 import { orderState } from '~/features/order/order-state';
 import { OrderSteps } from '~/features/order/order-steps';
-import { STEP_PICTURES } from '~/features/order/server-pictures';
 
 import { mixedOrder } from './mixed-order';
 import { orderWordsIn } from './order-words-in';
 
-vi.mock('~/server/shop', () => ({}));
-vi.mock('~/components/map/shop-map', () => ({ ShopMap: () => null }));
 vi.mock('~/components/drawings/moving-drawing', () => ({
     MovingDrawing: ({ children }: PropsWithChildren) => children,
 }));
@@ -129,7 +126,7 @@ describe('the amounts', () => {
 
 describe('the steps', () => {
     it('marks the step of now and gives the moment of ordering', () => {
-        render(<OrderSteps pictures={STEP_PICTURES} steps={stepsOf(OrderState.Preparing)} />);
+        render(<OrderSteps steps={stepsOf(OrderState.Preparing)} />);
         const steps = screen.getAllByRole('listitem');
         expect(steps.map((step) => step.getAttribute('aria-current'))).toEqual([
             null,
@@ -142,12 +139,12 @@ describe('the steps', () => {
     });
 
     it('is finished when it is picked up', () => {
-        render(<OrderSteps pictures={STEP_PICTURES} steps={stepsOf(OrderState.PickedUp)} />);
+        render(<OrderSteps steps={stepsOf(OrderState.PickedUp)} />);
         expect(screen.getAllByText('Klaar')).toHaveLength(4);
     });
 
     it('shows nothing without steps', () => {
-        const { container } = render(<OrderSteps pictures={STEP_PICTURES} steps={[]} />);
+        const { container } = render(<OrderSteps steps={[]} />);
         expect(container.childElementCount).toBe(0);
     });
 });

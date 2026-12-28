@@ -60,7 +60,8 @@ async function askWho(client: QueryClient, signal: AbortSignal): Promise<Who> {
         ] as const;
         for (const [place, [key, answer]] of answers.entries()) {
             const isUntouched =
-                customerId !== known || before[place] === changesOf(client, key);
+                customerId !== known ||
+                before[place] === changesOf(client, key);
             if (answer !== null && isUntouched && !isChanging(client, key)) {
                 client.setQueryData(key, answer);
             }

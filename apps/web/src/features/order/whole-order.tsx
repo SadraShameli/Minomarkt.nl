@@ -1,9 +1,10 @@
+import type { ReactNode } from 'react';
+
 import { Panels } from '~/components/page/panels';
 
 import type { AskedOrder } from './order-address';
 import { OrderCards } from './order-cards';
 import { OrderOpening } from './order-opening';
-import type { Pictures } from './order-pictures';
 import type { ShopPages } from './shop-pages';
 import type { ShownOrder } from './shown-order';
 
@@ -11,11 +12,11 @@ export interface OrderSurroundings {
     readonly isSignedIn: boolean;
     readonly order: AskedOrder;
     readonly pages: Pick<ShopPages, 'orderUrl'>;
-    readonly pictures: Pictures;
+    readonly place: ReactNode;
 }
 
 export function WholeOrder({
-    around: { isSignedIn, order, pages, pictures },
+    around: { isSignedIn, order, pages, place },
     shown,
 }: {
     readonly around: OrderSurroundings;
@@ -23,16 +24,12 @@ export function WholeOrder({
 }) {
     return (
         <Panels>
-            <OrderOpening
-                order={order}
-                pictures={pictures.openings}
-                shown={shown}
-            />
+            <OrderOpening order={order} shown={shown} />
             <OrderCards
                 isSignedIn={isSignedIn}
                 order={order}
                 pages={pages}
-                pictures={pictures}
+                place={place}
                 shown={shown}
             />
         </Panels>

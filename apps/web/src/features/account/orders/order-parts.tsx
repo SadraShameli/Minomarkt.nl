@@ -9,9 +9,9 @@ import { Parts } from '~/components/page/parts';
 import { PickupDay } from '~/features/account/pickup-day';
 import { OrderAmounts } from '~/features/order/order-amounts';
 import { OrderButtonItems } from '~/features/order/order-buttons';
+import { CoinDrawing } from '~/features/order/order-drawings';
 import { OrderExtra } from '~/features/order/order-kinds';
 import { OrderLines } from '~/features/order/order-lines';
-import type { StepPictures } from '~/features/order/order-pictures';
 import { OrderSteps } from '~/features/order/order-steps';
 import { OrderTiles } from '~/features/order/order-tile';
 import type { ShownOrder } from '~/features/order/shown-order';
@@ -67,12 +67,10 @@ function OrderCard({
 export function OrderIntroduction({
     back,
     numberText,
-    pictures,
     shown,
 }: {
     readonly back: ReactNode;
     readonly numberText: string;
-    readonly pictures: StepPictures;
     readonly shown: ShownOrder;
 }) {
     const { pickup, steps, text, title } = shown;
@@ -131,7 +129,7 @@ export function OrderIntroduction({
                     className="mt-[calc(11px+var(--account-room)*0.032)] desktop:mt-[calc(14px+var(--account-room)*0.18)]"
                     effect={EntranceEffect.Rise}
                 >
-                    <OrderSteps pictures={pictures} steps={steps} />
+                    <OrderSteps steps={steps} />
                 </Enter>
             )}
         </>
@@ -193,17 +191,11 @@ function PickupDetails({
     );
 }
 
-function PointsLines({
-    coin,
-    lines,
-}: {
-    readonly coin: ReactNode;
-    readonly lines: readonly ShownExtra[];
-}) {
+function PointsLines({ lines }: { readonly lines: readonly ShownExtra[] }) {
     return (
         lines.length > 0 && (
             <div className="mt-space-16-18 flex items-center gap-space-12-14 text-16-17 leading-[1.3]">
-                {coin}
+                <CoinDrawing className="flex-none [&_svg]:size-11" />
                 <div>
                     {lines.map(({ kind, text }) => (
                         <p key={kind}>{text}</p>
@@ -215,11 +207,9 @@ function PointsLines({
 }
 
 export function OrderBody({
-    coin,
     shown,
     texts,
 }: {
-    readonly coin: ReactNode;
     readonly shown: ShownOrder;
     readonly texts: OrderTexts;
 }) {
@@ -250,7 +240,7 @@ export function OrderBody({
             <div className="grid min-w-0 gap-[11px] desktop:gap-5 narrow:grid-cols-2 narrow:items-start narrow:*:only:col-span-full">
                 <OrderCard>
                     <OrderAmounts sums={sums} />
-                    <PointsLines coin={coin} lines={points} />
+                    <PointsLines lines={points} />
                     <div className="mt-space-16-20">
                         <Buttons buttons={buttons} number={number} />
                     </div>

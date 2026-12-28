@@ -70,12 +70,7 @@ const AROUND = {
     isSignedIn: false,
     order: ORDER,
     pages: { orderUrl: '/producten/' },
-    pictures: {
-        coin: null,
-        openings: { clock: null, 'filled-bag': null },
-        place: null,
-        steps: { 'account-phone': null, bag: null, grill: null, wrap: null },
-    },
+    place: null,
 };
 
 let client = createQueryClient();

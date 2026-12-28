@@ -2,33 +2,32 @@ import { timeOf } from '@minomarkt/shared/dates';
 import { dayMonthText } from '@minomarkt/shared/format';
 import { Check } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import type { ReactNode } from 'react';
 
+import { AccountPhone } from '~/components/drawings/account-phone';
+import { Bag } from '~/components/drawings/bag';
+import { Grill } from '~/components/drawings/grill';
 import { MovementName } from '~/components/drawings/motions';
 import { MovingDrawing } from '~/components/drawings/moving-drawing';
 import { DrawingName } from '~/components/drawings/names';
+import { Wrap } from '~/components/drawings/wrap';
 import { cn } from '~/lib/utils';
 
-import type { StepPictures } from './order-pictures';
 import type { ShownOrder } from './shown-order';
 
 type ShownStep = ShownOrder['steps'][number];
 
-const MOVEMENTS = {
-    [DrawingName.AccountPhone]: MovementName.Phone,
-    [DrawingName.Bag]: MovementName.Bag,
-    [DrawingName.Grill]: MovementName.Grill,
-    [DrawingName.Wrap]: MovementName.Wrap,
+const STEP_DRAWINGS = {
+    [DrawingName.AccountPhone]: {
+        movement: MovementName.Phone,
+        Picture: AccountPhone,
+    },
+    [DrawingName.Bag]: { movement: MovementName.Bag, Picture: Bag },
+    [DrawingName.Grill]: { movement: MovementName.Grill, Picture: Grill },
+    [DrawingName.Wrap]: { movement: MovementName.Wrap, Picture: Wrap },
 } as const;
 
-function StepDrawing({
-    isCurrent,
-    movement,
-    picture,
-}: Pick<ShownStep, 'isCurrent'> & {
-    readonly movement: MovementName;
-    readonly picture: ReactNode;
-}) {
+function StepDrawing({ drawing, isCurrent }: ShownStep) {
+    const { movement, Picture } = STEP_DRAWINGS[drawing];
     return (
         <span
             aria-hidden
@@ -42,7 +41,7 @@ function StepDrawing({
                 isRepeating={isCurrent}
                 movement={movement}
             >
-                {picture}
+                <Picture className="h-full w-auto" />
             </MovingDrawing>
         </span>
     );
@@ -59,11 +58,9 @@ function lookOf({ isCurrent, isDone }: ShownStep): string {
 
 export function OrderSteps({
     className,
-    pictures,
     steps,
 }: {
     readonly className?: string;
-    readonly pictures: StepPictures;
     readonly steps: readonly ShownStep[];
 }) {
     const locale = useLocale();
@@ -91,11 +88,7 @@ export function OrderSteps({
                         data-drawing-area
                         key={step.label}
                     >
-                        <StepDrawing
-                            isCurrent={step.isCurrent}
-                            movement={MOVEMENTS[step.drawing]}
-                            picture={pictures[step.drawing]}
-                        />
+                        <StepDrawing {...step} />
                         <span>
                             <strong className="block text-[15px] leading-[1.05] font-extrabold tracking-[-0.02em] desktop:text-[26px] narrow:text-[21px]">
                                 {step.label}

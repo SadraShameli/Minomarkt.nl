@@ -25,7 +25,7 @@ import type { AccountSection } from './sections';
 const ACCOUNT_OPENING =
     'pb-[calc(21px+var(--account-room)*0.076)] [--account-marker-ink:var(--color-white)] [--account-marker:var(--color-primary-950)] first:pt-[calc(81px+var(--account-room)*0.024)] data-[tone=dark]:[--account-marker-ink:var(--color-primary-950)] data-[tone=dark]:[--account-marker:var(--color-white)] desktop:pb-[calc(28px+var(--account-room)*0.2)] desktop:first:pt-[calc(106px+var(--account-room)*0.047)]';
 
-export interface OpeningPanel {
+interface OpeningPanel {
     readonly children: ReactNode;
     readonly className: string;
 }

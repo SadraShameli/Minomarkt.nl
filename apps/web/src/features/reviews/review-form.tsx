@@ -223,7 +223,11 @@ export function ReviewForm({ dishId, orderKey, privacyUrl }: ReviewFormProps) {
         networkMode: 'always',
         onError: (error) => {
             if (error instanceof Unanswered) {
-                showMessage({ kind: 'error', source: 'form', text: error.text });
+                showMessage({
+                    kind: 'error',
+                    source: 'form',
+                    text: error.text,
+                });
                 return;
             }
             if (!(error instanceof Refused)) {

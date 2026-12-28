@@ -12,7 +12,9 @@ export const ShownPoints = z.object({
             at: z.string(),
             id: Id,
             kind: z.enum(PointsKind).nullable(),
-            order: z.object({ number: z.string(), text: z.string() }).nullable(),
+            order: z
+                .object({ number: z.string(), text: z.string() })
+                .nullable(),
             points: z.string(),
             title: z.string(),
             value: z.string(),

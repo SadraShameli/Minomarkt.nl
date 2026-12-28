@@ -5,8 +5,8 @@ import {
     NamedDrawing,
 } from '~/components/drawings/named-drawing';
 import { DrawingName } from '~/components/drawings/names';
+import { ChosenWords } from '~/components/chosen-words';
 import { Panel, PanelTone } from '~/components/page/panels';
-import { PartMessages } from '~/components/part-messages';
 import { AccountFrame } from '~/features/account/frame/account-frame';
 import { AccountSection } from '~/features/account/frame/sections';
 import { SignOutOnPhone } from '~/features/account/frame/sign-out-on-phone';
@@ -30,7 +30,10 @@ export function AddressBook({
             showsPoints={showsPoints}
         >
             <Panel tone={PanelTone.Light}>
-                <PartMessages parts={['account', 'signIn']}>
+                <ChosenWords
+                    account={['addresses', 'frame']}
+                    signIn={['errors']}
+                >
                     <AddressList
                         hasSearch={hasSearch}
                         owner={owner}
@@ -44,7 +47,7 @@ export function AddressBook({
                     >
                         <SignOutOnPhone />
                     </AddressList>
-                </PartMessages>
+                </ChosenWords>
             </Panel>
         </AccountFrame>
     );

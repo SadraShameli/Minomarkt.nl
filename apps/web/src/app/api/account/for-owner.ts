@@ -10,7 +10,7 @@ import { forOwner } from '~/server/owner-of-page';
 
 const WRONG_QUESTION = 400;
 
-export const FOR_ONE_PERSON = {
+const FOR_ONE_PERSON = {
     'cache-control': 'private, no-store',
     vary: 'cookie',
 } as const;

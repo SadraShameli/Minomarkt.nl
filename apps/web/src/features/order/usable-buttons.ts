@@ -22,7 +22,7 @@ const DONE_HERE: ReadonlySet<OrderAction> = new Set([
     OrderAction.Change,
 ]);
 
-export interface OrderPlaces {
+interface OrderPlaces {
     readonly googleUrl: string;
     readonly order: AskedOrder;
     readonly pages: ShopPages;

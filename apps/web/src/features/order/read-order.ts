@@ -193,7 +193,7 @@ function sumsOf(view: OrderView): ShownOrder['sums'] {
     };
 }
 
-export interface OrderToShow {
+interface OrderToShow {
     readonly account: AccountTexts;
     readonly isSignedIn: boolean;
     readonly order: AskedOrder;

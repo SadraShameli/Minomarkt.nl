@@ -1,7 +1,7 @@
 import type { Id } from '@minomarkt/shared/shapes/basics';
 
+import { ChosenWords } from '~/components/chosen-words';
 import { Panel, PanelTone } from '~/components/page/panels';
-import { PartMessages } from '~/components/part-messages';
 import { AccountFrame } from '~/features/account/frame/account-frame';
 import { AccountSection } from '~/features/account/frame/sections';
 import { SignOutOnPhone } from '~/features/account/frame/sign-out-on-phone';
@@ -23,9 +23,12 @@ export function DetailsPage({ showsPoints, ...parts }: DetailsPageProps) {
         >
             <Panel tone={PanelTone.Light}>
                 <div className="grid gap-[26px] desktop:gap-14">
-                    <PartMessages parts={['account', 'signIn']}>
+                    <ChosenWords 
+                        account={['addresses', 'details', 'frame', 'ownData']}
+                        signIn={['errors', 'newPassword']}
+                    >
                         <DetailsParts {...parts} />
-                    </PartMessages>
+                    </ChosenWords>
                 </div>
                 <SignOutOnPhone />
             </Panel>

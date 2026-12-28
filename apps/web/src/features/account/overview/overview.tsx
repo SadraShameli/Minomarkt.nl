@@ -7,10 +7,10 @@ import {
 } from '~/components/drawings/named-drawing';
 import { DrawingName } from '~/components/drawings/names';
 import { PointsPizza } from '~/components/drawings/points-pizza';
+import { ChosenWords } from '~/components/chosen-words';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { PageTitle } from '~/components/page/page-title';
-import { PartMessages } from '~/components/part-messages';
 import { AccountFrame } from '~/features/account/frame/account-frame';
 import { ACCOUNT_TEXT } from '~/features/account/frame/account-looks';
 import { AccountOutOfReach } from '~/features/account/frame/faults';
@@ -89,13 +89,13 @@ export async function Overview({
     };
     const around = {
         claim: answer.hasClaim && (
-            <PartMessages parts={['account']}>
+            <ChosenWords account={['claim']}>
                 <ClaimOrders
                     customerId={customerId}
                     focusAfter={GREETING}
                     isConfirmed={emailConfirmed}
                 />
-            </PartMessages>
+            </ChosenWords>
         ),
         drawings: {
             addresses: <SmallDrawing name={DrawingName.House} />,

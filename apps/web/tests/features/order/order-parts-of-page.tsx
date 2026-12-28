@@ -1,6 +1,6 @@
 import { WithQuery } from '@minomarkt/web/tests/with-query';
 
-import { picturesOfPage } from '~/features/order/server-pictures';
+import { PlaceCard } from '~/features/order/place-card';
 import type { ShownOrder } from '~/features/order/shown-order';
 import { WholeOrder } from '~/features/order/whole-order';
 
@@ -20,7 +20,9 @@ export function OrderParts({
                     isSignedIn,
                     order: { key: 'invented-key-1', number: '1001' },
                     pages: EXAMPLE_PAGES,
-                    pictures: picturesOfPage(EXAMPLE_SETTINGS.company.address),
+                    place: (
+                        <PlaceCard address={EXAMPLE_SETTINGS.company.address} />
+                    ),
                 }}
                 shown={shown}
             />

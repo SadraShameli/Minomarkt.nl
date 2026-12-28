@@ -1,3 +1,4 @@
+import { dayOf } from '@minomarkt/shared/dates';
 import { dayWithoutYearText } from '@minomarkt/shared/format';
 import type { Day } from '@minomarkt/shared/shapes/basics';
 import { LANGUAGES, type Locale } from '@minomarkt/shared/values/locale';
@@ -11,7 +12,7 @@ interface AskedDay {
 
 export interface PickupDayTexts {
     readonly day: Day;
-    readonly now: string;
+    readonly isToday: boolean;
     readonly other: string;
     readonly today: string;
 }
@@ -25,7 +26,7 @@ export function pickupDayTexts(
     const first = text.charAt(0).toLocaleUpperCase(LANGUAGES[locale].tag);
     return {
         day,
-        now: new Date().toISOString(),
+        isToday: dayOf(new Date()) === day,
         other: sentence(`${first}${text.slice(1)}`),
         today: sentence(t('orders.today')),
     };

@@ -1,7 +1,7 @@
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { getLocale } from 'next-intl/server';
 
-import { PartMessages } from '~/components/part-messages';
+import { ChosenWords } from '~/components/chosen-words';
 import { PageOf } from '~/features/account/frame/page-owner';
 import {
     accountAddress,
@@ -13,12 +13,13 @@ import { HandOver } from '~/lib/query/hand-over';
 import { readSession } from '~/server/session';
 import { readSettings } from '~/server/shop';
 
+import { ORDER_WORDS } from './browser-words';
 import { FollowOrder } from './follow-order';
 import { type AskedOrder, privateAddress } from './order-address';
 import { OrderHidden, Unseen, unseenAfter } from './order-hidden';
 import { orderKey } from './order-query';
+import { PlaceCard } from './place-card';
 import { readShownOrder } from './read-order';
-import { picturesOfPage } from './server-pictures';
 import { readShopPages } from './shop-pages';
 import { WholeOrder } from './whole-order';
 
@@ -38,7 +39,7 @@ async function SeenOrder({ order }: { readonly order: AskedOrder }) {
               isSignedIn: session !== null,
               order,
               pages,
-              pictures: picturesOfPage(settings.company.address),
+              place: <PlaceCard address={settings.company.address} />,
           };
     const isSeen = !isProblem(answer) && around !== null;
 
@@ -103,7 +104,7 @@ export async function OrderPage({
 }) {
     return (
         <main>
-            <PartMessages parts={['order']}>
+            <ChosenWords order={ORDER_WORDS}>
                 {order === null ? (
                     <FollowOrder seen={null}>
                         <OrderHidden
@@ -115,7 +116,7 @@ export async function OrderPage({
                 ) : (
                     <SeenOrder key={order.number} order={order} />
                 )}
-            </PartMessages>
+            </ChosenWords>
         </main>
     );
 }

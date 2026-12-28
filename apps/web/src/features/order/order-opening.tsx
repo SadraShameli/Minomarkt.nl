@@ -11,8 +11,8 @@ import { cn } from '~/lib/utils';
 import { OPENING_ACTIONS, OPENING_TEXT } from './opening-looks';
 import type { AskedOrder } from './order-address';
 import { OrderButtonItems } from './order-buttons';
+import { OpeningDrawing } from './order-drawings';
 import { OrderExtra, OrderTone } from './order-kinds';
-import type { Pictures } from './order-pictures';
 import { OrderTiles, TileGround } from './order-tile';
 import type { ShownOrder } from './shown-order';
 
@@ -40,7 +40,6 @@ const [TITLE_BEAT, TEXT_BEAT, ACTIONS_BEAT, FACTS_BEAT, DRAWING_BEAT] = beatsOf(
 
 interface OrderOpeningProps {
     readonly order: AskedOrder;
-    readonly pictures: Pictures['openings'];
     readonly shown: ShownOrder;
 }
 
@@ -107,7 +106,7 @@ function Facts({
     );
 }
 
-export function OrderOpening({ order, pictures, shown }: OrderOpeningProps) {
+export function OrderOpening({ order, shown }: OrderOpeningProps) {
     const { drawing, text, title, tone } = shown;
     const buttons = shown.buttons.filter(({ isBelow }) => !isBelow);
 
@@ -149,7 +148,7 @@ export function OrderOpening({ order, pictures, shown }: OrderOpeningProps) {
                 effect={EntranceEffect.Drawing}
                 key={drawing}
             >
-                {pictures[drawing]}
+                <OpeningDrawing name={drawing} />
             </Enter>
         </Panel>
     );

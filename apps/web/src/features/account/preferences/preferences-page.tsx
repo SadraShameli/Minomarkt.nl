@@ -1,8 +1,8 @@
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { Term } from '@minomarkt/shared/shapes/choices';
 
+import { ChosenWords } from '~/components/chosen-words';
 import { Panel, PanelTone } from '~/components/page/panels';
-import { PartMessages } from '~/components/part-messages';
 import { PARTS } from '~/features/account/account-part';
 import { AccountFrame } from '~/features/account/frame/account-frame';
 import { AccountSection } from '~/features/account/frame/sections';
@@ -29,9 +29,11 @@ export function PreferencesPage({
         >
             <Panel tone={PanelTone.Light}>
                 <div className={PARTS} key={parts.owner}>
-                    <PartMessages parts={['account']}>
+                    <ChosenWords 
+                        account={['allergens', 'frame', 'preferences']}
+                    >
                         <PreferencesParts {...parts} />
-                    </PartMessages>
+                    </ChosenWords>
                 </div>
                 <SignOutOnPhone />
             </Panel>

@@ -1,10 +1,7 @@
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import { useLocale, useTranslations } from 'next-intl';
 
-import {
-    DrawingShadow,
-    NamedDrawing,
-} from '~/components/drawings/named-drawing';
+import { ChosenWords } from '~/components/chosen-words';
 import { DrawingName } from '~/components/drawings/names';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
@@ -12,7 +9,6 @@ import { ArrowLink } from '~/components/page/arrow-link';
 import { ButtonLink } from '~/components/page/button-link';
 import { PageTitle } from '~/components/page/page-title';
 import { Panel, PanelTone } from '~/components/page/panels';
-import { PartMessages } from '~/components/part-messages';
 import {
     AccountFrame,
     AccountPicture,
@@ -23,7 +19,7 @@ import {
 } from '~/features/account/frame/sections';
 import { SignOutOnPhone } from '~/features/account/frame/sign-out-on-phone';
 import { orderNumberText } from '~/features/account/order-number';
-import { STEP_PICTURES } from '~/features/order/server-pictures';
+import { ORDER_WORDS } from '~/features/order/browser-words';
 import type { ShownOrder } from '~/features/order/shown-order';
 
 import { OrderBody, OrderIntroduction } from './order-parts';
@@ -58,30 +54,20 @@ export function OrderPage({ owner, shown, showsPoints }: OrderPageProps) {
     const introduction = {
         back: <BackLink />,
         numberText: t('number', { number: orderNumberText(number, locale) }),
-        pictures: STEP_PICTURES,
     };
-    const body = {
-        coin: (
-            <NamedDrawing
-                className="flex-none [&_svg]:size-11"
-                name={DrawingName.Coin}
-                shadow={DrawingShadow.Small}
-            />
-        ),
-        texts: {
-            collector: t('details.collector'),
-            lines: t('details.lines'),
-            note: t('details.note'),
-            phone: t('details.phone'),
-            pickup: t('details.pickup'),
-            receipts: t('details.receipts'),
-            reviews: t('review.title'),
-            reviewsText: t('review.text'),
-        },
+    const texts = {
+        collector: t('details.collector'),
+        lines: t('details.lines'),
+        note: t('details.note'),
+        phone: t('details.phone'),
+        pickup: t('details.pickup'),
+        receipts: t('details.receipts'),
+        reviews: t('review.title'),
+        reviewsText: t('review.text'),
     };
 
     return (
-        <PartMessages parts={['order']}>
+        <ChosenWords order={ORDER_WORDS}>
             <AccountFrame
                 opening={
                     <LiveIntroduction {...asked} around={introduction}>
@@ -99,13 +85,13 @@ export function OrderPage({ owner, shown, showsPoints }: OrderPageProps) {
                 showsPoints={showsPoints}
             >
                 <Panel tone={PanelTone.Light}>
-                    <LiveOrder {...asked} {...body}>
-                        <OrderBody {...body} shown={shown} />
+                    <LiveOrder {...asked} texts={texts}>
+                        <OrderBody texts={texts} shown={shown} />
                     </LiveOrder>
                     <SignOutOnPhone />
                 </Panel>
             </AccountFrame>
-        </PartMessages>
+        </ChosenWords>
     );
 }
 

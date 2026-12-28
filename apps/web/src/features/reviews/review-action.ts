@@ -20,7 +20,7 @@ import {
 const Trap = z.object({ trap: z.string() });
 
 export type ReviewForm = SentReview & z.infer<typeof Trap>;
-export interface SentReviewAnswer {
+interface SentReviewAnswer {
     readonly isStaff: boolean;
     readonly received: true;
 }

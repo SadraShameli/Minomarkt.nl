@@ -74,7 +74,8 @@ export function VisitorProvider({
         const avoidedIds = new Set(allergens.map(({ id }) => id));
         return terms
             .filter(
-                ({ id, kind }) => kind === TermKind.Allergen && avoidedIds.has(id),
+                ({ id, kind }) =>
+                    kind === TermKind.Allergen && avoidedIds.has(id),
             )
             .map(({ name }) => name);
     }

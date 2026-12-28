@@ -6,7 +6,8 @@ import { useClock } from '~/components/page/opening-status';
 
 import type { PickupDayTexts } from './dates';
 
-export function PickupDay({ day, now, other, today }: PickupDayTexts) {
-    const moment = useClock() ?? new Date(now);
-    return dayOf(moment) === day ? today : other;
+export function PickupDay({ day, isToday, other, today }: PickupDayTexts) {
+    const moment = useClock();
+    const isNow = moment === null ? isToday : dayOf(moment) === day;
+    return isNow ? today : other;
 }

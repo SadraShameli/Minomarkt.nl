@@ -29,13 +29,13 @@ export interface OrderButton {
     readonly label: string;
 }
 
-export interface OrderExtraLine {
+interface OrderExtraLine {
     readonly buttons: readonly OrderButton[];
     readonly kind: OrderExtra;
     readonly text: string;
 }
 
-export interface OrderStep {
+interface OrderStep {
     readonly drawing: (typeof STEPS)[number]['drawing'];
     readonly isCurrent: boolean;
     readonly isDone: boolean;
