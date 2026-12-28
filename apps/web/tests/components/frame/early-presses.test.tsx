@@ -344,6 +344,96 @@ describe('a page that moves under a press', () => {
     });
 });
 
+describe('what was typed before the page works', () => {
+    const heard = vi.fn<(what: string) => void>();
+
+    function field(markup: string): HTMLInputElement | HTMLSelectElement {
+        const element = part(markup);
+        if (
+            !(element instanceof HTMLInputElement) &&
+            !(element instanceof HTMLSelectElement)
+        ) {
+            throw new Error('No field was made');
+        }
+        return element;
+    }
+
+    function use(
+        element: HTMLInputElement | HTMLSelectElement,
+        event: Event,
+        value = element.value,
+    ): void {
+        element.value = value;
+        Object.defineProperty(event, 'isTrusted', { value: true });
+        element.dispatchEvent(event);
+    }
+
+    function listen(element: HTMLInputElement | HTMLSelectElement): void {
+        for (const type of ['change', 'input']) {
+            element.addEventListener(type, () => heard(element.value));
+        }
+        element.addEventListener('keydown', () => heard('Enter'));
+    }
+
+    beforeEach(() => {
+        heard.mockReset();
+    });
+
+    it('is told to the page as soon as it works', () => {
+        const code = field('<input type="text">');
+        use(code, new Event('input', { bubbles: true }), 'WELKOM');
+        listen(code);
+        makeReady();
+        expect(heard).toHaveBeenCalledExactlyOnceWith('WELKOM');
+        expect(code.value).toBe('WELKOM');
+    });
+
+    it('is told before the button beside it is pressed', () => {
+        const code = field('<input type="text">');
+        const apply = part(
+            '<button id="apply" type="button">Toepassen</button>',
+        );
+        use(code, new Event('input', { bubbles: true }), 'WELKOM');
+        press(apply);
+        listen(code);
+        done.mockImplementation(heard);
+        makeReady();
+        expect(heard.mock.calls.flat()).toEqual(['WELKOM', 'apply']);
+    });
+
+    it('is confirmed when Enter was used', () => {
+        const amount = field('<input type="number" value="1">');
+        use(amount, new Event('input', { bubbles: true }), '20');
+        use(
+            amount,
+            new KeyboardEvent('keydown', { bubbles: true, key: 'Enter' }),
+        );
+        listen(amount);
+        makeReady();
+        expect(heard.mock.calls.flat()).toEqual(['20', 'Enter']);
+    });
+
+    it('holds a choice that the page put back', () => {
+        const time = field(
+            '<select><option value="16:00">16</option><option value="17:00">17</option></select>',
+        );
+        use(time, new Event('input', { bubbles: true }), '17:00');
+        time.value = '16:00';
+        listen(time);
+        makeReady();
+        expect(heard).toHaveBeenCalledExactlyOnceWith('17:00');
+    });
+
+    it('is left alone once the page works', () => {
+        const code = field('<input type="text">');
+        makeReady();
+        use(code, new Event('input', { bubbles: true }), 'WELKOM');
+        listen(code);
+        vi.advanceTimersByTime(1000);
+        expect(heard).not.toHaveBeenCalled();
+    });
+});
+
 describe('on a part that gets its code later than the page', () => {
     let answers = (_: EventTarget | null): boolean => false;
     const asked = vi.fn<(pointer: number) => void>();

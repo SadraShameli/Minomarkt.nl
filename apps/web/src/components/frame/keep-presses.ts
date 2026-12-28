@@ -17,6 +17,13 @@ interface Touch {
     readonly y: number;
 }
 
+type Field = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+
+interface Typed {
+    readonly isEntered: boolean;
+    readonly value: string;
+}
+
 export interface PressSettings {
     readonly missingPartId: string;
     readonly readyEvent: string;
@@ -37,6 +44,8 @@ export function keepPresses({
         'a[href], button, input, label, select, summary, textarea';
     const TOUCHABLE = `${SCRIPTED}, ${PRESSABLE}`;
     const FIELDS = 'input, select, textarea';
+    const WRITTEN =
+        ':is(input:not([type="checkbox"], [type="file"], [type="radio"]), select, textarea)';
     const ENTERING = '[data-entered="opening"], [data-entered="entering"]';
     const PRESSED = '[data-pressed]';
     const STEADY = 10;
@@ -57,6 +66,7 @@ export function keepPresses({
     const losses = new Map<string, Loss>();
     const lostStyles = new Set<HTMLLinkElement>();
     const timesUnstyled = new Map<string, number>();
+    const typed = new Map<Field, Typed>();
     let kept: Element[] = [];
     let halted: Animation[] = [];
     let touched: Touch | null = null;
@@ -65,6 +75,7 @@ export function keepPresses({
     let isScriptLost = false;
     let endsAt = 0;
     let nextTry = 0;
+    let nextHandover = 0;
 
     const missingPart = (): HTMLElement | null =>
         document.querySelector<HTMLElement>(`#${missingPartId}`);
@@ -108,6 +119,78 @@ export function keepPresses({
         }
     };
 
+    const isField = (target: EventTarget | null): target is Field =>
+        (target instanceof HTMLInputElement ||
+            target instanceof HTMLSelectElement ||
+            target instanceof HTMLTextAreaElement) &&
+        target.matches(WRITTEN);
+
+    const handOver = (field: Field, { isEntered, value }: Typed): void => {
+        if (field instanceof HTMLSelectElement) {
+            field.value = value;
+            field.dispatchEvent(new Event('change', { bubbles: true }));
+
+            return;
+        }
+        const { selectionEnd, selectionStart } = field;
+        const untouched =
+            field instanceof HTMLInputElement
+                ? HTMLInputElement.prototype
+                : HTMLTextAreaElement.prototype;
+        field.value = '';
+        Reflect.set(untouched, 'value', value, field);
+        if (selectionStart !== null && field === document.activeElement) {
+            field.setSelectionRange(selectionStart, selectionEnd);
+        }
+        field.dispatchEvent(new Event('input', { bubbles: true }));
+        if (isEntered) {
+            window.setTimeout(() => {
+                field.dispatchEvent(
+                    new KeyboardEvent('keydown', {
+                        bubbles: true,
+                        cancelable: true,
+                        key: 'Enter',
+                    }),
+                );
+            }, 0);
+        }
+    };
+
+    const handOverTyped = (): boolean => {
+        window.clearTimeout(nextHandover);
+        const before = typed.size;
+        for (const [field, what] of typed) {
+            if (!field.isConnected) {
+                typed.delete(field);
+            } else if (isAnswering(field)) {
+                typed.delete(field);
+                handOver(field, what);
+            }
+        }
+        if (typed.size > 0 && performance.now() < endsAt) {
+            nextHandover = window.setTimeout(handOverTyped, ASK_AGAIN);
+        }
+
+        return typed.size < before;
+    };
+
+    const keepTyped = ({ isTrusted, target }: Event, key = ''): void => {
+        if (
+            !isTrusted ||
+            !isField(target) ||
+            (isReady && (performance.now() > endsAt || isAnswering(target)))
+        ) {
+            return;
+        }
+        const isEntered = key === 'Enter' && target.form === null;
+        if (key === '' || isEntered) {
+            typed.set(target, { isEntered, value: target.value });
+        }
+        if (isReady) {
+            handOverTyped();
+        }
+    };
+
     const pressInTurn = ([control, ...rest]: readonly Element[]): void => {
         if (control) {
             press(control);
@@ -117,6 +200,11 @@ export function keepPresses({
 
     const answerKept = (): void => {
         window.clearTimeout(nextTry);
+        if (handOverTyped()) {
+            nextTry = window.setTimeout(answerKept, 0);
+
+            return;
+        }
         const isWaiting = kept.some(
             (control) => control.isConnected && !isAnswering(control),
         );
@@ -525,6 +613,12 @@ export function keepPresses({
     window.addEventListener('pointerdown', standStill, { capture: true });
     window.addEventListener('pointercancel', moveOn);
     window.addEventListener('keydown', showEntrances, { capture: true });
+    window.addEventListener('keydown', (event) => keepTyped(event, event.key), {
+        capture: true,
+    });
+    window.addEventListener('input', (event) => keepTyped(event), {
+        capture: true,
+    });
     window.addEventListener('pointerup', () => {
         window.setTimeout(moveOn, UNTIL_CLICK);
     });

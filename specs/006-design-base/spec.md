@@ -136,7 +136,9 @@ The current `card-pile`, `moving-row`, `toast`, `header-bar` focus code, `popove
 
 **A grey shape waits 100 ms** (`shows-late-shape`, for `Skeleton`), so an answer that comes at once shows no flash of grey. No page has a `loading` file, the account neither (C96): the server has an account page in about 0.1 seconds, and a waiting page first made the header jump to twice its height. The first press on "Bestellen" before the window's own code is there fades the page as a link does.
 
-**A press lands on what the finger touched.** A part that comes in keeps its movement when it is pressed, and only the keyboard shows it at once (`data-pressed`, `components/motion/enter.tsx`). When something moves or appears between touching and letting go, the script that stands first in the page (`components/frame/keep-presses.ts`) gives the press to the touched button, link or field, and never to its neighbour. It does nothing when that part is gone, when its form is being sent, or when the finger slid more than 10 pixels.
+**A press lands on what the finger touched.** A part that comes in keeps its movement when it is pressed, and only the keyboard shows it at once (`data-pressed`, `components/motion/enter.tsx`). When something moves or appears between touching and letting go, the script that stands first in the page (`components/frame/keep-presses.ts`) gives the press to the touched button, link or field, and never to its neighbour. It does nothing when that part is gone or opened something itself, when its form is being sent, when the finger slid more than 10 pixels, also there and back, when a row or a second finger took the press over, or with another button or a key held down.
+
+**What was typed before the page works counts.** The same script remembers the text, the choice and the Enter of a field that does not answer yet, and tells them as soon as it does, before a press that came after them.
 
 **A window gives the focus back only when nobody took it elsewhere** (`lib/focus-elsewhere.ts`): Base UI asks a `finalFocus` function after the closing movement, and then always moves the focus.
 
