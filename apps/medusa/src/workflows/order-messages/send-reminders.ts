@@ -13,7 +13,7 @@ import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 import { RefusalKind } from '@minomarkt/shared/values/people';
 import { addHours } from 'date-fns';
 
-import { doEach } from '~/lib/do-each';
+import { doEachTogether } from '~/lib/do-each';
 import { withOrderLock } from '~/lib/locks';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
@@ -191,13 +191,15 @@ export async function sendReminders(
     only: OnlyOrder | null = null,
 ): Promise<number> {
     const now = new Date();
-    return doEach(await findReminders(scope, now, only), ({ orderId }) =>
-        sendReminder(scope).run({
-            input: {
-                again: only?.again ?? null,
-                now: now.toISOString(),
-                orderId,
-            },
-        }),
+    return doEachTogether(
+        await findReminders(scope, now, only),
+        ({ orderId }) =>
+            sendReminder(scope).run({
+                input: {
+                    again: only?.again ?? null,
+                    now: now.toISOString(),
+                    orderId,
+                },
+            }),
     );
 }

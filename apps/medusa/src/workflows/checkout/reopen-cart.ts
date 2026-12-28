@@ -593,12 +593,12 @@ async function answerFrom(
     { cartId, oldCartId }: Reopening,
     language: Locale,
 ): Promise<ReopenedCart> {
-    const old = await readCart(scope, oldCartId);
-    return {
-        cart: await readCartView(scope, cartId, language),
-        cartId,
-        lines: movedLines(await readCart(scope, cartId), old),
-    };
+    const [cart, now, old] = await Promise.all([
+        readCartView(scope, cartId, language),
+        readCart(scope, cartId),
+        readCart(scope, oldCartId),
+    ]);
+    return { cart, cartId, lines: movedLines(now, old) };
 }
 
 async function reopenOnce(
@@ -608,8 +608,11 @@ async function reopenOnce(
 ): Promise<ChangedOrder> {
     const { actor, input, language } = request;
     await askMollie(scope, orderId);
-    const view = await viewOfOrder(scope, orderId, language);
-    if (!(await mayReopen(scope, orderId))) {
+    const [view, isPossible] = await Promise.all([
+        viewOfOrder(scope, orderId, language),
+        mayReopen(scope, orderId),
+    ]);
+    if (!isPossible) {
         return view;
     }
     requireNoCheckByBank(view);

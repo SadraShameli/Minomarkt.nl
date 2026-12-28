@@ -121,6 +121,7 @@ import type { OwnDataKind } from '~/lib/own-data-kind';
 import { CacheName } from './cache-names';
 import { keep } from './keep';
 import { nameCustomer } from './name-customer';
+import { ownerOfPage } from './owner-of-page';
 import { readSession } from './session';
 import { readVisitorAddress } from './visitor-address';
 
@@ -135,6 +136,8 @@ const MOST_REPORTED_ISSUES = 5;
 const OWN = '/store/shop';
 const CUSTOMER = '/store/customers/me';
 const STATUS = `${OWN}/status`;
+
+const PAGE_PERSON = 'x-page-person';
 
 const NO_ADDRESS_PART = /^\.{0,2}$/;
 
@@ -283,6 +286,10 @@ async function askMedusa<Result>(
             redirect: 'error',
             signal: AbortSignal.timeout(waitMs),
         });
+        const owner = response.headers.get(PAGE_PERSON);
+        if (owner !== null) {
+            await nameCustomer(owner);
+        }
         return response.ok
             ? await read(response)
             : await readRefusal(question, response);
@@ -351,9 +358,11 @@ async function readAskingOfVisitor(): Promise<Asking> {
         readSession(),
         getLocale(),
     ]);
+    const owner = ownerOfPage();
     return {
         headers: {
             'x-medusa-locale': locale,
+            ...(owner !== null && { [PAGE_PERSON]: owner }),
             ...(visitor !== null && { 'x-visitor-ip': visitor }),
             ...(token !== null && { authorization: `Bearer ${token}` }),
         },

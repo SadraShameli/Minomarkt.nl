@@ -10,16 +10,16 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import type { MailDish } from '@minomarkt/emails/lib/values';
 import { shownAddress } from '@minomarkt/shared/placed';
-import type { Dish } from '@minomarkt/shared/shapes/catalogue';
+import type { Dish, Menu } from '@minomarkt/shared/shapes/catalogue';
 import { StoredLocale } from '@minomarkt/shared/shapes/locale';
-import type { Locale } from '@minomarkt/shared/values/locale';
 import {
     MessageKind,
     MessageResult,
 } from '@minomarkt/shared/values/message-kinds';
 
+import { settleTogether } from '~/lib/do-each';
 import { isOrderable } from '~/workflows/menu/dish-state';
-import { readCatalogue } from '~/workflows/menu/read-catalogue';
+import { openCatalogue } from '~/workflows/menu/read-catalogue';
 import {
     MESSAGE_OFF,
     NO_MAIL_ROOM,
@@ -147,11 +147,7 @@ function findOpen(
     );
 }
 
-async function readOrderable(
-    scope: MedusaContainer,
-    language: Locale,
-): Promise<ReadonlyMap<string, Dish>> {
-    const { dishes } = await readCatalogue(scope, null, language);
+function orderableIn({ dishes }: Menu): ReadonlyMap<string, Dish> {
     return new Map(
         dishes.filter(isOrderable).map((dish) => [dish.id, dish] as const),
     );
@@ -168,21 +164,28 @@ export async function sendStockAlerts(
     if (open.length === 0) {
         return 0;
     }
-    const orderable = new Map<Locale, ReadonlyMap<string, Dish>>();
-    for (const { language } of open) {
-        const own = StoredLocale.parse(language);
-        if (!orderable.has(own)) {
-            orderable.set(own, await readOrderable(scope, own));
-        }
-    }
-    const faults: unknown[] = [];
+    const languages = new Set(
+        open.map(({ language }) => StoredLocale.parse(language)),
+    );
+    const readIn = await openCatalogue(scope);
+    const orderable = new Map(
+        await Promise.all(
+            [...languages].map(
+                async (language) =>
+                    [language, orderableIn(await readIn(language))] as const,
+            ),
+        ),
+    );
     let sent = 0;
-    for (const { dish_id: dishId, email, id: alertId, language } of open) {
-        const dish = orderable.get(StoredLocale.parse(language))?.get(dishId);
-        if (!dish) {
-            continue;
-        }
-        try {
+    const { faults } = await settleTogether(
+        open,
+        async ({ dish_id: dishId, email, id: alertId, language }) => {
+            const dish = orderable
+                .get(StoredLocale.parse(language))
+                ?.get(dishId);
+            if (!dish) {
+                return;
+            }
             const { result } = await underAddressLock(scope, email, () =>
                 sendStockAlert(scope).run({
                     input: {
@@ -193,10 +196,8 @@ export async function sendStockAlerts(
                 }),
             );
             sent += result ? 1 : 0;
-        } catch (error) {
-            faults.push(error);
-        }
-    }
+        },
+    );
     if (faults.length > 0) {
         throw new AggregateError(faults, 'Not every stock alert was sent');
     }

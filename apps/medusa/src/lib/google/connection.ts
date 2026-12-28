@@ -73,10 +73,10 @@ function requireValue(answer: KeyAnswer, missing: GoogleFault): string {
 }
 
 export async function readAccount(): Promise<GoogleAccount> {
-    const { clientId } = await readSettings(SettingGroup.Google, {
-        fresh: true,
-    });
-    const secret = await readKey(SettingGroup.Google, 'clientSecret');
+    const [{ clientId }, secret] = await Promise.all([
+        readSettings(SettingGroup.Google, { fresh: true }),
+        readKey(SettingGroup.Google, 'clientSecret'),
+    ]);
     const clientSecret = requireValue(secret, GoogleFault.ClientMissing);
     return clientId === ''
         ? throwGoogleFault(GoogleAction.SignIn, GoogleFault.ClientMissing)
@@ -86,8 +86,11 @@ export async function readAccount(): Promise<GoogleAccount> {
 export async function openConnection(
     permission: GooglePermission,
 ): Promise<OpenedConnection> {
-    const account = await readAccount();
-    const { permissions } = await readSettings(SettingGroup.Google);
+    const [account, { permissions }, token] = await Promise.all([
+        readAccount(),
+        readSettings(SettingGroup.Google, { fresh: true }),
+        readKey(SettingGroup.Google, 'refreshToken'),
+    ]);
     const { fingerprint, given } = permissions;
     if (fingerprint === '') {
         throwGoogleFault(GoogleAction.SignIn, GoogleFault.NotConnected);
@@ -101,7 +104,6 @@ export async function openConnection(
     if (!given.includes(permission)) {
         throwGoogleFault(GoogleAction.SignIn, GoogleFault.PermissionMissing);
     }
-    const token = await readKey(SettingGroup.Google, 'refreshToken');
     return {
         ...account,
         refreshToken: requireValue(token, GoogleFault.Ended),
@@ -125,11 +127,11 @@ function stateOf(
 }
 
 export async function connectionState(): Promise<GoogleConnectionState> {
-    const { clientId, permissions } = await readSettings(SettingGroup.Google, {
-        fresh: true,
-    });
-    const secret = await readKey(SettingGroup.Google, 'clientSecret');
-    const token = await readKey(SettingGroup.Google, 'refreshToken');
+    const [{ clientId, permissions }, secret, token] = await Promise.all([
+        readSettings(SettingGroup.Google, { fresh: true }),
+        readKey(SettingGroup.Google, 'clientSecret'),
+        readKey(SettingGroup.Google, 'refreshToken'),
+    ]);
     const current =
         secret.ok && token.ok
             ? fingerprintOfClient({ clientId, clientSecret: secret.value })

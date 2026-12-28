@@ -8,6 +8,7 @@ import {
 } from '@minomarkt/shared/values/message-kinds';
 import { subMinutes } from 'date-fns';
 
+import { doEachTogether } from '~/lib/do-each';
 import { readSendFault } from '~/lib/sending';
 import { readSmsState, SmsState } from '~/modules/bird/service';
 import { SYSTEM_MODULE } from '~/modules/system/index';
@@ -59,7 +60,7 @@ export async function followSms(scope: MedusaContainer): Promise<number> {
         },
         { order: { sent_at: 'ASC' }, take: SMS_AT_ONCE },
     );
-    for (const row of rows) {
+    await doEachTogether(rows, async (row) => {
         try {
             await followOne(scope, row);
         } catch (error) {
@@ -79,6 +80,6 @@ export async function followSms(scope: MedusaContainer): Promise<number> {
                     );
             }
         }
-    }
+    });
     return rows.length;
 }

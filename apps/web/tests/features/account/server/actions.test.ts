@@ -1,6 +1,7 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Account } from '@minomarkt/shared/shapes/account';
 import { PrivacyKind } from '@minomarkt/shared/values/people';
+import { answerAsShop } from '@minomarkt/web/tests/server/answer-as-shop';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -186,6 +187,13 @@ describe('password and Google', () => {
 
     it('changes nothing for another customer', async () => {
         const refused = { code: ProblemCode.ChangedMeanwhile };
+        for (const call of [
+            shop.askPrivacy,
+            shop.changePassword,
+            shop.disconnectGoogle,
+        ]) {
+            call.mockImplementation(answerAsShop('cus_1', SESSION));
+        }
         expect(await submitPasswordChange(PASSWORDS, 'cus_2')).toMatchObject(
             refused,
         );
@@ -193,9 +201,7 @@ describe('password and Google', () => {
         expect(
             await submitPrivacy({ kind: PrivacyKind.Erase }, 'cus_2'),
         ).toMatchObject(refused);
-        expect(shop.changePassword).not.toHaveBeenCalled();
-        expect(shop.disconnectGoogle).not.toHaveBeenCalled();
-        expect(shop.askPrivacy).not.toHaveBeenCalled();
+        expect(keepSession).not.toHaveBeenCalled();
     });
 });
 
@@ -212,14 +218,12 @@ describe('allergens and earlier orders', () => {
         expect(shop.claimOrders).toHaveBeenCalledExactlyOnceWith(CLAIM);
     });
 
-    it.each([
-        ['somebody else', ProblemCode.ChangedMeanwhile, 'invented-token'],
-        ['nobody', ProblemCode.NotAllowed, null],
-    ])('change nothing when %s is signed in', async (_, code, token) => {
-        readSession.mockResolvedValue(token);
+    it('are not those of somebody else who is signed in', async () => {
+        const code = ProblemCode.ChangedMeanwhile;
+        shop.saveAllergens.mockImplementation(answerAsShop('cus_1', {}));
+        shop.claimOrders.mockImplementation(answerAsShop('cus_1', {}));
         expect(await submitAllergens(WISH, 'cus_2')).toMatchObject({ code });
         expect(await submitClaim(CLAIM, 'cus_2')).toMatchObject({ code });
-        expect(shop.saveAllergens).not.toHaveBeenCalled();
-        expect(shop.claimOrders).not.toHaveBeenCalled();
+        expect(shop.readCustomer).not.toHaveBeenCalled();
     });
 });

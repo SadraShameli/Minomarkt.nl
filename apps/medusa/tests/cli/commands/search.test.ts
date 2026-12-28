@@ -38,6 +38,7 @@ vi.mock('~/workflows/search/count-sales-rank', () => ({
 }));
 vi.mock('~/workflows/search/fill-list', () => ({
     fillList: calls.fillList,
+    withOneMenu: (_scope: unknown, work: () => Promise<unknown>) => work(),
 }));
 vi.mock('~/workflows/search/index-settings', () => ({
     algoliaOptionsFor: () => ({

@@ -281,6 +281,26 @@ async function refuseUnknown(
     return throwProblem(ProblemCode.NotAllowed, {});
 }
 
+function requireOwnerOfPage(
+    request: Call,
+    response: MedusaResponse,
+    { customerId }: SignedInCustomer,
+): void {
+    const owner = request.get(PAGE_PERSON);
+    if (owner === undefined) {
+        return;
+    }
+    if (owner !== customerId) {
+        throwProblem(ProblemCode.ChangedMeanwhile, {
+            at: null,
+            person: null,
+            start: null,
+            state: null,
+        });
+    }
+    response.set(PAGE_PERSON, customerId);
+}
+
 async function readGuestOrCustomer(
     request: Call,
     response: MedusaResponse,
@@ -289,8 +309,10 @@ async function readGuestOrCustomer(
     const customer = await readCustomer(request.scope, request.auth_context);
     if (customer === null) {
         delete request.auth_context;
+        return {};
     }
-    return customer ?? {};
+    requireOwnerOfPage(request, response, customer);
+    return customer;
 }
 
 async function requireOwnPage(request: Call): Promise<void> {
@@ -334,7 +356,12 @@ async function readCaller(
         }
         case Access.Customer: {
             await readWho(request, response, CUSTOMER_ACTOR);
-            return requireCustomer(request.scope, request.auth_context);
+            const customer = await requireCustomer(
+                request.scope,
+                request.auth_context,
+            );
+            requireOwnerOfPage(request, response, customer);
+            return customer;
         }
         case Access.GuestOrCustomer: {
             return readGuestOrCustomer(request, response);

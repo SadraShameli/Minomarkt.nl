@@ -106,12 +106,15 @@ export async function reopeningLines(
     scope: MedusaContainer,
     day: Day,
 ): Promise<string[]> {
-    const [stored] = await scope
-        .resolve<PickupService>(PICKUP_MODULE)
-        .listPickupDays({ day }, { take: 1 });
+    const [[stored], hours] = await Promise.all([
+        scope
+            .resolve<PickupService>(PICKUP_MODULE)
+            .listPickupDays({ day }, { take: 1 }),
+        readSettings(SettingGroup.Hours),
+    ]);
     const after = reopenedDay(stored ?? null, null);
     const open = openHoursOf(day, {
-        hours: await readSettings(SettingGroup.Hours),
+        hours,
         otherDays: after === null ? [] : [after],
     });
     return [

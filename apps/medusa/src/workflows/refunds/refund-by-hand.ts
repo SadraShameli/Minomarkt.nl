@@ -202,11 +202,10 @@ const refundAtMedusa = createWorkflow(
 const saveMedusaId = createStep(
     'save-medusa-refund',
     async ({ refundId }: OwnRefund, { container }) => {
-        const { refund_id: before } = await readRefundRecord(
-            container,
-            refundId,
-        );
-        const known = await readRefundAtMedusa(container, refundId);
+        const [{ refund_id: before }, known] = await Promise.all([
+            readRefundRecord(container, refundId),
+            readRefundAtMedusa(container, refundId),
+        ]);
         if (known !== null) {
             await container
                 .resolve<PaymentsService>(PAYMENTS_MODULE)

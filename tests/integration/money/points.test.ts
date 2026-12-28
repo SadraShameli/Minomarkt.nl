@@ -1,5 +1,6 @@
 import { readProblem } from '@minomarkt/medusa/src/lib/problem';
 import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
+import { pointsExpiringBy } from '@minomarkt/medusa/src/modules/points/lots';
 import {
     PointsCause,
     type PointsService,
@@ -332,9 +333,15 @@ describe('expire', () => {
             expiry: ROLLING,
         });
         await hold(customerId, 30);
-        expect(await points.expiringBy(customerId, AFTER_EXPIRY, ROLLING)).toBe(
-            70,
-        );
+        const entries = await points.readCounting([customerId, newId('cus')]);
+        expect([...entries.keys()]).toEqual([customerId]);
+        expect(
+            pointsExpiringBy(
+                entries.get(customerId) ?? [],
+                AFTER_EXPIRY,
+                ROLLING,
+            ),
+        ).toBe(70);
         const night = {
             customerId,
             key: newId('expire'),

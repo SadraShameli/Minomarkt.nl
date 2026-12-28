@@ -1,4 +1,5 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
+import { answerAsShop } from '@minomarkt/web/tests/server/answer-as-shop';
 import { beforeEach, expect, it, vi } from 'vitest';
 
 import { submitOrderAgain } from '~/features/order-again/actions';
@@ -138,11 +139,12 @@ it.each([null, { id: 'cart_old' }])(
     },
 );
 
-it('adds nothing to the cart of another customer', async () => {
-    mocks.readCustomer.mockResolvedValue({ customer: { id: 'cus_1' } });
+it('says that another customer is signed in', async () => {
+    mocks.readCartOfVisitor.mockResolvedValue(null);
+    mocks.orderAgain.mockImplementation(answerAsShop('cus_1', DONE));
     expect(await submitOrderAgain({ ...ASKED, owner: 'cus_2' })).toBe(
         'Je bent intussen met een ander account ingelogd. Er is niets opgeslagen.',
     );
-    expect(mocks.orderAgain).not.toHaveBeenCalled();
+    expect(mocks.keepCart).not.toHaveBeenCalled();
     expect(mocks.passMessages).not.toHaveBeenCalled();
 });

@@ -10,6 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { OwnDataKind } from '~/lib/own-data-kind';
 import { forgetReadings } from '~/server/keep';
+import { forOwner } from '~/server/owner-of-page';
 import {
     addDish,
     askReviewQuestion,
@@ -330,6 +331,19 @@ describe('what belongs to one visitor', () => {
         expect(lastHeaders().get('authorization')).toBe(
             'Bearer token-of-customer',
         );
+    });
+
+    it('goes with whose page it is, and is reported as theirs', async () => {
+        ask.mockImplementation(() =>
+            Promise.resolve(
+                Response.json(FOUND, { headers: { 'x-page-person': 'cus_1' } }),
+            ),
+        );
+        await forOwner('cus_1', () => searchShop({ kind: null, word: 'kip' }));
+        expect(lastHeaders().get('x-page-person')).toBe('cus_1');
+        expect(nameCustomer).toHaveBeenCalledExactlyOnceWith('cus_1');
+        await searchShop({ kind: null, word: 'kip' });
+        expect(lastHeaders().has('x-page-person')).toBe(false);
     });
 
     it('sends no token for a guest', async () => {

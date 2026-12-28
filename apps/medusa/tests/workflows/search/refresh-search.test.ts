@@ -58,7 +58,18 @@ beforeEach(() => {
 });
 
 describe('refreshing the search', () => {
-    it('makes every list again, one after the other', async () => {
+    it('makes every list again, without waiting for another', async () => {
+        const waiting = Promise.withResolvers<null>();
+        reindex.mockReturnValue(waiting.promise);
+        const refreshing = refresh();
+        await vi.waitFor(() =>
+            expect(reindex).toHaveBeenCalledTimes(SEARCH_LISTS.length),
+        );
+        waiting.resolve(null);
+        await refreshing;
+    });
+
+    it('tells which lists are new', async () => {
         await expect(refresh()).resolves.toEqual({
             failed: [],
             rebuilt: SEARCH_LISTS,

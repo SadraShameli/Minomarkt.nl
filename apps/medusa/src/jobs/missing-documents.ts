@@ -8,7 +8,7 @@ import {
 import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 import { subDays, subMinutes } from 'date-fns';
 
-import { doEach } from '~/lib/do-each';
+import { doEach, doEachTogether } from '~/lib/do-each';
 import { defineJob, type JobResult } from '~/lib/jobs/run-job';
 import { DOCUMENTS_MODULE } from '~/modules/documents/index';
 import type { DocumentsService } from '~/modules/documents/service';
@@ -187,7 +187,7 @@ export async function findMissingDocuments(
             () => findMails(scope, since, until),
         ],
         async (find) => {
-            const done = await doEach(await find(), (work) => work());
+            const done = await doEachTogether(await find(), (work) => work());
             checked += done;
         },
     );

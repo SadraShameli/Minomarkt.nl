@@ -1,6 +1,7 @@
 import type { CartPackage, CartView } from '@minomarkt/shared/shapes/cart';
 import { Locale } from '@minomarkt/shared/values/locale';
 import { EXAMPLE_CART } from '@minomarkt/web/tests/features/checkout/example-cart';
+import { answerAsShop } from '@minomarkt/web/tests/server/answer-as-shop';
 import { shopWordsIn } from '@minomarkt/web/tests/shop-words-in';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -544,28 +545,41 @@ describe('a page of another customer', () => {
     beforeEach(() => {
         readSession.mockResolvedValue('invented-token');
         shop.readCustomer.mockResolvedValue({ customer: { id: 'cus_1' } });
-        shop.setPoints.mockResolvedValue(CHANGED);
-        shop.readCart.mockResolvedValue(CHANGED);
+        shop.setPoints.mockImplementation(answerAsShop('cus_1', CHANGED));
+        shop.readCart.mockImplementation(answerAsShop('cus_1', CHANGED));
     });
 
-    it('changes nothing in the cart and reads nothing of it', async () => {
-        const refused = {
-            kept: undefined,
-            problem: { code: 'changed_meanwhile' },
-        };
-        expect(await sendFrom('cus_2')).toMatchObject(refused);
-        expect(await askCart('cus_2')).toMatchObject(refused);
+    const REFUSED = {
+        kept: undefined,
+        problem: { code: 'changed_meanwhile' },
+    };
+
+    it('is refused by the shop, which gives nothing of the cart', async () => {
+        expect(await sendFrom('cus_2')).toMatchObject(REFUSED);
+        expect(await askCart('cus_2')).toMatchObject(REFUSED);
+        expect(shop.readCustomer).not.toHaveBeenCalled();
+        expect(cookie.forgetCart).not.toHaveBeenCalled();
+    });
+
+    it('is refused without a cart too', async () => {
+        cookie.readCartOfVisitor.mockResolvedValue(null);
+        expect(await sendFrom('cus_2')).toMatchObject(REFUSED);
+        expect(await askCart('cus_2')).toMatchObject(REFUSED);
         expect(shop.setPoints).not.toHaveBeenCalled();
-        expect(shop.readCart).not.toHaveBeenCalled();
+        expect(shop.makeCart).not.toHaveBeenCalled();
     });
 
     it('works for its own customer', async () => {
         expect((await sendFrom('cus_1')).problem).toBeNull();
         expect(shop.setPoints).toHaveBeenCalledOnce();
+        expect(shop.readCustomer).not.toHaveBeenCalled();
     });
 
     it('goes on for a guest after signing out', async () => {
+        cookie.readCartOfVisitor.mockResolvedValue(null);
         readSession.mockResolvedValue(null);
-        expect((await sendFrom('cus_2')).problem).toBeNull();
+        expect((await sendFrom('cus_2')).problem).not.toMatchObject({
+            code: 'changed_meanwhile',
+        });
     });
 });

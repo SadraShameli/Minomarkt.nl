@@ -46,11 +46,33 @@ it('gives the cart of the visitor with its times, and is never kept', async () =
     expect(json).toHaveBeenCalledWith(ANSWER);
 });
 
-it('gives nothing of the cart of another', async () => {
-    readCheckoutCart.mockClear();
+it('reads the cart while it asks whose it is', async () => {
+    const asking = Promise.withResolvers<null>();
+    readCheckoutCart.mockClear().mockResolvedValue(ANSWER);
+    requireOwnCart.mockReturnValueOnce(asking.promise);
+    const json = vi.fn();
+    const answering = GET(request, {
+        set: () => ({ json }),
+    } as unknown as MedusaResponse);
+    expect(readCheckoutCart).toHaveBeenCalledOnce();
+    expect(json).not.toHaveBeenCalled();
+    asking.resolve(null);
+    await answering;
+    expect(json).toHaveBeenCalledWith(ANSWER);
+});
+
+it.each([
+    ['gives nothing of', () => readCheckoutCart.mockResolvedValue(ANSWER)],
+    [
+        'does not tell what became of',
+        () => readCheckoutCart.mockRejectedValue(new Error('already_ordered')),
+    ],
+])('%s the cart of another', async (_, prepare) => {
+    prepare();
+    const json = vi.fn();
     requireOwnCart.mockRejectedValueOnce(new Error('not_found'));
-    await expect(GET(request, {} as MedusaResponse)).rejects.toThrow(
-        'not_found',
-    );
-    expect(readCheckoutCart).not.toHaveBeenCalled();
+    await expect(
+        GET(request, { set: () => ({ json }) } as unknown as MedusaResponse),
+    ).rejects.toThrow('not_found');
+    expect(json).not.toHaveBeenCalled();
 });

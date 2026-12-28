@@ -39,14 +39,15 @@ async function switchOffFactors(
         { app_metadata: { user_id: userId } },
         { select: ['id'] },
     );
-    for (const { id } of identities) {
-        const factors = await auth.listAuthMfa({ auth_identity_id: id });
-        for (const factor of factors) {
-            if (factor.status !== SWITCHED_OFF) {
-                await auth.disableAuthMfa({ id: factor.id });
-            }
-        }
-    }
+    const factors = await Promise.all(
+        identities.map(({ id }) => auth.listAuthMfa({ auth_identity_id: id })),
+    );
+    await Promise.all(
+        factors
+            .flat()
+            .filter(({ status }) => status !== SWITCHED_OFF)
+            .map(({ id }) => auth.disableAuthMfa({ id })),
+    );
 }
 
 export async function resetFor(

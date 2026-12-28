@@ -45,9 +45,9 @@ export const command = defineCommand({
                 const shop = await readShopDetails();
                 const folder = await mkdtemp(path.join(tmpdir(), 'mails-'));
                 const all = listAll();
-                for (const entry of all) {
-                    await writeFiles(folder, entry, shop);
-                }
+                await Promise.all(
+                    all.map((entry) => writeFiles(folder, entry, shop)),
+                );
                 ui.lines([`${all.length} berichten staan in ${folder}.`]);
             },
         }),

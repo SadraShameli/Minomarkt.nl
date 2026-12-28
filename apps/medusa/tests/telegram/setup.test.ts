@@ -243,12 +243,15 @@ describe('setting up a bot', () => {
                 place,
                 (commands as unknown[]).length,
             ]),
-        ).toEqual([
-            [undefined, staff],
-            [{ chat_id: GROUP, type: 'chat' }, staff],
-            [{ chat_id: GROUP, type: 'chat_member', user_id: 1001 }, 33],
-            [{ chat_id: '1001', type: 'chat' }, 33],
-        ]);
+        ).toEqual(
+            expect.arrayContaining([
+                [undefined, staff],
+                [{ chat_id: GROUP, type: 'chat' }, staff],
+                [{ chat_id: GROUP, type: 'chat_member', user_id: 1001 }, 33],
+                [{ chat_id: '1001', type: 'chat' }, 33],
+            ]),
+        );
+        expect(named('setMyCommands')).toHaveLength(4);
         expect(
             named('deleteMyCommands').map(({ scope: place }) => place),
         ).toEqual(

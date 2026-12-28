@@ -144,98 +144,118 @@ async function readSending(
     };
 }
 
+async function lookAt(
+    about: Pick<ServiceStatus, 'isOn' | 'key' | 'service'>,
+    traffic: Promise<Traffic> | Traffic,
+    answer: Promise<ServiceAnswer | null> | null = null,
+): Promise<ServiceStatus> {
+    const [lately, given] = await Promise.all([traffic, answer]);
+    return { ...about, ...lately, answer: given, isTest: false };
+}
+
 export async function readConnections(
     scope: MedusaContainer,
 ): Promise<ConnectionsStatus> {
     const system = scope.resolve<SystemService>(SYSTEM_MODULE);
     const fresh = { fresh: true };
-    const [keys, newsletter, search, google] = await Promise.all([
+    const [
+        keys,
+        newsletter,
+        search,
+        google,
+        mollie,
+        lettermint,
+        bird,
+        postcode,
+        secret,
+        brevo,
+        algolia,
+        connection,
+    ] = await Promise.all([
         readSettings(SettingGroup.Keys, fresh),
         readSettings(SettingGroup.Newsletter, fresh),
         readSettings(SettingGroup.Search, fresh),
         readSettings(SettingGroup.Google, fresh),
+        lookAtKey(SettingGroup.Keys, 'mollieKey'),
+        lookAtKey(SettingGroup.Keys, 'lettermintKey'),
+        lookAtKey(SettingGroup.Keys, 'birdKey'),
+        lookAtKey(SettingGroup.Keys, 'postcodeKey'),
+        lookAtKey(SettingGroup.Keys, 'postcodeSecret'),
+        lookAtKey(SettingGroup.Newsletter, 'brevoKey'),
+        lookAtKey(SettingGroup.Search, 'writeKey'),
+        connectionState(),
     ]);
-    const [mollie, lettermint, bird, postcode, secret, brevo, algolia] =
-        await Promise.all([
-            lookAtKey(SettingGroup.Keys, 'mollieKey'),
-            lookAtKey(SettingGroup.Keys, 'lettermintKey'),
-            lookAtKey(SettingGroup.Keys, 'birdKey'),
-            lookAtKey(SettingGroup.Keys, 'postcodeKey'),
-            lookAtKey(SettingGroup.Keys, 'postcodeSecret'),
-            lookAtKey(SettingGroup.Newsletter, 'brevoKey'),
-            lookAtKey(SettingGroup.Search, 'writeKey'),
-        ]);
-    const connection = await connectionState();
     const addressKey = postcode.key === KeyHealth.Set ? secret : postcode;
     const hasSearchKey = search.appId !== '' && search.searchKey !== '';
     const sentryKey = readEnvironment().SENTRY_DSN
         ? KeyHealth.Set
         : KeyHealth.Missing;
     const base = { answer: null, isOn: true, isTest: false, ...NO_TRAFFIC };
-    const looks: readonly (() => Promise<ServiceStatus>)[] = [
-        async () => ({
-            ...base,
-            ...(await readSending(system, Channel.Email)),
-            answer: await askIfSet(lettermint, () =>
-                askLettermintKey(lettermint.value),
-            ),
-            key: lettermint.key,
-            service: Service.Lettermint,
-        }),
-        async () => ({
-            ...base,
-            ...(await readSending(system, Channel.Sms)),
-            answer: await askIfSet(bird, () => askBird(bird.value)),
-            isOn: keys.smsEnabled && bird.key !== KeyHealth.Missing,
-            key: bird.key,
-            service: Service.Bird,
-        }),
-        async () => ({
-            ...base,
-            ...(await readCopies(system, [OutsideCopyService.Brevo])),
-            answer: await askIfSet(brevo, () => askBrevoKey(brevo.value)),
-            isOn: newsletter.enabled,
-            key: brevo.key,
-            service: Service.Brevo,
-        }),
-        async () => ({
-            ...base,
-            ...(await readCopies(system, [
+    const asked = await Promise.all([
+        lookAt(
+            { isOn: true, key: lettermint.key, service: Service.Lettermint },
+            readSending(system, Channel.Email),
+            askIfSet(lettermint, () => askLettermintKey(lettermint.value)),
+        ),
+        lookAt(
+            {
+                isOn: keys.smsEnabled && bird.key !== KeyHealth.Missing,
+                key: bird.key,
+                service: Service.Bird,
+            },
+            readSending(system, Channel.Sms),
+            askIfSet(bird, () => askBird(bird.value)),
+        ),
+        lookAt(
+            {
+                isOn: newsletter.enabled,
+                key: brevo.key,
+                service: Service.Brevo,
+            },
+            readCopies(system, [OutsideCopyService.Brevo]),
+            askIfSet(brevo, () => askBrevoKey(brevo.value)),
+        ),
+        lookAt(
+            {
+                isOn: search.enabled,
+                key: hasSearchKey ? algolia.key : KeyHealth.Missing,
+                service: Service.Algolia,
+            },
+            readCopies(system, [
                 OutsideCopyService.Algolia,
                 OutsideCopyService.AlgoliaOrders,
-            ])),
-            answer: hasSearchKey
-                ? await inTime(
+            ]),
+            hasSearchKey
+                ? inTime(
                       askAlgoliaSearchKey(search.appId, search.searchKey),
                       ServiceAnswer.Unknown,
                   )
                 : null,
-            isOn: search.enabled,
-            key: hasSearchKey ? algolia.key : KeyHealth.Missing,
-            service: Service.Algolia,
-        }),
-        async () => ({
-            ...base,
-            ...(await readCopies(system, [
+        ),
+        lookAt(
+            {
+                isOn: google.menuEnabled,
+                key: connection.hasClient ? KeyHealth.Set : KeyHealth.Missing,
+                service: Service.Google,
+            },
+            readCopies(system, [
                 OutsideCopyService.BusinessProfile,
                 OutsideCopyService.GoogleAnalytics,
                 OutsideCopyService.Merchant,
-            ])),
-            isOn: google.menuEnabled,
-            key: connection.hasClient ? KeyHealth.Set : KeyHealth.Missing,
-            service: Service.Google,
-        }),
-        async () => ({
-            ...base,
-            answer: await askIfSet(addressKey, () =>
+            ]),
+        ),
+        lookAt(
+            {
+                isOn: addressKey.key !== KeyHealth.Missing,
+                key: addressKey.key,
+                service: Service.Postcode,
+            },
+            NO_TRAFFIC,
+            askIfSet(addressKey, () =>
                 askPostcode(postcode.value, secret.value),
             ),
-            isOn: addressKey.key !== KeyHealth.Missing,
-            key: addressKey.key,
-            service: Service.Postcode,
-        }),
-    ];
-    const asked = await Promise.all(looks.map((look) => look()));
+        ),
+    ]);
     const services: readonly ServiceStatus[] = [
         {
             ...base,

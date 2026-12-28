@@ -5,7 +5,7 @@ import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { add, subDays } from 'date-fns';
 
 import { describeError } from '~/lib/describe-error';
-import { doEach, doTogether } from '~/lib/do-each';
+import { doEach, doEachTogether, doTogether } from '~/lib/do-each';
 import { defineJob, type JobResult } from '~/lib/jobs/run-job';
 import { loadFolder } from '~/lib/load-folder';
 import {
@@ -77,7 +77,8 @@ async function sendDue(
             take: COPIES_PER_TURN,
         },
     );
-    await doEach(due, async ({ subject }) => {
+    const sendEach = sender.oneByOne ? doEach : doEachTogether;
+    await sendEach(due, async ({ subject }) => {
         counts[await sendOutsideCopy(scope, sender, subject)] += 1;
     });
 }

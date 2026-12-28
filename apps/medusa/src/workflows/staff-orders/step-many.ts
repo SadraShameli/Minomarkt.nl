@@ -15,6 +15,7 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
+import { mapTogether } from '~/lib/do-each';
 import { readProblem } from '~/lib/problem';
 import { StepKind } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
@@ -123,18 +124,26 @@ async function eachOrder(
     orders: readonly SeenOrder[],
     work: (order: SeenOrder) => Promise<unknown>,
 ): Promise<SeveralAnswer> {
-    const answer: SeveralAnswer = { done: [], skipped: [] };
-    for (const order of orders) {
-        const { orderId } = order;
-        const problem = await problemOf(() => work(order));
-        if (problem === undefined) {
-            answer.done.push(orderId);
-        } else {
-            const number = known.get(orderId)?.number ?? '';
-            answer.skipped.push({ number, orderId, problem });
-        }
-    }
-    return answer;
+    const answers = await mapTogether(orders, async (order) => ({
+        orderId: order.orderId,
+        problem: await problemOf(() => work(order)),
+    }));
+    return {
+        done: answers.flatMap(({ orderId, problem }) =>
+            problem === undefined ? [orderId] : [],
+        ),
+        skipped: answers.flatMap(({ orderId, problem }) =>
+            problem === undefined
+                ? []
+                : [
+                      {
+                          number: known.get(orderId)?.number ?? '',
+                          orderId,
+                          problem,
+                      },
+                  ],
+        ),
+    };
 }
 
 function lineOf(order: OrderInShort): string {

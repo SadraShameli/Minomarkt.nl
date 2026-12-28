@@ -6,6 +6,7 @@ import type { ChangePreview } from '@minomarkt/shared/shapes/refund';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
+import { allInOrder } from '~/lib/do-each';
 import { readProblem, throwProblem } from '~/lib/problem';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
@@ -15,10 +16,7 @@ import {
     type SaleNow,
     saleOf,
 } from '~/workflows/cart/check-line';
-import {
-    type PackageForSale,
-    readPackageForSale,
-} from '~/workflows/cart/package-lines';
+import { readPackageForSale } from '~/workflows/cart/package-lines';
 import { categoryIdsOf, readDishRows } from '~/workflows/cart/read-cart';
 import { readVatOfOrder } from '~/workflows/hooks/tax-day';
 import { assembleCatalogue } from '~/workflows/menu/read-catalogue';
@@ -61,12 +59,15 @@ async function readSaleForChange(
     order: OrderToChange,
     { newDishes, newPackages, orderId }: OrderChange,
 ): Promise<SaleForChange> {
-    const packages = new Map<string, PackageForSale>();
-    for (const { packageId } of newPackages) {
-        if (!packages.has(packageId)) {
-            packages.set(packageId, await readPackageForSale(scope, packageId));
-        }
-    }
+    const packageIds = new Set(newPackages.map(({ packageId }) => packageId));
+    const packages = new Map(
+        await allInOrder(
+            [...packageIds].map(
+                async (id) =>
+                    [id, await readPackageForSale(scope, id)] as const,
+            ),
+        ),
+    );
     const dishIds = [
         ...new Set([
             ...order.lines.map(({ dishId }) => dishId),

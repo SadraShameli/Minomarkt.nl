@@ -2,7 +2,6 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
 import { beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
 
-import { takeTurns, type Turn } from '~/lib/do-each';
 import { PACKAGE_TYPE } from '~/lib/hidden-products';
 import { CHOICES_MODULE } from '~/modules/choices/index';
 import { DISH_MODULE } from '~/modules/dish/index';
@@ -47,7 +46,7 @@ const GROUPS = [
     { group_id: 'secret', product_id: 'draft' },
 ];
 
-function shopWith(products: readonly object[]) {
+function shopWith(products: readonly object[], vat = Promise.resolve(null)) {
     const wanted = (rows: readonly { readonly product_id: string }[]) =>
         vi.fn(async ({ product_id }: { product_id?: string[] }) =>
             rows.filter((row) => product_id?.includes(row.product_id) ?? true),
@@ -87,6 +86,7 @@ function shopWith(products: readonly object[]) {
         [Modules.TAX]: {
             listTaxRateRules: async () => {
                 asked.push('vat');
+                await vat;
                 return [];
             },
         },
@@ -146,22 +146,13 @@ describe('what is stored of the menu', () => {
         expect(priced.toSorted()).toEqual(['variant_mild', 'variant_soup']);
     });
 
-    it('takes the turns of the one who asks', async () => {
-        const { scope } = shopWith([product('soup')]);
-        const turns = takeTurns(3);
-        let busy = 0;
-        let busiest = 0;
-        const turn: Turn = (work) =>
-            turns(async () => {
-                busy += 1;
-                busiest = Math.max(busiest, busy);
-                const answer = await work();
-                busy -= 1;
-                return answer;
-            });
-        await readStoredCatalogue(scope, null, NOW, null, turn);
-        expect(busiest).toBe(3);
-        expect(busy).toBe(0);
+    it('reads the prices without waiting for what only the menu shows', async () => {
+        const vat = Promise.withResolvers<null>();
+        const { scope } = shopWith([product('soup')], vat.promise);
+        const reading = readStoredCatalogue(scope, null, NOW);
+        await vi.waitFor(() => expect(priced).toContain('variant_soup'));
+        vat.resolve(null);
+        await reading;
     });
 
     it('reads the price history only for a dish in an offer', async () => {

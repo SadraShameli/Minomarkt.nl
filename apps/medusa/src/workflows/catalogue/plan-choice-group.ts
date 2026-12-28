@@ -4,6 +4,7 @@ import { toEuros } from '@minomarkt/money';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
 
+import { readAhead } from '~/lib/do-each';
 import { HiddenProduct } from '~/lib/hidden-products';
 import { throwProblem } from '~/lib/problem';
 import { CHOICES_MODULE } from '~/modules/choices/index';
@@ -266,17 +267,20 @@ export async function planChoiceGroup(
         readonly wanted: ChoiceGroupInput;
     },
 ): Promise<ChoiceGroupPlan> {
-    const before =
-        groupId === null ? null : await readStoredGroup(scope, groupId);
+    const input = withFixedMaximum(wanted);
+    const terms = readAhead(requireTerms(scope, input));
+    const [before, known, productId] = await Promise.all([
+        groupId === null ? null : readStoredGroup(scope, groupId),
+        readKnownGroups(scope),
+        readChoiceProductId(scope),
+    ]);
     if (before) {
         requireSameState(before, state);
     }
-    const input = withFixedMaximum(wanted);
-    const known = await readKnownGroups(scope);
     const id = groupId ?? generateEntityId(undefined, 'chgroup');
     checkAmounts(input);
     checkCondition({ id, name: input.staff_name }, input.shown_when, known);
-    await requireTerms(scope, input);
+    await terms;
 
     const stored = new Map(
         before?.choices.map((choice) => [choice.id, choice]),
@@ -297,7 +301,6 @@ export async function planChoiceGroup(
         known.filter((group) => group.id !== id),
     );
 
-    const productId = await readChoiceProductId(scope);
     const choices = input.choices.map((choice, position) => ({
         choice,
         id: choice.id ?? generateEntityId(undefined, 'choice'),

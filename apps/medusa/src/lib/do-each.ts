@@ -1,3 +1,13 @@
+import { CONNECTIONS } from '~/database-pool';
+
+const AT_ONCE = CONNECTIONS / 2;
+
+function requireNone(faults: readonly unknown[]): void {
+    if (faults.length > 0) {
+        throw new AggregateError(faults, 'Not every item was handled');
+    }
+}
+
 export async function doEach<Item>(
     items: readonly Item[],
     work: (item: Item) => Promise<unknown>,
@@ -10,10 +20,20 @@ export async function doEach<Item>(
             faults.push(error);
         }
     }
-    if (faults.length > 0) {
-        throw new AggregateError(faults, 'Not every item was handled');
-    }
+    requireNone(faults);
     return items.length;
+}
+
+export function readAhead<Result>(reading: Promise<Result>): Promise<Result> {
+    reading.catch(() => undefined);
+    return reading;
+}
+
+export async function allInOrder<Works extends readonly unknown[]>(
+    works: readonly [...Works],
+): Promise<{ -readonly [Place in keyof Works]: Awaited<Works[Place]> }> {
+    await Promise.allSettled(works);
+    return Promise.all(works);
 }
 
 export async function doTogether<Name extends string>(
@@ -35,43 +55,52 @@ export async function doTogether<Name extends string>(
     );
 }
 
-export async function mapInGroups<Item, Result>(
+export async function mapTogether<Item, Result>(
     items: readonly Item[],
-    atOnce: number,
     work: (item: Item) => Promise<Result>,
-): Promise<Awaited<Result>[]> {
-    const results: Awaited<Result>[] = [];
-    for (let start = 0; start < items.length; start += atOnce) {
-        const group = items.slice(start, start + atOnce);
-        results.push(...(await Promise.all(group.map((item) => work(item)))));
-    }
-    return results;
-}
-
-const READS_AT_ONCE = 4;
-
-export type Turn = <Result>(work: () => Promise<Result>) => Promise<Result>;
-
-export function takeTurns(atOnce = READS_AT_ONCE): Turn {
-    const waiting: (() => void)[] = [];
-    let busy = 0;
-    return async (work) => {
-        if (busy < atOnce) {
-            busy += 1;
-        } else {
-            await new Promise<void>((resolve) => {
-                waiting.push(resolve);
-            });
-        }
-        try {
-            return await work();
-        } finally {
-            const next = waiting.shift();
-            if (next === undefined) {
-                busy -= 1;
-            } else {
-                next();
+): Promise<Result[]> {
+    const waiting = [...items.entries()];
+    const results: Result[] = [];
+    const takeTurns = async (): Promise<void> => {
+        for (
+            let next = waiting.shift();
+            next !== undefined;
+            next = waiting.shift()
+        ) {
+            const [index, item] = next;
+            try {
+                results[index] = await work(item);
+            } catch (error) {
+                waiting.length = 0;
+                throw error;
             }
         }
     };
+    await Promise.all(Array.from({ length: AT_ONCE }, takeTurns));
+    return results;
+}
+
+export async function settleTogether<Item, Result>(
+    items: readonly Item[],
+    work: (item: Item) => Promise<Result>,
+): Promise<{ readonly faults: unknown[]; readonly results: Result[] }> {
+    const faults: unknown[] = [];
+    const results = await mapTogether(items, async (item) => {
+        try {
+            return [await work(item)];
+        } catch (error) {
+            faults.push(error);
+            return [];
+        }
+    });
+    return { faults, results: results.flat() };
+}
+
+export async function doEachTogether<Item>(
+    items: readonly Item[],
+    work: (item: Item) => Promise<unknown>,
+): Promise<number> {
+    const { faults } = await settleTogether(items, work);
+    requireNone(faults);
+    return items.length;
 }

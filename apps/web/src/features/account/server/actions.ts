@@ -32,6 +32,7 @@ import {
 } from '~/features/account/details/schema';
 import { clearLinkCode } from '~/features/account/link/link-cookie';
 import { forgetCart } from '~/features/cart/server/cart-cookie';
+import { forOwner } from '~/server/owner-of-page';
 import { clearSession, readSession } from '~/server/session';
 import {
     addAddress,
@@ -47,12 +48,7 @@ import {
     saveDetails,
 } from '~/server/shop';
 
-import {
-    readAccountOf,
-    readCustomerOf,
-    readOwnCustomer,
-    refusalForOther,
-} from './own';
+import { readAccountOf, readOwnCustomer, refusalForOther } from './own';
 import { keepSession } from './start-session';
 
 const SentDetails = z.object({ entry: DetailsEntry, owner: Id });
@@ -157,11 +153,7 @@ export async function submitPasswordChange(
     if (!input.success) {
         return { code: ProblemCode.WrongPassword, values: {} };
     }
-    const account = await readAccountOf(owner);
-    if (isProblem(account)) {
-        return account;
-    }
-    const answer = await changePassword(input.data);
+    const answer = await forOwner(owner, () => changePassword(input.data));
     if (isProblem(answer)) {
         return answer;
     }
@@ -170,8 +162,7 @@ export async function submitPasswordChange(
 }
 
 export async function submitGoogleEnd(owner: Id): Promise<Received | Refusal> {
-    const account = await readAccountOf(owner);
-    return isProblem(account) ? account : disconnectGoogle();
+    return forOwner(owner, disconnectGoogle);
 }
 
 export async function submitAllergens(
@@ -182,8 +173,7 @@ export async function submitAllergens(
     if (!input.success) {
         return { code: ProblemCode.DetailsMissing, values: { fields: [] } };
     }
-    const customer = await readCustomerOf(owner);
-    return isProblem(customer) ? customer : saveAllergens(input.data);
+    return forOwner(owner, () => saveAllergens(input.data));
 }
 
 export async function submitClaim(
@@ -194,8 +184,7 @@ export async function submitClaim(
     if (!input.success) {
         return { code: ProblemCode.Busy, values: {} };
     }
-    const customer = await readCustomerOf(owner);
-    return isProblem(customer) ? customer : claimOrders(input.data);
+    return forOwner(owner, () => claimOrders(input.data));
 }
 
 export async function submitPrivacy(
@@ -206,8 +195,7 @@ export async function submitPrivacy(
     if (!input.success) {
         return { code: ProblemCode.NotFound, values: {} };
     }
-    const account = await readAccountOf(owner);
-    return isProblem(account) ? account : askPrivacy(input.data);
+    return forOwner(owner, () => askPrivacy(input.data));
 }
 
 export async function hasSessionEnded(owner: Id): Promise<boolean> {

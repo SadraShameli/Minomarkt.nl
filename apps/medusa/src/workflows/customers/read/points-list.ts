@@ -13,14 +13,16 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { addDays, subDays } from 'date-fns';
 import { z } from 'zod';
 
-import { mapInGroups } from '~/lib/do-each';
 import { POINTS_MODULE } from '~/modules/points/index';
-import type { NextExpiry } from '~/modules/points/lots';
+import {
+    type LotEntry,
+    type NextExpiry,
+    nextExpiryOf,
+} from '~/modules/points/lots';
 import type { PointsService } from '~/modules/points/service';
 import { readSettings } from '~/modules/system/settings/read';
 
 const BALANCES_PER_PAGE = 20;
-const CUSTOMERS_AT_ONCE = 10;
 
 const DAYS_AHEAD = 30;
 
@@ -126,17 +128,15 @@ async function readCandidates(
     return Candidates.parse(found).rows.map((row) => row.customer_id);
 }
 
-async function readNext(
-    points: PointsService,
-    customerId: string,
+function findNext(
+    entries: readonly LotEntry[],
     settings: PointsSettings,
-): Promise<{
+): {
     readonly expiry: NextExpiry | null;
     readonly isUnknown: boolean;
-}> {
+} {
     try {
-        const expiry = await points.nextExpiry(customerId, settings);
-        return { expiry, isUnknown: false };
+        return { expiry: nextExpiryOf(entries, settings), isUnknown: false };
     } catch (error) {
         captureError(
             new Error('The next expiry of points is unknown', { cause: error }),
@@ -153,16 +153,13 @@ async function readExpiring(
         return [];
     }
     const limit = addDays(new Date(), DAYS_AHEAD);
-    const points = scope.resolve<PointsService>(POINTS_MODULE);
-    const expiring = await mapInGroups(
-        await readCandidates(scope, settings, limit),
-        CUSTOMERS_AT_ONCE,
-        async (id) => {
-            const { expiry } = await readNext(points, id, settings);
-            return expiry !== null && expiry.at <= limit ? [id] : [];
-        },
-    );
-    return expiring.flat();
+    const entries = await scope
+        .resolve<PointsService>(POINTS_MODULE)
+        .readCounting(await readCandidates(scope, settings, limit));
+    return [...entries].flatMap(([id, own]) => {
+        const { expiry } = findNext(own, settings);
+        return expiry !== null && expiry.at <= limit ? [id] : [];
+    });
 }
 
 export async function readPointsList(
@@ -189,32 +186,29 @@ export async function readPointsList(
             values,
         );
     const { rows } = Rows.parse(found);
-    const points = scope.resolve<PointsService>(POINTS_MODULE);
+    const entries = await scope
+        .resolve<PointsService>(POINTS_MODULE)
+        .readCounting(rows.map((row) => row.customer_id));
     return {
-        customers: await Promise.all(
-            rows.map(async (row) => {
-                const { expiry, isUnknown } = await readNext(
-                    points,
-                    row.customer_id,
-                    settings,
-                );
-                return {
-                    balance: row.balance,
-                    customerId: row.customer_id,
-                    email: row.email ?? '',
-                    held: row.held,
-                    name: [row.first_name, row.last_name]
-                        .filter(Boolean)
-                        .join(' '),
-                    expiryIsUnknown: isUnknown,
-                    nextExpiry: expiry && {
-                        day: dayOf(expiry.at),
-                        points: expiry.points,
-                    },
-                    pending: row.pending,
-                };
-            }),
-        ),
+        customers: rows.map((row) => {
+            const { expiry, isUnknown } = findNext(
+                entries.get(row.customer_id) ?? [],
+                settings,
+            );
+            return {
+                balance: row.balance,
+                customerId: row.customer_id,
+                email: row.email ?? '',
+                held: row.held,
+                name: [row.first_name, row.last_name].filter(Boolean).join(' '),
+                expiryIsUnknown: isUnknown,
+                nextExpiry: expiry && {
+                    day: dayOf(expiry.at),
+                    points: expiry.points,
+                },
+                pending: row.pending,
+            };
+        }),
         sum: rows[0]?.sum ?? 0,
         total: rows[0]?.total ?? 0,
     };

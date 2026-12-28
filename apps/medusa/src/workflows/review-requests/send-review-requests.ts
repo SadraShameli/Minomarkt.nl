@@ -17,6 +17,7 @@ import { ReviewRequestState } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { subDays } from 'date-fns';
 
+import { settleTogether } from '~/lib/do-each';
 import { SmallLock, underSmallLock } from '~/lib/locks';
 import type { OrderRow } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
@@ -118,31 +119,24 @@ async function judgeEach(
     const byOrder = new Map(
         records.map((record) => [record.order_id, record] as const),
     );
-    const faults: unknown[] = [];
-    const judged: JudgedRequest[] = [];
-    for (const { order_id: orderId, state } of requests) {
-        const record = byOrder.get(orderId);
-        if (!record) {
-            continue;
-        }
-        try {
-            judged.push({
-                emailKey: record.email_key,
-                orderId,
-                skip:
-                    state === ReviewRequestState.Planned
-                        ? await judgeOrder(
-                              scope,
-                              await readFacts(scope, record, now),
-                          )
-                        : (SKIP_OF_STATE[state] ?? null),
-                state,
-            });
-        } catch (error) {
-            faults.push(error);
-        }
-    }
-    return { faults, judged };
+    const { faults, results } = await settleTogether(
+        requests,
+        async ({ order_id: orderId, state }): Promise<JudgedRequest[]> => {
+            const record = byOrder.get(orderId);
+            if (!record) {
+                return [];
+            }
+            const skip =
+                state === ReviewRequestState.Planned
+                    ? await judgeOrder(
+                          scope,
+                          await readFacts(scope, record, now),
+                      )
+                    : (SKIP_OF_STATE[state] ?? null);
+            return [{ emailKey: record.email_key, orderId, skip, state }];
+        },
+    );
+    return { faults, judged: results.flat() };
 }
 
 export async function judgeReviewRequests(
@@ -367,21 +361,21 @@ export async function sendReviewRequests(
     scope: MedusaContainer,
     now: Date = new Date(),
 ): Promise<Readonly<Record<string, number>>> {
-    const { faults, judged } = await judgeEach(scope, now);
+    const { faults: notJudged, judged } = await judgeEach(scope, now);
     const planned = judged.filter(
         ({ skip, state }) =>
             state === ReviewRequestState.Planned &&
             (skip === null || finalStateOf(skip) !== null),
     );
     const states: Record<string, number> = {};
-    for (const request of planned) {
-        try {
+    const { faults: notSettled } = await settleTogether(
+        planned,
+        async (request) => {
             const state = await settle(scope, request, now);
             states[state] = (states[state] ?? 0) + 1;
-        } catch (error) {
-            faults.push(error);
-        }
-    }
+        },
+    );
+    const faults = [...notJudged, ...notSettled];
     if (faults.length > 0) {
         throw new AggregateError(faults, 'Not every request was handled');
     }

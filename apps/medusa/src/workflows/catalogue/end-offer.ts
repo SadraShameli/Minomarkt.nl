@@ -139,13 +139,14 @@ const planEndOffer = createStep(
     async (input: EndOfferInput, { container }) => {
         if ('priceId' in input) {
             const offer = await readOffer(container, input.priceId);
-            const dishes = await readDishesOfVariants(container, [
-                offer.variantId,
+            const [dishes, removed] = await Promise.all([
+                readDishesOfVariants(container, [offer.variantId]),
+                planRemoval(container, [offer]),
             ]);
             return new StepResponse({
                 dishIds: [...dishes.values()].map(({ id }) => id),
                 listId: offer.list.id,
-                removed: await planRemoval(container, [offer]),
+                removed,
             });
         }
         const [list] = await readOfferLists(container, input.listId);

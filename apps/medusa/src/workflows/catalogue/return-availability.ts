@@ -33,9 +33,11 @@ async function returnAll(
         selector: isOff,
     });
 
-    const ofDishes = await dishes.listDishDetails(isDue);
-    const ofChoices = await choices.listChoices(isDue);
-    const ofDishChoices = await choices.listDishChoices(isDue);
+    const [ofDishes, ofChoices, ofDishChoices] = await Promise.all([
+        dishes.listDishDetails(isDue),
+        choices.listChoices(isDue),
+        choices.listDishChoices(isDue),
+    ]);
     await sendDishChanged(
         scope,
         await readSubjects(scope, [

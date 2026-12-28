@@ -3,7 +3,7 @@ import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { RefundState } from '@minomarkt/shared/values/order';
 import { max, min, subDays, subMinutes } from 'date-fns';
 
-import { doEach, doTogether } from '~/lib/do-each';
+import { doEachTogether, doTogether } from '~/lib/do-each';
 import { defineJob, type JobResult } from '~/lib/jobs/run-job';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
@@ -93,7 +93,7 @@ async function findRefundsWithoutMail(
 }
 
 async function sendLostRefunds(scope: MedusaContainer): Promise<number> {
-    return doEach(
+    return doEachTogether(
         await findRefundsWithoutMail(scope),
         ({ id: refundId, order_id: orderId }) =>
             queueRefundMessage(scope).run({ input: { orderId, refundId } }),

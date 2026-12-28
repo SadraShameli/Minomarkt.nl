@@ -3,7 +3,7 @@ import { captureError } from '@minomarkt/observability/logger';
 import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
 
 import { describeError } from '~/lib/describe-error';
-import { mapInGroups } from '~/lib/do-each';
+import { mapTogether } from '~/lib/do-each';
 
 import { account } from './account';
 import { carts, looseAddresses } from './carts';
@@ -27,8 +27,6 @@ import {
 } from './source';
 import { telegram } from './telegram';
 import { traces } from './traces';
-
-const SOURCES_AT_ONCE = 3;
 
 export const PERSON_SOURCES: readonly PersonSource[] = [
     brevo,
@@ -81,7 +79,7 @@ export async function exportPersonData(
     locale: Locale = DEFAULT_LOCALE,
 ): Promise<ExportedPart[]> {
     const words = exportWords(locale);
-    const parts = await mapInGroups(PERSON_SOURCES, SOURCES_AT_ONCE, (source) =>
+    const parts = await mapTogether(PERSON_SOURCES, (source) =>
         source.export(scope, person, words),
     );
     return parts.flat();

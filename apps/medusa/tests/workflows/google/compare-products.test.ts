@@ -95,6 +95,25 @@ describe('comparing the dishes with Merchant Center', () => {
         expect(calls.insertProduct).toHaveBeenCalledTimes(number);
     });
 
+    it('reads a dish again that changed while it was sent', async () => {
+        calls.readDishes
+            .mockResolvedValueOnce(dishesFor(['1']))
+            .mockResolvedValue(
+                dishesFor(['1'], { values: { 1: { priceCents: 1250 } } }),
+            );
+        const scope = scopeWithCopies(rows);
+        calls.insertProduct.mockImplementationOnce(async () => {
+            await sendOutsideCopy(scope, merchant, '1');
+            return 'taken';
+        });
+        await compareProducts(scope, { dishIds: ['1'] });
+        const [first, second] = calls.insertProduct.mock.calls.map(
+            ([, , product]) => product,
+        );
+        expect(calls.insertProduct).toHaveBeenCalledTimes(2);
+        expect(second).not.toEqual(first);
+    });
+
     it('removes a dish that is gone, once, and sends it when it is back', async () => {
         await compare();
         calls.readDishes.mockResolvedValue(dishesFor(['1']));

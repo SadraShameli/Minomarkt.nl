@@ -251,14 +251,11 @@ async function readRefundToShow(
     if (rates.length === 0) {
         return null;
     }
-    return {
-        changedLines: isDifference
-            ? await readChangedLines(scope, orderId, rates)
-            : [],
-        rates,
-        shares: await nameShares(scope, orderId, order, sharesOf(refund)),
-        total: sumColumns(rates),
-    };
+    const [changedLines, shares] = await Promise.all([
+        isDifference ? readChangedLines(scope, orderId, rates) : [],
+        nameShares(scope, orderId, order, sharesOf(refund)),
+    ]);
+    return { changedLines, rates, shares, total: sumColumns(rates) };
 }
 
 async function readOriginals(

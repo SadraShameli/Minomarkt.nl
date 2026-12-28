@@ -19,6 +19,7 @@ import {
 import { readOrderMeasuring, readOrderOrigin } from '~/features/measuring';
 import { whereToPay } from '~/features/order/pay/pay-address';
 import { readPassCode } from '~/features/pickup-status/pass-cookie';
+import { forOwner } from '~/server/owner-of-page';
 import {
     placeOrder,
     readPickup,
@@ -40,24 +41,9 @@ const SentOrder = ActionInput.extend({
 });
 export type SentOrder = z.infer<typeof SentOrder>;
 
-export async function submitOrder(sent: SentOrder): Promise<OrderAnswer> {
-    const input = SentOrder.safeParse(sent);
-    if (!input.success) {
-        return {
-            kept: undefined,
-            problem: {
-                code: ProblemCode.DetailsMissing,
-                values: {
-                    fields: [{ fault: DetailFault.Invalid, field: 'order' }],
-                },
-            },
-        };
-    }
-    const { owner, ...order } = input.data;
-    const refused = await refuseOther(owner);
-    if (refused !== null) {
-        return refused;
-    }
+async function orderCart(
+    order: Omit<SentOrder, 'owner'>,
+): Promise<OrderAnswer> {
     const [visitor, settings, incoming, orderPass] = await Promise.all([
         readCartOfVisitor(),
         readSettings(),
@@ -65,10 +51,12 @@ export async function submitOrder(sent: SentOrder): Promise<OrderAnswer> {
         readPassCode(),
     ]);
     if (visitor === null) {
-        return {
-            kept: null,
-            problem: { code: ProblemCode.CartEmpty, values: {} },
-        };
+        return (
+            (await refuseOther()) ?? {
+                kept: null,
+                problem: { code: ProblemCode.CartEmpty, values: {} },
+            }
+        );
     }
     const cookies = incoming.get('cookie') ?? '';
     const answer = await placeOrder(visitor.id, {
@@ -88,6 +76,23 @@ export async function submitOrder(sent: SentOrder): Promise<OrderAnswer> {
         kept: cart && { cart, keptUntil: visitor.keptUntil },
         problem,
     };
+}
+
+export async function submitOrder(sent: SentOrder): Promise<OrderAnswer> {
+    const input = SentOrder.safeParse(sent);
+    if (!input.success) {
+        return {
+            kept: undefined,
+            problem: {
+                code: ProblemCode.DetailsMissing,
+                values: {
+                    fields: [{ fault: DetailFault.Invalid, field: 'order' }],
+                },
+            },
+        };
+    }
+    const { owner, ...order } = input.data;
+    return forOwner(owner, () => orderCart(order));
 }
 
 export async function readTimes(): Promise<PickupForCart | Refusal> {
@@ -117,11 +122,10 @@ export async function saveDetails(sent: SavedDetails): Promise<CartAnswer> {
         };
     }
     const { details, key, owner } = input.data;
-    return (
-        (await refuseOther(owner)) ??
+    return forOwner(owner, () =>
         changeCart({
             key,
             send: (cartId) => setDetails(cartId, { details, key }),
-        })
+        }),
     );
 }

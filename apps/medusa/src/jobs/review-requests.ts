@@ -2,7 +2,7 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { subDays } from 'date-fns';
 
-import { doEach } from '~/lib/do-each';
+import { doEach, doEachTogether } from '~/lib/do-each';
 import { defineJob, type JobResult } from '~/lib/jobs/run-job';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
@@ -40,10 +40,10 @@ export async function askForReviews(
     let states: JobResult = {};
     await doEach(
         [
-            ...missing.map(
-                (orderId) => () =>
+            () =>
+                doEachTogether(missing, (orderId) =>
                     planReviewRequest(scope).run({ input: { orderId } }),
-            ),
+                ),
             async () => {
                 states = await sendReviewRequests(scope);
             },

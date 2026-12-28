@@ -62,8 +62,8 @@ function changedRanks(
 }
 
 export async function readRankChanges(scope: MedusaContainer) {
-    const ranks = await readSalesRanks(scope, new Date());
-    const [dishRows, packageRows] = await Promise.all([
+    const [ranks, dishRows, packageRows] = await Promise.all([
+        readSalesRanks(scope, new Date()),
         scope.resolve<DishService>(DISH_MODULE).listDishDetails({}, SELECTED),
         scope
             .resolve<PackagesService>(PACKAGES_MODULE)

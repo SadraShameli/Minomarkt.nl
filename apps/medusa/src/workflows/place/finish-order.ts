@@ -78,25 +78,27 @@ async function planOrder(
     scope: MedusaContainer,
     orderId: string,
 ): Promise<OrderToFinish> {
-    const { data } = await scope.resolve(ContainerRegistrationKeys.QUERY).graph(
-        {
-            entity: 'order',
-            fields: [
-                'display_id',
-                'created_at',
-                'email',
-                'metadata',
-                'shipping_address.phone',
-                'items.id',
-                'items.metadata',
-            ],
-            filters: { id: orderId },
-        },
-        { throwIfKeyNotFound: true },
-    );
+    const [{ data }, { holdMinutes }] = await Promise.all([
+        scope.resolve(ContainerRegistrationKeys.QUERY).graph(
+            {
+                entity: 'order',
+                fields: [
+                    'display_id',
+                    'created_at',
+                    'email',
+                    'metadata',
+                    'shipping_address.phone',
+                    'items.id',
+                    'items.metadata',
+                ],
+                filters: { id: orderId },
+            },
+            { throwIfKeyNotFound: true },
+        ),
+        readSettings(SettingGroup.Pickup),
+    ]);
     const order = StoredOrder.parse(data[0]);
     const { placing, shop: notes } = order.metadata;
-    const { holdMinutes } = await readSettings(SettingGroup.Pickup);
     const holdUntil = placing.paysOnline
         ? addMinutes(new Date(), holdMinutes).toISOString()
         : null;

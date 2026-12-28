@@ -38,19 +38,18 @@ export default defineOutsideCopy({
         return toSentCopy(scope, { service, subject }, result);
     },
     findMissing: async (since, scope) => {
-        const found: string[] = [];
-        for (const { event, moment } of MOMENTS) {
-            found.push(
-                ...(await findUnsentOrders(scope, {
+        const found = await Promise.all(
+            MOMENTS.map(({ event, moment }) =>
+                findUnsentOrders(scope, {
                     isWanted: canBeCounted,
                     moment,
                     service,
                     since,
                     subjectOf: (orderId) =>
                         orderEventSubject({ event, orderId }),
-                })),
-            );
-        }
-        return found;
+                }),
+            ),
+        );
+        return found.flat();
     },
 });

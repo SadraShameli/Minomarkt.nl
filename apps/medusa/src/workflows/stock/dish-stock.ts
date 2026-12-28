@@ -417,12 +417,14 @@ async function putMovesBack(
     if (freed.length > 0) {
         await inventory.restoreReservationItems(idsOf(freed));
     }
-    for (const { id, pieces } of changed) {
-        await inventory.updateReservationItems({
-            allow_backorder: true,
-            id,
-            quantity: pieces,
-        });
+    if (changed.length > 0) {
+        await inventory.updateReservationItems(
+            changed.map(({ id, pieces }) => ({
+                allow_backorder: true,
+                id,
+                quantity: pieces,
+            })),
+        );
     }
 }
 
@@ -432,29 +434,40 @@ async function saveMoves(
     moved: MovedDishStock,
 ): Promise<void> {
     const inventory = scope.resolve(Modules.INVENTORY);
-    for (const { held, lineId, pieces, place } of moves) {
-        if (held === undefined) {
-            if (pieces > 0) {
-                const { id } = await inventory.createReservationItems({
-                    allow_backorder: true,
-                    inventory_item_id: place.itemId,
-                    line_item_id: lineId,
-                    location_id: place.locationId,
-                    quantity: pieces,
-                });
-                moved.made.push(id);
-            }
-        } else if (pieces === 0) {
-            await inventory.softDeleteReservationItems([held.id]);
-            moved.freed.push(held);
-        } else {
-            await inventory.updateReservationItems({
+    const freed = moves.flatMap(({ held, pieces }) =>
+        held !== undefined && pieces === 0 ? [held] : [],
+    );
+    const changed = moves.flatMap(({ held, pieces }) =>
+        held !== undefined && pieces > 0 ? [{ held, pieces }] : [],
+    );
+    const added = moves.filter(
+        ({ held, pieces }) => held === undefined && pieces > 0,
+    );
+    if (freed.length > 0) {
+        await inventory.softDeleteReservationItems(idsOf(freed));
+        moved.freed.push(...freed);
+    }
+    if (changed.length > 0) {
+        await inventory.updateReservationItems(
+            changed.map(({ held, pieces }) => ({
                 allow_backorder: true,
                 id: held.id,
                 quantity: pieces,
-            });
-            moved.changed.push(held);
-        }
+            })),
+        );
+        moved.changed.push(...changed.map(({ held }) => held));
+    }
+    if (added.length > 0) {
+        const made = await inventory.createReservationItems(
+            added.map(({ lineId, pieces, place }) => ({
+                allow_backorder: true,
+                inventory_item_id: place.itemId,
+                line_item_id: lineId,
+                location_id: place.locationId,
+                quantity: pieces,
+            })),
+        );
+        moved.made.push(...idsOf(made));
     }
 }
 

@@ -3,7 +3,7 @@ import { Modules } from '@medusajs/framework/utils';
 
 import algolia, { CHANGED_DOCUMENTS } from '~/integrations/algolia';
 import { sendOutsideCopy, SendResult } from '~/lib/outside-copy';
-import { fillList } from '~/workflows/search/fill-list';
+import { fillList, withOneMenu } from '~/workflows/search/fill-list';
 import { SEARCH_LISTS, SearchList } from '~/workflows/search/search-lists';
 
 export const LIST_NAMES = {
@@ -44,18 +44,22 @@ async function countChanges(
     return { removed, written };
 }
 
-export async function changeLines(
+export function changeLines(
     scope: MedusaContainer,
     filling: Filling,
 ): Promise<string[]> {
-    const lines: string[] = [];
-    for (const list of SEARCH_LISTS) {
-        const { removed, written } = await countChanges(scope, list, filling);
-        lines.push(
-            `${LIST_NAMES[list]}: ${written} bijwerken, ${removed} verwijderen.`,
-        );
-    }
-    return lines;
+    return withOneMenu(scope, () =>
+        Promise.all(
+            SEARCH_LISTS.map(async (list) => {
+                const { removed, written } = await countChanges(
+                    scope,
+                    list,
+                    filling,
+                );
+                return `${LIST_NAMES[list]}: ${written} bijwerken, ${removed} verwijderen.`;
+            }),
+        ),
+    );
 }
 
 export async function syncLists(
@@ -64,9 +68,13 @@ export async function syncLists(
 ): Promise<void> {
     const search = scope.resolve(Modules.SEARCH);
     if (dish !== undefined) {
-        for (const index of SEARCH_LISTS) {
-            await search.reindex({ filters: { id: [dish] }, index });
-        }
+        await withOneMenu(scope, () =>
+            Promise.all(
+                SEARCH_LISTS.map((index) =>
+                    search.reindex({ filters: { id: [dish] }, index }),
+                ),
+            ),
+        );
         return;
     }
     await search.reindex({ index: SearchList.Dishes, since: new Date(0) });

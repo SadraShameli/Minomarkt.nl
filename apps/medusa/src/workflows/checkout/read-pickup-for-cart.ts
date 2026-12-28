@@ -9,7 +9,6 @@ import { BookingState, PickupTimeState } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
-import { takeTurns, type Turn } from '~/lib/do-each';
 import { DISH_MODULE } from '~/modules/dish/index';
 import type { DishService } from '~/modules/dish/service';
 import { PEOPLE_MODULE } from '~/modules/people/index';
@@ -160,15 +159,14 @@ function chooseStart(
 export async function offerPickup(
     scope: MedusaContainer,
     { cartId, customerId, dishNames, onCart }: CartToPickUp,
-    turn: Turn = takeTurns(),
 ): Promise<PickupForCart> {
     const service = scope.resolve<PickupService>(PICKUP_MODULE);
     const [preorders, held, pickup, hours, preferred] = await Promise.all([
-        turn(() => readPreorders(scope, dishNames)),
-        turn(() => readHeld(service, cartId)),
+        readPreorders(scope, dishNames),
+        readHeld(service, cartId),
         readSettings(SettingGroup.Pickup),
         readSettings(SettingGroup.Hours),
-        turn(() => readPreferredTime(scope, customerId)),
+        readPreferredTime(scope, customerId),
     ]);
     const onlyDay = preorders[0]?.day ?? null;
     const otherDay = preorders.find(({ day }) => day !== onlyDay);
@@ -183,14 +181,12 @@ export async function offerPickup(
             },
         };
     }
-    const offered = await turn(() =>
-        service.readDays({
-            pickup,
-            hours,
-            onlyDay,
-            leaveOut: { cartId },
-        }),
-    );
+    const offered = await service.readDays({
+        pickup,
+        hours,
+        onlyDay,
+        leaveOut: { cartId },
+    });
     const days = offered.map((day) => dayForSite(day, held));
     const start = chooseStart(days, onCart, preferred);
     return {

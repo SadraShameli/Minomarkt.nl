@@ -47,35 +47,46 @@ export function statusOf(error: unknown): number | null {
     );
 }
 
-async function rebuildLists(scope: MedusaContainer): Promise<SearchRefresh> {
-    const failed: FailedRebuild[] = [];
-    const rebuilt: SearchList[] = [];
-    const refused: RefusedRebuild[] = [];
-    for (const list of SEARCH_LISTS) {
-        try {
-            await scope.resolve(Modules.SEARCH).reindex({ index: list });
-            rebuilt.push(list);
-        } catch (error) {
-            const tooFew = TooFewDocuments.safeParse(error);
-            if (tooFew.success) {
-                const { found, present } = tooFew.data;
-                refused.push({ found, list, present });
-                continue;
-            }
-            scope
-                .resolve<Logger>(ContainerRegistrationKeys.LOGGER)
-                .error(
-                    `The search list "${list}" was not rebuilt.`,
-                    error instanceof Error ? error : undefined,
-                );
-            failed.push({
-                error: describeError(error),
-                list,
-                status: statusOf(error),
-            });
+async function rebuildList(
+    scope: MedusaContainer,
+    list: SearchList,
+): Promise<Partial<SearchRefresh>> {
+    try {
+        await scope.resolve(Modules.SEARCH).reindex({ index: list });
+        return { rebuilt: [list] };
+    } catch (error) {
+        const tooFew = TooFewDocuments.safeParse(error);
+        if (tooFew.success) {
+            const { found, present } = tooFew.data;
+            return { refused: [{ found, list, present }] };
         }
+        scope
+            .resolve<Logger>(ContainerRegistrationKeys.LOGGER)
+            .error(
+                `The search list "${list}" was not rebuilt.`,
+                error instanceof Error ? error : undefined,
+            );
+        return {
+            failed: [
+                {
+                    error: describeError(error),
+                    list,
+                    status: statusOf(error),
+                },
+            ],
+        };
     }
-    return { failed, rebuilt, refused };
+}
+
+async function rebuildLists(scope: MedusaContainer): Promise<SearchRefresh> {
+    const done = await Promise.all(
+        SEARCH_LISTS.map((list) => rebuildList(scope, list)),
+    );
+    return {
+        failed: done.flatMap(({ failed = [] }) => failed),
+        rebuilt: done.flatMap(({ rebuilt = [] }) => rebuilt),
+        refused: done.flatMap(({ refused = [] }) => refused),
+    };
 }
 
 const rebuildListsStep = createStep(

@@ -36,6 +36,8 @@ export const SettingRow = z.object({
 
 export type SettingRow = z.infer<typeof SettingRow>;
 
+const NamedRows = z.array(z.looseObject({ group: z.string() }));
+
 export type Connection = ReturnType<typeof ModulesSdkUtils.createPgConnection>;
 
 export function openConnection(): Connection {
@@ -52,15 +54,15 @@ export function openConnection(): Connection {
     });
 }
 
-export async function readRow(
+export async function readRows(
     connection: Connection,
-    group: SettingGroup,
-): Promise<SettingRow | null> {
-    const row: unknown = await connection('setting')
-        .where({ group })
+    groups: readonly SettingGroup[],
+): Promise<ReadonlyMap<string, unknown>> {
+    const rows: unknown = await connection('setting')
+        .whereIn('group', groups)
         .whereNull('deleted_at')
-        .first('content', 'encrypted_keys');
-    return row === undefined ? null : SettingRow.parse(row);
+        .select('group', 'content', 'encrypted_keys');
+    return new Map(NamedRows.parse(rows).map((row) => [row.group, row]));
 }
 
 export function contentOf<Group extends SettingGroup>(

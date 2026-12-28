@@ -194,13 +194,16 @@ export class PointsService extends MedusaService({ PointsEntry }) {
         };
     }
 
-    async expiringBy(
-        customerId: string,
-        at: Date,
-        expiry: ExpiryRule,
-    ): Promise<number> {
-        const entries = await this.entriesOf(customerId, {});
-        return pointsExpiringBy(entries.filter(counts), at, expiry);
+    async readCounting(
+        customerIds: readonly string[],
+    ): Promise<ReadonlyMap<string, Entry[]>> {
+        const entries = await this.listPointsEntries({
+            customer_id: [...customerIds],
+        });
+        return Map.groupBy(
+            entries.filter(counts),
+            ({ customer_id }) => customer_id,
+        );
     }
 
     async nextExpiry(

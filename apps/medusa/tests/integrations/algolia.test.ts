@@ -20,6 +20,10 @@ vi.mock('~/lib/outside-copy', async (importOriginal) => ({
     readOutsideCopy,
 }));
 
+vi.mock('~/workflows/menu/read-catalogue', () => ({
+    openCatalogue: async () => vi.fn(),
+}));
+
 vi.mock('~/workflows/messages/raise-alert', () => ({
     raiseAlert: vi.fn(),
     raiseAlertAlone: () => ({ run: raise }),

@@ -29,8 +29,10 @@ function isTemporary(status: number): boolean {
 }
 
 async function readAddress(): Promise<URL> {
-    const { measurementId } = await readSettings(SettingGroup.Google);
-    const secret = await readKey(SettingGroup.Google, 'measurementSecret');
+    const [{ measurementId }, secret] = await Promise.all([
+        readSettings(SettingGroup.Google),
+        readKey(SettingGroup.Google, 'measurementSecret'),
+    ]);
     if (!secret.ok && secret.reason === KeyFault.Unreadable) {
         return throwFault(
             GoogleFault.TryAgain,

@@ -166,11 +166,14 @@ async function readMollie({ from }: Period): Promise<MoneyItem[] | null> {
         from: addDays(from, -DAYS_FROM_MAKING_TO_PAYING),
         to: from,
     }).from;
-    const [payments, refunds, chargebacks] = [
-        valuesOf(await readPaymentsSince(made)),
-        valuesOf(await readRefundsSince(start)),
-        valuesOf(await readChargebacksSince(start)),
-    ];
+    const [paid, returned, chargedBack] = await Promise.all([
+        readPaymentsSince(made),
+        readRefundsSince(start),
+        readChargebacksSince(start),
+    ]);
+    const payments = valuesOf(paid);
+    const refunds = valuesOf(returned);
+    const chargebacks = valuesOf(chargedBack);
     if (payments === null || refunds === null || chargebacks === null) {
         return null;
     }

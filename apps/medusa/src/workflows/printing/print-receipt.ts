@@ -28,6 +28,7 @@ import { logAction } from '~/workflows/access/log-action';
 import { refusePrint } from '~/workflows/documents/receipt-source';
 import { orRefuse } from '~/workflows/orders/staff-step';
 
+import { stopChangedJobs } from './handle-print-job';
 import { readPrintContent } from './print-content';
 import { printingOf, readPrintSettings } from './print-settings';
 
@@ -183,6 +184,7 @@ export async function printFirst(
             releases: false,
         },
     });
+    await stopChangedJobs(scope, orderId);
     return result;
 }
 

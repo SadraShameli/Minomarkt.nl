@@ -16,6 +16,7 @@ import { Channel } from '@minomarkt/shared/values/people';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
+import { allInOrder, readAhead } from '~/lib/do-each';
 import { withCatalogueLock } from '~/lib/locks';
 import { throwProblem } from '~/lib/problem';
 import { DISH_MODULE } from '~/modules/dish/index';
@@ -96,19 +97,22 @@ export async function requireLinks(
     productId: string,
     { details, term_ids }: DishChange,
 ): Promise<void> {
-    if (term_ids && term_ids.length > 0) {
-        const terms = await scope
-            .resolve<DishService>(DISH_MODULE)
-            .listDishTerms({ id: term_ids }, { select: ['id'] });
-        if (terms.length !== term_ids.length) {
-            refuseField('term_ids');
-        }
-    }
+    const termIds = term_ids ?? [];
     const extras = [...new Set(details?.extras)];
+    const [terms, found] = await Promise.all([
+        termIds.length === 0
+            ? []
+            : scope
+                  .resolve<DishService>(DISH_MODULE)
+                  .listDishTerms({ id: termIds }, { select: ['id'] }),
+        readSubjects(scope, extras),
+    ]);
+    if (terms.length !== termIds.length) {
+        refuseField('term_ids');
+    }
     if (extras.includes(productId)) {
         refuseField('details.extras');
     }
-    const found = await readSubjects(scope, extras);
     const dishes = found.filter(
         ({ subject }) => subject === VersionSubject.Dish,
     );
@@ -138,12 +142,15 @@ const planDishChange = createStep(
         }: { input: SaveDishInput; productId: string },
         { container },
     ) => {
-        await requireSubject(container, productId, VersionSubject.Dish);
-        if (known !== null) {
-            await requireSameVersion(container, productId, version);
-        }
-        await requireLinks(container, productId, change);
-        const before = await readDishContent(container, productId);
+        const reading = readAhead(readDishContent(container, productId));
+        await allInOrder([
+            requireSubject(container, productId, VersionSubject.Dish),
+            known === null
+                ? null
+                : requireSameVersion(container, productId, version),
+            requireLinks(container, productId, change),
+        ]);
+        const before = await reading;
         const plan: DishPlan = await planDish(
             container,
             productId,

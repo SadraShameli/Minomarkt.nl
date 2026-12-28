@@ -9,7 +9,8 @@ import { alertRow, InventedPeople, scopeWith } from './people';
 
 const calls = vi.hoisted(() => ({
     queue: vi.fn(),
-    readCatalogue: vi.fn(),
+    openCatalogue: vi.fn(),
+    readIn: vi.fn(),
     readSettings: vi.fn(),
 }));
 
@@ -23,7 +24,7 @@ vi.mock('~/modules/system/settings/read', () => ({
     readSettings: calls.readSettings,
 }));
 vi.mock('~/workflows/menu/read-catalogue', () => ({
-    readCatalogue: calls.readCatalogue,
+    openCatalogue: calls.openCatalogue,
 }));
 vi.mock('~/workflows/messages/queue-message', async () => {
     const sdk = await import('@medusajs/framework/workflows-sdk');
@@ -42,7 +43,8 @@ let people: InventedPeople;
 let scope: MedusaContainer;
 
 function dishIs(availability: DishAvailability): void {
-    calls.readCatalogue.mockResolvedValue({
+    calls.openCatalogue.mockResolvedValue(calls.readIn);
+    calls.readIn.mockResolvedValue({
         dishes: [makeDish('dish', { availability })],
     });
 }
@@ -94,9 +96,8 @@ describe('a dish that is back', () => {
             alertRow({ id: 'stockal_2', language: 'pl' }),
         ];
         expect(await sendStockAlerts(scope, ['dish'])).toBe(2);
-        expect(
-            calls.readCatalogue.mock.calls.map((call): unknown => call.at(2)),
-        ).toEqual(['nl', 'pl']);
+        expect(calls.openCatalogue).toHaveBeenCalledOnce();
+        expect(calls.readIn.mock.calls).toEqual([['nl'], ['pl']]);
     });
 
     it('is told by the job when its event was lost', async () => {
@@ -150,6 +151,6 @@ describe('a stock alert that cannot go out', () => {
             kinds: { stock_alert_confirm: false },
         });
         expect(await sendStockAlerts(scope)).toBe(0);
-        expect(calls.readCatalogue).not.toHaveBeenCalled();
+        expect(calls.openCatalogue).not.toHaveBeenCalled();
     });
 });

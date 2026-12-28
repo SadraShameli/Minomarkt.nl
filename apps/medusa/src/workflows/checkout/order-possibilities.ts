@@ -216,24 +216,33 @@ async function refusalOfCoupons(
         }),
     ]);
     const kept = new Set(held.map((use) => use.promotion_id));
-    for (const { code, promotionId } of order.coupons) {
-        if (kept.has(promotionId)) {
-            continue;
-        }
-        const rule = rules.find((one) => one.promotion_id === promotionId);
-        if (rule === undefined) {
-            return { code: ProblemCode.CouponUnknown, values: { code } };
-        }
-        const counts = await service.countUse(promotionId, {
-            customerId: order.customerId,
-            emailKey: order.emailKey ?? undefined,
-            phoneKey: order.phoneKey ?? undefined,
-        });
-        if (isUsedUp(rule, counts)) {
-            return { code: ProblemCode.CouponUsed, values: { code } };
-        }
-    }
-    return null;
+    const refusals = await Promise.all(
+        order.coupons.map(
+            async ({ code, promotionId }): Promise<ShopProblem | null> => {
+                if (kept.has(promotionId)) {
+                    return null;
+                }
+                const rule = rules.find(
+                    (one) => one.promotion_id === promotionId,
+                );
+                if (rule === undefined) {
+                    return {
+                        code: ProblemCode.CouponUnknown,
+                        values: { code },
+                    };
+                }
+                const counts = await service.countUse(promotionId, {
+                    customerId: order.customerId,
+                    emailKey: order.emailKey ?? undefined,
+                    phoneKey: order.phoneKey ?? undefined,
+                });
+                return isUsedUp(rule, counts)
+                    ? { code: ProblemCode.CouponUsed, values: { code } }
+                    : null;
+            },
+        ),
+    );
+    return refusals.find((refusal) => refusal !== null) ?? null;
 }
 
 export async function refusalOfWelcome(

@@ -23,6 +23,7 @@ import {
 import { z } from 'zod';
 
 import { pointsText } from '~/lib/count-text';
+import { allInOrder } from '~/lib/do-each';
 import { throwProblem } from '~/lib/problem';
 import { POINTS_MODULE } from '~/modules/points/index';
 import type { PointsService } from '~/modules/points/service';
@@ -189,17 +190,16 @@ export async function planCorrection(
 ): Promise<PlannedCorrection> {
     const { points, reason } = correction;
     const expiresAt = expiryOfCorrection(correction, new Date());
-    const name = await readAccountName(scope, customerId);
-    const order =
+    const [name, order, { balance, free }] = await allInOrder([
+        readAccountName(scope, customerId),
         correction.order === null
             ? null
-            : await findOwnOrder(scope, customerId, correction.order);
+            : findOwnOrder(scope, customerId, correction.order),
+        scope.resolve<PointsService>(POINTS_MODULE).readBalance(customerId),
+    ]);
     if (correction.order !== null && order === null) {
         refuseField('order');
     }
-    const { balance, free } = await scope
-        .resolve<PointsService>(POINTS_MODULE)
-        .readBalance(customerId);
     if (free + points < 0) {
         throwProblem(ProblemCode.PointsTooFew, { balance: Math.max(0, free) });
     }

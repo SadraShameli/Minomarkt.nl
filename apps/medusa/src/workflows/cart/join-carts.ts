@@ -12,7 +12,6 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import type { CartNotes, JoinCartsInput } from '@minomarkt/shared/shapes/cart';
 import { z } from 'zod';
 
-import { takeTurns } from '~/lib/do-each';
 import { withCartLock } from '~/lib/locks';
 import { throwProblem } from '~/lib/problem';
 
@@ -174,12 +173,9 @@ const planJoinedCarts = createStep(
             Pick<FoundCarts, 'cartId'>,
         { container },
     ) => {
-        const turn = takeTurns();
         const [guest, account] = await Promise.all([
-            readOpenCart(container, guestCartId, turn),
-            cartId === guestCartId
-                ? null
-                : readOpenCart(container, cartId, turn),
+            readOpenCart(container, guestCartId),
+            cartId === guestCartId ? null : readOpenCart(container, cartId),
         ]);
         requireOwnCart(guest, customerId);
         if (account !== null) {

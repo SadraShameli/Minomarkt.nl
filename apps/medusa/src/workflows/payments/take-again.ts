@@ -236,10 +236,11 @@ async function takePlace(
     if (last === undefined) {
         throw new Error(`Order ${orderId} never had a pickup place.`);
     }
-    const rules: PickupRules = {
-        pickup: await readSettings(SettingGroup.Pickup),
-        hours: await readSettings(SettingGroup.Hours),
-    };
+    const [pickup, hours] = await Promise.all([
+        readSettings(SettingGroup.Pickup),
+        readSettings(SettingGroup.Hours),
+    ]);
+    const rules: PickupRules = { hours, pickup };
     const time = { startsAt: last.starts_at, endsAt: last.ends_at };
     const held =
         holdUntil === null

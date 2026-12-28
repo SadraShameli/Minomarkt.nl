@@ -68,13 +68,15 @@ export const confirmAddress = createStep(
         { container },
     ) => {
         const people = container.resolve<PeopleService>(PEOPLE_MODULE);
-        const customer = await container
-            .resolve(Modules.CUSTOMER)
-            .retrieveCustomer(customerId, { select: ['id', 'email'] });
-        const [profile] = await people.listCustomerProfiles(
-            { customer_id: customerId },
-            { take: 1 },
-        );
+        const [customer, [profile]] = await Promise.all([
+            container
+                .resolve(Modules.CUSTOMER)
+                .retrieveCustomer(customerId, { select: ['id', 'email'] }),
+            people.listCustomerProfiles(
+                { customer_id: customerId },
+                { take: 1 },
+            ),
+        ]);
         const isOwn = cleanAddress(customer.email) === email;
         const isKnown = [email, previousEmail].some((address) =>
             isConfirmed(address, profile?.confirmed_email),

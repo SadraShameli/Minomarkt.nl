@@ -86,15 +86,19 @@ async function openPageOf(
         photo,
         text,
     } = PageDocument.parse(page);
+    const [shownBlocks, shownText] = await Promise.all([
+        viewOfBlocks(blocks, fieldsOfBlock),
+        textFrom(text, fieldsOfBlock),
+    ]);
     return {
         ...summary,
-        blocks: await viewOfBlocks(blocks, fieldsOfBlock),
+        blocks: shownBlocks,
         madeAt,
         needsPassword: false,
         photo: photoOf(photo),
         searchDescription,
         searchTitle,
-        text: await textFrom(text, fieldsOfBlock),
+        text: shownText,
     };
 }
 

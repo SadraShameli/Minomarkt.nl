@@ -165,23 +165,27 @@ const planFulfillment = createStep(
             { throwIfKeyNotFound: true },
         );
         const { items, shipping_methods } = OrderToPack.parse(orders[0]);
-        const { data: options } = await query.graph(
-            {
-                entity: 'shipping_option',
-                fields: [
-                    'id',
-                    'provider_id',
-                    'service_zone.fulfillment_set.location.id',
-                ],
-                filters: { id: shipping_methods[0]?.shipping_option_id ?? '' },
-            },
-            { throwIfKeyNotFound: true },
-        );
+        const [{ data: options }, held] = await Promise.all([
+            query.graph(
+                {
+                    entity: 'shipping_option',
+                    fields: [
+                        'id',
+                        'provider_id',
+                        'service_zone.fulfillment_set.location.id',
+                    ],
+                    filters: {
+                        id: shipping_methods[0]?.shipping_option_id ?? '',
+                    },
+                },
+                { throwIfKeyNotFound: true },
+            ),
+            readReservations(
+                container,
+                lines.map(({ id }) => ({ lineId: id })),
+            ),
+        ]);
         const option = PickupOption.parse(options[0]);
-        const held = await readReservations(
-            container,
-            lines.map(({ id }) => ({ lineId: id })),
-        );
         const packed = items.flatMap((item) => {
             const line = lines.find(({ id }) => id === item.id);
             return line === undefined ? [] : [{ ...item, ...line }];

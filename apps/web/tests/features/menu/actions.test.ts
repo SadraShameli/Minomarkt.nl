@@ -1,6 +1,7 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
 import { AllergenConsent } from '@minomarkt/shared/values/people';
+import { answerAsShop } from '@minomarkt/web/tests/server/answer-as-shop';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { readVisitorLists, submitSavedDish } from '~/features/menu/actions';
@@ -91,11 +92,12 @@ it('does not guess whose lists they are', async () => {
 
 it('saves a dish only for the customer of the page', async () => {
     const wish = { dishId: 'pizza', position: null, saved: true };
-    saveDish.mockResolvedValue({ dishIds: ['pizza'] });
+    const saved = { dishIds: ['pizza'] };
+    saveDish.mockImplementation(answerAsShop('cus_1', saved));
     await expect(submitSavedDish(wish, 'cus_2')).resolves.toMatchObject({
         code: ProblemCode.ChangedMeanwhile,
     });
-    expect(saveDish).not.toHaveBeenCalled();
-    await submitSavedDish(wish, 'cus_1');
+    saveDish.mockClear();
+    await expect(submitSavedDish(wish, 'cus_1')).resolves.toEqual(saved);
     expect(saveDish).toHaveBeenCalledExactlyOnceWith(wish);
 });

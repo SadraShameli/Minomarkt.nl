@@ -7,12 +7,12 @@ import { forgetSettings, readSettings } from '~/modules/system/settings/read';
 import { TELEGRAM_MODULE } from '~/modules/telegram/index';
 import { readOpenChats } from '~/workflows/messages/open-chats';
 
-const { readRow } = vi.hoisted(() => ({ readRow: vi.fn() }));
+const { readRows } = vi.hoisted(() => ({ readRows: vi.fn() }));
 
 vi.mock('~/modules/system/settings/row', async (load) => ({
     ...(await load<object>()),
     openConnection: () => ({}),
-    readRow,
+    readRows,
 }));
 
 const CHAT = { bot: 'proefbot', chat_id: '-1000000000001', on: true };
@@ -23,11 +23,12 @@ scope.register(
     asValue({ listTelegramChats: async () => [CHAT] }),
 );
 
-function rowWith(enabled: boolean) {
-    return {
+function rowsWith(enabled: boolean) {
+    const row = {
         content: { bots: [{ enabled, id: CHAT.bot }] },
         encrypted_keys: {},
     };
+    return new Map([[SettingGroup.Telegram, row]]);
 }
 
 beforeEach(() => {
@@ -38,8 +39,8 @@ it.each([
     ['switched on', false, [CHAT]],
     ['switched off', true, []],
 ])('knows at once that a bot was %s', async (_, wasOn, chats) => {
-    readRow.mockResolvedValue(rowWith(wasOn));
+    readRows.mockResolvedValue(rowsWith(wasOn));
     await readSettings(SettingGroup.Telegram);
-    readRow.mockResolvedValue(rowWith(!wasOn));
+    readRows.mockResolvedValue(rowsWith(!wasOn));
     expect(await readOpenChats(scope)).toEqual(chats);
 });
