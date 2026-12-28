@@ -152,7 +152,40 @@ The query of the cart is the only cart, and it holds only what the shop answered
 
 `MenuNow` and `ItemsNow` are picked from `DishCard`, `Dish` and `Package`, so a price has one shape. The browser asks the list once for all pages, under one key, and an opened dish or package under its own.
 
-Questions for the list at the same moment share one reading, and nothing is kept after it ([Fresh data](../001-nextjs-shop/contracts/store-api.md#fresh-data)).
+## The price of now
+
+Every page view asks `GET /store/shop/menu/now`, and Medusa is one process. Making the answer costs 71 ms of processor time, so a few visitors a second would make an order wait. That is why Medusa keeps the answer and asks the database at every question whether it still counts ([Fresh data](../001-nextjs-shop/contracts/store-api.md#fresh-data)).
+
+PostgreSQL never changes a row in place: every change writes a new version of it, at another place (`ctid`) and with the number of its transaction (`xmin`). The sum of a hash over place and number of every visible row of the 23 tables is therefore another one after each change, whoever made it and in whatever way, and the same one when a change is taken back. It is one statement, so it sees one moment. It takes 0.5 ms for the 1,800 rows of the shop. The number is asked before the answer is read, so a change during the reading gives the next question another number.
+
+| Other way                                   | Why not                                                                                                                                |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Count and newest `updated_at` of each table | Misses a transaction that began earlier and was saved later, and every statement that leaves `updated_at` alone                        |
+| A counter that triggers raise               | All orders would wait for the one row of the counter. With a sequence the number is there before the change is, so an old answer stays |
+| `pg_notify`, or the events of Medusa        | Arrive after the change is visible, so there is a moment with an old answer. A lost message leaves it. Raw SQL sends no event          |
+| The caching module of Medusa                | Off by default, and emptied by those same events                                                                                       |
+| The index module of Medusa                  | A copy that follows the database later                                                                                                 |
+| An answer that is kept for some seconds     | Older than the database                                                                                                                |
+
+- **A new table or column in the reading** needs its table in `TABLES_OF_NOW`. `present-menu.test.ts` listens to what a reading asks and fails when one is missing.
+- **Off until tomorrow** ends at midnight itself in everything Medusa answers: this list, the menu, the cart and the order all use `availableNow`. The job of every quarter of an hour tidies the row and tells the site to renew its kept menu.
+- **No 304 for the browser.** Medusa gives an `ETag` and answers 304, but the site does not pass it on. It would save at most 0.6 ms and 2.9 kB of a question that costs the site 1.4 ms, and it would need code in the browser, because nothing of the answer is kept there.
+- A visit of 6 pages asks 7 times: the list on each page, and the opened dish on its own page. Going back to the tab asks again. None can go: each shows a price.
+
+Measured on 28 December, compiled, on a busy Mac. Processor time of Medusa per question:
+
+| Question        | Alone        | 30 at once     | 100 at once    |
+| --------------- | ------------ | -------------- | -------------- |
+| The list        | 71 to 2.6 ms | 2.9 to 0.9 ms  | 1.3 to 0.9 ms  |
+| One opened dish | 27 to 2.1 ms | 15.3 to 0.8 ms | 17.6 to 0.8 ms |
+
+Of the 2.6 ms, 1.9 is what Medusa spends on any address. Placing an order, the middle of 8:
+
+| Page views a second | Before | Now    |
+| ------------------- | ------ | ------ |
+| 0                   | 1.62 s | 1.44 s |
+| 5                   | 2.00 s | 1.37 s |
+| 15                  | 2.46 s | 1.33 s |
 
 ## Never slower
 

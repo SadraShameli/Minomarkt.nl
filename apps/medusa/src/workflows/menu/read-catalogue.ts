@@ -35,7 +35,12 @@ import {
     withStartAnswer,
 } from './dish-choices';
 import { offerNow } from './dish-price';
-import { availabilityOf, isOrderable, preorderOf } from './dish-state';
+import {
+    availabilityOf,
+    availableNow,
+    isOrderable,
+    preorderOf,
+} from './dish-state';
 import { namesOfIngredients } from './dish-text';
 import { storedInLanguage } from './in-language';
 import { readEveryAddress } from './local-addresses';
@@ -162,6 +167,7 @@ function toChoices(
     group: StoredGroup,
     stored: StoredNow,
     terms: readonly Term[],
+    now: Date,
 ): Choice[] {
     return stored.choices
         .filter(({ group_id }) => group_id === group.id)
@@ -189,7 +195,8 @@ function toChoices(
                 available:
                     isPriced &&
                     stock !== 0 &&
-                    (own?.available ?? choice.available),
+                    ((own && availableNow(own, null, now)) ??
+                        availableNow(choice, true, now)),
                 stock,
                 allergens: linked.filter(
                     ({ kind }) => kind === TermKind.Allergen,
@@ -215,13 +222,14 @@ function groupsOf(
     stored: StoredNow,
     terms: readonly Term[],
     ingredientIds: ReadonlySet<string>,
+    now: Date,
 ): ChoiceGroup[] {
     const groups = stored.dishGroups
         .filter(({ product_id }) => product_id === dishId)
         .flatMap(({ group_id, position }): ChoiceGroup[] => {
             const group = stored.groups.find(({ id }) => id === group_id);
             const choices = group
-                ? toChoices(dishId, group, stored, terms)
+                ? toChoices(dishId, group, stored, terms, now)
                 : [];
             return group && choices.length > 0
                 ? [
@@ -305,6 +313,7 @@ function toSaleNow(
         new Set(
             ingredientsOf(termsOfDish(product, allTerms)).map(({ id }) => id),
         ),
+        now,
     );
     const variantId = variantOf(product, stored.dishChoices)?.id ?? '';
     const price = stored.prices.get(variantId);
@@ -325,7 +334,8 @@ function toSaleNow(
         availability: availabilityOf(
             {
                 isOff:
-                    details?.available === false ||
+                    (details !== undefined &&
+                        !availableNow(details, true, now)) ||
                     stock === 0 ||
                     lacksRequiredAnswer(choiceGroups),
                 preorder,

@@ -55,7 +55,6 @@ export interface InventedOrder {
 
 export interface TelegramShop {
     readonly cardsIn: (chat: string, number: string) => PretendMessage[];
-    readonly connect: () => Promise<void>;
     readonly order: (start?: string, end?: string) => Promise<InventedOrder>;
     readonly owner: Actor;
     readonly press: (
@@ -195,6 +194,15 @@ function isAnswerTo(
     );
 }
 
+async function requireAllHandled({ scope }: StartedShop): Promise<void> {
+    const open = await scope
+        .resolve<TelegramService>(TELEGRAM_MODULE)
+        .listTelegramUpdates({ attempts: 0, handled_at: null }, { take: 1 });
+    if (open.length > 0) {
+        throw new Error('A message to the bot is still being handled');
+    }
+}
+
 export async function startTelegramShop(
     settings: Settings = {},
 ): Promise<TelegramShop> {
@@ -240,7 +248,6 @@ export async function startTelegramShop(
                         onlyFor === null &&
                         text.includes(`Bestelling #${number} · `),
                 ),
-            connect,
             order: async (start = '18:00', end = '18:15') => {
                 const id = await inventOrder(shop.scope, dish, {
                     day,
@@ -267,6 +274,7 @@ export async function startTelegramShop(
                         `The message has no button ${start}: ${text}`,
                     );
                 }
+                await connect();
                 await telegram.act({
                     action: 'tap',
                     data,
@@ -276,13 +284,15 @@ export async function startTelegramShop(
             },
             say: async (userId, text, chat = String(userId)) => {
                 const known = new Set(telegram.messages.keys());
+                await connect();
                 await telegram.act({
                     action: 'type',
                     chatId: chat,
                     text,
                     userId,
                 });
-                return soon(() => {
+                return soon(async () => {
+                    await requireAllHandled(shop);
                     const answer = [...telegram.messages.values()].findLast(
                         (message) =>
                             !known.has(message.id) &&

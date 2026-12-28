@@ -197,7 +197,7 @@ describe('what is stored of the menu', () => {
             product('soup'),
             product('box', PACKAGE_TYPE),
         ]);
-        const stored = await readStoredNow(scope, NOW, ['soup', 'box']);
+        const stored = await readStoredNow(scope, NOW);
         expect(stored.dishes.map(({ id }) => id)).toEqual(['soup']);
         expect(stored.packages.map(({ id }) => id)).toEqual(['box']);
         expect(stored.prices.get('variant_soup')?.priceCents).toBe(1000);
