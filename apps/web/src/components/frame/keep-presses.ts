@@ -47,7 +47,7 @@ export function keepPresses({
     const WRITTEN =
         ':is(input:not([type="checkbox"], [type="file"], [type="radio"]), select, textarea)';
     const ENTERING = '[data-entered="opening"], [data-entered="entering"]';
-    const PRESSED = '[data-pressed]';
+    const HELD = '[data-held]';
     const STEADY = 10;
     const LATEST_CLICK = 1000;
     const EXPANDED = 'aria-expanded';
@@ -558,7 +558,7 @@ export function keepPresses({
         };
         let part = target.closest<HTMLElement>(ENTERING);
         while (part) {
-            part.dataset.pressed = '';
+            part.dataset.held = '';
             part = part.parentElement?.closest<HTMLElement>(ENTERING) ?? null;
         }
     };
@@ -576,8 +576,8 @@ export function keepPresses({
     };
 
     const showEntrances = (): void => {
-        for (const part of document.querySelectorAll<HTMLElement>(PRESSED)) {
-            delete part.dataset.pressed;
+        for (const part of document.querySelectorAll<HTMLElement>(HELD)) {
+            delete part.dataset.held;
         }
     };
 

@@ -361,9 +361,9 @@ describe('a page that moves under a press', () => {
             '<div data-entered="entering"><button type="button">Kies</button></div>',
         );
         touch(card.querySelector('button') ?? card);
-        expect(card.dataset.pressed).toBe('');
+        expect(card.dataset.held).toBe('');
         window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }));
-        expect(card.dataset.pressed).toBeUndefined();
+        expect(card.dataset.held).toBeUndefined();
     });
 });
 

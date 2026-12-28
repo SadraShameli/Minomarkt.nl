@@ -318,7 +318,7 @@
 @custom-variant entering {
     @media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
         &:is([data-entered='opening'], [data-entered='entering']):not(
-                :focus-within:not([data-pressed])
+                :focus-within:not([data-held])
             ) {
             @slot;
         }
@@ -329,7 +329,7 @@
     @media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
         &:is(
                 :is([data-entered='opening'], [data-entered='entering']):not(
-                        :focus-within:not([data-pressed])
+                        :focus-within:not([data-held])
                     )
                     *
             ):not(
@@ -347,7 +347,7 @@
 
 @media screen and (prefers-reduced-motion: no-preference) {
     [data-entered='opening']:is([data-enter='pop'], [data-enter='rise']):not(
-            :focus-within:not([data-pressed])
+            :focus-within:not([data-held])
         ):is(
             :any-link,
             button,
@@ -358,7 +358,7 @@
     }
 
     [data-entered='opening']:is([data-enter='card'], [data-enter='form']):not(
-            :focus-within:not([data-pressed])
+            :focus-within:not([data-held])
         ):has(:any-link, button, input, label, select, summary, textarea) {
         --enter-x: 0px;
         --enter-y: 48px;

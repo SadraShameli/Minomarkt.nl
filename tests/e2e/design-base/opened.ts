@@ -1,18 +1,44 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
-import { loadMessages } from '../fixtures/ready.ts';
+import { loadMessages, openReady } from '../fixtures/ready.ts';
 import { noticeOf } from '../measuring/visit.ts';
 
 export const FRAME_PAGE = '/contact/';
 const LIST_PAGE = '/producten/';
 const PHONE_WIDTH = 801;
+const UNKNOWN_WORD = 'qqzzxx';
 
 function barOf(page: Page): Locator {
     return page.getByRole('banner');
 }
 
+function wordField(page: Page): Locator {
+    return page
+        .getByRole('main')
+        .getByRole('searchbox')
+        .filter({ visible: true })
+        .first();
+}
+
 function messagesOf(page: Page): Locator {
     return page.locator('[data-sonner-toast][data-removed=false]');
+}
+
+export async function loseInternet(
+    page: Page,
+    address = '/kennisbank/',
+): Promise<void> {
+    await openReady(page, address);
+    await loadMessages(page);
+    await page.context().setOffline(true);
+    if (!(await wordField(page).isVisible())) {
+        await page
+            .getByRole('main')
+            .getByRole('button', { name: /^Zoek een/ })
+            .filter({ visible: true })
+            .click();
+    }
+    await wordField(page).fill(UNKNOWN_WORD);
 }
 
 export async function openFilters(page: Page): Promise<void> {
@@ -27,10 +53,7 @@ export async function openFilters(page: Page): Promise<void> {
 
 export const OPENED: Readonly<Record<string, (page: Page) => Promise<void>>> = {
     'a message': async (page) => {
-        await page.goto(LIST_PAGE);
-        await loadMessages(page);
-        await page.context().setOffline(true);
-        await page.getByRole('link', { exact: true, name: 'Pagina 2' }).click();
+        await loseInternet(page);
         await expect(messagesOf(page)).toHaveCount(1);
         await page.context().setOffline(false);
     },
