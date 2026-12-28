@@ -1,3 +1,5 @@
+const UNSEEN = new Set(['collapse', 'hidden']);
+
 export function isShown(element: Element): boolean {
     return Reflect.has(element, 'checkVisibility')
         ? element.checkVisibility()
@@ -6,6 +8,6 @@ export function isShown(element: Element): boolean {
 
 export function isVisible(element: Element): boolean {
     return (
-        isShown(element) && getComputedStyle(element).visibility === 'visible'
+        isShown(element) && !UNSEEN.has(getComputedStyle(element).visibility)
     );
 }

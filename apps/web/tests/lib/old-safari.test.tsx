@@ -1,4 +1,12 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+    afterAll,
+    afterEach,
+    beforeAll,
+    describe,
+    expect,
+    it,
+    vi,
+} from 'vitest';
 
 import { isShown, isVisible } from '~/lib/is-shown';
 import { urlOf } from '~/lib/url-of';
@@ -18,6 +26,21 @@ afterEach(() => {
 });
 
 describe('in a browser that cannot check visibility itself', () => {
+    const own = Object.getOwnPropertyDescriptor(
+        Element.prototype,
+        'checkVisibility',
+    );
+
+    beforeAll(() => {
+        Reflect.deleteProperty(Element.prototype, 'checkVisibility');
+    });
+
+    afterAll(() => {
+        if (own) {
+            Object.defineProperty(Element.prototype, 'checkVisibility', own);
+        }
+    });
+
     it('an element with a box is shown', () => {
         expect(isShown(elementWith(1))).toBe(true);
         expect(isShown(elementWith(0))).toBe(false);
