@@ -1,5 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
+import { pretendEventBus } from '@minomarkt/medusa/tests/workflows/pretend-event-bus';
 import type { VersionSubject } from '@minomarkt/shared/values/catalogue';
 import { VatClass } from '@minomarkt/shared/values/order';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -96,7 +97,7 @@ function makeScope(): MedusaContainer {
                 ],
             }),
         },
-        [Modules.EVENT_BUS]: { emit },
+        [Modules.EVENT_BUS]: pretendEventBus(emit),
         [Modules.PRICING]: {
             listPrices: async () => [
                 {

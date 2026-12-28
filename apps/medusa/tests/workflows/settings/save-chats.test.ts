@@ -1,6 +1,7 @@
 import { asValue } from '@medusajs/framework/awilix';
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { createMedusaContainer, Modules } from '@medusajs/framework/utils';
+import { pretendEventBus } from '@minomarkt/medusa/tests/workflows/pretend-event-bus';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { Role } from '@minomarkt/shared/values/people';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -80,7 +81,7 @@ beforeEach(() => {
     vi.resetAllMocks();
     scope = createMedusaContainer();
     scope.register(TELEGRAM_MODULE, asValue(calls));
-    scope.register(Modules.EVENT_BUS, asValue(calls));
+    scope.register(Modules.EVENT_BUS, asValue(pretendEventBus(calls.emit)));
     calls.listTelegramChats.mockResolvedValue([STORED]);
     calls.createTelegramChats.mockResolvedValue([]);
     calls.readSettings.mockResolvedValue({
