@@ -1,7 +1,11 @@
 import { DishAvailability } from '@minomarkt/shared/values/catalogue';
 import { expect, it } from 'vitest';
 
-import { availabilityOf, preorderOf } from '~/workflows/menu/dish-state';
+import {
+    availabilityOf,
+    availableNow,
+    preorderOf,
+} from '~/workflows/menu/dish-state';
 
 const NOW = new Date('2027-01-05T12:00:00.000Z');
 const OPEN = preorderOf('2027-01-09', new Date('2027-01-07T17:00:00.000Z'));
@@ -27,6 +31,17 @@ it.each([
     [PreorderClosed, { isOff: false, preorder: LATE, priceCents: 900 }],
 ])('is %s', (expected, state) => {
     expect(availabilityOf(state, NOW)).toBe(expected);
+});
+
+it.each([
+    ['off for good', null, false],
+    ['off until later', new Date(NOW.getTime() + 1), false],
+    ['off until this moment', NOW, null],
+])('%s', (_, off_until, expected) => {
+    expect(availableNow({ available: false, off_until }, null, NOW)).toBe(
+        expected,
+    );
+    expect(availableNow({ available: true, off_until }, null, NOW)).toBe(true);
 });
 
 it('ends at the start of the pickup day without an own end', () => {

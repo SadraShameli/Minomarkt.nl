@@ -137,6 +137,14 @@ describe('a dish', () => {
         });
     });
 
+    it.each([
+        [new Date(NOW.getTime() + 1), DishAvailability.SoldOut],
+        [NOW, DishAvailability.Available],
+    ])('is on again by itself: off until %o', (off_until, expected) => {
+        const details = [makeDetails('pizza', { available: false, off_until })];
+        expect(readOne({ details })?.availability).toBe(expected);
+    });
+
     it('is off with the switch, whatever its stock', () => {
         const details = [makeDetails('pizza', { available: false })];
         const stock = new Map([['pizza-variant', 9]]);

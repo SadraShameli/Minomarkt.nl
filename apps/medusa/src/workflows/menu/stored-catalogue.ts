@@ -222,6 +222,7 @@ const COLUMNS_OF_NOW: ColumnsOfRows = {
             'id',
             'available',
             'group_id',
+            'off_until',
             'position',
             'preselected',
             'variant_id',
@@ -231,6 +232,7 @@ const COLUMNS_OF_NOW: ColumnsOfRows = {
         select: [
             'id',
             'available',
+            'off_until',
             'order_until',
             'preorder_day',
             'product_id',
@@ -241,6 +243,7 @@ const COLUMNS_OF_NOW: ColumnsOfRows = {
             'id',
             'available',
             'choice_id',
+            'off_until',
             'price_cents',
             'product_id',
             'variant_id',
@@ -313,17 +316,11 @@ async function readProducts(
     return z.array(StoredProduct).parse(data).filter(isShown);
 }
 
-async function readProductsNow(
-    scope: MedusaContainer,
-    onlyIds: readonly string[] | null,
-): Promise<ProductNow[]> {
+async function readProductsNow(scope: MedusaContainer): Promise<ProductNow[]> {
     const { data } = await queryOf(scope).graph({
         entity: 'product',
         fields: ['id', 'handle', 'type.value', 'dish_terms.id', 'variants.id'],
-        filters: {
-            ...(onlyIds !== null && { id: [...onlyIds] }),
-            status: ProductStatus.PUBLISHED,
-        },
+        filters: { status: ProductStatus.PUBLISHED },
     });
     return z.array(ProductNow).parse(data).filter(isShown);
 }
@@ -571,14 +568,13 @@ async function readSale(
 export async function readStoredNow(
     scope: MedusaContainer,
     now: Date,
-    onlyIds: readonly string[] | null = null,
 ): Promise<StoredNow> {
     return withPricesAndStock(
         scope,
         await readSaleRows(
             scope,
-            readProductsNow(scope, onlyIds),
-            onlyIds,
+            readProductsNow(scope),
+            null,
             COLUMNS_OF_NOW,
         ),
         now,
