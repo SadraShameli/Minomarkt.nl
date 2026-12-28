@@ -13,7 +13,7 @@ import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
 import { CORNERS } from './card-corners';
-import { KeepLink } from './on-demand';
+import { KeepLink } from './keep-link';
 import type { AskedOrder } from './order-address';
 import { OrderAmounts } from './order-amounts';
 import { OrderButtonItems } from './order-buttons';
