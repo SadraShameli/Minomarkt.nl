@@ -73,6 +73,7 @@ describe('the extras of a cart', () => {
             'water',
             'baklava',
             'cake',
+            'coca-cola-zero',
         ]);
     });
 
