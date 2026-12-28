@@ -14,7 +14,7 @@ import {
     ChatService,
 } from '@minomarkt/shared/settings/telegram';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
-import { AlertKind, ChatEvent } from '@minomarkt/shared/values/message-kinds';
+import { ChatEvent } from '@minomarkt/shared/values/message-kinds';
 import { Role } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { vi } from 'vitest';
@@ -39,6 +39,7 @@ const BOT = 'proefbot';
 const BOT_NUMBER = '7000000001';
 const TOKEN = `${BOT_NUMBER}:invented-token-of-the-pretend-telegram`;
 const WEBHOOK_PATH = `/webhooks/telegram/${BOT}`;
+const WARNING_OF_NO_MAIL = 'Bericht niet verstuurd';
 const WITHIN = { interval: 250, timeout: 30_000 };
 
 export const READY_CHAT = '-1000000000002';
@@ -161,17 +162,6 @@ async function saveBot(shop: StartedShop, owner: Actor): Promise<string> {
     return secret.value;
 }
 
-async function silenceFailedMails(
-    { scope }: StartedShop,
-    owner: Actor,
-): Promise<void> {
-    await startSaving(scope, toPerson(owner), SettingGroup.Messages, {
-        content: { chatAlerts: { [AlertKind.MessageFailed]: false } },
-        keys: {},
-        version: null,
-    });
-}
-
 async function readNumber({ scope }: StartedShop, id: string): Promise<string> {
     const [record] = await scope
         .resolve<OrdersService>(ORDERS_MODULE)
@@ -183,10 +173,14 @@ async function readNumber({ scope }: StartedShop, id: string): Promise<string> {
 }
 
 function isAnswerTo(
-    { chatId, from, onlyFor }: PretendMessage,
+    { chatId, from, onlyFor, text }: PretendMessage,
     userId: number,
 ): boolean {
-    return from === null && (chatId === String(userId) || onlyFor === userId);
+    return (
+        from === null &&
+        (chatId === String(userId) || onlyFor === userId) &&
+        !text.includes(WARNING_OF_NO_MAIL)
+    );
 }
 
 export async function startTelegramShop(
@@ -213,7 +207,6 @@ export async function startTelegramShop(
         const staff = await inventStaff(shop.scope, Role.Staff);
         await linkAccounts(shop, owner, staff);
         await addChats(shop);
-        await silenceFailedMails(shop, owner);
         const secret = await saveBot(shop, owner);
         const connect = async () => {
             await telegram.call(BOT_NUMBER, 'setWebhook', {
