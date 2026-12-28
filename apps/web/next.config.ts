@@ -54,6 +54,7 @@ const config: NextConfig = {
     env: { NEXT_PUBLIC_SENTRY_DSN: reportsTo },
     experimental: {
         ...(isAotBuild && { isrFlushToDisk: false }),
+        cachedNavigations: false,
         devMemoryThresholdRestart: false,
         staleTimes: { static: 30 },
         turbopackPluginRuntimeStrategy: 'childProcesses',

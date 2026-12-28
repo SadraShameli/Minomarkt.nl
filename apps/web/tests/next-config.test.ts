@@ -46,6 +46,12 @@ describe('the settings of Next.js', () => {
         expect(JSON.stringify(whole)).not.toContain(TOKEN);
     });
 
+    it('send a page that is made per visit once, without a copy', async () => {
+        const whole = await loadConfig();
+        expect(whole.cacheComponents).toBe(true);
+        expect(whole.experimental?.cachedNavigations).toBe(false);
+    });
+
     it('make no source maps for the browser without a token', async () => {
         vi.stubEnv('SENTRY_AUTH_TOKEN', undefined);
         const whole = await loadConfig();
