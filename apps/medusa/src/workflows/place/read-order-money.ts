@@ -188,7 +188,8 @@ export function moneyPerPayment(
         );
     return [...online, ...cash].toSorted(
         (first, second) =>
-            (second.paidAt?.getTime() ?? 0) - (first.paidAt?.getTime() ?? 0),
+            (second.paidAt?.getTime() ?? 0) - (first.paidAt?.getTime() ?? 0) ||
+            second.paymentId.localeCompare(first.paymentId),
     );
 }
 
