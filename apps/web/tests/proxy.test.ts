@@ -203,6 +203,16 @@ describe('what the home address shows', () => {
         expect(response.headers.has('location')).toBe(false);
     });
 
+    it('stays that page when a person presses its button', async () => {
+        const response = await ask('/?mino_review_optout=1&key=a', {
+            headers: { origin: SITE },
+            method: 'POST',
+        });
+        expect(getRewrittenUrl(response)).toBe(
+            `${SITE}/nl/afmelden/?mino_review_optout=1&key=a`,
+        );
+    });
+
     it('stops at once for a POST to a link that stops messages', async () => {
         const path = '/?mino_review_optout=1&key=a';
         expect(getRewrittenUrl(await ask(path, { method: 'POST' }))).toBe(
