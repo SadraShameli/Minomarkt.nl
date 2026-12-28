@@ -215,6 +215,8 @@ export async function startTelegramShop(
         await addChats(shop);
         await silenceFailedMails(shop, owner);
         const secret = await saveBot(shop, owner);
+        await shop.worker.stop();
+        await shop.worker.start();
         const connect = async () => {
             await telegram.call(BOT_NUMBER, 'setWebhook', {
                 secret_token: secret,
