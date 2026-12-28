@@ -15,6 +15,7 @@ const TITLE =
     'text-[clamp(44px,7.7vw,116px)] leading-[0.88] font-extrabold tracking-[-0.03em] text-balance desktop:text-[clamp(48px,min(8vw,11.8svh),124px)] low:text-[min(8vw,11.6svh)] lowest:text-[min(8vw,9.2svh)]';
 
 const ARTICLES = [
+    'pt-6 desktop:pt-12',
     '[&_[data-slot=carousel-item]:nth-child(2)]:[--article-wait:120ms] [&_[data-slot=carousel-item]:nth-child(3)]:[--article-wait:240ms] [&_[data-slot=carousel-item]:nth-child(4)]:[--article-wait:360ms] [&_[data-slot=carousel-item]:nth-child(5)]:[--article-wait:480ms] [&_[data-slot=carousel-item]:nth-child(6)]:[--article-wait:600ms]',
     '[&_[data-slot=carousel-item]>a>:first-child]:in-entering:animate-[enter-unroll_1s_var(--ease-soft)_var(--article-wait,0ms)_backwards]',
     '[&_[data-slot=carousel-item]>a>:last-child]:in-entering:animate-[enter-move_700ms_var(--ease-soft)_calc(var(--article-wait,0ms)+250ms)_backwards]',
