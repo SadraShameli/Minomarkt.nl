@@ -76,10 +76,9 @@ test('1.3 quick presses show at once and go out as one change', async ({
     await more.click();
     await cart.holds(2);
     const changes = cart.countChanges();
-    await more.evaluate(async (button: HTMLButtonElement) => {
+    await more.evaluate((button: HTMLButtonElement) => {
         for (let press = 0; press < 4; press += 1) {
             button.click();
-            await new Promise(requestAnimationFrame);
         }
     });
     await expect(cart.amount(line)).toHaveValue('6');
