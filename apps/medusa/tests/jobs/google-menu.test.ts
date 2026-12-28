@@ -51,8 +51,11 @@ describe('the hourly work for Google', () => {
     });
 
     it('sends the menu when the dishes fail, and fails after that', async () => {
-        calls.compareProducts.mockRejectedValue(new Error('dishes'));
-        await expect(updateGoogle(scope)).rejects.toThrow('dishes');
+        const fault = new Error('dishes');
+        calls.compareProducts.mockRejectedValue(fault);
+        await expect(updateGoogle(scope)).rejects.toMatchObject({
+            errors: [fault],
+        });
         expect(calls.syncMenu).toHaveBeenCalledOnce();
     });
 });

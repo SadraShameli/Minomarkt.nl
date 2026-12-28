@@ -10,6 +10,7 @@ import type { OAuth2Client } from 'google-auth-library';
 import { z } from 'zod';
 
 import { readEnvironment } from '~/environment';
+import { allInOrder } from '~/lib/do-each';
 import { askGoogle, googleClient } from '~/lib/google/client';
 import {
     GoogleAction,
@@ -66,10 +67,13 @@ interface MenuPlace {
 }
 
 async function makeMenu(scope: MedusaContainer): Promise<GoogleMenu> {
-    const book = await readMenuBook();
+    const [book, menu] = await Promise.all([
+        readMenuBook(),
+        readCatalogue(scope),
+    ]);
     return buildMenu({
         book,
-        menu: await readCatalogue(scope),
+        menu,
         siteAddress: readEnvironment().SITE_ADDRESS,
     });
 }
@@ -123,8 +127,10 @@ async function replaceMenu(
     const { accountId, locationId } = place;
     const name = `accounts/${accountId}/locations/${locationId}/foodMenus`;
     const url = `${ACCOUNTS}/${accountId}/locations/${locationId}/foodMenus`;
-    await requireLocation(client, place);
-    await requireOwnMenu(client, url, name, menu);
+    await allInOrder([
+        requireLocation(client, place),
+        requireOwnMenu(client, url, name, menu),
+    ]);
     const written = await askGoogle(client, {
         action: GoogleAction.SendMenu,
         data: { menus: [menu], name },
