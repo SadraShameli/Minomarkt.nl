@@ -201,31 +201,31 @@ function messageRow(message: Message): Markup {
     </tr>`;
 }
 
+function refundAnswers(payment: Payment): Markup {
+    return html`<form method="post" action="/pay/${payment.id}/actions">
+        <select name="answer" aria-label="Antwoord op een terugbetaling">
+            ${Object.entries(REFUND_ANSWERS).map(
+                ([answer, name]) =>
+                    html`<option
+                        value="${answer}"
+                        ${answer === payment.refundAnswer ? 'selected' : null}
+                    >
+                        ${name}
+                    </option>`,
+            )}
+        </select>
+        <button name="action" value="${PageAction.RefundAnswer}">
+            Zo antwoorden aan de winkel
+        </button>
+    </form>`;
+}
+
 function moneyBack(store: MollieStore, payment: Payment): Markup {
     const address = `/pay/${payment.id}/actions`;
     const remaining = store.remainingCents(payment.id);
     return html`<h2>Terugbetalen</h2>
         <p>Nog terug te betalen: ${amountText(remaining)}</p>
-        <form method="post" action="${address}">
-            <select name="answer" aria-label="Antwoord op een terugbetaling">
-                ${Object.entries(REFUND_ANSWERS).map(
-                    ([answer, name]) =>
-                        html`<option
-                            value="${answer}"
-                            ${
-                                answer === payment.refundAnswer
-                                    ? 'selected'
-                                    : null
-                            }
-                        >
-                            ${name}
-                        </option>`,
-                )}
-            </select>
-            <button name="action" value="${PageAction.RefundAnswer}">
-                Zo antwoorden aan de winkel
-            </button>
-        </form>
+        ${refundAnswers(payment)}
         ${amountForm(
             address,
             PageAction.Refund,
@@ -267,6 +267,7 @@ export function showPayment(store: MollieStore, id: string): Response {
                 ${id}
             </p>
             ${isUnfinished ? choices(payment) : null}
+            ${isUnfinished ? refundAnswers(payment) : null}
             ${
                 payment.status === PaymentStatus.Paid
                     ? moneyBack(store, payment)

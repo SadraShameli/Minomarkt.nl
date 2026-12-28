@@ -23,6 +23,7 @@ import { takeSteps } from '../customers/invented.ts';
 import { OUTPUT_FOLDER, readSetting } from '../fixtures/settings.ts';
 import { expect, test as base } from '../fixtures/shop.ts';
 import type { Store } from '../fixtures/store.ts';
+import { forgetSharedLimits } from '../requests/requests.ts';
 
 const SHOP = fileURLToPath(new URL('../../../', import.meta.url));
 const CONNECTOR = 'apps/print-connector/src/main.ts';
@@ -74,6 +75,7 @@ async function post(
     address: string,
     data: object,
 ): Promise<unknown> {
+    await forgetSharedLimits();
     const answer = await page.request.post(address, { data });
     expect(answer.ok(), `${address} answers ${answer.status()}`).toBe(true);
     return answer.json();
@@ -84,6 +86,7 @@ async function postConfirmed(
     address: string,
     data: object,
 ): Promise<unknown> {
+    await forgetSharedLimits();
     const asked = await page.request.post(address, { data });
     expect(asked.status()).toBe(409);
     const { code } = Question.parse(await asked.json()).values;

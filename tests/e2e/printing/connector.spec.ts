@@ -48,7 +48,8 @@ test('the unchanged connector prints a receipt once (scenarios 8 and 12)', async
     expect(receipt).toContain(`#${order.number}`);
     expect(receipt).toContain('Waarvan btw 9%');
     expect(printer.readReceipt(2)).toBeNull();
-    const [job] = await readJobs(staffPage, order.id);
+    const jobs = await readJobs(staffPage, order.id);
+    const job = jobs.find(({ id }) => id === jobId);
     expect(job?.state).toBe(JobState.Submitted);
 });
 
@@ -84,19 +85,22 @@ test('a broken connection leaves an uncertain job, and staff must look first (sc
     store,
 }) => {
     const order = await makeOrder(store, staffPage);
-    await printOrder(staffPage, order);
+    const jobId = await printOrder(staffPage, order);
     printer.behave(Behaviour.Halfway);
     await printer.connect(station);
     printer.behave(Behaviour.Printed);
     await printer.connect(station);
-    const [job] = await readJobs(staffPage, order.id);
+    const jobs = await readJobs(staffPage, order.id);
+    const job = jobs.find(({ id }) => id === jobId);
     expect(job?.state).toBe(JobState.Uncertain);
 
     await staffPage.goto('/app/bonnen');
     await staffPage
         .getByPlaceholder(/Zoek op bestelnummer/)
         .fill(job?.id ?? '');
-    await staffPage.getByRole('button', { name: 'Opnieuw proberen' }).click();
+    const again = staffPage.getByRole('button', { name: 'Opnieuw proberen' });
+    await expect(again).toHaveCount(1);
+    await again.click();
     const question = staffPage.getByRole('alertdialog');
     await expect(question).toContainText(
         'De printer kan deze bon al hebben afgedrukt.',
@@ -117,7 +121,7 @@ test('an order that changed is not printed (scenario 4)', async ({
 }) => {
     const order = await makeOrder(store, staffPage);
     const { day, start } = ChosenTime.parse(order.pickup);
-    await printOrder(staffPage, order);
+    const jobId = await printOrder(staffPage, order);
     const delayed = await staffPage.request.post(
         `/admin/shop/orders/${order.id}/delay`,
         {
@@ -131,7 +135,8 @@ test('an order that changed is not printed (scenario 4)', async ({
     expect(delayed.ok()).toBe(true);
     await printer.connect(station);
     expect(printer.readReceipt(1)).toBeNull();
-    const [job] = await readJobs(staffPage, order.id);
+    const jobs = await readJobs(staffPage, order.id);
+    const job = jobs.find(({ id }) => id === jobId);
     expect(job).toMatchObject({
         message:
             'Bestelling gewijzigd. Annuleer deze taak en maak een nieuwe afdrukopdracht.',

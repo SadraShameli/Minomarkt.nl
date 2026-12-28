@@ -1,3 +1,4 @@
+import { readMode, ShopMode } from '@minomarkt/shared/mode';
 import {
     MessageChannel,
     MessageKind,
@@ -31,6 +32,7 @@ const STAFF = '/admin/shop/staff';
 const CHATS = '/admin/shop/telegram/chats';
 const STRANGER = 1003;
 const NUMBERS = 'Telegram-nummers';
+const ORDERS = /\/app\/orders$/;
 const PROFILE = /\/app\/settings\/profile$/;
 const INVITE_LINK = /https?:\/\/[^\s"'<>]+\/invite\?token=[^\s"'<>]+/;
 
@@ -161,10 +163,14 @@ test.describe('staff', () => {
         await visitor.locator('button[type="submit"]').click();
         expect((await accepted).ok()).toBe(true);
         await fillPassword(visitor, { email, password });
-        await expect(visitor).toHaveURL(PROFILE);
-        await expect(
-            visitor.getByText('Zet eerst tweestapsverificatie aan.'),
-        ).toBeVisible();
+        if (readMode() === ShopMode.Local) {
+            await expect(visitor).toHaveURL(ORDERS);
+        } else {
+            await expect(visitor).toHaveURL(PROFILE);
+            await expect(
+                visitor.getByText('Zet eerst tweestapsverificatie aan.'),
+            ).toBeVisible();
+        }
 
         await expect(async () => {
             await openStaff(page);

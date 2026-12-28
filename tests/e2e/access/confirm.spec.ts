@@ -94,7 +94,7 @@ test.describe('a question before an action', () => {
                 sql`update "confirmation" set "expires_at" = now() - interval '1 second' where "person" = ${owner.id}`,
         );
         expect(await confirm(page, code)).toMatchObject({
-            code: 'not_possible_now',
+            code: 'confirmation_expired',
             isDone: false,
         });
         expect(await countOf(wanted.email)).toBe(0);

@@ -1,3 +1,4 @@
+import { readMode, ShopMode } from '@minomarkt/shared/mode';
 import { Role } from '@minomarkt/shared/values/people';
 import type { Page } from '@playwright/test';
 import { generateSync } from 'otplib';
@@ -18,6 +19,8 @@ import {
 } from './own-staff.ts';
 
 const REFUSED = 'Toegang geweigerd';
+const NO_SECOND_STEP =
+    'The own computer asks no second step. SHOP_MODE=test does.';
 const PROFILE = /\/app\/settings\/profile$/;
 const ORDERS = /\/app\/orders$/;
 const MENU = 'aside nav a';
@@ -44,6 +47,7 @@ test('a new person sets up a second step and signs in with it', async ({
     newVisitor,
     request,
 }) => {
+    test.skip(readMode() === ShopMode.Local, NO_SECOND_STEP);
     const person = await makePerson(request, Role.Staff);
     const page = await newVisitor();
     await fillPassword(page, person);
@@ -163,7 +167,7 @@ test('staff see no menu item of the owner, and no page by hand', async ({
     );
     expect(refused.status()).toBe(403);
     expect(await readLog(person)).toContainEqual({
-        action: 'settings.change',
+        action: 'address.open',
         result: 'refused',
     });
 });
@@ -195,14 +199,17 @@ test('the content admin opens for the owner, in this browser only', async ({
     await page.goto(content);
     const link = (await returned).url();
     await expect(page).toHaveURL(new RegExp(`^${content}`));
-    await expect(page.getByRole('link', { name: "Foto's" })).toBeVisible();
+    await expect(
+        page.getByRole('link', { exact: true, name: 'Toon alle Media' }),
+    ).toBeVisible();
 
     const other = await newVisitor();
     expect((await other.goto(link))?.status()).toBe(401);
 
-    await signInByCall(page, await makePerson(request, Role.Staff));
-    await page.goto(content);
+    const colleague = await newVisitor();
+    await signInByCall(colleague, await makePerson(request, Role.Staff));
+    await colleague.goto(content);
     await expect(
-        page.getByText('Alleen de eigenaar kan de inhoud van de site'),
+        colleague.getByText('Alleen de eigenaar kan de inhoud van de site'),
     ).toBeVisible();
 });

@@ -24,12 +24,17 @@ function newNetwork(): string {
     return `2001:db8:${part()}:${part()}`;
 }
 
+function newEmail(): string {
+    return `${crypto.randomUUID()}@example.test`;
+}
+
 async function askPasswordLink(
     request: APIRequestContext,
+    identifier: string,
     headers: Record<string, string>,
 ): Promise<number> {
     const response = await request.post(PASSWORD_LINK, {
-        data: { identifier: `${crypto.randomUUID()}@example.test` },
+        data: { identifier },
         headers,
     });
     return response.status();
@@ -42,10 +47,9 @@ test('five wrong passwords stop that visitor, and nobody else', async ({
     const person = await makePerson(request, Role.Staff);
     const page = await newVisitor();
     for (let turn = 0; turn < TRIES; turn += 1) {
-        const wrong = await page.request.post(SIGN_IN, {
-            data: { email: person.email, password: 'verkeerd' },
-        });
-        expect(wrong.status()).toBe(401);
+        const wrong = page.waitForResponse(SIGN_IN);
+        await fillPassword(page, { ...person, password: 'verkeerd' });
+        expect((await wrong).status()).toBe(401);
     }
     await fillPassword(page, person);
     await expect(page.getByText(TOO_MANY)).toBeVisible();
@@ -71,18 +75,20 @@ test('another address in the same network is the same visitor', async ({
     request,
 }) => {
     const network = newNetwork();
+    const email = newEmail();
     for (let turn = 1; turn <= TRIES; turn += 1) {
         const visitor = { 'x-forwarded-for': `${network}::${turn}` };
-        expect(await askPasswordLink(request, visitor)).not.toBe(429);
+        expect(await askPasswordLink(request, email, visitor)).not.toBe(429);
     }
     const last = { 'x-forwarded-for': `${network}:9:9:9:9` };
-    expect(await askPasswordLink(request, last)).toBe(429);
+    expect(await askPasswordLink(request, email, last)).toBe(429);
 });
 
 test('a made-up visitor from outside changes nothing', async ({ request }) => {
     const from = `${newNetwork()}::1`;
+    const email = newEmail();
     const ask = (turn: number) =>
-        askPasswordLink(request, {
+        askPasswordLink(request, email, {
             'x-forwarded-for': from,
             'x-site-key': 'verzonnen-sleutel',
             'x-visitor-ip': `192.0.2.${turn}`,
