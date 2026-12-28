@@ -19,10 +19,34 @@ const CENTS_IN_EURO = 100;
 const DECIMALS = 2;
 const EXACT_DECIMALS = 4;
 
+const formats = new Map<string, Intl.NumberFormat>();
+
 function fewestDecimals(cents: number, look: AmountLook): number {
     return look === AmountLook.Short && cents % CENTS_IN_EURO === 0
         ? 0
         : DECIMALS;
+}
+
+function formatFor(
+    locale: Locale,
+    currency: string,
+    fewest: number,
+    most: number,
+): Intl.NumberFormat {
+    const name = [locale, currency, fewest, most].join(' ');
+    const known = formats.get(name);
+    if (known) {
+        return known;
+    }
+    const format = new Intl.NumberFormat(LANGUAGES[locale].tag, {
+        currency,
+        currencyDisplay: 'narrowSymbol',
+        maximumFractionDigits: most,
+        minimumFractionDigits: fewest,
+        style: 'currency',
+    });
+    formats.set(name, format);
+    return format;
 }
 
 export function amountText(
@@ -33,14 +57,12 @@ export function amountText(
         look = AmountLook.Full,
     }: AmountOptions = {},
 ): string {
-    const parts = new Intl.NumberFormat(LANGUAGES[locale].tag, {
+    const parts = formatFor(
+        locale,
         currency,
-        currencyDisplay: 'narrowSymbol',
-        maximumFractionDigits:
-            look === AmountLook.Exact ? EXACT_DECIMALS : DECIMALS,
-        minimumFractionDigits: fewestDecimals(cents, look),
-        style: 'currency',
-    })
+        fewestDecimals(cents, look),
+        look === AmountLook.Exact ? EXACT_DECIMALS : DECIMALS,
+    )
         .formatToParts(Math.abs(cents) / CENTS_IN_EURO)
         .filter(({ type }) => type !== 'literal');
     const amount = [
