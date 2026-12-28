@@ -322,15 +322,38 @@ Read on 27 December 2026, in the old shop and in Google's console: customers sig
 
 ### Measured
 
-On the practice of 28 December 2026, with the real shop, before the first rehearsal of the whole evening:
+On the practice of 28 December 2026, at night, with the real shop and on the new server itself:
 
-| Step                                                                                | Measured      |
-| ----------------------------------------------------------------------------------- | ------------- |
-| 7, the database and keys of the old shop                                            | 4 s           |
-| 8 to 10, `rehearse.ts` from copy to comparison, Mollie and seven languages included | 2:29, `GREEN` |
-| 10, both databases and 368 photos to the server, and the comparison there           | 0:40          |
-| 13, a whole build of a new `COMMIT`, until all programs are healthy                 | 3:50          |
-| 13, the start of the programs alone, with all migrations                            | 0:30          |
+| Step                                                                                | Measured                                                                                |
+| ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| 5, one look at all 112 tables of the old shop                                       | 0.3 s, so the step is the 90 seconds of the closing and the 5 minutes between two looks |
+| 7, the database and keys of the old shop                                            | 4 s                                                                                     |
+| 8 to 10, `rehearse.ts` from copy to comparison, Mollie and seven languages included | 2:29, `GREEN`                                                                           |
+| 10, both databases and 368 photos to the server, and the comparison there           | 0:40                                                                                    |
+| 13, a whole build of a new `COMMIT`, until all programs are healthy                 | 3:50                                                                                    |
+| 13, "Deploy" with images that are there                                             | 0:36                                                                                    |
+| 14 and 18, all 1,328 pages and links asked at the server                            | 0:45                                                                                    |
+| 14 and 18, every kind of page in eight languages, on a phone and a computer         | 3:30                                                                                    |
+| 20, the test order with its payment and refund, with Mollie's test key              | 3 min                                                                                   |
+
+What people do takes longer than what the programs do: signing in, the printers, reading the numbers. Counted with those, from the closing to the open order button takes about two hours, and three with one repair.
+
+**So the best hour by day is the morning, before the kitchen opens.** Then there is no order for the same afternoon that nobody sees, a repair may still be built, and ordering opens with the restaurant.
+
+### What the practice found
+
+Each of these would have stopped the switch or a part of it:
+
+| Found                                                                                                     | Repaired                                                         |
+| --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| A day that was closed from Telegram keeps its date in another form in the old shop                        | The export and the comparison read both                          |
+| A way to pay that is on at Mollie and that the new shop does not have (Klarna, on since 27 December 2026) | It is left out, with a line `COUNT YELLOW`                       |
+| The keys of the old shop at Algolia only allow lists that begin with `minomarkt`                          | The new lists begin with `minomarkt_live_` and `minomarkt_test_` |
+| A search service that refuses stopped `migrate`, and so the whole shop                                    | The lists are made in a step of their own, which may fail        |
+| The lists of a new mode never filled, because the shop asked how full those of the old mode were          | A list of another mode counts as missing                         |
+| The first owner could not be invited, because the old shop has two owners and nobody has a login yet      | Only an owner who can sign in stands in the way                  |
+| The test order of step 20 went to the waiting page instead of the bank                                    | The cookie of the link stays until its hour is over              |
+| The check after a load said "different", because three tables came back in another order                  | It sorts first                                                   |
 
 ## A. The old shop closes
 
