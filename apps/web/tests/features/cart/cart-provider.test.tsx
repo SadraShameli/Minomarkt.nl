@@ -981,6 +981,38 @@ describe('a page that brings its own cart', () => {
         expect(askCartNow).not.toHaveBeenCalled();
     });
 
+    it('keeps showing a press that came along to that page', async () => {
+        address.path = '/menu/';
+        setCookie('', -1);
+        const { rerender } = render(
+            <CartProvider depositMode="off">
+                <Page />
+            </CartProvider>,
+            { wrapper: WithQuery },
+        );
+        fireEvent.keyDown(document.body);
+        await act(() => vi.dynamicImportSettled());
+        actions.submitWish.mockReturnValue(new Promise(() => undefined));
+        act(() => {
+            void order.addDish(
+                { choices: [], dishId: 'ayran', pieces: 2 },
+                sampleSeenDish('ayran'),
+            );
+        });
+        address.path = '/winkelmandje/';
+        rerender(
+            <CartProvider depositMode="off">
+                <Page />
+            </CartProvider>,
+        );
+        act(() => {
+            cart.cartClient.open({ kept: null, problem: null });
+        });
+        await pass(0);
+        expect(cart.shown?.lines).toHaveLength(1);
+        expect(cart.count).toBe(2);
+    });
+
     it('reads first when somebody presses before that', async () => {
         await start();
         askCartNow.mockResolvedValue(kept(2));

@@ -262,6 +262,9 @@ export class CartClient {
     }
 
     public awaitPage(): void {
+        if (this.queue.isRunning) {
+            return;
+        }
         this.hasToRead = true;
         this.seenCookie = readCountCookie();
         this.seenSession = readSession();
