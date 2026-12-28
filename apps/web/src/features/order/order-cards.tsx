@@ -221,14 +221,6 @@ export function OrderCards({
     );
     return (
         <Panel className={cn(GAP, 'content-start')} tone={PanelTone.Light}>
-            {linkToKeep !== null && (
-                <PageCard title={t('cards.keepLink')}>
-                    <KeepLink address={linkToKeep} />
-                </PageCard>
-            )}
-            {others.map((extra) => (
-                <ExtraCard extra={extra} key={extra.kind} places={places} />
-            ))}
             {steps.length > 0 && (
                 <PageCard>
                     <OrderSteps steps={steps} />
@@ -240,12 +232,22 @@ export function OrderCards({
                     'min-[1001px]:grid-cols-[minmax(0,1fr)_clamp(380px,31vw,440px)] min-[1001px]:items-start',
                 )}
             >
-                <PageCard isLarge title={t('cards.order')}>
-                    <OrderLines view={view} />
-                    <div className="mt-space-16-18 border-t-2 border-primary-200 pt-space-16-18">
-                        <OrderAmounts view={view} />
-                    </div>
-                </PageCard>
+                <div className={GAP}>
+                    {linkToKeep !== null && (
+                        <PageCard title={t('cards.keepLink')}>
+                            <KeepLink address={linkToKeep} />
+                        </PageCard>
+                    )}
+                    {others.map((extra) => (
+                        <ExtraCard extra={extra} key={extra.kind} places={places} />
+                    ))}
+                    <PageCard isLarge title={t('cards.order')}>
+                        <OrderLines view={view} />
+                        <div className="mt-space-16-18 border-t-2 border-primary-200 pt-space-16-18">
+                            <OrderAmounts view={view} />
+                        </div>
+                    </PageCard>
+                </div>
                 <div className={GAP}>
                     <PlaceCard address={company.address} />
                     {view.note !== '' && (

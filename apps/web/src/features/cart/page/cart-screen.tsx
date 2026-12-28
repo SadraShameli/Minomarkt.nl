@@ -316,16 +316,18 @@ function FilledCart({
 
     return (
         <Waiting isWaiting={isReading} look={WaitingLook.Contents}>
-            <CartNotices cart={cart} toldCoupons={toldCoupons} />
             <div className={COLUMNS}>
-                <Enter beat={LINES_BEAT} effect={EntranceEffect.Card}>
-                    <LineList cart={cart} />
-                    <ArrowLink
-                        className="mt-space-16-20"
-                        isBack
-                        link={{ title: t('goOn'), url: orderUrl }}
-                    />
-                </Enter>
+                <div className="min-w-0">
+                    <CartNotices cart={cart} toldCoupons={toldCoupons} />
+                    <Enter beat={LINES_BEAT} effect={EntranceEffect.Card}>
+                        <LineList cart={cart} />
+                        <ArrowLink
+                            className="mt-space-16-20"
+                            isBack
+                            link={{ title: t('goOn'), url: orderUrl }}
+                        />
+                    </Enter>
+                </div>
                 <div className="min-w-0 min-[1001px]:sticky min-[1001px]:top-29">
                     <Overview beat={OVERVIEW_BEAT} cart={cart} {...overview} />
                 </div>
