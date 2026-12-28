@@ -29,7 +29,7 @@ describe('the company', () => {
         await showGroup(SettingGroup.Company, { content: FILLED });
         fill('fields.company.phone.label', '020 000 1234');
         expect(await savedBody()).toMatchObject({
-            content: { phone: '020 000 1234' },
+            content: { phone: '0200001234' },
             keys: {},
         });
     });
