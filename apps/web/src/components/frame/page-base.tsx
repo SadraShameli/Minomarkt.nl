@@ -18,6 +18,7 @@ import { LETTERS } from '~/fonts/fonts';
 import { OtherLetters } from '~/fonts/other-letters';
 import { PARTS_OF_EVERY_PAGE, pickParts } from '~/lib/i18n/message-parts';
 import { MovingProvider } from '~/lib/moving';
+import { QueryProvider } from '~/lib/query/query-provider';
 import { cn } from '~/lib/utils';
 
 import { EarlyPresses, EarlyPressesAnswer } from './early-presses';
@@ -56,18 +57,20 @@ export async function PageBase({
                     <HoldFaults />
                     <DirectionProvider direction={direction}>
                         <MovingProvider>
-                            <VisitorPlace>
-                                <CartProvider>
-                                    {children}
-                                    <MessagesPlace />
-                                    <PlaceBoundary>
-                                        <CartMessagesPlace />
-                                    </PlaceBoundary>
-                                    <PlaceBoundary>
-                                        <ConsentPlace nonce={nonce} />
-                                    </PlaceBoundary>
-                                </CartProvider>
-                            </VisitorPlace>
+                            <QueryProvider>
+                                <VisitorPlace>
+                                    <CartProvider>
+                                        {children}
+                                        <MessagesPlace />
+                                        <PlaceBoundary>
+                                            <CartMessagesPlace />
+                                        </PlaceBoundary>
+                                        <PlaceBoundary>
+                                            <ConsentPlace nonce={nonce} />
+                                        </PlaceBoundary>
+                                    </CartProvider>
+                                </VisitorPlace>
+                            </QueryProvider>
                         </MovingProvider>
                     </DirectionProvider>
                 </NextIntlClientProvider>
