@@ -30,6 +30,7 @@ export const checkout: Translated<typeof source> = {
         day: 'Data',
         full: '{time} (brak miejsc)',
         gone: 'Godzina odbioru {time} jest już niedostępna. Wybierz inną.',
+        moved: 'Odbiór w godzinach {before} nie jest już możliwy. Wybraliśmy dla Ciebie: {day}, {time}.',
         note: 'Uwagi',
         noteExample: 'Np. odkroić nadmiar tłuszczu, grubo zmielić mięso',
         noTimes:

@@ -36,6 +36,7 @@ function show(
     pickup: PickupForCart = EXAMPLE_PICKUP,
     chosen: ChosenTime | null = FIRST,
     preorder: { day: string; orderUntil: string } | null = null,
+    timeBefore: ChosenTime | null = null,
 ): void {
     render(
         <PickupPart
@@ -46,6 +47,7 @@ function show(
             onChoose={onChoose}
             pickup={pickup}
             preorder={preorder}
+            timeBefore={timeBefore}
             timeFault={null}
         />,
     );
@@ -83,6 +85,18 @@ describe('PickupPart', () => {
             end: '18:15',
             start: '18:00',
         });
+    });
+
+    it('says calmly that the shop moved its own time', () => {
+        show(EXAMPLE_PICKUP, FIRST, null, {
+            day: TODAY,
+            end: '18:15',
+            start: '18:00',
+        });
+        expect(screen.getByRole('status').textContent).toContain(
+            'Afhalen om 18:00–18:15 kan niet meer.',
+        );
+        expect(screen.queryByRole('alert')).toBeNull();
     });
 
     it('names a time that is gone', () => {

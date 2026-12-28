@@ -251,6 +251,7 @@ function notesBefore(
         ...(isUntouched('note') && { note: before.note }),
         ...(isUntouched('pickup') && {
             pickup: before.pickup,
+            pickupByShop: before.pickupByShop,
             pickupConfirmed: before.pickupConfirmed,
         }),
         ...(isUntouched('way') &&

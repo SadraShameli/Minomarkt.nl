@@ -368,6 +368,7 @@ export async function readCheckoutCart(
         way: cart.notes.way,
         method: cart.notes.method,
         pickup: cart.notes.pickup,
+        pickupByShop: cart.notes.pickupByShop,
         firstPickup: firstFreeTime(pickup),
         preorder:
             cart.lines

@@ -59,6 +59,19 @@ export async function findCartOfAccount(
     return Carts.parse(data)[0]?.id ?? null;
 }
 
+function timeOfTwo(
+    account: CartNotes,
+    guest: CartNotes,
+): Pick<CartNotes, 'pickup' | 'pickupByShop'> {
+    const isChosen = ({ pickup, pickupByShop }: CartNotes) =>
+        pickup !== null && !pickupByShop;
+    const { pickup, pickupByShop } =
+        guest.pickup === null || (isChosen(account) && !isChosen(guest))
+            ? account
+            : guest;
+    return { pickup, pickupByShop };
+}
+
 export function joinNotes(
     account: CartNotes,
     guest: CartNotes,
@@ -66,7 +79,7 @@ export function joinNotes(
 ): Omit<CartNotes, 'handledActions' | 'keptUntil'> {
     return {
         language: guest.language,
-        pickup: guest.pickup ?? account.pickup,
+        ...timeOfTwo(account, guest),
         way: guest.way ?? account.way,
         method: guest.way === null ? account.method : guest.method,
         pointsWanted: account.pointsWanted,

@@ -23,6 +23,7 @@ const Draft = z.exactPartial(
         note: z.string(),
         phone: z.string(),
         pickup: ChosenTime,
+        pickupByShop: z.boolean(),
         way: z.enum(WayToPay),
     }),
 );
@@ -85,7 +86,7 @@ export function forgetDraft(): void {
 }
 
 export function newestDetails(cart: CartView, draft: Draft) {
-    const { contact, method, note, pickup, way } = cart;
+    const { contact, method, note, pickup, pickupByShop, way } = cart;
     return {
         email: contact.email ?? '',
         firstName: contact.firstName ?? '',
@@ -94,6 +95,7 @@ export function newestDetails(cart: CartView, draft: Draft) {
         note,
         phone: contact.phone ?? '',
         pickup,
+        pickupByShop,
         way,
         ...draft,
     };

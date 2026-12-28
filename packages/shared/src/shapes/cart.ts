@@ -45,6 +45,7 @@ export const CartNotes = z.object({
     rememberedWelcome: z.boolean(),
     removedLines: z.array(RemovedLine),
     handledActions: z.array(HandledAction),
+    pickupByShop: z.boolean().default(false),
     pickupConfirmed: z.boolean(),
     measuring: z.enum(MeasuringChoice).nullable(),
     note: z.string().max(LONGEST_NOTE),
@@ -137,6 +138,7 @@ export const CartView = z.object({
     way: z.enum(WayToPay).nullable(),
     method: z.enum(PayMethod).nullable(),
     pickup: z.nullable(ChosenTime),
+    pickupByShop: z.boolean(),
     firstPickup: z.nullable(ChosenTime),
     preorder: Preorder.nullable(),
     points: z

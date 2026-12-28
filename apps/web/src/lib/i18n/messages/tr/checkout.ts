@@ -30,6 +30,7 @@ export const checkout: Translated<typeof source> = {
         day: 'Tarih',
         full: '{time} (dolu)',
         gone: 'Seçtiğin {time} saati artık uygun değil. Başka bir saat seç.',
+        moved: '{before} artık mümkün değil. Senin için {day}, {time} saatini seçtik.',
         note: 'Notlar',
         noteExample: 'Örn. fazla yağı alınsın, iri kıyılsın.',
         noTimes:
