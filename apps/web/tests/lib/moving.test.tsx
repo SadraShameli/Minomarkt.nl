@@ -8,7 +8,8 @@ import {
 import { use, useState } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-import { MovingProvider, useMove, useSaidWaiting } from '~/lib/moving';
+import { MovingProvider, useMove } from '~/lib/moving';
+import { useSaidWaiting } from '~/lib/said-waiting';
 
 const SAID_AFTER_MS = 700;
 

@@ -78,6 +78,15 @@ describe('the code that a page loads at once', () => {
         ).toEqual([]);
     });
 
+    it('has no texts of a page in the look of a broken site', () => {
+        const { packages } = browserCode(
+            [path.join(SOURCE_FOLDER, 'app/global-error.tsx')],
+            { withLate: false },
+        );
+        expect([...packages.keys()]).toContain('@base-ui/react/button');
+        expect([...packages.keys()]).not.toContain('next-intl');
+    });
+
     it.each(pages)('has no heavy package on $name', ({ starts }) => {
         const { files, packages } = browserCode(browserStarts(starts), {
             withLate: false,
