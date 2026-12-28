@@ -50,6 +50,9 @@ export const AccountOverview = z.object({
 });
 export type AccountOverview = z.infer<typeof AccountOverview>;
 
+export const OrderedBefore = z.object({ orderedBefore: z.boolean() });
+export type OrderedBefore = z.infer<typeof OrderedBefore>;
+
 export const DetailsInput = z.object({
     firstName: name,
     lastName: name,

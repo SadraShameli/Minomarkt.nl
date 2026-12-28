@@ -43,15 +43,20 @@ The query of the cart is the only cart. What a press will do is worked out by pu
 
 ## Addresses
 
-| Address                              | Answers                                                                                                          |
-| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| `GET /store/shop/menu/now?ids=`      | `MenuNow`: price, offer, stock and state of these dishes, their choices and packages, as they are now. No words  |
-| `GET /store/shop/me`                 | `Account` without orders: who it is, points, choices                                                             |
-| `GET /store/shop/me/overview`        | `AccountOverview`: the next order, the last ones, and how many earlier orders can be added                       |
-| `GET /store/customers/me?fields=`    | Only the fields the site uses. Where only the id counts, only the id                                             |
-| `GET /api/menu/now?ids=` on the site | `MenuNow`, never kept                                                                                            |
+| Address                              | Answers                                                                                                  |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| `GET /store/shop/menu/now`           | `MenuNow`: price, offer, stock and state of every dish and package, for every list. No choices, no words |
+| `GET /store/shop/menu/now?ids=`      | `ItemsNow`: the same of these dishes and packages, with the choices, for what somebody opened            |
+| `GET /store/shop/me`                 | `Account` without orders: who it is, points, choices                                                     |
+| `GET /store/shop/me/overview`        | `AccountOverview`: the next order, the last ones, and how many earlier orders can be added               |
+| `GET /store/shop/me/ordered-before`  | `OrderedBefore`: yes or no, for the welcome page                                                         |
+| `GET /store/customers/me?fields=`    | Only the fields the site uses. Where only the id counts, only the id                                     |
+| `GET /api/menu/now` on the site      | `MenuNow`, never kept                                                                                    |
+| `GET /api/menu/now?ids=` on the site | `ItemsNow`, never kept                                                                                   |
 
-`MenuNow` is picked from `Dish` and `Package`, so a price has one shape.
+`MenuNow` and `ItemsNow` are picked from `DishCard`, `Dish` and `Package`, so a price has one shape. The browser asks the list once for all pages, under one key, and an opened dish or package under its own.
+
+Questions for the list at the same moment share one reading, and nothing is kept after it ([Fresh data](../001-nextjs-shop/contracts/store-api.md#fresh-data)).
 
 ## Never slower
 
