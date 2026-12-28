@@ -4,17 +4,17 @@ import path from 'node:path';
 
 import { beforeAll, describe, expect, it } from 'vitest';
 
-const ROOT = path.join(import.meta.dirname, '../..');
-const NAMED = /--env-file (?:deploy-steps-\w+\.env) --env-file \.env /u;
+const FOLDER = path.join(import.meta.dirname, '../../docker');
+const NAMED = /--env-file docker\/deploy-command-\w+\.env --env-file \.env /u;
 
 describe('the command of a deploy', () => {
     let names: string[] = [];
     let command = '';
 
     beforeAll(async () => {
-        const files = await readdir(ROOT);
-        names = files.filter((file) => file.startsWith('deploy-steps-'));
-        const text = await readFile(path.join(ROOT, names[0] ?? ''), 'utf8');
+        const files = await readdir(FOLDER);
+        names = files.filter((file) => file.startsWith('deploy-command-'));
+        const text = await readFile(path.join(FOLDER, names[0] ?? ''), 'utf8');
         command = /^# (compose -p .+)$/mu.exec(text)?.[1] ?? '';
     });
 
@@ -22,9 +22,11 @@ describe('the command of a deploy', () => {
         const digest = createHash('sha256')
             .update(command.replace(NAMED, ''))
             .digest('hex');
-        const name = `deploy-steps-${digest.slice(0, 12)}.env`;
+        const name = `deploy-command-${digest.slice(0, 12)}.env`;
         expect(names).toEqual([name]);
-        expect(command.split(' && ')[0]).toContain(`--env-file ${name} `);
+        expect(command.split(' && ')[0]).toContain(
+            `--env-file docker/${name} `,
+        );
     });
 
     it('is one that Dokploy accepts', () => {
