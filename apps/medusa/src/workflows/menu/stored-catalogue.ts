@@ -101,8 +101,7 @@ const ProductNow = StoredProduct.pick({
     handle: true,
     type: true,
     dish_terms: true,
-    variants: true,
-});
+}).extend({ variants: manyOf(WithId) });
 export type ProductNow = z.infer<typeof ProductNow>;
 
 const StoredCategory = z.object({
@@ -207,13 +206,27 @@ export interface StoredNow<
 type RowsOf<Now> = Omit<Now, 'priceRows' | 'prices' | 'stock'>;
 
 interface ColumnsOfRows {
+    readonly choices?: Parameters<ChoicesService['listChoices']>[1];
     readonly details?: Parameters<DishService['listDishDetails']>[1];
+    readonly dishChoices?: Parameters<ChoicesService['listDishChoices']>[1];
+    readonly dishGroups?: Parameters<ChoicesService['listDishChoiceGroups']>[1];
+    readonly groups?: Parameters<ChoicesService['listChoiceGroups']>[1];
     readonly terms?: Parameters<DishService['listDishTerms']>[1];
 }
 
 const EVERY_COLUMN: ColumnsOfRows = {};
 
 const COLUMNS_OF_NOW: ColumnsOfRows = {
+    choices: {
+        select: [
+            'id',
+            'available',
+            'group_id',
+            'position',
+            'preselected',
+            'variant_id',
+        ],
+    },
     details: {
         select: [
             'id',
@@ -221,6 +234,29 @@ const COLUMNS_OF_NOW: ColumnsOfRows = {
             'order_until',
             'preorder_day',
             'product_id',
+        ],
+    },
+    dishChoices: {
+        select: [
+            'id',
+            'available',
+            'choice_id',
+            'price_cents',
+            'product_id',
+            'variant_id',
+        ],
+    },
+    dishGroups: { select: ['id', 'group_id', 'position', 'product_id'] },
+    groups: {
+        select: [
+            'id',
+            'kind',
+            'maximum',
+            'minimum',
+            'required',
+            'shown_when_choice_ids',
+            'shown_when_group_id',
+            'title',
         ],
     },
     terms: { select: ['id', 'kind'] },
@@ -289,7 +325,6 @@ async function readProductsNow(
             'type.value',
             'dish_terms.id',
             'variants.id',
-            'variants.sku',
         ],
         filters: { id: [...ids], status: ProductStatus.PUBLISHED },
     });
@@ -397,10 +432,10 @@ async function readRowsOfOffers(
     return Map.groupBy(rows, ({ variant_id }) => variant_id);
 }
 
-export function variantOf(
-    product: ProductNow,
+export function variantOf<Variant extends ProductNow['variants'][number]>(
+    product: { readonly variants: readonly Variant[] },
     dishChoices: StoredCatalogue['dishChoices'],
-): ProductNow['variants'][number] | undefined {
+): Variant | undefined {
     const ofChoices = new Set(dishChoices.map(({ variant_id }) => variant_id));
     return product.variants.find(({ id }) => !ofChoices.has(id));
 }
@@ -435,12 +470,15 @@ async function readSaleRows<Product extends ProductNow>(
         terms,
     ] = await Promise.all([
         reading,
-        choiceService.listChoices({}, { order: { position: 'ASC' } }),
+        choiceService.listChoices(
+            {},
+            { ...columns.choices, order: { position: 'ASC' } },
+        ),
         readChoiceTermIds(scope),
         dishService.listDishDetails(ofProducts, columns.details),
-        choiceService.listDishChoices(ofProducts),
-        choiceService.listDishChoiceGroups(ofProducts),
-        choiceService.listChoiceGroups({}),
+        choiceService.listDishChoices(ofProducts, columns.dishChoices),
+        choiceService.listDishChoiceGroups(ofProducts, columns.dishGroups),
+        choiceService.listChoiceGroups({}, columns.groups),
         dishService.listDishTerms(
             {},
             { ...columns.terms, order: { position: 'ASC', name: 'ASC' } },
