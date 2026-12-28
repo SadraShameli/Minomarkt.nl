@@ -39,14 +39,10 @@ const graph = vi.fn(
         filters,
     }: {
         fields: string[];
-        filters: { customer_id?: string; id?: string[] };
+        filters: { customer_id: string };
     }) => ({
         data: rows
-            .filter(
-                (row) =>
-                    row.customer === filters.customer_id ||
-                    filters.id?.includes(idOf(row)),
-            )
+            .filter(({ customer }) => customer === filters.customer_id)
             .map((row) => ({
                 id: idOf(row),
                 items: row.dishes.map((title) => ({
