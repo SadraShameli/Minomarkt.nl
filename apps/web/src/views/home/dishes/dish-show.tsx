@@ -12,6 +12,7 @@ import {
 import { flushSync } from 'react-dom';
 
 import { hasReducedMotion } from '~/components/motion/reduced';
+import type { MotionStyle } from '~/components/motion/timing';
 import { PLAIN_CARD, useTrackpad } from '~/components/page/moving-row';
 import { Panel, PanelTone } from '~/components/page/panels';
 import { StepButtons } from '~/components/page/step-buttons';
@@ -29,11 +30,21 @@ import { DishCounter } from './dish-counter';
 import { DishDots } from './dish-dots';
 import { DishSlide } from './dish-slide';
 
-const READY = 2;
-const SHOWN_BESIDE = 2;
+const READY = 4;
+const PILE = 3;
 const FARTHEST = 2.5;
 const ENOUGH = 0.08;
 const CALM = { duration: 34 } as const;
+
+function startOfPile(order: number): MotionStyle {
+    const away = order < FARTHEST ? order : 0;
+
+    return {
+        '--away': String(away),
+        '--far': String(Math.min(1, away)),
+        '--order': String(order * 10),
+    };
+}
 
 interface DishShowProps {
     readonly depositMode: DepositMode;
@@ -55,7 +66,7 @@ export function DishShow({
     const isInBrowser = useInBrowser();
     const [api, setApi] = useState<CarouselApi>();
     const [place, setPlace] = useState(0);
-    const [isNear, setNear] = useState(false);
+    const [reach, setReach] = useState(0);
     const [seen, setSeen] = useState<ReadonlySet<number>>(() => new Set());
     const moved = useRef<HTMLElement[]>([]);
     useTrackpad(api);
@@ -92,7 +103,6 @@ export function DishShow({
             const snap = (scrollSnaps[order] ?? 0) - shift * slide.offsetWidth;
             const away = (offsetLocation.get() - snap) / slide.offsetWidth;
             const isClose = Math.abs(away) < FARTHEST;
-            slide.style.setProperty('--slide-width', `${slide.offsetWidth}px`);
             slide.style.setProperty('--order', String(Math.round(away * 10)));
             slide.toggleAttribute('data-far', !isClose);
             slide.style.setProperty('--away', isClose ? String(away) : '0');
@@ -186,17 +196,27 @@ export function DishShow({
         };
     }, [api]);
 
+    useEffect(() => {
+        const loadFirsts = () => setReach((before) => Math.max(before, 1));
+        if (document.readyState === 'complete') {
+            loadFirsts();
+        }
+        window.addEventListener('load', loadFirsts);
+
+        return () => window.removeEventListener('load', loadFirsts);
+    }, []);
+
     const isShown = (slide: (typeof slides)[number], order: number) =>
         slide.group === groups[0] ||
         Math.abs(order - place) <= READY ||
         seen.has(order) ||
-        (isNear && slide.order < SHOWN_BESIDE);
+        slide.order < reach;
 
     return (
         <Panel
             className="home-dishes overflow-clip p-0 first:pt-0 last:pb-0 desktop:first:pt-0"
             id={id}
-            onPointerEnter={() => setNear(true)}
+            onPointerEnter={() => setReach(PILE)}
             tone={PanelTone.Sand}
         >
             <h1 className="sr-only">{title}</h1>
@@ -215,10 +235,12 @@ export function DishShow({
                         <CarouselItem
                             {...PLAIN_CARD}
                             className="home-dishes-item pointer-events-none relative grid h-(--stage-height) w-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] ps-(--copy-left) pt-(--copy-top) [@media(max-width:900px),(max-height:500px)]:grid-rows-[auto] [@media(max-width:900px),(max-height:500px)]:content-start [@media(min-width:540px)_and_(max-width:900px)_and_(min-aspect-ratio:4/5),(min-width:540px)_and_(max-height:500px)]:grid-rows-[minmax(0,1fr)] [@media(min-width:540px)_and_(max-width:900px)_and_(min-aspect-ratio:4/5),(min-width:540px)_and_(max-height:500px)]:content-stretch [@media(min-width:540px)_and_(max-width:900px)_and_(min-aspect-ratio:4/5),(min-width:540px)_and_(max-height:500px)]:pb-(--bar-room)"
+                            data-far={order < FARTHEST ? undefined : ''}
                             data-current={order === place ? '' : undefined}
                             inert={isInBrowser && order !== place}
                             key={`${slide.group.key}-${slide.dish.id}`}
                             render={<li />}
+                            style={startOfPile(order)}
                         >
                             {isShown(slide, order) && (
                                 <DishSlide
@@ -226,7 +248,7 @@ export function DishShow({
                                     dish={slide.dish}
                                     isEarly={
                                         Math.abs(order - place) <= READY ||
-                                        isNear
+                                        slide.order < reach
                                     }
                                     isFirst={order === 0}
                                 />
@@ -254,7 +276,7 @@ export function DishShow({
                                 hasReducedMotion(),
                             )
                         }
-                        onPrepare={() => setNear(true)}
+                        onPrepare={() => setReach(PILE)}
                     />
                 </StepButtons>
                 <p aria-atomic className="sr-only" aria-live="polite">
@@ -270,7 +292,7 @@ export function DishShow({
                 drawings={drawings}
                 groups={groups}
                 onChoose={chooseGroup}
-                onNear={() => setNear(true)}
+                onNear={() => setReach(PILE)}
             />
         </Panel>
     );
