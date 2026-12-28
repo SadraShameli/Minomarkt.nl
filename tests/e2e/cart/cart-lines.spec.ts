@@ -325,6 +325,7 @@ test('a visitor without scripts reads the cart', async ({
         baseURL: readSetting('SITE_ADDRESS'),
         ignoreHTTPSErrors: true,
         javaScriptEnabled: false,
+        reducedMotion: 'reduce',
         storageState: await context.storageState(),
     });
     const cart = new CartPage(await still.newPage());
