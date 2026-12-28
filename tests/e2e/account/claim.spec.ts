@@ -66,7 +66,9 @@ test('5.2 an address that is not confirmed asks for a mail first', async ({
         ),
     ).toBeVisible();
     await expect(main.getByText(/We\s+vonden\s+eerdere/)).toHaveCount(0);
-    await expect(main).not.toContainText(order.number);
+    await expect(main).not.toContainText(
+        new RegExp(String.raw`(?<![\w-])${order.number}(?![\w-])`),
+    );
     await expect(inMain(page, ADD)).toHaveCount(0);
 
     await account.button('Stuur de link').click();

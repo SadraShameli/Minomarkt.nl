@@ -145,7 +145,7 @@ test('6.3 another default address leaves exactly one', async ({
     await expect(defaultMarks(page)).toHaveCount(1);
     await page
         .getByRole('button', { name: 'Maak Werk het standaardadres' })
-        .click();
+        .press('Enter');
     await expect(
         page.getByText('Standaardadres bijgewerkt.').first(),
     ).toBeVisible();
@@ -196,14 +196,14 @@ test('an address can be changed, and a mistake is explained', async ({
     await addAddress(account, HOME, false);
     await page.getByRole('link', { name: 'Bewerk adres: Thuis' }).click();
     await field(page, 'Postcode').fill('12');
-    await account.button('Wijzigingen opslaan').click();
+    await account.button('Wijzigingen opslaan').press('Enter');
     await expect(
         page.getByText('Vul een postcode in zoals 1234 AB.'),
     ).toBeVisible();
     await expect(field(page, 'Postcode')).toBeFocused();
     await field(page, 'Postcode').fill('1000sd');
     await field(page, 'Straat').fill('Bedachtestraat');
-    await account.button('Wijzigingen opslaan').click();
+    await account.button('Wijzigingen opslaan').press('Enter');
     await expect(page.getByText('Adres opgeslagen.').first()).toBeVisible();
     await expect(cardOf(page, HOME)).toContainText('Bedachtestraat 1');
     await expect(cardOf(page, HOME)).toContainText('1000 SD');
@@ -225,7 +225,7 @@ test('a typed address is not lost by cancelling or Back', async ({
         .getByRole('main')
         .getByRole('link', { name: 'Annuleren' });
     for (const leave of [
-        () => cancel.click(),
+        () => cancel.press('Enter'),
         () => page.evaluate(() => window.history.back()),
     ]) {
         await leave();
@@ -233,7 +233,7 @@ test('a typed address is not lost by cancelling or Back', async ({
         await expect(question).toBeHidden();
         await expect(street).toHaveValue('Bedachtestraat');
     }
-    await cancel.click();
+    await cancel.press('Enter');
     await question.getByRole('button', { name: 'Toch weggaan' }).click();
     await expect(cardOf(page, HOME)).toBeVisible();
     await expect(question).toBeHidden();
