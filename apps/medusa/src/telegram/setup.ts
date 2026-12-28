@@ -13,6 +13,7 @@ import { type Api, GrammyError, HttpError } from 'grammy';
 import type { BotCommand, BotCommandScope } from 'grammy/types';
 
 import { readEnvironment } from '~/environment';
+import { doEach } from '~/lib/do-each';
 import { SmallLock, underSmallLock } from '~/lib/locks';
 import { readSendFault, SendFaultName } from '~/lib/sending';
 import { hasRole } from '~/modules/staff/access/require-staff';
@@ -343,6 +344,7 @@ async function connect(api: Api, bot: BotSettings): Promise<SetupFault | null> {
     if (!secret.ok) {
         return SetupFault.SecretMissing;
     }
+    await api.deleteWebhook();
     await api.setWebhook(address, {
         allowed_updates: UPDATES,
         secret_token: secret.value,
@@ -370,6 +372,34 @@ function faultOf(error: unknown): SetupFault | null {
     return readSendFault(error)?.name === SendFaultName.HeldBack
         ? SetupFault.HeldBack
         : null;
+}
+
+async function reconnectWaiting(bot: BotSettings): Promise<boolean> {
+    const connection = await connectBot(bot.id);
+    if (connection === null) {
+        return false;
+    }
+    const { last_error_date: failedAt, pending_update_count: waiting } =
+        await connection.api.getWebhookInfo();
+    return (
+        failedAt !== undefined &&
+        waiting > 0 &&
+        (await connect(connection.api, bot)) === null
+    );
+}
+
+export async function reconnectWaitingBots(): Promise<number> {
+    let reconnected = 0;
+    await doEach(await readBots(), async (bot) => {
+        try {
+            reconnected += (await reconnectWaiting(bot)) ? 1 : 0;
+        } catch (error) {
+            if (faultOf(error) === null) {
+                throw error;
+            }
+        }
+    });
+    return reconnected;
 }
 
 export interface SetupPlan {

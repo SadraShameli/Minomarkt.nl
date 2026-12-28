@@ -13,10 +13,11 @@ import { readKey } from '~/modules/system/settings/read';
 import { TELEGRAM_MODULE } from '~/modules/telegram/index';
 import { COMMANDS } from '~/telegram/command-list';
 import { setupScreen } from '~/telegram/commands/webhook';
-import { connectBot } from '~/telegram/connection';
+import { connectBot, readBots } from '~/telegram/connection';
 import { toText } from '~/telegram/screen-text';
 import {
     commandsFor,
+    reconnectWaitingBots,
     setUpBot,
     SetupWork,
     webhookAddress,
@@ -257,6 +258,22 @@ describe('setting up a bot', () => {
         expect(named('setChatMenuButton')).toHaveLength(2);
         expect(named('setWebhook')).toEqual([]);
         expect(named('createForumTopic')).toEqual([]);
+    });
+
+    it.each([
+        ['waits after a fault', 2, 1_798_442_977, 1],
+        ['waits without a fault', 1, undefined, 0],
+        ['had a fault and waits for nothing', 0, 1_798_442_977, 0],
+    ])('is connected anew when it %s', async (_, waiting, failedAt, times) => {
+        vi.mocked(readBots).mockResolvedValue([BOT]);
+        answers.getWebhookInfo = {
+            last_error_date: failedAt,
+            pending_update_count: waiting,
+            url: ADDRESS,
+        };
+        expect(await reconnectWaitingBots()).toBe(times);
+        expect(named('deleteWebhook')).toHaveLength(times);
+        expect(named('setWebhook')).toHaveLength(times);
     });
 
     it('takes the list away from a chat that is off', async () => {
