@@ -31,6 +31,7 @@ const SHOWN_WITHIN_MS = 75_000;
 const CHOICES = 3;
 const LONGEST_WORD = 7;
 const MOST_DISHES = 1000;
+const PACKAGES = '/pakketten/';
 
 export interface DishWish {
     readonly from?: number;
@@ -255,6 +256,16 @@ export class FoundMenu {
             .toBe(200);
     }
 
+    private async lists(list: string, path: string): Promise<void> {
+        const { href } = new URL(list, readSetting('SITE_ADDRESS'));
+        await expect
+            .poll(async () => (await this.request.get(href)).text(), {
+                message: `${path} in the list ${list}`,
+                timeout: SHOWN_WITHIN_MS,
+            })
+            .toContain(path);
+    }
+
     private async appears<Item>(
         find: (menu: Menu) => Item | undefined,
     ): Promise<Item> {
@@ -315,6 +326,7 @@ export class FoundMenu {
             packages.find((one) => one.id === id),
         );
         await this.opens(packagePage(made));
+        await this.lists(PACKAGES, packagePage(made));
         return made;
     }
 }

@@ -61,7 +61,7 @@ test('a chosen kind stands alone, and in the address', async ({
     pages,
 }) => {
     const { word } = await sharedWord(menu, pages);
-    await page.goto(`/zoeken/?zoek=${word}`);
+    await openReady(page, `/zoeken/?zoek=${word}`);
     const kinds = page.getByRole('group', { name: 'Soort' });
     await kinds.getByRole('link', { name: 'Kennisbank' }).click();
     await expect(page).toHaveURL(/soort=artikel/);
