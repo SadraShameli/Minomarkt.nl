@@ -222,6 +222,7 @@ const COLUMNS_OF_NOW: ColumnsOfRows = {
             'id',
             'available',
             'group_id',
+            'off_until',
             'position',
             'preselected',
             'variant_id',
@@ -231,6 +232,7 @@ const COLUMNS_OF_NOW: ColumnsOfRows = {
         select: [
             'id',
             'available',
+            'off_until',
             'order_until',
             'preorder_day',
             'product_id',
@@ -241,6 +243,7 @@ const COLUMNS_OF_NOW: ColumnsOfRows = {
             'id',
             'available',
             'choice_id',
+            'off_until',
             'price_cents',
             'product_id',
             'variant_id',
