@@ -31,6 +31,7 @@ import { pilePlace } from './dish-pile';
 import { DishSlide } from './dish-slide';
 
 const READY = 4;
+const IN_SIGHT = 2;
 const PILE = 3;
 const FARTHEST = 2.5;
 const ENOUGH = 0.08;
@@ -280,7 +281,8 @@ export function DishShow({
                                     depositMode={depositMode}
                                     dish={slide.dish}
                                     isEarly={
-                                        Math.abs(order - place) <= READY ||
+                                        Math.abs(order - place) <=
+                                            (reach === 0 ? IN_SIGHT : READY) ||
                                         slide.order < reach
                                     }
                                     isFirst={order === 0}
