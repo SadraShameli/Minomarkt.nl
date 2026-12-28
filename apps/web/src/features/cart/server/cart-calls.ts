@@ -9,6 +9,7 @@ import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { refusalForOther } from '~/features/account/server/own';
 import type { CartAnswer } from '~/features/cart/cart-answer';
 import { Parameter } from '~/lib/parameters';
+import { ownerOfPage } from '~/server/owner-of-page';
 import {
     keepCartLonger,
     makeCart,
@@ -193,10 +194,8 @@ async function changeInNewCart({ key, send }: CartCall): Promise<CartAnswer> {
         : keptAnswer(visitor, answer);
 }
 
-export async function refuseOther(
-    owner: Id | null,
-): Promise<NotForThem | null> {
-    const refusal = await refusalForOther(owner);
+export async function refuseOther(): Promise<NotForThem | null> {
+    const refusal = await refusalForOther(ownerOfPage());
     return refusal && { kept: undefined, problem: refusal };
 }
 
@@ -210,7 +209,9 @@ export async function changeCart(call: CartCall): Promise<CartAnswer> {
     } = call;
     const visitor = await readCartOfVisitor();
     if (visitor === null) {
-        return makesCart ? changeInNewCart(call) : NO_CART;
+        return makesCart
+            ? changeInNewCart(call)
+            : ((await refuseOther()) ?? NO_CART);
     }
     await settleVisit(visitor.id);
     const answer = await send(visitor.id, NOT_MOVED);
@@ -249,7 +250,12 @@ export async function changeCart(call: CartCall): Promise<CartAnswer> {
 
 export async function readCartAgain(): Promise<CartAnswer> {
     const visitor = await readCartOfVisitor();
-    if (visitor !== null) {
+    if (visitor === null) {
+        const refused = await refuseOther();
+        if (refused !== null) {
+            return refused;
+        }
+    } else {
         await settleVisit(visitor.id);
     }
     const loaded = await loadCart();

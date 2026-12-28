@@ -9,7 +9,8 @@ import {
     SaveDishInput,
 } from '@minomarkt/shared/shapes/own-dishes';
 
-import { readCustomerOf, readOwnCustomer } from '~/features/account/server/own';
+import { readOwnCustomer } from '~/features/account/server/own';
+import { forOwner } from '~/server/owner-of-page';
 import { readSession } from '~/server/session';
 import { readOwnAllergens, readSavedDishes, saveDish } from '~/server/shop';
 
@@ -51,6 +52,5 @@ export async function submitSavedDish(
     if (owner === null) {
         return { code: ProblemCode.NotAllowed, values: {} };
     }
-    const customer = await readCustomerOf(owner);
-    return isProblem(customer) ? customer : saveDish(input.data);
+    return forOwner(owner, () => saveDish(input.data));
 }

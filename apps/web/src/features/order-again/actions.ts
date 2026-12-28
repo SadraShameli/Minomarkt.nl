@@ -12,7 +12,6 @@ import * as z from 'zod';
 
 import { PassedFor, passMessages } from '~/components/messages/pass-messages';
 import { readShopWords } from '~/components/problem-text/read-shop-words';
-import { refusalForOther } from '~/features/account/server/own';
 import { localPathsOf } from '~/features/addresses/menu-places';
 import { refusalText } from '~/features/cart/cart-texts';
 import { changeCart } from '~/features/cart/server/cart-calls';
@@ -26,6 +25,7 @@ import {
     cartPackageItem,
     flashCookie,
 } from '~/features/measuring';
+import { forOwner } from '~/server/owner-of-page';
 import { orderAgain, readMenu } from '~/server/shop';
 
 import { againMessages, refusedMessages } from './result-messages';
@@ -126,11 +126,11 @@ async function measure({ again, cart }: OrderedAgain): Promise<void> {
     }
 }
 
-async function addForOwner({
+function addForOwner({
     owner,
     ...asked
 }: AskedAgain): Promise<OrderedAgain | Refusal> {
-    return (await refusalForOther(owner)) ?? addToCart(asked);
+    return forOwner(owner, () => addToCart(asked));
 }
 
 export async function submitOrderAgain(

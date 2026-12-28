@@ -112,6 +112,7 @@ function responseDouble() {
     const response = {
         json: vi.fn(),
         sendStatus: vi.fn(),
+        set: vi.fn(),
         status: vi.fn(),
     };
     response.status.mockReturnValue(response);
@@ -364,6 +365,55 @@ describe('a customer', () => {
         const [first] = doubles.authenticate.mock.invocationCallOrder;
         const [second] = doubles.requireCustomer.mock.invocationCallOrder;
         expect(first).toBeLessThan(second ?? 0);
+    });
+});
+
+describe('a page of a customer', () => {
+    const CART = '/store/shop/pickup';
+    const OWN = '/store/customers/me';
+    const signedIn = { customerId: 'cus_invented' };
+
+    it.each([CART, OWN])(
+        'is refused on %s to another customer, before it counts',
+        async (address) => {
+            doubles.readCustomer.mockResolvedValue(signedIn);
+            const { error, passed, response } = await ask('GET', address, {
+                auth: CUSTOMER,
+                key: SITE_KEY,
+                pageOf: 'cus_other',
+            });
+            expect(passed).toBe(false);
+            expect(answerTo(error).response.json).toHaveBeenCalledWith({
+                code: ProblemCode.ChangedMeanwhile,
+                values: { at: null, person: null, start: null, state: null },
+            });
+            expect(doubles.applyLimits).not.toHaveBeenCalled();
+            expect(response.set).not.toHaveBeenCalled();
+        },
+    );
+
+    it.each([CART, OWN])('goes on for its own on %s', async (address) => {
+        doubles.readCustomer.mockResolvedValue(signedIn);
+        const { passed, response } = await ask('GET', address, {
+            auth: CUSTOMER,
+            key: SITE_KEY,
+            pageOf: 'cus_invented',
+        });
+        expect(passed).toBe(true);
+        expect(response.set).toHaveBeenCalledWith(
+            'x-page-person',
+            'cus_invented',
+        );
+    });
+
+    it('goes on for a guest after signing out', async () => {
+        doubles.readCustomer.mockResolvedValue(null);
+        const { passed, response } = await ask('GET', CART, {
+            key: SITE_KEY,
+            pageOf: 'cus_invented',
+        });
+        expect(passed).toBe(true);
+        expect(response.set).not.toHaveBeenCalled();
     });
 });
 

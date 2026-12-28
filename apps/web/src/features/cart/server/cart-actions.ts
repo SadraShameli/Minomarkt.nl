@@ -14,6 +14,7 @@ import { WishKind } from '~/features/cart/wish-kind';
 import { DirectOrderField } from '~/features/menu/direct-order-field';
 import { redirect } from '~/lib/i18n/navigation';
 import { routes } from '~/lib/routes';
+import { forOwner } from '~/server/owner-of-page';
 import {
     addCoupon,
     addDish,
@@ -34,7 +35,6 @@ import {
     NOTHING_CHANGED,
     openOrderAgain,
     readCartAgain,
-    refuseOther,
 } from './cart-calls';
 
 export async function submitWish(sent: SentWish): Promise<CartAnswer> {
@@ -43,10 +43,14 @@ export async function submitWish(sent: SentWish): Promise<CartAnswer> {
         return NOTHING_CHANGED;
     }
     const { cancelsOrder, key, owner, wish } = input.data;
-    const refused = await refuseOther(owner);
-    if (refused !== null) {
-        return refused;
-    }
+    return forOwner(owner, () => carryOut({ cancelsOrder, key, wish }));
+}
+
+function carryOut({
+    cancelsOrder,
+    key,
+    wish,
+}: Omit<SentWish, 'owner'>): Promise<CartAnswer> {
     const change = (send: CartCall['send'], makesCart = false) =>
         changeCart({ cancelsOrder, key, makesCart, send });
     switch (wish.kind) {
@@ -144,5 +148,5 @@ export async function submitDishForm(form: FormData): Promise<void> {
 }
 
 export async function askCart(owner: Id | null): Promise<CartAnswer> {
-    return (await refuseOther(owner)) ?? readCartAgain();
+    return forOwner(owner, readCartAgain);
 }
