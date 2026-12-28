@@ -1,3 +1,7 @@
+import { globSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+
+import { SOURCE_FOLDER } from '@minomarkt/web/tests/folders';
 import {
     type AskedFile,
     browserCode,
@@ -38,8 +42,8 @@ const ASKED = /\buseTranslations\(/g;
 const NAMED = /\buseTranslations\(\s*'(\w+)(?:\.(\w+))?[^']*',?\s*\)/g;
 const NAMELESS = /\buseTranslations\(\)/g;
 const KEY_WITH_PART = /\bt(?:\.\w+)?\(\s*['`](\w+)\.(\w*)/g;
-const GIVEN = /\bTranslator<'(\w+)'>/g;
-const GIVEN_TO_SIGN_IN = /\bSignInWords\b/;
+const GIVEN = /\bTranslator<'(\w+)(?:\.(\w+))?[^']*'>/g;
+const OWN_NAME = /\btype (\w+) = (Translator<'[^']+'>)/g;
 const CALLED = /\b(\w+)\(\s*['`](\w+)\./g;
 const START_OF_KEY = /(?<!\[)['`](\w+)(?=[.'`])/g;
 
@@ -58,6 +62,25 @@ function wordsNamedIn(code: string, part: string): string[] {
     return ['', ...words].map((word) => `${part}.${word}`);
 }
 
+const ownNames = globSync('**/*.{ts,tsx}', { cwd: SOURCE_FOLDER }).flatMap(
+    (file) =>
+        [
+            ...readFileSync(path.join(SOURCE_FOLDER, file), 'utf8').matchAll(
+                OWN_NAME,
+            ),
+        ].map(([, name = '', meaning = '']) => ({
+            meaning,
+            name: new RegExp(`\\b${name}\\b`),
+        })),
+);
+
+function givenIn(code: string): readonly RegExpExecArray[] {
+    const meanings = ownNames
+        .filter(({ name }) => name.test(code))
+        .map(({ meaning }) => meaning);
+    return [...[code, ...meanings].join('\n').matchAll(GIVEN)];
+}
+
 function wordsAskedIn(file: string, code: string): string[] {
     const named = [...code.matchAll(NAMED)];
     const nameless = [...code.matchAll(NAMELESS)].length;
@@ -65,13 +88,9 @@ function wordsAskedIn(file: string, code: string): string[] {
         throw new Error(`${file} asks for texts in a way this test cannot see`);
     }
     return [
-        ...named.flatMap(([, part = '', word]) =>
+        ...[...named, ...givenIn(code)].flatMap(([, part = '', word]) =>
             word === undefined ? wordsNamedIn(code, part) : [`${part}.${word}`],
         ),
-        ...[
-            ...firstOf(GIVEN, code),
-            ...(GIVEN_TO_SIGN_IN.test(code) ? ['signIn'] : []),
-        ].flatMap((part) => wordsNamedIn(code, part)),
         ...[...code.matchAll(CALLED)]
             .filter(([, part = '', word = '']) => WORDS.get(part)?.has(word))
             .map(([, part, word]) => `${part}.${word}`),
@@ -221,6 +240,13 @@ describe('the texts that go to the browser with a page', () => {
         expect(isSent('order.pay', new Set(['order.facts']))).toBe(false);
         expect(isSent('order.', new Set(['order.facts']))).toBe(true);
         expect(isSent('order.pay', new Set(['order']))).toBe(true);
+    });
+
+    it('are found behind an own name for the texts of a part', () => {
+        expect(ownNames.length).toBeGreaterThan(5);
+        expect(
+            wordsAskedIn('one.ts', "(t: AccountTexts) => t('claim.once')"),
+        ).toEqual(['account.', 'account.claim']);
     });
 
     it('are found in every way the code asks for them', () => {
