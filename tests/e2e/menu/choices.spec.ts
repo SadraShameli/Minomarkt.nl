@@ -1,7 +1,6 @@
 import { amountText } from '@minomarkt/shared/amounts';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import type { Page } from '@playwright/test';
-import { z } from 'zod';
 
 import { AccountPage } from '../account/account-page.ts';
 import { keepAllergensWithoutConsent } from '../account/customer-rows.ts';
@@ -9,22 +8,11 @@ import { expectAccessible } from '../fixtures/accessibility.ts';
 import { allergensOf } from '../fixtures/found-menu.ts';
 import { searchPage } from './catalogue-steps.ts';
 import { OrderSteps } from './order-steps.ts';
+import { giveOtherChoices } from './other-choices.ts';
 import { CENTS, expect, test } from './own-menu.ts';
 import { dishPage } from './shop-data.ts';
 
 const PREFERENCES = '/account/voorkeuren/';
-
-const WindowAnswer = z.looseObject({
-    dish: z.looseObject({
-        choiceGroups: z.array(
-            z.looseObject({
-                choices: z.array(z.looseObject({ id: z.string() })),
-                id: z.string(),
-                title: z.string(),
-            }),
-        ),
-    }),
-});
 
 function euros(cents: number): string {
     return amountText(cents).slice(1);
@@ -34,19 +22,6 @@ function contains({ name }: { readonly name: string }): string {
     return `Bevat ${name.toLowerCase()}`;
 }
 
-const NowAnswer = z.looseObject({
-    dishes: z.array(
-        z.looseObject({
-            choiceGroups: z.array(
-                z.looseObject({
-                    choices: z.array(z.looseObject({ id: z.string() })),
-                    id: z.string(),
-                }),
-            ),
-        }),
-    ),
-});
-
 function twelve(choices: readonly object[]) {
     return Array.from({ length: 12 }, (_, index) => ({
         ...choices[0],
@@ -54,48 +29,6 @@ function twelve(choices: readonly object[]) {
         id: `verzonnen-${index + 1}`,
         label: `Beleg ${index + 1}`,
     }));
-}
-
-async function giveTwelveToppings(
-    page: Page,
-    { address }: { readonly address: string },
-): Promise<void> {
-    const real = await page.request.get(`/api/menu/dishes/${address}`);
-    const { dish: own } = WindowAnswer.parse(await real.json());
-    const toppings = own.choiceGroups.find(
-        ({ title }) => title === 'Extra beleg',
-    )?.id;
-    await page.route('**/api/menu/dishes/*', async (route) => {
-        const response = await route.fetch();
-        const answer = WindowAnswer.parse(await response.json());
-        const choiceGroups = answer.dish.choiceGroups.map((group) =>
-            group.id === toppings
-                ? { ...group, choices: twelve(group.choices) }
-                : group,
-        );
-        await route.fulfill({
-            json: { ...answer, dish: { ...answer.dish, choiceGroups } },
-            response,
-        });
-    });
-    await page.route('**/api/menu/now?ids=*', async (route) => {
-        const response = await route.fetch();
-        const answer = NowAnswer.parse(await response.json());
-        await route.fulfill({
-            json: {
-                ...answer,
-                dishes: answer.dishes.map((dish) => ({
-                    ...dish,
-                    choiceGroups: dish.choiceGroups.map((group) =>
-                        group.id === toppings
-                            ? { ...group, choices: twelve(group.choices) }
-                            : group,
-                    ),
-                })),
-            },
-            response,
-        });
-    });
 }
 
 async function chooseAllergens(
@@ -221,7 +154,11 @@ test('more than 8 choices fold, and a chosen one stays in view', async ({
     own,
     page,
 }) => {
-    await giveTwelveToppings(page, own.roll);
+    await giveOtherChoices(page, {
+        change: ({ choices }) => ({ choices: twelve(choices) }),
+        title: 'Extra beleg',
+        window: `/api/menu/dishes/${own.roll.address}`,
+    });
     const steps = new OrderSteps(page);
     await steps.open(dishPage(own.roll));
     const group = steps.group('Extra beleg');
