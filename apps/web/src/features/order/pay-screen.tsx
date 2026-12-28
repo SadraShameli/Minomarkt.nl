@@ -100,7 +100,7 @@ function Moment({
     return (
         <Card className="gap-1">
             <h2 className="text-16-17">{t('moment')}</h2>
-            <p className="text-[clamp(26px,3vw,34px)] leading-[1.1] font-extrabold tracking-[-0.02em]">
+            <p className="text-[clamp(26px,3vw,34px)] leading-[1.1] font-extrabold tracking-[-0.02em] max-[349px]:text-[21px] large-text:text-[18px]">
                 <span className="inline-block first-letter:uppercase">
                     {unbroken(dayWithoutYearText(pickup.day, locale))}
                 </span>{' '}
