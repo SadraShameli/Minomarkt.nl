@@ -14,13 +14,20 @@ const SITE = 'https://shop.example.test';
 
 const {
     answerFor,
-    isSameWithAnyQuery,
+    insideAddress,
     localPathOf,
     MEDUSA_URL,
     readWelcomePage,
     SITE_KEY,
 } = vi.hoisted(() => ({
-        isSameWithAnyQuery: vi.fn<(path: string) => boolean>(),
+        insideAddress:
+            vi.fn<
+                (
+                    path: string,
+                    search: string,
+                    isStaff: boolean,
+                ) => { readonly path: string; readonly search: string }
+            >(),
         localPathOf: vi.fn<(path: string, locale: string) => string>(),
         readWelcomePage: vi.fn(),
         answerFor:
@@ -37,7 +44,7 @@ const {
 
 vi.mock('~/environment', () => ({ environment: { MEDUSA_URL, SITE_KEY } }));
 vi.mock('~/features/addresses', () => ({
-    isSameWithAnyQuery,
+    insideAddress,
     answerFor,
     localPathOf,
     readWelcomePage,
@@ -73,7 +80,9 @@ function namesPassedOn(response: Response): readonly string[] {
 
 beforeEach(() => {
     answerFor.mockReset().mockResolvedValue(null);
-    isSameWithAnyQuery.mockReset().mockReturnValue(false);
+    insideAddress
+        .mockReset()
+        .mockImplementation((path, search) => ({ path, search }));
     localPathOf.mockReset().mockImplementation((path) => path);
     readWelcomePage.mockReset().mockReturnValue({
         address: '/welkom/',
@@ -225,12 +234,15 @@ describe('a page made for one visit', () => {
     });
 });
 
-describe('a page that is the same with every query', () => {
+describe('the page inside', () => {
     it.each([
         ['/menu/?kenmerk=pittig&gclid=a', '/nl/menu/'],
         ['/en/menu/?label=x', '/en/menu/'],
     ])('is shown from memory for %s', async (path, page) => {
-        isSameWithAnyQuery.mockImplementation((asked) => asked === '/menu/');
+        insideAddress.mockImplementation((asked) => ({
+            path: asked,
+            search: '',
+        }));
         const response = await ask(path);
         expect(getRewrittenUrl(response)).toBe(`${SITE}${page}`);
         expect(response.headers.has('location')).toBe(false);
@@ -238,6 +250,24 @@ describe('a page that is the same with every query', () => {
             'MinoPerVisit',
         );
     });
+
+    it('may be another one than the visitor asked', async () => {
+        insideAddress.mockReturnValue({
+            path: '/~list/pagina%3D2/~order/producten/',
+            search: '',
+        });
+        const response = await ask('/producten/?pagina=2');
+        expect(getRewrittenUrl(response)).toBe(
+            `${SITE}/nl/~list/pagina%3D2/~order/producten/`,
+        );
+    });
+
+    it.each(['/~list/pagina%3D2/~order/producten/', '/en/~visit/besloten/'])(
+        'cannot be asked from outside as %s',
+        async (path) => {
+            expect((await ask(path)).status).toBe(404);
+        },
+    );
 
     it('is not any other page', async () => {
         const response = await ask('/producten/?pagina=2');

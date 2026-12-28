@@ -1,38 +1,21 @@
-import type { ComponentType } from 'react';
-
-import { MenuBoard } from '~/blocks/menu-board/menu-board';
-import { ProductOverview } from '~/blocks/product-overview/product-overview';
-import { WelcomeOffer } from '~/blocks/welcome-offer/welcome-offer';
 import { firstBlock } from '~/views/parts/page-blocks';
-import { Blocks } from '~/views/render-blocks';
-import { ScreenBlock } from '~/views/screen-block';
-import type { BlockProps, OuterBlockProps, ViewProps } from '~/views/types';
+import type { ViewProps } from '~/views/types';
 
-function withBlocks(View: ComponentType<OuterBlockProps>) {
-    return function BlockWithBlocks(props: BlockProps) {
-        return <View {...props} Blocks={Blocks} />;
-    };
-}
+import { BoardScreen } from './board-screen';
+import { OrderScreen } from './order-screen';
+import { WelcomeScreenView } from './welcome-screen';
 
-const SCREEN_VIEWS = {
-    'menu-board': withBlocks(MenuBoard),
-    'product-overview': withBlocks(ProductOverview),
-    'welcome-offer': withBlocks(WelcomeOffer),
+const SCREENS = {
+    'menu-board': BoardScreen,
+    'product-overview': OrderScreen,
+    'welcome-offer': WelcomeScreenView,
 } as const;
 
-export function ScreenView({ page, searchParams }: ViewProps) {
-    for (const [slug, View] of Object.entries(SCREEN_VIEWS)) {
-        const block = firstBlock(page.blocks, slug);
-        if (block !== null) {
-            return (
-                <ScreenBlock
-                    block={block}
-                    page={page}
-                    searchParams={searchParams}
-                    View={View}
-                />
-            );
+export function ScreenView(props: ViewProps) {
+    for (const [slug, Screen] of Object.entries(SCREENS)) {
+        if (firstBlock(props.page.blocks, slug) !== null) {
+            return <Screen {...props} />;
         }
     }
-    throw new Error(`The page ${page.id} has no screen of its own.`);
+    throw new Error(`The page ${props.page.id} has no screen of its own.`);
 }

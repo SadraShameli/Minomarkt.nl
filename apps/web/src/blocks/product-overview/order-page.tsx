@@ -102,7 +102,11 @@ export async function OrderPage({
         ),
         readPageFacts(),
     ]);
-    const address = pathOfList(catalogue.selection.place, catalogue.book);
+    const {
+        base: { book, groups },
+        view: { dishes, selection },
+    } = catalogue;
+    const address = pathOfList(selection.place, book);
 
     return (
         <>
@@ -140,7 +144,7 @@ export async function OrderPage({
                 nodes={[
                     listNode(
                         address,
-                        catalogue.slice.dishes.map((dish) => ({
+                        dishes.map(({ dish }) => ({
                             address: routes.dish(dish),
                             name: dish.name,
                         })),
@@ -148,7 +152,10 @@ export async function OrderPage({
                     ),
                     restaurantNode(shop),
                     breadcrumbNode(
-                        catalogueBreadcrumb(catalogue, placeTexts?.title),
+                        catalogueBreadcrumb(
+                            { ...catalogue, book, groups, selection },
+                            placeTexts?.title,
+                        ),
                         shop,
                     ),
                 ]}

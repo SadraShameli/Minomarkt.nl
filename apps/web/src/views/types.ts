@@ -4,6 +4,8 @@ import type { ComponentType } from 'react';
 import type { ContentBlock } from '~/server/content-view';
 import type { OpenPage } from '~/server/content/pages';
 
+import type { ViewName } from './pick-view';
+
 export const BlockPlace = {
     Part: 'part',
     Whole: 'whole',
@@ -28,6 +30,7 @@ export type BlocksView = ComponentType<
 
 export interface BlockProps {
     readonly block: ContentBlock;
+    readonly isForVisitor?: boolean | undefined;
     readonly page: PageContent;
     readonly place: BlockPlace;
     readonly searchParams: Promise<SearchParams>;
@@ -37,7 +40,12 @@ export interface OuterBlockProps extends BlockProps {
     readonly Blocks: BlocksView;
 }
 
+export type Views = Partial<
+    Readonly<Record<ViewName, ComponentType<ViewProps>>>
+>;
+
 export interface ViewProps {
+    readonly isForVisitor?: boolean | undefined;
     readonly page: OpenPage;
     readonly searchParams: Promise<SearchParams>;
 }

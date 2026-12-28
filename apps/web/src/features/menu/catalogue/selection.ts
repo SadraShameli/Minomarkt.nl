@@ -11,6 +11,7 @@ import {
     type SearchParams,
 } from 'nuqs/server';
 
+import { cleanWord } from '~/lib/clean-word';
 import { Parameter } from '~/lib/parameters';
 import { folders, routes } from '~/lib/routes';
 
@@ -60,7 +61,6 @@ export interface Selection {
 }
 
 const SEPARATOR = ',';
-const LONGEST_WORD = 100;
 const ANY_SITE = 'https://shop.example.test';
 
 const FIXED_KINDS: ReadonlySet<PlaceKind> = new Set([
@@ -81,12 +81,6 @@ const LABELS = Object.values(DishLabel);
 
 export function splitValues(values: string): string[] {
     return [...new Set(values.split(SEPARATOR).filter(Boolean))];
-}
-
-export function cleanWord(word: string): string {
-    return Array.from(word.trim().replaceAll(/\s+/g, ' '))
-        .slice(0, LONGEST_WORD)
-        .join('');
 }
 
 export function isSameList(
@@ -280,6 +274,10 @@ export function selectionOf(
         place,
         word: cleanWord(values.word),
     };
+}
+
+export function askedWord(asked: SearchParams): string {
+    return cleanWord(loadValues({ ...asked }).word);
 }
 
 export function askedPage(asked: SearchParams): number {

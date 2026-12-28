@@ -1,3 +1,4 @@
+import { groupedBy } from '@minomarkt/shared/grouped';
 import { directionOfText } from '@minomarkt/shared/isolated';
 import Image from 'next/image';
 import { Fragment } from 'react';
@@ -25,7 +26,7 @@ export function DrinksBox({ className, items, title }: DrinksBoxProps) {
     const photos = items
         .flatMap(({ id, image }) => (image === null ? [] : [{ id, image }]))
         .slice(0, MOST_PHOTOS);
-    const rows = Map.groupBy(items, ({ price }) =>
+    const rows = groupedBy(items, ({ price }) =>
         Object.values(price).join('|'),
     );
 

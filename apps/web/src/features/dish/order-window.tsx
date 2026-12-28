@@ -16,6 +16,7 @@ import { Dialog, DialogContent } from '~/components/ui/dialog';
 import { Drawer, DrawerContent } from '~/components/ui/drawer';
 import { isFocusElsewhere } from '~/lib/focus-elsewhere';
 import { followKeyboard, keyboardHeight, ZOOMED_IN } from '~/lib/follow-page';
+import { isVisible } from '~/lib/is-shown';
 
 import { OPENER_MARK } from './open-window';
 import { WindowStartContext } from './window-layout';
@@ -93,7 +94,7 @@ function canHaveFocus(element: HTMLElement): boolean {
     return (
         element.isConnected &&
         !element.matches(':disabled') &&
-        element.checkVisibility({ visibilityProperty: true })
+        isVisible(element)
     );
 }
 

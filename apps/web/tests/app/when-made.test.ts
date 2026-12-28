@@ -32,10 +32,24 @@ describe('when a page is made', () => {
     });
 
     it.each([
+        'allergeen/[term]',
+        'categorie/[...category]',
+        'dieet/[term]',
         'gerecht/[dish]',
-        'pakketten/[package]',
+        'ingredient/[term]',
+        'kenmerk/[tag]',
         'kennisbank/[article]',
+        'pakketten/[package]',
         '[...path]',
+        '~articles/[...path]',
+        '~board/[...path]',
+        '~list/[question]/pakketten',
+        '~list/[question]/zoeken',
+        '~list/[question]/~articles/[...path]',
+        '~list/[question]/~order/[...path]',
+        '~list/[question]/~place/[...path]',
+        '~order/[...path]',
+        '~visit/[...path]',
     ])('is once for each address of %s', (folder) => {
         const source = sourceOf(`${PAGES}/${folder}/page.tsx`);
         expect(source).toContain('function generateStaticParams()');
@@ -49,10 +63,20 @@ describe('when a page is made', () => {
         expect(pages.toSorted()).toEqual(
             [
                 '[...path]',
+                'allergeen/[term]',
+                'categorie/[...category]',
+                'dieet/[term]',
                 'gerecht/[dish]',
+                'ingredient/[term]',
+                'kenmerk/[tag]',
                 'kennisbank/[article]',
                 '',
+                'pakketten',
                 'pakketten/[package]',
+                'zoeken',
+                '~articles/[...path]',
+                '~board/[...path]',
+                '~order/[...path]',
             ]
                 .map((folder) => path.join(PAGES, folder, 'page.tsx'))
                 .toSorted(),

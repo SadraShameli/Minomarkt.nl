@@ -1,31 +1,41 @@
+import { insideFolders } from '~/lib/inside-paths';
+import { isSameForEverybody } from '~/lib/list-question';
 import { MADE_PER_VISIT } from '~/lib/made-per-visit';
 import { MISSING_PAGE } from '~/lib/missing-page';
 import { isUnder } from '~/lib/paths';
 import { folders, routes } from '~/lib/routes';
 
 import { isShopAddress } from './fixed-addresses';
+import { isItem, isPlace } from './inside-address';
 
 const BROWSER = 'user-agent';
 const ASKED_FOR = 'sec-fetch-dest';
 const ASKED_BY_SCRIPT = 'empty';
 const WITHOUT_PAGES = [folders.api, folders.monitoring] as const;
-const KEPT_ITEMS: ReadonlySet<string> = new Set([
-    folders.dish,
-    folders.package,
+const KEPT_SCREENS: ReadonlySet<string> = new Set([
+    routes.home,
+    routes.packages,
+    routes.search,
 ]);
 
 function holdsAddress(path: string, search: string): boolean {
-    return search !== '' || path === MISSING_PAGE;
-}
-
-export function isKeptItem(path: string): boolean {
-    const [, first = '', item = ''] = path.split('/', 3);
-    return item !== '' && KEPT_ITEMS.has(`/${first}`);
+    const [, , question = ''] = path.split('/', 3);
+    return (
+        search !== '' ||
+        path === MISSING_PAGE ||
+        (isUnder(path, insideFolders.list) &&
+            !isSameForEverybody(decodeURIComponent(question)))
+    );
 }
 
 function mayBeKept(path: string): boolean {
     const [, first = ''] = path.split('/', 2);
-    return path === routes.home || !isShopAddress(first) || isKeptItem(path);
+    return (
+        KEPT_SCREENS.has(path) ||
+        isItem(path) ||
+        isPlace(path) ||
+        !(isShopAddress(first) || isUnder(path, insideFolders.visit))
+    );
 }
 
 function isPerVisit(headers: Headers, path: string, search: string): boolean {

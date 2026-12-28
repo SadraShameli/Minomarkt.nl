@@ -1,6 +1,6 @@
 export {
     answerFor,
-    isSameWithAnyQuery,
+    insideAddress,
     localPathOf,
     readWelcomePage,
 } from './answer-for';

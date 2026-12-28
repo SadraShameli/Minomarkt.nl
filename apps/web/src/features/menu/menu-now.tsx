@@ -1,13 +1,14 @@
 'use client';
 
 import type { Id } from '@minomarkt/shared/shapes/basics';
-import type { Dish } from '@minomarkt/shared/shapes/catalogue';
+import type { Dish, DishCardNow } from '@minomarkt/shared/shapes/catalogue';
 import { queryOptions, useQuery } from '@tanstack/react-query';
 import { createContext, type ReactNode, useContext } from 'react';
 
 import { queryKeys } from '~/lib/query/query-keys';
 
 import {
+    dishNow,
     dishWithNow,
     isOfNow,
     packageWithNow,
@@ -60,6 +61,10 @@ export function ItemsNowPlace({
             {children}
         </Present>
     );
+}
+
+export function useNow(id: Id): DishCardNow | null | undefined {
+    return dishNow(id, useContext(Present));
 }
 
 export function useDishNow<Shown extends { readonly id: Id }>(

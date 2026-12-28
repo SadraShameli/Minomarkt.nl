@@ -12,6 +12,7 @@ import {
 } from '~/components/ui/alert';
 import { blocks as knownBlocks } from '~/content/lists/blocks';
 import { PageBlock } from '~/content/utilities/screen-blocks';
+import { MenuNowPlace } from '~/features/menu';
 import type { ContentBlock } from '~/server/content-view';
 import { neededBlock, otherBlocks } from '~/views/parts/page-blocks';
 import type { ViewProps } from '~/views/types';
@@ -67,15 +68,17 @@ function HomePanels({ home }: { readonly home: HomeData }) {
     return (
         <Panels>
             {firstGroup && (
-                <DishShow
-                    depositMode={home.depositMode}
-                    drawings={home.groups.map(({ drawing, key }) => (
-                        <NamedDrawing key={key} name={drawing} />
-                    ))}
-                    groups={[firstGroup, ...otherGroups]}
-                    id={FAVOURITES_ANCHOR}
-                    title={home.title}
-                />
+                <MenuNowPlace>
+                    <DishShow
+                        depositMode={home.depositMode}
+                        drawings={home.groups.map(({ drawing, key }) => (
+                            <NamedDrawing key={key} name={drawing} />
+                        ))}
+                        groups={[firstGroup, ...otherGroups]}
+                        id={FAVOURITES_ANCHOR}
+                        title={home.title}
+                    />
+                </MenuNowPlace>
             )}
             <ShopPanel shop={home.shop} />
             {home.catering && <CateringPanel catering={home.catering} />}

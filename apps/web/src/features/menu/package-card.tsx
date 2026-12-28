@@ -1,19 +1,17 @@
-import type { Dish, Package } from '@minomarkt/shared/shapes/catalogue';
 import { useTranslations } from 'next-intl';
 
 import { PhotoMark } from '~/components/motion/photo-opens';
 import { measureTitle } from '~/components/page/title-measure';
 import { Card } from '~/components/ui/card';
-import { packageToOrder } from '~/features/dish';
 import { Link } from '~/lib/i18n/navigation';
 import { routes } from '~/lib/routes';
 import { cn } from '~/lib/utils';
 
 import { DishPhoto } from './dish-photo';
 import { OrderButton } from './order-button';
+import type { PackageCardFacts } from './package-card-facts';
 import { PackagePrice, PackageSaving } from './package-price';
 import { PHOTO_SIZES, type PhotoPlace } from './photo-sizes';
-import { pricedPackage } from './priced-package';
 
 export const PackageTone = {
     Dark: 'dark',
@@ -22,11 +20,6 @@ export const PackageTone = {
 } as const;
 
 export type PackageTone = (typeof PackageTone)[keyof typeof PackageTone];
-
-export type PackedDish = Pick<
-    Dish,
-    'address' | 'choiceGroups' | 'id' | 'name' | 'photo'
->;
 
 export interface PackageLook {
     readonly isAlone: boolean;
@@ -37,13 +30,12 @@ export interface PackageLook {
 }
 
 interface PackageCardProps {
-    readonly dishes: readonly PackedDish[];
     readonly look: PackageLook;
-    readonly offered: Package;
+    readonly offered: PackageCardFacts;
 }
 
 interface CardDishProps {
-    readonly dish: PackedDish;
+    readonly dish: PackageCardFacts['packed'][number]['dish'];
     readonly isWide: boolean;
     readonly order: number;
     readonly pieces: number;
@@ -154,18 +146,11 @@ function CardDish({ dish, isWide, order, pieces, tone }: CardDishProps) {
     );
 }
 
-export function PackageCard({ dishes, look, offered }: PackageCardProps) {
+export function PackageCard({ look, offered }: PackageCardProps) {
     const t = useTranslations('common.package');
     const { isAlone, isInRow, isWide, photoPlace, tone } = look;
+    const { packed, priced, toOrder } = offered;
     const address = routes.package(offered);
-    const packed = offered.items
-        .toSorted((one, other) => one.position - other.position)
-        .flatMap(({ dishId, id, pieces }) => {
-            const dish = dishes.find((known) => known.id === dishId);
-            return dish ? [{ dish, id, pieces }] : [];
-        });
-    const toOrder = packageToOrder(offered, dishes);
-    const priced = pricedPackage(offered);
 
     return (
         <Card

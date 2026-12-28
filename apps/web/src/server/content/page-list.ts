@@ -6,7 +6,6 @@ import { cache } from 'react';
 import * as z from 'zod';
 
 import { LinkKind } from '~/content/fields/link';
-import { readsQuery } from '~/content/utilities/query-blocks';
 import { mapPaths, type PagePaths } from '~/lib/page-paths';
 import { addressOf } from '~/server/content-address';
 
@@ -20,6 +19,11 @@ import {
 } from './read';
 import { readNameFacts } from './title-languages';
 
+const Blocks = z
+    .array(z.object({ blockType: z.string() }))
+    .nullish()
+    .transform((blocks) => blocks ?? []);
+
 export const PageWithPassword = z.looseObject({
     password: z
         .string()
@@ -32,7 +36,7 @@ const PageRow = z.object({
     id: Key,
     meta: SearchTexts,
     needsPassword: z.boolean(),
-    readsQuery: z.boolean(),
+    slugs: z.array(z.string()),
     title: z.string(),
     updatedAt: z.string(),
 });
@@ -43,7 +47,7 @@ export interface PageSummary {
     readonly isOutOfGoogle: boolean;
     readonly needsPassword: boolean;
     readonly paths?: PagePaths;
-    readonly readsQuery?: boolean;
+    readonly slugs?: readonly string[];
     readonly title: string;
     readonly titleLanguages: readonly Locale[];
     readonly updatedAt: string;
@@ -51,7 +55,7 @@ export interface PageSummary {
 
 export const readPages = cache(async (): Promise<PageSummary[]> => {
     const [rows, factsOf] = await Promise.all([
-        readKept('pages with readers', [], async (payload, words) => {
+        readKept('pages and their blocks', [], async (payload, words) => {
             const pages = await findAll(payload, words, {
                 collection: 'pages',
                 select: {
@@ -59,7 +63,6 @@ export const readPages = cache(async (): Promise<PageSummary[]> => {
                     blocks: true,
                     meta: { outOfGoogle: true },
                     password: true,
-                    text: true,
                     title: true,
                     updatedAt: true,
                 },
@@ -67,12 +70,12 @@ export const readPages = cache(async (): Promise<PageSummary[]> => {
                 where: PUBLISHED,
             });
             return z
-                .array(PageWithPassword)
+                .array(PageWithPassword.extend({ blocks: Blocks }))
                 .parse(pages)
-                .map(({ blocks, password, text, ...page }) => ({
+                .map(({ blocks, password, ...page }) => ({
                     ...page,
                     needsPassword: password !== null,
-                    readsQuery: readsQuery(blocks, text),
+                    slugs: blocks.map(({ blockType }) => blockType),
                 }));
         }),
         readNameFacts('pages'),

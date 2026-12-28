@@ -1,3 +1,5 @@
+import { groupedBy } from '@minomarkt/shared/grouped';
+
 import { divideAmount, Rounding, shareOf } from './divide.ts';
 
 export type EqualPieces = { cents: number; pieces: number };
@@ -15,7 +17,7 @@ export function pricesOfPieces(cents: number, pieces: number): EqualPieces[] {
         cents,
         Array.from({ length: pieces }, () => 1),
     );
-    return [...Map.groupBy(prices, (price) => price)].map(([price, same]) => ({
+    return [...groupedBy(prices, (price) => price)].map(([price, same]) => ({
         cents: price,
         pieces: same.length,
     }));

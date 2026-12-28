@@ -50,6 +50,14 @@ export function isOfNow(
     return answerAbout(shown, present) !== undefined;
 }
 
+export function dishNow(
+    id: Id,
+    present: readonly PresentAnswer[],
+): DishCardNow | null | undefined {
+    const answer = answerAbout({ id }, present);
+    return answer && (withId(answer.dishes, { id }) ?? null);
+}
+
 export function dishWithNow<Shown extends Known>(
     shown: Shown,
     present: readonly PresentAnswer[],

@@ -14,8 +14,8 @@ The owner wants every advice of [Medusa's page about a fast shop](https://docs.m
 | Page                                                                     | Made                                                                                               |
 | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
 | Home, dish, package, article, menu, contact and other pages of Payload   | Kept whole, renewed behind the page                                                                |
-| Category, tag, diet, allergen, ingredient, `/pakketten/`, the order page | Kept whole, one page for every filter. The browser reads the filter from the address, as the menu does |
-| Search                                                                   | The page is kept, the results are of the word                                                      |
+| Category, tag, diet, allergen, ingredient, `/pakketten/`, the order page | Kept whole, and one more for each filter and page number. The browser answers a press itself            |
+| Search                                                                   | The page is kept. With a word it is made per visit and hands its results over                      |
 | Cart, checkout, account, order                                           | Per visit. The server starts the reading, the answer stands in the page, the browser renews it    |
 | A page with a password, a draft, a preview                               | Per visit, never kept                                                                              |
 
@@ -26,6 +26,21 @@ The owner wants every advice of [Medusa's page about a fast shop](https://docs.m
 - The cart has a route of its own with all blocks that stand in a page. The account, the cart and the checkout only work at their own address, and a page has at most one block that fills it: Payload says so when somebody saves another page.
 - The lower part of the home page may load its code later. Its words stay in the HTML, for Google and for a visitor without scripts.
 - Next.js keeps left pages in the document, hidden. A left page has no marks, no windows, no ids that count and no typed words that somebody else can see.
+
+## Old browsers
+
+What reaches the browser works in Safari 16.4, because an iPhone 8 or X stays on iOS 16. Nothing adds what is missing there. Not used, with what to take instead:
+
+| Missing                                                          | Instead                                                    |
+| ---------------------------------------------------------------- | ---------------------------------------------------------- |
+| `Object.groupBy`, `Map.groupBy`                                  | `groupedBy` of `@minomarkt/shared/grouped`                 |
+| `checkVisibility()`                                              | `isShown` and `isVisible` of `lib/is-shown.ts`             |
+| `URL.parse`, `URL.canParse`                                      | `urlOf` of `lib/url-of.ts`                                 |
+| `URLSearchParams.size`                                           | The text of the parameters                                 |
+| The popover functions                                            | `components/frame/open-list.ts` opens the list without them |
+| `Promise.withResolvers`, `Promise.try`, `Array.fromAsync`, `AbortSignal.any`, new `Set` methods, `Iterator` helpers | Written out |
+
+A browser test deletes them before the page loads and goes through the main flows.
 
 ## Data in the browser
 
@@ -49,11 +64,15 @@ The owner wants every advice of [Medusa's page about a fast shop](https://docs.m
 
 **A kept list.**
 
-1. The server makes the page without `searchParams`, in the page and in its metadata.
-2. The browser reads the filter after it has started, as `features/menu/card/filter-in-address.tsx`: rendered with `useInBrowser`, so the first look equals the HTML.
-3. The route gets `generateStaticParams` with `BUILD_ONLY` when it has a changing part, and `export const prefetch = 'partial'`.
-4. Its folder joins `mayBeKept` in `features/addresses/kept-pages.ts`, and `isSameWithAnyQuery` in `answer-for.ts`. A block that no longer reads the query leaves `content/utilities/query-blocks.ts`.
-5. `MenuNowPlace` stands around the cards.
+1. The route of the plain address gives `NOTHING_ASKED` as its question, says `prefetch = 'partial'` and gets `generateStaticParams` with `BUILD_ONLY`.
+2. A second route below `~list/[question]` gives `askedQuestion(params)` to the same page. It is kept for every question without a word ([a question to a list](../001-nextjs-shop/contracts/store-api.md#a-question-to-a-list)).
+3. One pure function makes the view of a question, for the server and for the browser: `catalogue-view.ts`, `packages-view.ts`, `list-address.ts`.
+4. A part around the list holds the view: `catalogue-here.tsx`, `packages-here.tsx`, `articles-here.tsx`, `search-here.tsx`. It gives `answeredHere` to `List` and reads the address with `AddressHere`.
+5. A page of Payload with a list has a route with its own view alone, so no other page loads its code: `~order`, `~articles`, `~board`. `features/addresses/make-address-book.ts` says which page goes there.
+
+One page for all questions was considered first. The HTML of page 2 or a filter would then have been page 1: other dishes, title and canonical address for Google, and a change on the screen after the scripts. One page for each question that the router loads at a press does not work either: Next.js makes everything below a changed part of the path anew, so the filter window would close at every press.
+
+**Code that may come later.** `nearPart` of `lib/near-part.tsx` for a part far down: a still version from the server stands in the page, and the living one takes its place when it is one screen away, as the opening hours at home. A `Suspense` around a part whose code waits does not work here: React drops its HTML as soon as the cart, the visitor or the cookie choice around it changes, and moves a large one to the end of the page, where a visitor without scripts does not see it.
 
 **The clock.** What depends on it, and where it is worked out:
 
@@ -64,9 +83,8 @@ The owner wants every advice of [Medusa's page about a fast shop](https://docs.m
 | The row of today in the opening hours                     | Browser: `components/page/opening-hours.tsx`                                                     |
 | Ordering is off until a moment                            | Browser: `isOrderingOn` in `order-hint.ts`, `views/home/shop-text.tsx`                           |
 | The year in the footer                                    | Browser: `components/frame/shown-year.tsx`                                                       |
-| End of an offer, last moment of a preorder, stock         | Asked there: `ItemsNowPlace` and `MenuNowPlace`, on a dish, a package and in the window          |
-| The same on the cards of home, the menu and the lists     | Not yet: they get `MenuNowPlace` with the lists. Until then as old as the kept page, 1 hour at most |
 | First pickup times to choose                              | Asked in the checkout, which is made per visit, and again every minute                           |
+| End of an offer, last moment of a preorder, stock         | Asked there: `ItemsNowPlace` and `MenuNowPlace`, on a dish, a package, in the window and on every card |
 
 The page holds the hours and the moment it was made; the first look of the browser equals it, and `useClock` takes over after that.
 
@@ -105,6 +123,9 @@ The query of the cart is the only cart, and it holds only what the shop answered
 | `GET /api/orders/<number>/again` on the site | What of an order can be ordered now, with its choices and the prices of now, never kept          |
 | `GET /api/menu/now` on the site      | `MenuNow`, never kept                                                                                    |
 | `GET /api/menu/now?ids=` on the site | `ItemsNow`, never kept                                                                                   |
+| `GET /api/menu/list` on the site     | `DishList`: every listed dish as a card shows it, with what the filters need, in one language           |
+| `GET /api/search/ids?soort=&zoek=`   | `FoundIds`: which dishes or articles fit a word, in order                                                |
+| `GET /api/search/results?zoek=`      | `SearchResults`: what the search page shows for a word. Counts the word                                  |
 
 `MenuNow` and `ItemsNow` are picked from `DishCard`, `Dish` and `Package`, so a price has one shape. The browser asks the list once for all pages, under one key, and an opened dish or package under its own.
 
@@ -124,9 +145,6 @@ Measured on 28 December on the compiled site, on a busy Mac: first byte, the mid
 | A dish                              | 11 ms     | 2 ms      | 383 to 396 kB   |
 | A package                           | 14 ms     | 2.2 ms    | 384 to 401 kB   |
 | An article                          | 18 ms     | 2.9 ms    | 412 to 403 kB   |
-| Packages                            | 16.7 ms   | 17.7 ms   | 376 to 389 kB   |
-| Category                            | 16.4 ms   | 17.7 ms   | 399 to 397 kB   |
-| Search                              | 14.4 ms   | 16 ms     | 399 to 414 kB   |
 | Account, signed in                  | 56 ms     | 59 ms     | 367 to 379 kB   |
 | Cart, empty                         | 12.7 ms   | 13.3 ms   | 416 to 389 kB   |
 | Cart, filled                        | 191 ms    | 161 ms    | 416 to 389 kB   |
@@ -134,7 +152,43 @@ Measured on 28 December on the compiled site, on a busy Mac: first byte, the mid
 
 - The cart in the query, on a busy Mac, 60 rounds in turns: the first byte of the cart is the same (0.2 to 2.3 ms apart), that of the checkout about 9 ms later. On an imitated slow phone a filled cart gets 11 kB more scripts and the checkout 40 kB. To be measured again on a quiet computer.
 - TanStack Query is about 13 kB on every page. The cart, the articles and the lists of dishes lost more or as much elsewhere.
-- A page per visit takes 1 to 1.6 ms longer on the server since the browser remembers kept pages (the middle of 40). That ends for a list when it is kept.
-- **Not live before the lists are kept:** the route `[...path]` says `prefetch = 'partial'`, so its pages per visit are sent twice. `/producten/` is 137 instead of 87 kB packed. Without that line the menu and the text pages open again in 183 instead of 52 ms.
+- A page per visit takes 1 to 1.6 ms longer on the server since the browser remembers kept pages (the middle of 40). A list is kept, so this only counts for a list with a typed word.
+
+### The lists, 28 December
+
+First byte: the middle of 40 in turns. Largest paint: the middle of 5 in turns on an imitated slow phone, 4 times slower with 1.6 Mbit, without the cookie notice. Scripts: the first load of the route, gzip.
+
+| Page                             | First byte        | Largest paint    | Scripts          |
+| -------------------------------- | ----------------- | ---------------- | ---------------- |
+| Order page                       | 14.7 to 2.1 ms    | 1.78 to 1.74 s   | 426 to 405 kB    |
+| Order page, page 2 or a filter   | 14.1 to 2.1 ms    | 1.78 to 1.74 s   | 426 to 405 kB    |
+| Category, tag, diet and more     | 13.7 to 1.9 ms    | 1.70 to 1.68 s   | 409 to 405 kB    |
+| Packages                         | 13.9 to 1.9 ms    | 2.53 to 2.51 s   | 385 to 412 kB    |
+| Knowledge base                   | 10.6 to 1.7 ms    | 1.62 to 1.59 s   | 426 to 426 kB    |
+| `/menu-tv/`                      | 11.0 to 1.4 ms    | 2.14 to 2.11 s   | 426 to 400 kB    |
+| Search                           | 10.1 to 1.7 ms              | 1.20 to 1.19 s   | 409 to 426 kB    |
+| Order page in Persian            | 17.4 to 2.5 ms              | 2.02 to 1.98 s   | 426 to 405 kB    |
+| Order page with a typed word     | 19.0 to 22.1 ms              | not measured     | 426 to 405 kB    |
+| Search with a typed word         | 46.4 to 46.7 ms              | not measured     | 409 to 426 kB    |
+| Packages with a typed word       | 12.0 to 14.0 ms              | not measured     | 385 to 412 kB    |
+| Knowledge base with a typed word | 13.1 to 14.3 ms   | not measured     | 426 to 426 kB    |
+| Home                             | 14.1 to 2.4 ms              | 1.91 to 1.91 s   | 369 to 383 kB    |
+| Menu                             | 20.5 to 3.1 ms              | 2.48 to 2.47 s   | 426 to 409 kB    |
+| Contact                          | 10.9 to 1.7 ms              | 2.15 to 2.16 s   | 426 to 409 kB    |
+
+The same on a phone from the press to the new list, the middle of 5 in turns. The slowest answer to a press is 80 ms, before and now.
+
+| Press                        | Before  | Now    |
+| ---------------------------- | ------- | ------ |
+| Filter on the order page     | 674 ms  | 316 ms |
+| Next page of dishes          | 682 ms  | 270 ms |
+| Topic in the knowledge base  | 500 ms  | 136 ms |
+| Filter on the packages       | 1408 ms | 941 ms |
+| Opening a dish               | 912 ms  | 910 ms |
+
+- No page is sent twice any more. `/producten/` is 88 kB packed again instead of 140, `/kennisbank/` 85 instead of 136, `/menu-tv/` 60 instead of 103.
+- The menu and contact no longer load the code of the lists: 426 to 409 kB. The order page has a route of its own as well.
+- **Heavier than before:** home, the packages and the search, by TanStack Query and, on the last two, by the code that answers a press in the browser. Their largest paint did not move.
+- **Slower than before:** an address with a typed word that somebody opens directly, 1 to 3.5 ms in most tries. That is what a page per visit costs since the browser remembers kept pages. It was measured with a pause between two visits, because counting a searched word runs on after the page. Typing on a page asks no page any more, and the search in the header no longer loads the site anew.
 
 On 27 December the packages, the cart and the search became slower because Next.js sent every page per visit twice ([what the browser remembers](../001-nextjs-shop/contracts/store-api.md#pages-kept-whole)).

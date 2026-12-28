@@ -12,6 +12,7 @@ import {
     partsOf,
     whenAtRest,
 } from '~/lib/follow-page';
+import { isVisible } from '~/lib/is-shown';
 
 import { CONSENT_OPENER_MARK } from './texts';
 
@@ -65,12 +66,8 @@ export function standsBesideOrder(page: PageType, cookies: string): boolean {
     }
 }
 
-function isSeen(element: Element): boolean {
-    return element.checkVisibility({ visibilityProperty: true });
-}
-
 export function isWindowOpen(): boolean {
-    return [...document.querySelectorAll(WINDOWS)].some(isSeen);
+    return [...document.querySelectorAll(WINDOWS)].some(isVisible);
 }
 
 function isFixed(element: Element | null): boolean {
@@ -85,7 +82,7 @@ function partsUnder(edges: Edges, parts: string, gap: number): DOMRect[] {
     return partsOf(
         parts,
         (part, box) =>
-            overlaps(edges, box, gap) && isSeen(part) && !isFixed(part),
+            overlaps(edges, box, gap) && isVisible(part) && !isFixed(part),
     ).map((part) => part.getBoundingClientRect());
 }
 
@@ -250,13 +247,13 @@ export function isOpenerAside(opener: Element): boolean {
         TWINS,
         (twin, { bottom, top }) =>
             twin !== opener &&
-            isSeen(twin) &&
+            isVisible(twin) &&
             bottom > 0 &&
             top < window.innerHeight,
     );
     return (
         twinsInView.length > 0 ||
-        partsOf(CONTENTS, (part, box) => isSeen(part) && overlaps(own, box))
+        partsOf(CONTENTS, (part, box) => isVisible(part) && overlaps(own, box))
             .length > 0
     );
 }

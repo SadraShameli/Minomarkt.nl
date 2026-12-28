@@ -52,6 +52,50 @@ test('the menu is one kept page for every filter and every ad', async ({
     expect(await filtered.text()).toBe(await plain.text());
 });
 
+test('a list is kept for every page number, with its own head', async ({
+    pages,
+    request,
+}) => {
+    const { address: path } = await pages.chosen(PageLink.Order);
+    const asked = `${onSite(path)}?pagina=2`;
+    await request.get(asked, { headers: OPENING });
+    const second = await request.get(asked, { headers: OPENING });
+    expect(second.headers()['x-nextjs-cache']).toMatch(FROM_MEMORY);
+    const html = await second.text();
+    expect(html).toContain(`href="${asked}"`);
+    const first = await request.get(`${onSite(path)}?gclid=${AD}`, {
+        headers: OPENING,
+    });
+    expect(first.headers()['x-nextjs-cache']).toMatch(FROM_MEMORY);
+    expect(await first.text()).not.toContain(AD);
+    const word = await request.get(`${onSite(path)}?zoek=${AD}`, {
+        headers: OPENING,
+    });
+    expect(word.headers()['cache-control']).toContain('no-store');
+});
+
+test('a page number that does not exist goes to the last one, with its ad', async ({
+    pages,
+    request,
+}) => {
+    const { address: path } = await pages.chosen(PageLink.Order);
+    for (const visit of ['first', 'second']) {
+        const answer = await request.get(
+            `${onSite(path)}?pagina=999&gclid=${AD}`,
+            { headers: OPENING, maxRedirects: 0 },
+        );
+        expect(answer.status(), visit).toBe(307);
+        expect(answer.headers().location, visit).toContain(`gclid=${AD}`);
+    }
+});
+
+test('a page inside cannot be asked from outside', async ({ request }) => {
+    const answer = await request.get(onSite('/~list/pagina%3D2/~order/producten/'), {
+        headers: OPENING,
+    });
+    expect(answer.status()).toBe(404);
+});
+
 test('an open dish shows the price of now, and keeps its own without one', async ({
     menu,
     page,
