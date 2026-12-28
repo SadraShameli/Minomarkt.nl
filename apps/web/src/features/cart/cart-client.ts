@@ -581,6 +581,7 @@ export class CartClient {
         this.turn += 1;
         this.hasToRead = true;
         this.unanswered = null;
+        this.seenCookie = readCountCookie();
         for (const press of this.pressed) {
             this.answered.add(press);
         }

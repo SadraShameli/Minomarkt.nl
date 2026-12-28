@@ -998,8 +998,10 @@ describe('the cart of the customer before', () => {
         });
         askCartNow.mockResolvedValueOnce(kept(3));
         signIn('two');
+        setCookie('3.3');
         look();
         expect(cart.shown).toBeNull();
+        expect(cart.count).toBe(3);
         await act(async () => {
             slow.resolve(kept(2));
         });
