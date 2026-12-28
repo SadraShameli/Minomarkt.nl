@@ -4,9 +4,12 @@ import {
     MessageChannel,
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
+import { Role } from '@minomarkt/shared/values/people';
 import type { Page } from '@playwright/test';
 import { z } from 'zod';
 
+import { makePerson } from '../access/own-staff.ts';
+import { runJob } from '../access/run-job.ts';
 import { type AccountPage, said } from './account-page.ts';
 import { addEarlierOrders, expect, test } from './customer-orders.ts';
 import { countAccounts } from './customer-rows.ts';
@@ -143,6 +146,7 @@ test('8.2 with an open order the account waits, and says so', async ({
     account,
     orders,
     page,
+    request,
 }) => {
     const email = await account.makeAccount(MessageKind.SignInLinkNew);
     const order = await orders.place(email);
@@ -156,5 +160,6 @@ test('8.2 with an open order the account waits, and says so', async ({
     await account.expectSignedIn();
 
     await orders.pickUp(order);
+    await runJob('privacy-requests', await makePerson(request, Role.Owner));
     await expectErased(email);
 });

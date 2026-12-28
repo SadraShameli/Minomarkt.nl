@@ -99,7 +99,7 @@ test('the choices of messages stay as they were set', async ({
     });
     await expect(reminder).toBeChecked();
     await reminder.click();
-    await account.button('Voorkeuren opslaan').click();
+    await account.button('Voorkeuren opslaan').press('Enter');
     await expect(page.getByText(SAVED).first()).toBeVisible();
     await page.reload();
     await expect(reminder).not.toBeChecked();
