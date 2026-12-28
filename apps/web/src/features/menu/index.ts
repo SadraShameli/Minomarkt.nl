@@ -47,7 +47,6 @@ export {
     type SeenAgain,
     type SeenDish,
     type SeenItem,
-    type SeenLine,
     type SeenPackage,
     useOrderActions,
 } from './order-actions';
