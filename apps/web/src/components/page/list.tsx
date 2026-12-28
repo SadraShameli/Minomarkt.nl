@@ -122,14 +122,21 @@ export function List({
         setGood(children);
     }
 
-    const writeAddress = (address: string, step: ListStep) => {
+    const writeAddress = (
+        address: string,
+        written: string,
+        step: ListStep,
+    ) => {
+        if (!isBusy && !hasFailed) {
+            goodAddress.current = window.location.href;
+        }
         setLate(false);
         startMoving(() => {
             setAsked(address);
             if (step === ListStep.New) {
-                window.history.pushState(null, '', address);
+                window.history.pushState(null, '', written);
             } else {
-                window.history.replaceState(null, '', address);
+                window.history.replaceState(null, '', written);
             }
         });
     };
@@ -137,7 +144,7 @@ export function List({
     const move = (address: string, step: ListStep) => {
         const here = answeredHere ? addressHere(address, locale) : null;
         if (here !== null) {
-            writeAddress(here, step);
+            writeAddress(address, here, step);
             return;
         }
         if (!navigator.onLine) {
@@ -210,7 +217,7 @@ export function List({
         turnsPage.current = false;
         owesStep.current = false;
         if (hasFailed) {
-            complain(t('notLoaded'));
+            complain(navigator.onLine ? t('notLoaded') : faults('noInternet'));
             if (goodAddress.current !== null) {
                 window.history.replaceState(null, '', goodAddress.current);
             }

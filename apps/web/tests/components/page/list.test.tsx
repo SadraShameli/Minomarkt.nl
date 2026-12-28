@@ -114,6 +114,26 @@ describe('a list that the browser answers itself', () => {
         );
     });
 
+    it('goes back to where the visitor stood after the back button', () => {
+        const list = (waitsFor: string | null, hasFailed = false) => (
+            <List answeredHere={{ waitsFor }} hasFailed={hasFailed}>
+                <Mover to="/producten/?zoek=qq" />
+            </List>
+        );
+        window.history.replaceState(null, '', '/producten/');
+        const { rerender } = render(list(null));
+        window.history.replaceState(null, '', '/producten/?zoek=zzz');
+        rerender(list('/producten/?zoek=zzz'));
+        rerender(list(null));
+        window.history.replaceState(null, '', '/producten/');
+        rerender(list(null));
+        fireEvent.click(screen.getByRole('button'));
+        expect(window.location.search).toBe('?zoek=qq');
+        rerender(list('/producten/?zoek=qq'));
+        rerender(list(null, true));
+        expect(window.location.search).toBe('');
+    });
+
     it('goes back to the last good address when an answer fails', () => {
         window.history.replaceState(null, '', '/producten/');
         const { rerender } = render(
