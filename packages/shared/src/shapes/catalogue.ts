@@ -226,7 +226,7 @@ export const Menu = z.object({
 });
 export type Menu = z.infer<typeof Menu>;
 
-export const DishNow = Dish.pick({
+export const DishCardNow = DishCard.pick({
     id: true,
     priceCents: true,
     priceFrom: true,
@@ -234,8 +234,10 @@ export const DishNow = Dish.pick({
     offer: true,
     availability: true,
     preorder: true,
-    stock: true,
-}).extend({
+}).extend({ stock: Dish.shape.stock });
+export type DishCardNow = z.infer<typeof DishCardNow>;
+
+export const DishNow = DishCardNow.extend({
     choiceGroups: z.array(
         ChoiceGroup.pick({ id: true }).extend({
             choices: z.array(
@@ -265,18 +267,24 @@ export const PackageNow = Package.pick({
 export type PackageNow = z.infer<typeof PackageNow>;
 
 export const MenuNow = z.object({
-    dishes: z.array(DishNow),
+    dishes: z.array(DishCardNow),
     packages: z.array(PackageNow),
 });
 export type MenuNow = z.infer<typeof MenuNow>;
 
-export const MenuNowQuestion = z.object({
+export const ItemsNow = z.object({
+    dishes: z.array(DishNow),
+    packages: z.array(PackageNow),
+});
+export type ItemsNow = z.infer<typeof ItemsNow>;
+
+export const ItemsNowQuestion = z.object({
     ids: z
         .string()
         .transform((ids) => ids.split(','))
         .pipe(z.array(Id)),
 });
-export type MenuNowQuestion = z.infer<typeof MenuNowQuestion>;
+export type ItemsNowQuestion = z.infer<typeof ItemsNowQuestion>;
 
 export const DishReview = z.object({
     id: Id,

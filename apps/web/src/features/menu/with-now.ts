@@ -1,23 +1,30 @@
 import type { Id } from '@minomarkt/shared/shapes/basics';
-import type { Dish, MenuNow } from '@minomarkt/shared/shapes/catalogue';
+import type {
+    Dish,
+    DishCardNow,
+    DishNow,
+    PackageNow,
+} from '@minomarkt/shared/shapes/catalogue';
 import { DishAvailability } from '@minomarkt/shared/values/catalogue';
 import { replaceEqualDeep } from '@tanstack/react-query';
 
-export interface PresentMenu {
-    readonly asked: readonly Id[];
-    readonly menu: MenuNow;
+export interface PresentAnswer {
+    readonly asked: null | readonly Id[];
+    readonly dishes: readonly (DishCardNow | DishNow)[];
+    readonly packages: readonly PackageNow[];
 }
 
 interface Known {
     readonly id: Id;
 }
 
+const CHOICES = 'choiceGroups';
 const GONE_DISH = { availability: DishAvailability.SoldOut } as const;
 const NOT_AVAILABLE = { available: false } as const;
 
 function renew<Shown extends Known>(shown: Shown, now: object): Shown {
-    const known = Object.entries<unknown>({ ...now }).filter(([name]) =>
-        Object.hasOwn(shown, name),
+    const known = Object.entries<unknown>({ ...now }).filter(
+        ([name]) => name !== CHOICES && Object.hasOwn(shown, name),
     );
     return replaceEqualDeep(shown, { ...shown, ...Object.fromEntries(known) });
 }
@@ -29,37 +36,41 @@ function withId<Item extends Known>(
     return items.find((item) => item.id === id);
 }
 
+function answerAbout(
+    { id }: Known,
+    present: readonly PresentAnswer[],
+): PresentAnswer | undefined {
+    return present.find(({ asked }) => asked?.includes(id) ?? true);
+}
+
 export function dishWithNow<Shown extends Known>(
     shown: Shown,
-    present: null | PresentMenu,
+    present: readonly PresentAnswer[],
 ): Shown {
-    if (present?.asked.includes(shown.id) !== true) {
+    const answer = answerAbout(shown, present);
+    if (answer === undefined) {
         return shown;
     }
-    const now = withId(present.menu.dishes, shown);
-    if (now === undefined) {
-        return renew(shown, GONE_DISH);
-    }
-    const { choiceGroups: _, ...dish } = now;
-    return renew(shown, dish);
+    return renew(shown, withId(answer.dishes, shown) ?? GONE_DISH);
 }
 
 export function packageWithNow<Shown extends Known>(
     shown: Shown,
-    present: null | PresentMenu,
+    present: readonly PresentAnswer[],
 ): Shown {
-    return present?.asked.includes(shown.id) === true
-        ? renew(shown, withId(present.menu.packages, shown) ?? NOT_AVAILABLE)
-        : shown;
+    const answer = answerAbout(shown, present);
+    return answer === undefined
+        ? shown
+        : renew(shown, withId(answer.packages, shown) ?? NOT_AVAILABLE);
 }
 
-export function windowDishWithNow<Shown extends Pick<Dish, 'choiceGroups' | 'id'>>(
-    shown: Shown,
-    present: null | PresentMenu,
-): Shown {
-    const now = present && withId(present.menu.dishes, shown);
-    if (!now) {
-        return dishWithNow(shown, present);
+export function windowDishWithNow<
+    Shown extends Pick<Dish, 'choiceGroups' | 'id'>,
+>(shown: Shown, present: readonly PresentAnswer[]): Shown {
+    const now = withId(answerAbout(shown, present)?.dishes ?? [], shown);
+    const renewed = dishWithNow(shown, present);
+    if (now === undefined || !(CHOICES in now)) {
+        return renewed;
     }
     const choiceGroups = shown.choiceGroups.map((group) => {
         const choices = withId(now.choiceGroups, group)?.choices ?? [];
@@ -70,8 +81,5 @@ export function windowDishWithNow<Shown extends Pick<Dish, 'choiceGroups' | 'id'
             ),
         };
     });
-    return replaceEqualDeep(shown, {
-        ...dishWithNow(shown, present),
-        choiceGroups,
-    });
+    return replaceEqualDeep(shown, { ...renewed, choiceGroups });
 }

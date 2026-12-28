@@ -10,33 +10,55 @@ import { queryKeys } from '~/lib/query/query-keys';
 import {
     dishWithNow,
     packageWithNow,
-    type PresentMenu,
+    type PresentAnswer,
     windowDishWithNow,
 } from './with-now';
 
-const Present = createContext<null | PresentMenu>(null);
+const Present = createContext<readonly PresentAnswer[]>([]);
 
-function menuNow(ids: readonly Id[]) {
+const menuNow = queryOptions({
+    queryFn: async ({ signal }) => {
+        const { askMenuNow } = await import('./ask-menu-now');
+        return { asked: null, ...(await askMenuNow(signal)) };
+    },
+    queryKey: queryKeys.menuNow,
+    staleTime: 0,
+});
+
+function itemsNow(ids: readonly Id[]) {
     return queryOptions({
-        queryFn: async ({ queryKey: [, , asked], signal }) => {
-            const { askMenuNow } = await import('./ask-menu-now');
-            return { asked, menu: await askMenuNow(asked, signal) };
+        queryFn: async ({ queryKey: [, , , asked], signal }) => {
+            const { askItemsNow } = await import('./ask-menu-now');
+            return { asked, ...(await askItemsNow(asked, signal)) };
         },
-        queryKey: queryKeys.menuNow(ids),
+        queryKey: queryKeys.itemsNow(ids),
         staleTime: 0,
     });
 }
 
-export function MenuNowPlace({
+export function MenuNowPlace({ children }: { readonly children: ReactNode }) {
+    const { data } = useQuery(menuNow);
+
+    return (
+        <Present value={data === undefined ? [] : [data]}>{children}</Present>
+    );
+}
+
+export function ItemsNowPlace({
     children,
     ids,
 }: {
     readonly children: ReactNode;
     readonly ids: readonly Id[];
 }) {
-    const { data = null } = useQuery(menuNow(ids));
+    const around = useContext(Present);
+    const { data } = useQuery(itemsNow(ids));
 
-    return <Present value={data}>{children}</Present>;
+    return (
+        <Present value={data === undefined ? around : [data, ...around]}>
+            {children}
+        </Present>
+    );
 }
 
 export function useDishNow<Shown extends { readonly id: Id }>(

@@ -17,6 +17,7 @@ interface RowProps {
 }
 
 vi.mock('~/features/menu/ask-menu-now', () => ({
+    askItemsNow: () => Promise.reject(new Error('The shop is silent')),
     askMenuNow: () => Promise.reject(new Error('The shop is silent')),
 }));
 vi.mock('~/features/dish/page/dish-opening', () => ({

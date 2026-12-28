@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
 import {
     dishWithNow,
     packageWithNow,
-    type PresentMenu,
+    type PresentAnswer,
     windowDishWithNow,
 } from '~/features/menu/with-now';
 
@@ -22,17 +22,19 @@ const DISH = sampleDish('kapsalon', {
 });
 const PACKAGE = samplePackage({ priceCents: 1980 });
 
-function nowOf(dish: typeof DISH, offered = PACKAGE): PresentMenu {
-    return {
-        asked: [dish.id, offered.id],
-        menu: { dishes: [dish], packages: [offered] },
-    };
+function nowOf(dish: typeof DISH, offered = PACKAGE): PresentAnswer[] {
+    return [
+        {
+            asked: [dish.id, offered.id],
+            dishes: [dish],
+            packages: [offered],
+        },
+    ];
 }
 
-const NOTHING_LEFT: PresentMenu = {
-    asked: [DISH.id, PACKAGE.id],
-    menu: { dishes: [], packages: [] },
-};
+const NOTHING_LEFT: readonly PresentAnswer[] = [
+    { asked: null, dishes: [], packages: [] },
+];
 
 describe('price and stock now on a kept page', () => {
     it('leave the page alone when nothing changed', () => {
@@ -42,8 +44,10 @@ describe('price and stock now on a kept page', () => {
     });
 
     it('leave the page alone before the answer, and what was not asked', () => {
-        expect(dishWithNow(DISH, null)).toBe(DISH);
-        expect(dishWithNow(DISH, { ...NOTHING_LEFT, asked: [] })).toBe(DISH);
+        expect(dishWithNow(DISH, [])).toBe(DISH);
+        expect(
+            dishWithNow(DISH, [{ asked: ['other'], dishes: [], packages: [] }]),
+        ).toBe(DISH);
     });
 
     it('let nobody order what the shop took off', () => {

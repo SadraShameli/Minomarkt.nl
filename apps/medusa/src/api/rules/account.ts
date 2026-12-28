@@ -16,6 +16,11 @@ export const account: PartRules = {
             role: Access.Customer,
         },
         {
+            address: '/store/shop/me/overview',
+            method: Method.Get,
+            role: Access.Customer,
+        },
+        {
             address: '/store/shop/me/orders',
             method: Method.Get,
             role: Access.Customer,

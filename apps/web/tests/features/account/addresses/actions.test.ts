@@ -13,6 +13,7 @@ const shop = vi.hoisted(() => ({
     changeAddress: vi.fn(),
     findAddress: vi.fn(),
     readCustomer: vi.fn(),
+    readCustomerWithAddresses: vi.fn(),
     removeAddress: vi.fn(),
 }));
 
@@ -38,7 +39,8 @@ const ENTRY = {
 
 beforeEach(() => {
     vi.clearAllMocks();
-    shop.readCustomer.mockResolvedValue({ customer: CUSTOMER });
+    shop.readCustomer.mockResolvedValue({ customer: { id: CUSTOMER.id } });
+    shop.readCustomerWithAddresses.mockResolvedValue({ customer: CUSTOMER });
     shop.addAddress.mockResolvedValue({ customer: CUSTOMER });
     shop.changeAddress.mockResolvedValue({ customer: CUSTOMER });
     shop.removeAddress.mockResolvedValue({ deleted: true, id: 'cuaddr_1' });
@@ -62,14 +64,13 @@ describe('saving an address', () => {
     it('adds an address once when it is sent again', async () => {
         const saved = {
             ...ENTRY,
-            country_code: 'nl',
             first_name: 'Noor',
             id: 'cuaddr_1',
             last_name: 'Verzonnen',
             phone: null,
             postal_code: '1234AB',
         };
-        shop.readCustomer.mockResolvedValue({
+        shop.readCustomerWithAddresses.mockResolvedValue({
             customer: { ...CUSTOMER, addresses: [saved] },
         });
         const send = (changes: Partial<typeof ENTRY>) =>
@@ -111,7 +112,7 @@ describe('saving an address', () => {
             owner: 'cus_1',
         });
         expect(answer).toMatchObject({ code: ProblemCode.DetailsMissing });
-        expect(shop.readCustomer).not.toHaveBeenCalled();
+        expect(shop.readCustomerWithAddresses).not.toHaveBeenCalled();
     });
 
     it('saves nothing for somebody else', async () => {

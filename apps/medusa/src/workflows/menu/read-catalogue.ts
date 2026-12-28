@@ -2,13 +2,16 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { packageSaving, requiredChoicesCents, sumOf } from '@minomarkt/money';
 import { choicePriceCents } from '@minomarkt/shared/choices/check-choices';
 import type { Moment } from '@minomarkt/shared/shapes/basics';
-import type {
-    Category,
-    Dish,
-    Menu,
-    Package,
-    PackagePrice,
-    Photo,
+import {
+    type Category,
+    type Dish,
+    type DishNow,
+    type Menu,
+    MenuNow,
+    type Package,
+    type PackageNow,
+    type PackagePrice,
+    type Photo,
 } from '@minomarkt/shared/shapes/catalogue';
 import type {
     Choice,
@@ -39,11 +42,13 @@ import { storedInLanguage } from './in-language';
 import { readEveryAddress } from './local-addresses';
 import {
     type PhotoFacts,
+    type ProductNow,
     readStoredCatalogue,
     type StoredCatalogue,
     type StoredCategory,
     type StoredDish,
     type StoredGroup,
+    type StoredNow,
     type StoredPackages,
     type StoredProduct,
     type StoredSale,
@@ -71,6 +76,8 @@ export type SaleDish = {
 >;
 
 export type CardDish = SaleDish & Pick<Dish, 'categoryIds' | 'rating'>;
+
+export type SaleNow = Pick<Dish, keyof DishNow>;
 
 export type SalePackage = Omit<Package, 'titleLanguages' | 'updatedAt'>;
 
@@ -149,7 +156,7 @@ function photosOf({ images }: StoredProduct): Photo[] {
 function toChoices(
     dishId: string,
     group: StoredGroup,
-    stored: StoredSale,
+    stored: StoredNow,
     terms: readonly Term[],
 ): Choice[] {
     return stored.choices
@@ -201,7 +208,7 @@ function shownWhenOf(group: StoredGroup): ChoiceGroup['shownWhen'] {
 
 function groupsOf(
     dishId: string,
-    stored: StoredSale,
+    stored: StoredNow,
     terms: readonly Term[],
     ingredientIds: ReadonlySet<string>,
 ): ChoiceGroup[] {
@@ -261,34 +268,82 @@ function relatedButtonOf(
         : null;
 }
 
+function detailsOf(
+    { id }: ProductNow,
+    { details }: StoredNow,
+): StoredNow['details'][number] | undefined {
+    return details.find(({ product_id }) => product_id === id);
+}
+
+function termsOfDish(
+    { dish_terms }: ProductNow,
+    terms: readonly Term[],
+): Term[] {
+    const ids = new Set(dish_terms.map(({ id }) => id));
+    return terms.filter(({ id }) => ids.has(id));
+}
+
+function ingredientsOf(terms: readonly Term[]): Term[] {
+    return terms.filter(({ kind }) => kind === TermKind.Ingredient);
+}
+
+function toSaleNow(
+    product: ProductNow,
+    stored: StoredNow,
+    allTerms: readonly Term[],
+    now: Date,
+): SaleNow {
+    const details = detailsOf(product, stored);
+    const choiceGroups = groupsOf(
+        product.id,
+        stored,
+        allTerms,
+        new Set(
+            ingredientsOf(termsOfDish(product, allTerms)).map(({ id }) => id),
+        ),
+    );
+    const variantId = variantOf(product, stored.dishChoices)?.id ?? '';
+    const price = stored.prices.get(variantId);
+    const priceCents = price?.priceCents ?? null;
+    const stock = stored.stock.get(variantId) ?? null;
+    const preorder = preorderOf(
+        details?.preorder_day ?? null,
+        details?.order_until ?? null,
+    );
+    return {
+        id: product.id,
+        priceCents,
+        priceFrom: priceDependsOnChoice(choiceGroups),
+        requiredCents: requiredChoicesCents(choiceGroups),
+        offer: price
+            ? offerNow(price, stored.priceRows.get(variantId) ?? [], now)
+            : null,
+        availability: availabilityOf(
+            {
+                isOff:
+                    details?.available === false ||
+                    stock === 0 ||
+                    lacksRequiredAnswer(choiceGroups),
+                preorder,
+                priceCents,
+            },
+            now,
+        ),
+        preorder,
+        choiceGroups,
+        stock,
+    };
+}
+
 function toSaleDish(
     product: StoredDish,
     stored: StoredSale,
     allTerms: readonly Term[],
     now: Date,
 ): SaleDish {
-    const details = stored.details.find(
-        ({ product_id }) => product_id === product.id,
-    );
-    const termIds = new Set(product.dish_terms.map(({ id }) => id));
-    const terms = allTerms.filter(({ id }) => termIds.has(id));
-    const ingredients = terms.filter(
-        ({ kind }) => kind === TermKind.Ingredient,
-    );
-    const choiceGroups = groupsOf(
-        product.id,
-        stored,
-        allTerms,
-        new Set(ingredients.map(({ id }) => id)),
-    );
-    const variant = variantOf(product, stored.dishChoices);
-    const price = stored.prices.get(variant?.id ?? '');
-    const priceCents = price?.priceCents ?? null;
-    const stock = stored.stock.get(variant?.id ?? '') ?? null;
-    const preorder = preorderOf(
-        details?.preorder_day ?? null,
-        details?.order_until ?? null,
-    );
+    const details = detailsOf(product, stored);
+    const terms = termsOfDish(product, allTerms);
+    const saleNow = toSaleNow(product, stored, allTerms, now);
     const photos = photosOf(product);
     const tags = product.tags.map(({ address, id, value }) => ({
         id,
@@ -302,7 +357,7 @@ function toSaleDish(
     );
     const isSpicy = tags.some(({ address }) => address === SPICY_TAG);
     return {
-        id: product.id,
+        ...saleNow,
         ...googleFactsOf(product, stored),
         address: product.handle,
         ...localAddressOf(product, stored),
@@ -310,20 +365,12 @@ function toSaleDish(
         text:
             textOrNull(product.subtitle?.trim()) ??
             (product.text_is_ingredients
-                ? namesOfIngredients(ingredients.map(({ name }) => name))
+                ? namesOfIngredients(
+                      ingredientsOf(terms).map(({ name }) => name),
+                  )
                 : ''),
         textIsIngredients: product.text_is_ingredients,
         photo: photos[0] ?? null,
-        priceCents,
-        priceFrom: priceDependsOnChoice(choiceGroups),
-        requiredCents: requiredChoicesCents(choiceGroups),
-        offer: price
-            ? offerNow(
-                  price,
-                  stored.priceRows.get(variant?.id ?? '') ?? [],
-                  now,
-              )
-            : null,
         unit: details?.unit ?? DishUnit.Piece,
         depositCents: details?.deposit_cents ?? 0,
         labels: [
@@ -331,19 +378,7 @@ function toSaleDish(
             ...(isSpicy ? [DishLabel.Spicy] : []),
         ],
         terms,
-        availability: availabilityOf(
-            {
-                isOff:
-                    details?.available === false ||
-                    stock === 0 ||
-                    lacksRequiredAnswer(choiceGroups),
-                preorder,
-                priceCents,
-            },
-            now,
-        ),
-        preorder,
-        hasChoices: choiceGroups.length > 0,
+        hasChoices: saleNow.choiceGroups.length > 0,
         onePerOrder: details?.one_per_order ?? false,
         hiddenFromList: details?.hidden ?? false,
         position: details?.position ?? 0,
@@ -352,11 +387,9 @@ function toSaleDish(
         usage: details?.usage_text ?? '',
         photos,
         tags,
-        choiceGroups,
-        productNumber: variant?.sku ?? null,
+        productNumber: variantOf(product, stored.dishChoices)?.sku ?? null,
         weightGrams:
             product.weight === null ? null : Math.round(product.weight),
-        stock,
         packaged: details?.packaged ?? null,
         relatedTitle: details?.related_title ?? '',
         relatedText: details?.related_text ?? '',
@@ -424,7 +457,7 @@ export function toPackagePrice(rule: PriceRule, value: number): PackagePrice {
 
 function dishesCentsOf(
     items: readonly StoredItem[],
-    dishes: ReadonlyMap<string, SaleDish>,
+    dishes: ReadonlyMap<string, SaleNow>,
 ): number | null {
     const prices = items.map(({ amount, product_id }) => {
         const dish = dishes.get(product_id);
@@ -444,7 +477,7 @@ function dishesCentsOf(
 
 function unavailableDishes(
     items: readonly StoredItem[],
-    dishes: ReadonlyMap<string, SaleDish>,
+    dishes: ReadonlyMap<string, SaleNow>,
 ): string[] {
     const pieces = new Map<string, number>();
     for (const { amount, product_id } of items) {
@@ -463,17 +496,17 @@ function unavailableDishes(
 }
 
 function itemsOf(
-    product: StoredProduct,
+    product: ProductNow,
     { packageItems }: StoredPackages,
 ): StoredItem[] {
     return packageItems.filter(({ package_id }) => package_id === product.id);
 }
 
-function toSalePackage(
-    product: StoredProduct,
-    stored: Pick<StoredSale, 'dutchNames' | 'ownAddresses'> & StoredPackages,
-    dishes: ReadonlyMap<string, SaleDish>,
-): SalePackage {
+function toPackageNow(
+    product: ProductNow,
+    stored: StoredPackages,
+    dishes: ReadonlyMap<string, SaleNow>,
+): PackageNow {
     const details = stored.packageDetails.find(
         ({ product_id }) => product_id === product.id,
     );
@@ -486,23 +519,8 @@ function toSalePackage(
     const savingCents =
         dishesCents === null ? 0 : packageSaving(dishesCents, price);
     const unavailableDishIds = unavailableDishes(items, dishes);
-    const square = details?.square_photo ?? null;
     return {
         id: product.id,
-        ...googleFactsOf(product, stored),
-        address: product.handle,
-        ...localAddressOf(product, stored),
-        name: product.title,
-        subtitle: details?.subtitle ?? '',
-        description: product.description ?? '',
-        photo: photosOf(product)[0] ?? null,
-        squarePhoto: square ? toPhoto(square.photo_id, square.address) : null,
-        items: items.map(({ amount, id, position, product_id }) => ({
-            id,
-            dishId: product_id,
-            pieces: amount,
-            position,
-        })),
         price,
         priceCents: dishesCents === null ? null : dishesCents - savingCents,
         dishesCents,
@@ -514,6 +532,36 @@ function toSalePackage(
         ),
         available: items.length > 0 && unavailableDishIds.length === 0,
         unavailableDishIds,
+    };
+}
+
+function toSalePackage(
+    product: StoredProduct,
+    stored: Pick<StoredSale, 'dutchNames' | 'ownAddresses'> & StoredPackages,
+    dishes: ReadonlyMap<string, SaleNow>,
+): SalePackage {
+    const details = stored.packageDetails.find(
+        ({ product_id }) => product_id === product.id,
+    );
+    const square = details?.square_photo ?? null;
+    return {
+        ...toPackageNow(product, stored, dishes),
+        ...googleFactsOf(product, stored),
+        address: product.handle,
+        ...localAddressOf(product, stored),
+        name: product.title,
+        subtitle: details?.subtitle ?? '',
+        description: product.description ?? '',
+        photo: photosOf(product)[0] ?? null,
+        squarePhoto: square ? toPhoto(square.photo_id, square.address) : null,
+        items: itemsOf(product, stored).map(
+            ({ amount, id, position, product_id }) => ({
+                id,
+                dishId: product_id,
+                pieces: amount,
+                position,
+            }),
+        ),
         position: details?.position ?? 0,
         salesRank: details?.sales_rank ?? null,
         searchTitle: details?.search_title ?? '',
@@ -589,6 +637,23 @@ function toCategory(
                 .map(({ updatedAt }) => updatedAt),
         ]),
     };
+}
+
+export function assembleNow(
+    stored: StoredNow & StoredPackages,
+    now: Date,
+): MenuNow {
+    const terms = stored.terms.map(toTerm);
+    const dishes = stored.dishes.map((product) =>
+        toSaleNow(product, stored, terms, now),
+    );
+    const dishesById = new Map(dishes.map((dish) => [dish.id, dish]));
+    return MenuNow.parse({
+        dishes,
+        packages: stored.packages.map((product) =>
+            toPackageNow(product, stored, dishesById),
+        ),
+    });
 }
 
 export function assembleSale(stored: StoredSale, now: Date): SaleDish[] {

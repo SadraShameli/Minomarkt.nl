@@ -13,7 +13,6 @@ const HOME: MedusaAddress = {
     address_name: 'Thuis',
     city: 'Voorbeeldstad',
     company: null,
-    country_code: 'nl',
     first_name: 'Noor',
     id: 'home',
     is_default_shipping: true,

@@ -11,7 +11,7 @@ import {
     showMessage,
     showMissingPart,
 } from '~/components/messages';
-import { MenuNowPlace } from '~/features/menu/menu-now';
+import { ItemsNowPlace } from '~/features/menu/menu-now';
 import { answerInTime } from '~/lib/answer-in-time';
 import { holdPress } from '~/lib/press-guard';
 import { currentQueryClient } from '~/lib/query/query-client';
@@ -136,7 +136,7 @@ async function loadDish(
     }
     return {
         content: (
-            <MenuNowPlace ids={[dish.id]}>
+            <ItemsNowPlace ids={[dish.id]}>
                 <DishWindow
                     again={again}
                     change={line}
@@ -150,7 +150,7 @@ async function loadDish(
                     startAt={startAt}
                     startChoiceId={startChoiceId}
                 />
-            </MenuNowPlace>
+            </ItemsNowPlace>
         ),
     };
 }
@@ -172,7 +172,7 @@ async function loadPackage(
         ? faultOf(known)
         : {
               content: (
-                  <MenuNowPlace
+                  <ItemsNowPlace
                       ids={[known.offered, ...known.dishes].map(({ id }) => id)}
                   >
                       <PackageWindow
@@ -186,7 +186,7 @@ async function loadPackage(
                           picture={picture}
                           startAt={startAt}
                       />
-                  </MenuNowPlace>
+                  </ItemsNowPlace>
               ),
           };
 }

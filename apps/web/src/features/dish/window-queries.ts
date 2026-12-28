@@ -29,5 +29,5 @@ export function askWindowAgain(
 ): void {
     const client = currentQueryClient();
     void client.invalidateQueries({ queryKey });
-    void client.invalidateQueries({ queryKey: queryKeys.everyMenuNow });
+    void client.invalidateQueries({ queryKey: queryKeys.present });
 }

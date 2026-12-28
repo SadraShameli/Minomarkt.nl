@@ -8,14 +8,15 @@ export const KeyOwner = {
 
 export type KeyOwner = (typeof KeyOwner)[keyof typeof KeyOwner];
 
-const MENU_NOW = [KeyOwner.Everybody, 'menu-now'] as const;
+const PRESENT = [KeyOwner.Everybody, 'now'] as const;
 
 export const queryKeys = {
-    everyMenuNow: MENU_NOW,
     dishWindow: (address: string, locale: Locale) =>
         [KeyOwner.Everybody, 'dish-window', locale, address] as const,
-    menuNow: (ids: readonly Id[]) =>
-        [...MENU_NOW, [...new Set(ids)].toSorted()] as const,
+    itemsNow: (ids: readonly Id[]) =>
+        [...PRESENT, 'items', [...new Set(ids)].toSorted()] as const,
+    menuNow: [...PRESENT, 'menu'],
     packageWindow: (address: string, locale: Locale) =>
         [KeyOwner.Everybody, 'package-window', locale, address] as const,
+    present: PRESENT,
 } as const;

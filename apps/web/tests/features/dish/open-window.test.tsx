@@ -39,7 +39,7 @@ vi.mock('~/features/dish/window-queries', () => ({
     dishWindow: () => ({ queryFn: read, queryKey: ['dish-window'] }),
 }));
 vi.mock('~/features/menu/menu-now', () => ({
-    MenuNowPlace: ({ children }: { readonly children: ReactNode }) => children,
+    ItemsNowPlace: ({ children }: { readonly children: ReactNode }) => children,
 }));
 
 const REFUSED: RefusedDish = {

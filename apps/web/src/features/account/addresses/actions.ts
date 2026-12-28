@@ -6,7 +6,6 @@ import {
     type AddressInput,
     type FoundAddress,
     type MedusaAddress,
-    type MedusaCustomer,
     PostcodeQuestion,
 } from '@minomarkt/shared/shapes/addresses';
 import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
@@ -14,7 +13,10 @@ import { Id, type Received } from '@minomarkt/shared/shapes/basics';
 import { getTranslations } from 'next-intl/server';
 import * as z from 'zod';
 
-import { readCustomerOf } from '~/features/account/server/own';
+import {
+    readCustomerOf,
+    readCustomerWithAddressesOf,
+} from '~/features/account/server/own';
 import {
     addAddress,
     changeAddress,
@@ -45,11 +47,11 @@ function hasSameTexts(saved: MedusaAddress, input: AddressInput): boolean {
     );
 }
 
-async function asOwner(
-    owner: Id,
-    change: (customer: MedusaCustomer) => Promise<object | Refusal>,
+async function asOwner<Customer extends object>(
+    reading: Promise<Customer | Refusal>,
+    change: (customer: Customer) => Promise<object | Refusal>,
 ): Promise<Received | Refusal> {
-    const customer = await readCustomerOf(owner);
+    const customer = await reading;
     if (isProblem(customer)) {
         return customer;
     }
@@ -75,7 +77,7 @@ export async function submitAddress(
     if (!checked.success) {
         return REFUSED;
     }
-    return asOwner(owner, (customer) => {
+    return asOwner(readCustomerWithAddressesOf(owner), (customer) => {
         const input = {
             ...checked.data,
             country_code: 'nl' as const,
@@ -105,7 +107,7 @@ export async function submitRemoval(
         return REFUSED;
     }
     const { id, owner } = parsed.data;
-    return asOwner(owner, async () => {
+    return asOwner(readCustomerOf(owner), async () => {
         const answer = await removeAddress(id);
         return isProblem(answer) && answer.code === ProblemCode.NotFound
             ? { received: true }
@@ -118,7 +120,7 @@ export async function submitDefault(
 ): Promise<Received | Refusal> {
     const parsed = ChosenAddress.safeParse(chosen);
     return parsed.success
-        ? asOwner(parsed.data.owner, () =>
+        ? asOwner(readCustomerOf(parsed.data.owner), () =>
               changeAddress(parsed.data.id, { is_default_shipping: true }),
           )
         : REFUSED;

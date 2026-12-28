@@ -31,6 +31,7 @@ export { DishPrice, type PricedDish, PriceLook, priceNow } from './dish-price';
 export { DishRow } from './dish-row';
 export { MeasureResults, MeasureViewedDish } from './measure-lists';
 export {
+    ItemsNowPlace,
     MenuNowPlace,
     useDishNow,
     usePackageNow,

@@ -4,9 +4,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { GET } from '~/app/api/menu/now/route';
 
-const { readMenuNow } = vi.hoisted(() => ({ readMenuNow: vi.fn() }));
+const { readItemsNow, readMenuNow } = vi.hoisted(() => ({
+    readItemsNow: vi.fn(),
+    readMenuNow: vi.fn(),
+}));
 
-vi.mock('~/server/shop', () => ({ readMenuNow }));
+vi.mock('~/server/shop', () => ({ readItemsNow, readMenuNow }));
 
 const NOTHING = { dishes: [], packages: [] };
 
@@ -17,13 +20,14 @@ function ask(question: string): Promise<Response> {
 }
 
 beforeEach(() => {
+    readItemsNow.mockReset().mockResolvedValue(NOTHING);
     readMenuNow.mockReset().mockResolvedValue(NOTHING);
 });
 
 describe('price and stock now', () => {
     it('are asked for the dishes in the address and never kept', async () => {
         const response = await ask('?ids=kapsalon,feest');
-        expect(readMenuNow).toHaveBeenCalledExactlyOnceWith([
+        expect(readItemsNow).toHaveBeenCalledExactlyOnceWith([
             'kapsalon',
             'feest',
         ]);
@@ -31,14 +35,21 @@ describe('price and stock now', () => {
         await expect(response.json()).resolves.toEqual(NOTHING);
     });
 
-    it.each(['', '?ids='])('are not asked with %j', async (question) => {
-        const response = await ask(question);
-        expect(response.status).toBe(400);
+    it('are asked for the whole menu without an address of a dish', async () => {
+        const response = await ask('');
+        expect(readMenuNow).toHaveBeenCalledOnce();
+        expect(readItemsNow).not.toHaveBeenCalled();
+        expect(response.headers.get('cache-control')).toBe('no-store');
+    });
+
+    it('are not asked with an empty list', async () => {
+        expect((await ask('?ids=')).status).toBe(400);
+        expect(readItemsNow).not.toHaveBeenCalled();
         expect(readMenuNow).not.toHaveBeenCalled();
     });
 
     it('say it when the shop is silent', async () => {
-        readMenuNow.mockResolvedValue({ code: ProblemCode.Busy, values: {} });
+        readItemsNow.mockResolvedValue({ code: ProblemCode.Busy, values: {} });
         const response = await ask('?ids=kapsalon');
         expect(response.status).toBe(503);
         expect(response.headers.get('cache-control')).toBe('no-store');

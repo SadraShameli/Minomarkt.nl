@@ -23,6 +23,7 @@ import {
 import {
     DishPhoto,
     DishRow,
+    ItemsNowPlace,
     MenuNowPlace,
     PackagePrice,
     PackageRow,
@@ -216,108 +217,107 @@ export function PackagePage({
     const rest = textAfterContents(offered);
 
     return (
-        <MenuNowPlace
-            ids={[
-                offered,
-                ...more,
-                ...beside,
-                ...packed.map(({ dish }) => dish),
-            ].map(({ id }) => id)}
-        >
-            <Panels>
-                <PackageOpening
-                    drawn={drawnDishes(packed, categories)}
-                    offered={offered}
-                    toOrder={toOrder}
-                    trail={trail}
-                />
-                <Panel className="desktop:grid desktop:grid-cols-[minmax(0,1fr)_minmax(0,420px)] desktop:items-start desktop:gap-x-[clamp(40px,6vw,100px)] desktop:pb-24 narrow:grid-cols-[minmax(0,1fr)]">
-                    <header className="mb-[11px] desktop:col-span-full desktop:mb-5">
-                        <RowTitle>{common('package.contents')}</RowTitle>
-                        {rest !== '' && (
-                            <Enter
-                                className="mt-[11px] text-[17px] leading-tight font-bold desktop:mt-4 desktop:text-[22px]"
-                                effect={EntranceEffect.Rise}
-                                render={<p />}
-                            >
-                                {unbroken(rest)}
-                            </Enter>
-                        )}
-                    </header>
-                    <ul>
-                        {cards.map(({ dish, id, pieces }) => (
-                            <DishInContents
-                                dish={dish}
-                                key={id}
-                                offered={{
-                                    id: offered.id,
-                                    unavailableDishIds: offered.unavailableDishIds,
-                                }}
-                                pieces={pieces}
-                            />
-                        ))}
-                    </ul>
-                    <PackageReceipt offered={pricedPackage(offered)} packed={cards}>
-                        <PackageOrder
-                            className="mt-space-18-22 w-full"
-                            offered={toOrder}
-                        />
-                    </PackageReceipt>
-                </Panel>
-                <Panel tone={PanelTone.Sand}>
-                    <RowTitle>{t('pickup.title')}</RowTitle>
-                    <StepList
-                        className="mb-0! desktop:mt-[calc(32px+var(--step-drawing)*0.36)]! desktop:[--step-drawing:132px]!"
-                        item={
-                            <Enter effect={EntranceEffect.Card} render={<li />} />
-                        }
-                        steps={pickupSteps(toOrder.needsChoices, settings, {
-                            common,
-                            locale,
-                            t,
-                        })}
+        <MenuNowPlace>
+            <ItemsNowPlace
+                ids={[offered, ...packed.map(({ dish }) => dish)].map(
+                    ({ id }) => id,
+                )}
+            >
+                <Panels>
+                    <PackageOpening
+                        drawn={drawnDishes(packed, categories)}
+                        offered={offered}
+                        toOrder={toOrder}
+                        trail={trail}
                     />
-                    <Enter
-                        className="mt-[23px] grid grid-cols-[var(--spacing-size-28-32)_minmax(0,1fr)] gap-x-space-12-14 text-16-17 leading-[1.35] desktop:mt-12"
-                        effect={EntranceEffect.Rise}
-                        render={<p />}
-                    >
-                        <Check className="size-size-26-28 text-primary-700" />
-                        <span>
-                            <strong className="mb-0.5 block text-18-20 font-bold">
-                                {t('pickup.halal.title')}
-                            </strong>
-                            {t('pickup.halal.text')}
-                        </span>
-                    </Enter>
-                </Panel>
-                {beside.length > 0 && (
-                    <Panel tone={PanelTone.Light}>
-                        <DishRow
-                            depositMode={settings.ordering.depositMode}
-                            dishes={beside.map((dish) => ShownDish.parse(dish))}
-                            link={{ title: common('allDishes'), url: orderUrl }}
-                            listName={ListName.RelatedProducts}
-                            title={extras}
-                        />
+                    <Panel className="desktop:grid desktop:grid-cols-[minmax(0,1fr)_minmax(0,420px)] desktop:items-start desktop:gap-x-[clamp(40px,6vw,100px)] desktop:pb-24 narrow:grid-cols-[minmax(0,1fr)]">
+                        <header className="mb-[11px] desktop:col-span-full desktop:mb-5">
+                            <RowTitle>{common('package.contents')}</RowTitle>
+                            {rest !== '' && (
+                                <Enter
+                                    className="mt-[11px] text-[17px] leading-tight font-bold desktop:mt-4 desktop:text-[22px]"
+                                    effect={EntranceEffect.Rise}
+                                    render={<p />}
+                                >
+                                    {unbroken(rest)}
+                                </Enter>
+                            )}
+                        </header>
+                        <ul>
+                            {cards.map(({ dish, id, pieces }) => (
+                                <DishInContents
+                                    dish={dish}
+                                    key={id}
+                                    offered={{
+                                        id: offered.id,
+                                        unavailableDishIds: offered.unavailableDishIds,
+                                    }}
+                                    pieces={pieces}
+                                />
+                            ))}
+                        </ul>
+                        <PackageReceipt offered={pricedPackage(offered)} packed={cards}>
+                            <PackageOrder
+                                className="mt-space-18-22 w-full"
+                                offered={toOrder}
+                            />
+                        </PackageReceipt>
                     </Panel>
-                )}
-                {more.length > 0 && (
-                    <Panel
-                        tone={beside.length > 0 ? PanelTone.Sand : PanelTone.Light}
-                    >
-                        <PackageRow
-                            dishes={dishes}
-                            link={{
-                                title: common('allPackages'),
-                                url: routes.packages,
-                            }}
-                            packages={more}
-                            title={t('morePackages')}
+                    <Panel tone={PanelTone.Sand}>
+                        <RowTitle>{t('pickup.title')}</RowTitle>
+                        <StepList
+                            className="mb-0! desktop:mt-[calc(32px+var(--step-drawing)*0.36)]! desktop:[--step-drawing:132px]!"
+                            item={
+                                <Enter effect={EntranceEffect.Card} render={<li />} />
+                            }
+                            steps={pickupSteps(toOrder.needsChoices, settings, {
+                                common,
+                                locale,
+                                t,
+                            })}
                         />
+                        <Enter
+                            className="mt-[23px] grid grid-cols-[var(--spacing-size-28-32)_minmax(0,1fr)] gap-x-space-12-14 text-16-17 leading-[1.35] desktop:mt-12"
+                            effect={EntranceEffect.Rise}
+                            render={<p />}
+                        >
+                            <Check className="size-size-26-28 text-primary-700" />
+                            <span>
+                                <strong className="mb-0.5 block text-18-20 font-bold">
+                                    {t('pickup.halal.title')}
+                                </strong>
+                                {t('pickup.halal.text')}
+                            </span>
+                        </Enter>
                     </Panel>
-                )}
-            </Panels>
+                    {beside.length > 0 && (
+                        <Panel tone={PanelTone.Light}>
+                            <DishRow
+                                depositMode={settings.ordering.depositMode}
+                                dishes={beside.map((dish) => ShownDish.parse(dish))}
+                                link={{ title: common('allDishes'), url: orderUrl }}
+                                listName={ListName.RelatedProducts}
+                                title={extras}
+                            />
+                        </Panel>
+                    )}
+                    {more.length > 0 && (
+                        <Panel
+                            tone={beside.length > 0 ? PanelTone.Sand : PanelTone.Light}
+                        >
+                            <PackageRow
+                                dishes={dishes}
+                                link={{
+                                    title: common('allPackages'),
+                                    url: routes.packages,
+                                }}
+                                packages={more}
+                                title={t('morePackages')}
+                            />
+                        </Panel>
+                    )}
+                </Panels>
+            </ItemsNowPlace>
         </MenuNowPlace>
     );
 }

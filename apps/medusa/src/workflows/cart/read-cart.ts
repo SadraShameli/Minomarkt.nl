@@ -238,7 +238,12 @@ async function readTodayPrices(
         .resolve(ContainerRegistrationKeys.QUERY)
         .graph({
             entity: 'product_variant',
-            fields: ['id', 'calculated_price.*'],
+            fields: [
+                'id',
+                'calculated_price.calculated_amount',
+                'calculated_price.calculated_price.price_list_type',
+                'calculated_price.original_amount',
+            ],
             filters: { id: [...new Set(variantIds)] },
             context: {
                 calculated_price: QueryContext({
@@ -380,7 +385,16 @@ export async function readCart(
             'shipping_address.phone',
             'promotions.id',
             'promotions.code',
-            'items.*',
+            'items.id',
+            'items.is_custom_price',
+            'items.is_tax_inclusive',
+            'items.metadata',
+            'items.product_id',
+            'items.quantity',
+            'items.requires_shipping',
+            'items.title',
+            'items.unit_price',
+            'items.variant_id',
             'items.adjustments.amount',
             'items.adjustments.code',
             'items.adjustments.description',

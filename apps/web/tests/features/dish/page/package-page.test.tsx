@@ -18,6 +18,7 @@ import {
 } from '~/features/menu/order-actions';
 
 vi.mock('~/features/menu/ask-menu-now', () => ({
+    askItemsNow: () => Promise.reject(new Error('The shop is silent')),
     askMenuNow: () => Promise.reject(new Error('The shop is silent')),
 }));
 
