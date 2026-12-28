@@ -145,9 +145,10 @@ describe('an order that could not be closed after the refill', () => {
             notes: { ...NEW_NOTES, handledActions: [refill, added] },
         },
     );
+    const refilled = { before: NEW_NOTES, written: {} };
 
     it('takes back its own dishes and nothing of another tab', () => {
-        expect(withoutRefill(filled, OLD, 'order_1')).toMatchObject({
+        expect(withoutRefill(filled, OLD, 'order_1', refilled)).toMatchObject({
             cartId: 'cart_new',
             notes: { handledActions: [added] },
             removedIds: ['new_grill'],
@@ -156,11 +157,42 @@ describe('an order that could not be closed after the refill', () => {
     });
 
     it('takes nothing back that was not put in', () => {
-        expect(withoutRefill(filled, OLD, 'order_2')).toMatchObject({
+        expect(withoutRefill(filled, OLD, 'order_2', refilled)).toMatchObject({
             notes: {},
             removedIds: [],
             rewritten: [],
         });
+    });
+
+    it('gives back the own details, but not over a newer choice', () => {
+        const before = {
+            ...NEW_NOTES,
+            method: null,
+            note: 'Eigen wens',
+            way: WayToPay.Cash,
+        };
+        const present = cartWith([], { id: 'cart_new', notes: before });
+        const written = refilling(present, OLD).change.notes;
+        const newer = { ...PICKUP, end: '18:15', start: '18:00' };
+        const now = cartWith([], {
+            id: 'cart_new',
+            notes: {
+                ...before,
+                ...written,
+                handledActions: [refill],
+                pickup: newer,
+            },
+        });
+        const { notes } = withoutRefill(now, OLD, 'order_1', {
+            before,
+            written,
+        });
+        expect(notes).toMatchObject({
+            method: null,
+            note: 'Eigen wens',
+            way: WayToPay.Cash,
+        });
+        expect(notes).not.toHaveProperty('pickup');
     });
 });
 

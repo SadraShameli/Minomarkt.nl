@@ -19,6 +19,7 @@ import type { SystemService } from '@minomarkt/medusa/src/modules/system/service
 import { encryptText } from '@minomarkt/medusa/src/modules/system/settings/cipher';
 import { makeSession } from '@minomarkt/medusa/src/workflows/account/customer-token';
 import { readCartView } from '@minomarkt/medusa/src/workflows/cart-reading/read-cart-view';
+import { reopenCart } from '@minomarkt/medusa/src/workflows/checkout/reopen-cart';
 import {
     subjectText,
     SubjectType,
@@ -40,6 +41,7 @@ import {
     PayMethod,
     WayToPay,
 } from '@minomarkt/shared/values/order';
+import { ActorKind } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { startMollie } from '@minomarkt/tests/fakes/mollie/server';
 import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
@@ -143,7 +145,10 @@ async function newOrder() {
     return { order: await orderOf(visitor), visitor };
 }
 
-async function countStock({ variantId }: MadeProduct): Promise<void> {
+async function countStock({
+    productId,
+    variantId,
+}: MadeProduct): Promise<void> {
     const { scope } = shop;
     await scope
         .resolve(Modules.PRODUCT)
@@ -160,11 +165,20 @@ async function countStock({ variantId }: MadeProduct): Promise<void> {
         location_id: place?.id ?? '',
         stocked_quantity: PIECES_LEFT,
     });
-    await scope.resolve(ContainerRegistrationKeys.LINK).create({
-        [Modules.PRODUCT]: { variant_id: variantId },
-        [Modules.INVENTORY]: { inventory_item_id: id },
-        data: { required_quantity: 1 },
-    });
+    const [profile] = await scope
+        .resolve(Modules.FULFILLMENT)
+        .listShippingProfiles();
+    await scope.resolve(ContainerRegistrationKeys.LINK).create([
+        {
+            [Modules.PRODUCT]: { variant_id: variantId },
+            [Modules.INVENTORY]: { inventory_item_id: id },
+            data: { required_quantity: 1 },
+        },
+        {
+            [Modules.PRODUCT]: { product_id: productId },
+            [Modules.FULFILLMENT]: { shipping_profile_id: profile?.id },
+        },
+    ]);
 }
 
 async function press(
@@ -190,6 +204,18 @@ async function press(
         },
     );
     return response.json();
+}
+
+function pressHere(
+    { key, number }: Ordered,
+    cartId: string | null = null,
+): Promise<unknown> {
+    return reopenCart(shop.scope, {
+        actor: { kind: ActorKind.Guest },
+        asked: { customerId: null, key, number: String(number) },
+        input: { cancelsOrder: true, cartId, key: crypto.randomUUID() },
+        language: DEFAULT_LOCALE,
+    });
 }
 
 async function reopened(order: Ordered, asked: Asked = {}) {
@@ -540,7 +566,9 @@ describe('a browser that has another cart', () => {
         vi.spyOn(orders, 'createOrderStateChanges').mockRejectedValue(
             new Error('Invented fault'),
         );
-        await press(order, { cartId: other.cartId });
+        await expect(pressHere(order, other.cartId)).rejects.toThrow(
+            'Invented fault',
+        );
         vi.restoreAllMocks();
         const after = await other.read();
         expect(after.lines.map(({ id, pieces }) => [id, pieces])).toEqual(
@@ -559,7 +587,7 @@ it('closes nothing when the dishes cannot be copied', async () => {
         shop.scope.resolve(Modules.CART),
         'addLineItems',
     ).mockRejectedValue(new Error('Invented fault'));
-    await press(order);
+    await expect(pressHere(order)).rejects.toThrow('Invented fault');
     expect((await recordOf(order)).state).toBe(OrderState.WaitingForPayment);
 });
 
