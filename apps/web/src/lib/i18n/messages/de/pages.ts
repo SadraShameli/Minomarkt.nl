@@ -282,7 +282,6 @@ export const pages: Translated<typeof source> = {
         fileName: 'meine-daten',
         machine: 'Als Datendatei (JSON)',
         readable: 'Daten herunterladen',
-        saved: 'Geklappt. Die Datei ist bei deinen Downloads.',
         text: 'Hier lädst du die Kopie deiner Daten herunter. Das geht 7 Tage lang, so oft du willst. Bewahre die Datei an einem sicheren Ort auf. Mit der Datendatei kann ein anderes Programm deine Daten einlesen.',
         title: 'Meine Daten',
         wrongLink:

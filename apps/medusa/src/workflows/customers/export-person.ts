@@ -224,6 +224,7 @@ export async function readCopyByLink(
     scope: MedusaContainer,
     code: string,
     type: DataFileType,
+    language: Locale,
 ): Promise<WrittenFile> {
     const { kind, subject } = await peopleOf(scope).lookAtLink({ code });
     if (kind !== LinkKind.Privacy || subject === null) {
@@ -236,11 +237,16 @@ export async function readCopyByLink(
     if (!request) {
         return throwProblem(ProblemCode.LinkUnknown, {});
     }
-    const { file, file_ends_at: endsAt } = request;
+    const { contact, file, file_ends_at: endsAt } = request;
     if (file === null || endsAt === null || endsAt <= new Date()) {
         return throwProblem(ProblemCode.LinkExpired, {});
     }
-    return writtenAs(DataFile.parse(JSON.parse(decryptText(file))), type);
+    const kept = DataFile.parse(JSON.parse(decryptText(file)));
+    if (kept.language === language || contact === null) {
+        return writtenAs(kept, type);
+    }
+    const { person } = await findPersonData(scope, questionOf({ contact }));
+    return writtenAs(await makeDataFile(scope, person, language), type);
 }
 
 export function exportForStaff(

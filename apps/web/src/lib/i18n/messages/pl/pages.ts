@@ -271,7 +271,6 @@ export const pages: Translated<typeof source> = {
         fileName: 'moje-dane',
         machine: 'Jako plik danych (JSON)',
         readable: 'Pobierz dane',
-        saved: 'Gotowe. Plik jest w pobranych.',
         text: 'Tutaj pobierzesz kopię swoich danych. Możesz to robić przez 7 dni, ile razy chcesz. Przechowuj plik w bezpiecznym miejscu. Plik z danymi pozwala innemu programowi wczytać Twoje dane.',
         title: 'Moje dane',
         wrongLink:

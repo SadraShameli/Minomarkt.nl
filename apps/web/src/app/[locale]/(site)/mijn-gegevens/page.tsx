@@ -3,7 +3,13 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
+import { Lock } from '~/components/drawings/lock';
+import { MovementName } from '~/components/drawings/motions';
+import { MovingDrawing } from '~/components/drawings/moving-drawing';
+import { NoticePage } from '~/components/page/notice-page';
+import { NoticeSign } from '~/components/page/notice-sign';
 import { PartMessages } from '~/components/part-messages';
+import { routes } from '~/lib/routes';
 
 import { DownloadButton } from './download-button';
 
@@ -23,16 +29,35 @@ export default async function OwnDataPage({
     if (!link.success) {
         notFound();
     }
-    const t = await getTranslations('pages');
+    const [common, t] = await Promise.all([
+        getTranslations('common'),
+        getTranslations('pages'),
+    ]);
     return (
-        <main className="flex flex-col gap-space-20-24 px-gutter py-panel">
-            <h1 className="text-27-32 font-extrabold desktop:text-40-48">
-                {t('ownData.title')}
-            </h1>
-            <p>{t('ownData.text')}</p>
-            <PartMessages parts={['pages']}>
-                <DownloadButton code={link.data.code} />
-            </PartMessages>
+        <main>
+            <NoticePage
+                trail={[
+                    { title: common('home'), url: routes.home },
+                    { title: t('ownData.title') },
+                ]}
+            >
+                <NoticeSign
+                    face={{
+                        action: (
+                            <PartMessages parts={['pages']}>
+                                <DownloadButton code={link.data.code} />
+                            </PartMessages>
+                        ),
+                        drawing: (
+                            <MovingDrawing movement={MovementName.Lock}>
+                                <Lock />
+                            </MovingDrawing>
+                        ),
+                        text: t('ownData.text'),
+                        title: t('ownData.title'),
+                    }}
+                />
+            </NoticePage>
         </main>
     );
 }

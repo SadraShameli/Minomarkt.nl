@@ -43,24 +43,14 @@ export const account: Translated<typeof source> = {
         why: 'Zapisz kilka adresów, aby szybciej zamawiać.',
     },
     allergens: {
-        consent:
-            'Tak, zapiszcie moje alergeny. To dane o zdrowiu. Używamy ich wyłącznie do ostrzegania Cię o alergenach w daniach i zamówieniach.',
-        consentMissing:
-            'Najpierw wyraź zgodę, inaczej nie możemy zapisać Twoich alergenów.',
-        kept: 'Twoje alergeny pozostają zapisane.',
-        no: 'Nie, usuńcie je',
-        question:
-            'Na Twojej liście alergenów są już: {names}. Ostrzegamy Cię, gdy danie zawiera któryś z nich. To dane o zdrowiu, dlatego prosimy o Twoją zgodę. Możesz ją w każdej chwili wycofać w preferencjach.',
-        questionTitle: 'Czy możemy zapisać Twoje alergeny?',
         removed:
             'Twoje alergeny zostały usunięte. Nie będziemy Cię już ostrzegać.',
         save: 'Zapisz alergeny',
         saved: 'Twoje alergeny zostały zapisane.',
         signedOut: 'Sesja wygasła. Zaloguj się ponownie i spróbuj jeszcze raz.',
-        text: 'Zaznacz alergeny, których mamy unikać, gdy polecamy Ci dania i realizujemy Twoje zamówienia.',
+        text: 'Zaznacz alergeny, których mamy unikać, gdy polecamy Ci dania i realizujemy Twoje zamówienia. Zapisując je, pozwalasz nam przechowywać je w tym celu.',
         title: 'Alergie',
         withdraw: 'Wycofaj zgodę',
-        yes: 'Tak, zapiszcie',
     },
     claim: {
         add: 'Dodaj do mojego konta',
@@ -208,7 +198,6 @@ export const account: Translated<typeof source> = {
     overview: {
         again: 'Zamów to ponownie',
         greeting: 'Cześć, {name}',
-        greetingWaiting: 'Cześć, <name></name>',
         missingPage: 'Tej strony nie ma. Oto przegląd Twojego konta.',
         ordered: 'Zamówiono {date}',
         pickup: 'Odbiór: {day}',
@@ -312,8 +301,6 @@ export const account: Translated<typeof source> = {
         toGo: '{count, plural, one {Jeszcze {count} punkt do rabatu.} few {Jeszcze {count} punkty do rabatu.} many {Jeszcze {count} punktów do rabatu.} other {Jeszcze {count} punktu do rabatu.}}',
         toGoReward:
             '{count, plural, one {Jeszcze {count} punkt do {reward} rabatu.} few {Jeszcze {count} punkty do {reward} rabatu.} many {Jeszcze {count} punktów do {reward} rabatu.} other {Jeszcze {count} punktu do {reward} rabatu.}}',
-        toGoWaiting:
-            'Brakujące punkty do rabatu <reward></reward>: <points></points>.',
         unit: '{count, plural, one {punkt} few {punkty} many {punktów} other {punktu}}',
         worth: 'Wartość {worth}',
     },

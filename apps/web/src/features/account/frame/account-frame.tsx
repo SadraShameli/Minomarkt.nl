@@ -13,7 +13,6 @@ import { Panel, Panels, type PanelTone } from '~/components/page/panels';
 import { cn } from '~/lib/utils';
 
 import { AccountNavigation, AccountTabs, hasTabs } from './account-navigation';
-import { AccountQuestionPlace } from './account-question';
 import { NeedsScripts } from './needs-scripts';
 import { SECTION_LOOKS } from './section-looks';
 import type { AccountSection } from './sections';
@@ -26,7 +25,7 @@ export const ACCOUNT_HEADING =
 export const ACCOUNT_TEXT =
     'mt-[11px] max-w-[34em] text-[16px] text-pretty desktop:mt-5 desktop:text-[20px]';
 
-export const ACCOUNT_OPENING =
+const ACCOUNT_OPENING =
     'pb-[calc(21px+var(--account-room)*0.076)] [--account-marker-ink:var(--color-white)] [--account-marker:var(--color-primary-950)] first:pt-[calc(81px+var(--account-room)*0.024)] data-[tone=dark]:[--account-marker-ink:var(--color-primary-950)] data-[tone=dark]:[--account-marker:var(--color-white)] desktop:pb-[calc(28px+var(--account-room)*0.2)] desktop:first:pt-[calc(106px+var(--account-room)*0.047)]';
 
 export interface AccountFrameProps {
@@ -59,7 +58,6 @@ export function AccountFrame({
                 )}
                 tone={tone ?? look.tone}
             >
-                <AccountQuestionPlace />
                 <NeedsScripts />
                 <AccountNavigation
                     section={section}

@@ -1,6 +1,6 @@
 import type { Dish } from '@minomarkt/shared/shapes/catalogue';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
-import type { Locator, Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 import { allergensOf } from '../fixtures/found-menu.ts';
 import { OrderSteps } from '../menu/order-steps.ts';
@@ -11,7 +11,6 @@ import { keepAllergensWithoutConsent, readAllergens } from './customer-rows.ts';
 
 const PREFERENCES = '/account/voorkeuren/';
 const SAVED = 'Voorkeuren opgeslagen.';
-const QUESTION = 'Mogen we je allergenen bewaren?';
 const WARNING = 'Je wilt dit vermijden';
 const PAGES = [
     '/account/',
@@ -22,10 +21,6 @@ const PAGES = [
     '/account/verlanglijst/',
     PREFERENCES,
 ] as const;
-
-function question(page: Page): Locator {
-    return page.getByRole('region', { name: QUESTION });
-}
 
 async function customerWithoutConsent(
     account: AccountPage,
@@ -108,7 +103,7 @@ test('the choices of messages stay as they were set', async ({
     await expect(reviews).toBeChecked();
 });
 
-test('6.7 every page asks about allergens without consent, which still warn', async ({
+test('6.7 allergens kept without consent warn, and no page asks', async ({
     account,
     menu,
     page,
@@ -116,56 +111,32 @@ test('6.7 every page asks about allergens without consent, which still warn', as
     const dish = await menu.dishWithAllergens();
     const avoided = allergensOf(dish);
     const email = await customerWithoutConsent(account, dish);
-    for (const address of PAGES) {
-        await page.goto(address);
-        await expect(question(page), address).toBeVisible();
-        for (const { name } of avoided) {
-            await expect(question(page)).toContainText(name);
-        }
-    }
     await expectWarning(page, dish, true);
-    await page.goto(PREFERENCES);
-    await expect(question(page)).toBeVisible();
-    const kept = await readAllergens(email);
-    expect(kept.allergens).toHaveLength(avoided.length);
-    expect(kept.allergens_consent_at).toBeNull();
-});
-
-test('6.8 "yes" keeps the allergens with time and text, and asks no more', async ({
-    account,
-    menu,
-    page,
-}) => {
-    const dish = await menu.dishWithAllergens();
-    const avoided = allergensOf(dish);
-    const email = await customerWithoutConsent(account, dish);
-    await account.open();
-    await question(page).getByRole('button', { name: 'Ja, bewaar ze' }).click();
+    await account.open(PREFERENCES);
+    for (const { name } of avoided) {
+        await expect(
+            page.getByRole('checkbox', { exact: true, name }),
+        ).toBeChecked();
+    }
+    await account.button('Allergenen opslaan').click();
     await expect(
-        page.getByText('Je allergenen blijven bewaard.').first(),
+        page.getByText('Je allergenen zijn opgeslagen.').first(),
     ).toBeVisible();
-    await expect(question(page)).toHaveCount(0);
     const kept = await readAllergens(email);
     expect(kept.allergens).toHaveLength(avoided.length);
     expect(kept.allergens_consent_at).not.toBeNull();
-    expect(kept.allergens_consent_text).toContain(QUESTION);
-    await account.open(PREFERENCES);
-    await account.expectSignedIn();
-    await expect(question(page)).toHaveCount(0);
-    await expectWarning(page, dish, true);
+    expect(kept.allergens_consent_text).toContain('mogen we ze');
 });
 
-test('6.8 "no" removes the allergens at once, and nothing warns', async ({
+test('6.8 withdrawing removes the allergens at once, and nothing warns', async ({
     account,
     menu,
     page,
 }) => {
     const dish = await menu.dishWithAllergens();
     const email = await customerWithoutConsent(account, dish);
-    await account.open();
-    await question(page)
-        .getByRole('button', { name: 'Nee, verwijder ze' })
-        .click();
+    await account.open(PREFERENCES);
+    await account.button('Toestemming intrekken').click();
     await expect(
         page
             .getByText(
@@ -173,10 +144,32 @@ test('6.8 "no" removes the allergens at once, and nothing warns', async ({
             )
             .first(),
     ).toBeVisible();
-    await expect(question(page)).toHaveCount(0);
     expect((await readAllergens(email)).allergens ?? []).toEqual([]);
     await expectWarning(page, dish, false);
-    await account.open();
-    await account.expectSignedIn();
-    await expect(question(page)).toHaveCount(0);
+});
+
+test('an account page stands still from its first moment', async ({
+    account,
+    page,
+}) => {
+    await account.makeAccount(MessageKind.SignInLinkNew);
+    await page.addInitScript(() => {
+        const heights: number[] = [];
+        const look = (): void => {
+            const opening = document.querySelector('main [data-tone]');
+            const { height = 0 } = opening?.getBoundingClientRect() ?? {};
+            if (height > 0 && heights.at(-1) !== Math.round(height)) {
+                heights.push(Math.round(height));
+                document.documentElement.dataset.heights = heights.join(' ');
+            }
+            requestAnimationFrame(look);
+        };
+        look();
+    });
+    for (const address of PAGES) {
+        await page.goto(address);
+        await account.expectSignedIn();
+        const heights = await page.locator('html').getAttribute('data-heights');
+        expect(heights?.split(' '), address).toHaveLength(1);
+    }
 });

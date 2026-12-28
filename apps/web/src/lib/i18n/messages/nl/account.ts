@@ -39,24 +39,14 @@ export const account = {
         why: 'Bewaar meerdere adressen om sneller af te rekenen.',
     },
     allergens: {
-        consent:
-            'Ja, bewaar mijn allergenen. Dit zijn gezondheidsgegevens. We gebruiken ze alleen om je te waarschuwen bij gerechten en bestellingen.',
-        consentMissing:
-            'Geef eerst toestemming, anders mogen we je allergenen niet bewaren.',
-        kept: 'Je allergenen blijven bewaard.',
-        no: 'Nee, verwijder ze',
-        question:
-            'Je hebt eerder opgeslagen dat je dit wilt vermijden: {names}. We waarschuwen je bij gerechten waar dit in zit. Dit zijn gezondheidsgegevens, daarom vragen we je toestemming. Je kunt die altijd intrekken bij je voorkeuren.',
-        questionTitle: 'Mogen we je allergenen bewaren?',
         removed: 'Je allergenen zijn verwijderd. We waarschuwen je niet meer.',
         save: 'Allergenen opslaan',
         saved: 'Je allergenen zijn opgeslagen.',
         signedOut:
             'Je bent niet meer ingelogd. Log opnieuw in en probeer het nog een keer.',
-        text: 'Selecteer welke allergenen we voor jou moeten vermijden bij aanbevelingen en bestellingen.',
+        text: 'Selecteer welke allergenen we voor jou moeten vermijden bij aanbevelingen en bestellingen. Als je opslaat, mogen we ze hiervoor bewaren.',
         title: 'Allergieën',
         withdraw: 'Toestemming intrekken',
-        yes: 'Ja, bewaar ze',
     },
     claim: {
         add: 'Voeg toe aan mijn account',
@@ -205,7 +195,6 @@ export const account = {
     overview: {
         again: 'Bestel dit opnieuw',
         greeting: 'Hallo, {name}',
-        greetingWaiting: 'Hallo, <name></name>',
         missingPage: 'Deze pagina bestaat niet. Hier is je overzicht.',
         ordered: 'Besteld op {date}',
         pickup: 'Afhalen: {day}',
@@ -306,8 +295,6 @@ export const account = {
         toGo: '{count, plural, one {Nog {count} punt tot korting.} other {Nog {count} punten tot korting.}}',
         toGoReward:
             '{count, plural, one {Nog {count} punt tot {reward} korting.} other {Nog {count} punten tot {reward} korting.}}',
-        toGoWaiting:
-            'Nog <points></points> punten tot <reward></reward> korting.',
         unit: '{count, plural, one {punt} other {punten}}',
         worth: 'Waarde {worth}',
     },

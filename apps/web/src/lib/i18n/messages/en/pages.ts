@@ -275,7 +275,6 @@ export const pages: Translated<typeof source> = {
         fileName: 'my-details',
         machine: 'As a data file (JSON)',
         readable: 'Download my data',
-        saved: 'Done. The file is in your downloads.',
         text: 'Download a copy of your data here. You can do this for 7 days, as often as you like. Keep the file somewhere safe. With the data file, another program can read your data.',
         title: 'My data',
         wrongLink:

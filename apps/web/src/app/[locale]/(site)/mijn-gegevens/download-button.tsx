@@ -5,6 +5,7 @@ import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
 import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 
+import { NoticeActions } from '~/components/page/notice-sign';
 import { Button } from '~/components/ui/button';
 import { answerInTime } from '~/lib/answer-in-time';
 import type { Translator } from '~/lib/i18n/translator';
@@ -41,8 +42,7 @@ function saveFile(content: string, kind: OwnDataKind, name: string): void {
 export function DownloadButton({ code }: { readonly code: string }) {
     const faults = useTranslations('faults');
     const t = useTranslations('pages');
-    const [text, setText] = useState<string | null>(null);
-    const [isWrong, setIsWrong] = useState(false);
+    const [fault, setFault] = useState<string | null>(null);
     const [asked, setAsked] = useState<OwnDataKind>(OwnDataKind.Readable);
     const [isBusy, startDownload] = useTransition();
 
@@ -52,47 +52,42 @@ export function DownloadButton({ code }: { readonly code: string }) {
             const answer = await answerInTime(() =>
                 downloadOwnData(code, kind),
             );
-            const isFault = typeof answer === 'string' || isProblem(answer);
-            setIsWrong(isFault);
             if (typeof answer === 'string') {
-                setText(answer);
+                setFault(answer);
             } else if (isProblem(answer)) {
-                setText(problemText(answer, t) ?? faults('general'));
+                setFault(problemText(answer, t) ?? faults('general'));
             } else {
+                setFault(null);
                 saveFile(answer.content, kind, t('ownData.fileName'));
-                setText(t('ownData.saved'));
             }
         });
     }
 
     return (
-        <div className="flex flex-col items-start gap-space-20-24">
-            <div className="flex flex-wrap gap-2">
-                {[OwnDataKind.Readable, OwnDataKind.ForMachines].map((kind) => (
-                    <Button
-                        aria-busy={isBusy && asked === kind}
-                        disabled={isBusy}
-                        key={kind}
-                        onClick={() => download(kind)}
-                        type="button"
-                        variant={
-                            kind === OwnDataKind.Readable ? 'dark' : 'secondary'
-                        }
-                    >
-                        {t(
-                            kind === OwnDataKind.Readable
-                                ? 'ownData.readable'
-                                : 'ownData.machine',
-                        )}
-                    </Button>
-                ))}
-            </div>
-            <p
-                className={isWrong ? 'text-primary-700' : undefined}
-                role={isWrong ? 'alert' : 'status'}
-            >
-                {text}
-            </p>
-        </div>
+        <NoticeActions>
+            {fault !== null && (
+                <p className="w-full text-primary-700" role="alert">
+                    {fault}
+                </p>
+            )}
+            {[OwnDataKind.Readable, OwnDataKind.ForMachines].map((kind) => (
+                <Button
+                    aria-busy={isBusy && asked === kind}
+                    disabled={isBusy}
+                    key={kind}
+                    onClick={() => download(kind)}
+                    type="button"
+                    variant={
+                        kind === OwnDataKind.Readable ? 'dark' : 'secondary'
+                    }
+                >
+                    {t(
+                        kind === OwnDataKind.Readable
+                            ? 'ownData.readable'
+                            : 'ownData.machine',
+                    )}
+                </Button>
+            ))}
+        </NoticeActions>
     );
 }

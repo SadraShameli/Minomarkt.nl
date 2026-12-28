@@ -13,7 +13,6 @@ import { CENTS, expect, test } from './own-menu.ts';
 import { dishPage } from './shop-data.ts';
 
 const PREFERENCES = '/account/voorkeuren/';
-const AGREE = /^Ja, bewaar mijn allergenen\./;
 
 const WindowAnswer = z.looseObject({
     dish: z.looseObject({
@@ -217,14 +216,7 @@ test('allergens warn after a yes and are gone after withdrawing', async ({
             .slice(0, 1)
             .map(({ name }) => name),
     ]);
-    await saveAllergens(page);
-    await expect(
-        page.getByText(
-            'Geef eerst toestemming, anders mogen we je allergenen niet bewaren.',
-        ),
-    ).toBeVisible();
     await expectAccessible(page);
-    await page.getByRole('checkbox', { name: AGREE }).click();
     await saveAllergens(page);
     await expect(
         page.getByText('Je allergenen zijn opgeslagen.').first(),
@@ -277,7 +269,6 @@ test('a choice to avoid is off, and a required group takes the next', async ({
         MessageKind.SignInLinkNew,
     );
     await chooseAllergens(page, [own.milk.name]);
-    await page.getByRole('checkbox', { name: AGREE }).click();
     await saveAllergens(page);
     await expect(
         page.getByText('Je allergenen zijn opgeslagen.').first(),

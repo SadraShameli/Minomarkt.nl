@@ -174,8 +174,5 @@ test('scenario 15: the link to the own data works again', async ({
         const file = await downloadText(page, 'Gegevens downloaden');
         expect(file.name, turn).toBe('mijn-gegevens.html');
         expect(file.text, turn).toContain(receiver);
-        await expect(
-            page.getByText('Gelukt. Het bestand staat bij je downloads.'),
-        ).toBeVisible();
     }
 });
