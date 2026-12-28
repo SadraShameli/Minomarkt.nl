@@ -190,10 +190,9 @@
             --steps-across: 1;
             --photo-side: calc(100vw - 2 * var(--edge) - var(--step-size));
             --photo-width: var(--photo-side);
-            --photo-height: clamp(
-                0.45 * var(--photo-side),
-                var(--photo-room),
-                var(--photo-side)
+            --stage-height: max(
+                100svh - var(--panel-peek),
+                var(--photo-base) + var(--photo-side) + var(--copy-room) + 24px
             );
             --photo-left: calc(50vw - var(--photo-width) / 2);
             --title-gap: 40px;

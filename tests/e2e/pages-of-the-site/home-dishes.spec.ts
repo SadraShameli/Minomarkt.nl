@@ -134,7 +134,7 @@ test('the arrows stand beside the photo on a phone only', async ({ page }) => {
     }
 });
 
-test('the arrows lie over the edges of the photo on every phone', async ({
+test('every phone shows a square photo with the arrows on its edges', async ({
     page,
 }) => {
     for (const screen of [
@@ -153,6 +153,8 @@ test('the arrows lie over the edges of the photo on every phone', async ({
                 return arrow && arrow.x < edge && edge < arrow.x + arrow.width;
             })
             .toBe(true);
+        const box = await photo.boundingBox();
+        expect(box?.height).toBeCloseTo(box?.width ?? 0, 0);
     }
 });
 

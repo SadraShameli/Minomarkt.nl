@@ -309,7 +309,6 @@ export function DishShow({
                     className,
                     'home-dishes overflow-clip p-0 first:pt-0 last:pb-0 desktop:first:pt-0',
                 )}
-                data-bar-keeps=""
                 data-dishes={isTouched ? 'touched' : 'untouched'}
                 tone={PanelTone.Sand}
                 {...props}
