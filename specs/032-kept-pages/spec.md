@@ -127,6 +127,7 @@ Measured on 28 December on the compiled site, on a busy Mac: first byte, the mid
 | Cart, filled                        | 191 ms    | 161 ms    | 416 to 389 kB   |
 | Checkout                            | 10 ms     | 10 ms     | 305 to 313 kB   |
 
+- The cart in the query, on a busy Mac, 60 rounds in turns: the first byte of the cart is the same (0.2 to 2.3 ms apart), that of the checkout about 9 ms later. On an imitated slow phone a filled cart gets 11 kB more scripts and the checkout 40 kB. To be measured again on a quiet computer.
 - TanStack Query is about 13 kB on every page. The cart, the articles and the lists of dishes lost more or as much elsewhere.
 - A page per visit takes 1 to 1.6 ms longer on the server since the browser remembers kept pages (the middle of 40). That ends for a list when it is kept.
 - **Not live before the lists are kept:** the route `[...path]` says `prefetch = 'partial'`, so its pages per visit are sent twice. `/producten/` is 137 instead of 87 kB packed. Without that line the menu and the text pages open again in 183 instead of 52 ms.
