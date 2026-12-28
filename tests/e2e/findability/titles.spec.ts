@@ -139,14 +139,13 @@ test('a dish without own texts follows the rules of today', async ({
     const { city, locality } = settings.company.address;
     const dish = await menu.shown(await make.dish());
     await page.goto(dishPage(dish));
-    await expect(page).toHaveTitle(
-        `${dish.name} bestellen in ${city} | ${SHOP_NAME}`,
-    );
+    await expect(page).toHaveTitle(`${dish.name} bestellen in ${city}`);
     const description =
         (await meta(page, 'description').getAttribute('content')) ?? '';
     expect(description.startsWith(`${dish.name}. `)).toBe(true);
+    expect(description).toContain(`Bestel online bij ${SHOP_NAME} in `);
     expect(description).toContain(
-        `Bestel online bij ${SHOP_NAME} in ${locality || city}, ${city} en haal je eten op.`,
+        `${locality || city}, ${city} en haal je eten op.`,
     );
     expect(Array.from(description).length).toBeLessThanOrEqual(
         LONGEST_DESCRIPTION,

@@ -29,6 +29,7 @@ interface OwnTerm {
 
 interface OwnMenu {
     readonly gluten: OwnTerm;
+    readonly mildRoll: Dish;
     readonly milk: OwnTerm;
     readonly otherPizza: Dish;
     readonly pair: OwnDish;
@@ -135,6 +136,11 @@ async function makeOwnMenu(menu: FoundMenu): Promise<OwnMenu> {
         name: ownName('Verzonnen rol'),
     });
     await make.useGroups(roll, [sauce, extra]);
+    const mildRoll = await make.dish({
+        change: { term_ids: [gluten.id] },
+        name: ownName('Verzonnen milde rol'),
+    });
+    await make.useGroups(mildRoll, [sauce]);
     const potato = await make.dish({ name: ownName('Verzonnen aardappel') });
     await make.useGroups(potato, [filling]);
     const plain = await make.dish();
@@ -147,6 +153,7 @@ async function makeOwnMenu(menu: FoundMenu): Promise<OwnMenu> {
     );
     return {
         gluten,
+        mildRoll: await menu.shown(mildRoll),
         milk,
         otherPizza: await menu.shown(otherPizza),
         pair,

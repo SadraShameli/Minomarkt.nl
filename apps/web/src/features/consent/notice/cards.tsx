@@ -113,7 +113,10 @@ export function ConsentNotice({
     const isPanned = useRef(false);
     const isLeaving = useLeaving(notice);
     const isSmallScreen = useIsMobile();
-    const { isAside, isBesideOrder, isShown } = usePlace(notice, isManaged);
+    const { isAside, isBehindFocus, isBesideOrder, isShown } = usePlace(
+        notice,
+        isManaged,
+    );
     const [position, setPosition] = useState(0);
     const [answers, setAnswers] = useState(present ?? EVERYTHING);
     const [drag, setDrag] = useState<number | null>(null);
@@ -236,6 +239,8 @@ export function ConsentNotice({
                     ? 'min-[1001px]:start-6 min-[1001px]:end-auto max-[1000px]:[:root:has([data-sonner-toast])_&]:invisible'
                     : '[:root:has([data-sonner-toast])_&]:invisible',
                 !isShown && 'invisible',
+                isBehindFocus &&
+                    'pointer-events-none not-focus-within:opacity-0',
                 isLeaving && 'translate-y-1.5 opacity-0',
             )}
             data-consent-notice=""

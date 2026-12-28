@@ -46,7 +46,7 @@ async function expectSwitch(
 async function setSwitch(account: AccountPage, isOn: boolean): Promise<void> {
     await expectSwitch(account, !isOn);
     await newsletterSwitch(account.page).click();
-    await account.button('Voorkeuren opslaan').click();
+    await account.button('Voorkeuren opslaan').press('Enter');
     await expect(
         account.page.getByText('Voorkeuren opgeslagen.').first(),
     ).toBeVisible();

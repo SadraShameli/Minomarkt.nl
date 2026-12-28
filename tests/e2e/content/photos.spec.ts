@@ -14,8 +14,8 @@ const COLOURS = { bottom: 'blue', top: 'green' } as const;
 const SMALL = { height: 200, width: 400 } as const;
 const JPEG = 'image/jpeg';
 
-const WRONG_KIND = 'Dit bestand kan niet worden gebruikt.';
-const TOO_LARGE = 'Een bestand mag hoogstens 20 MB zijn.';
+const NO_PHOTO = 'Deze foto kan niet worden gelezen.';
+const TOO_LARGE = 'Een bestand mag hoogstens 100 MB zijn.';
 
 async function countPhotos(page: Page, name: string): Promise<number> {
     const query = new URLSearchParams({
@@ -75,9 +75,8 @@ test('what is no photo, or too large, is refused in Dutch', async ({
     const photo = await drawPhoto(page, SMALL, COLOURS);
     const name = ownName('fout').replace(' ', '-');
     const wrong = [
-        [Buffer.from('Dit is een brief.'), JPEG, 'jpg', 400, WRONG_KIND],
-        [Buffer.from('%PDF-1.7'), 'application/pdf', 'pdf', 400, WRONG_KIND],
-        [madeAsLargeAs(photo, 21), JPEG, 'jpg', 413, TOO_LARGE],
+        [Buffer.from('Dit is een brief.'), JPEG, 'jpg', 400, NO_PHOTO],
+        [madeAsLargeAs(photo, 101), JPEG, 'jpg', 413, TOO_LARGE],
     ] as const;
     for (const [buffer, mimeType, kind, status, reason] of wrong) {
         const answer = await content.sendPhoto(

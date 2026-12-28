@@ -14,12 +14,12 @@ import type { Locator, Page } from '@playwright/test';
 import { z } from 'zod';
 
 import { dashboard, inDatabase } from '../access/own-staff.ts';
+import { forgetSharedLimits } from '../fixtures/limits.ts';
 import type { MolliePage } from '../fixtures/mollie.ts';
 import { expect, test as base } from '../fixtures/shop.ts';
 import { type CartWish, openStore, type Store } from '../fixtures/store.ts';
 import { ONE_PROJECT } from '../menu/shop-data.ts';
 import { type Customer, inventCustomer } from '../messages/ordering.ts';
-import { forgetSharedLimits } from '../requests/requests.ts';
 
 const ORDERS = '/admin/shop/orders';
 const MINUTES_PER_TIME = 15;

@@ -165,6 +165,7 @@ export function CategoryList({
                 aria-label={t('category')}
                 className="flex min-h-0 flex-auto flex-col rounded-corner-12-14"
                 render={<nav />}
+                role="navigation"
             >
                 <CategoryRows
                     linkClassName="min-h-(--side-row) grid-cols-[calc(var(--side-row)-14px)_minmax(0,1fr)_auto] gap-space-11-12 rounded-corner-12-14 py-[7px] pe-space-14-16 ps-space-8-9 text-16-17"

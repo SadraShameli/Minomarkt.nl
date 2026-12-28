@@ -14,8 +14,8 @@ import { chooseBefore, NOTHING } from '../measuring/visit.ts';
 import { categoryPage, dishPage, packagePage } from '../menu/shop-data.ts';
 import { dutchLeft, namesThatStay, readTexts } from './dutch-left.ts';
 import {
+    chooseLanguage,
     isIn,
-    languageLink,
     openIn,
     pageIn,
     readKindsOfPage,
@@ -189,7 +189,7 @@ test('another language opens the same page with the same filters', async ({
                 [Locale.Polish, Locale.Arabic],
                 [Locale.Arabic, Locale.Dutch],
             ] as const) {
-                await languageLink(page, from, to).click();
+                await chooseLanguage(page, from, to);
                 await expect(page).toHaveURL(
                     onSite(pageIn(dutchMenu, address, to)),
                 );
@@ -237,11 +237,11 @@ test('the words of another language are no address', async ({
 
 test('a chosen language is still there at the next visit', async ({ page }) => {
     await page.goto('/contact/');
-    await languageLink(page, Locale.Dutch, Locale.Turkish).click();
+    await chooseLanguage(page, Locale.Dutch, Locale.Turkish);
     await isIn(page, Locale.Turkish);
     await page.goto('/producten/');
     await expect(page).toHaveURL(onSite('/tr/siparis/'));
-    await languageLink(page, Locale.Turkish, Locale.Dutch).click();
+    await chooseLanguage(page, Locale.Turkish, Locale.Dutch);
     await isIn(page, Locale.Dutch);
     await page.goto('/producten/');
     await expect(page).toHaveURL(onSite('/producten/'));
@@ -251,12 +251,16 @@ test('the title of a dish and of the search is in the language', async ({
     menu,
     page,
 }) => {
-    const dish = await menu.dish();
+    const { dishes } = await menu.read();
+    const [dish] = dishes.toSorted(
+        (one, next) => one.name.length - next.name.length,
+    );
+    expect(dish).toBeDefined();
     const titles = new Set<string>();
     for (const locale of LOCALES) {
         await openIn(page, locale, '/zoeken/?zoek=pizza');
         titles.add(await page.title());
-        await openIn(page, locale, dishPage(dish));
+        await openIn(page, locale, dish ? dishPage(dish) : '');
         titles.add(await page.title());
     }
     expect(titles.size).toBeGreaterThanOrEqual(LOCALES.length * 2 - 1);

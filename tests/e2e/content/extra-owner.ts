@@ -3,10 +3,16 @@ import {
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
 import { Role } from '@minomarkt/shared/values/people';
-import type { APIResponse, Browser, Page } from '@playwright/test';
+import {
+    type APIResponse,
+    type Browser,
+    type Page,
+    request,
+} from '@playwright/test';
 import { z } from 'zod';
 
 import { savedStateAt } from '../access/own-staff.ts';
+import { forgetSharedLimits } from '../fixtures/limits.ts';
 import { KeptMessages } from '../fixtures/messages.ts';
 import { readSetting } from '../fixtures/settings.ts';
 import { expect } from '../fixtures/shop.ts';
@@ -30,6 +36,7 @@ async function confirmed(
     path: string,
     data: object,
 ): Promise<APIResponse> {
+    await forgetSharedLimits();
     const first = await page.request.post(path, { data });
     if (first.ok()) {
         return first;
@@ -68,12 +75,15 @@ export class ExtraOwner {
             receiver: email,
         });
         const [, invitation = ''] = INVITE_TOKEN.exec(mail.text) ?? [];
-        const registered = await owner.request.post(
+        const stranger = await request.newContext({
+            baseURL: readSetting('DASHBOARD_ADDRESS'),
+        });
+        const registered = await stranger.post(
             '/auth/user/emailpass/register',
             { data: { email, password } },
         );
         const { token } = Token.parse(await registered.json());
-        const accepted = await owner.request.post(
+        const accepted = await stranger.post(
             `/admin/invites/accept?token=${invitation}`,
             {
                 data: { email, first_name: name, last_name: 'Proef' },
@@ -81,6 +91,7 @@ export class ExtraOwner {
             },
         );
         expect(accepted.ok(), await accepted.text()).toBe(true);
+        await stranger.dispose();
         const list = await owner.request.get(STAFF);
         const person = People.parse(await list.json()).staff.find(
             (one) => one.email === email,

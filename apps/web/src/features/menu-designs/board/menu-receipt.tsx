@@ -27,7 +27,7 @@ const FOOTER_EDGE = '0px 0px -50px 0px';
 const TARGET = { [RECEIPT_TARGET]: '' };
 
 const RECEIPT =
-    'fixed inset-x-3 bottom-[calc(16px+env(safe-area-inset-bottom,0px))] z-40 mx-auto w-fit max-w-[calc(100%-24px)] text-16-17 leading-tight text-primary-950 max-[1000px]:transition-[opacity,visibility] max-[1000px]:duration-300 min-[1001px]:pointer-events-auto min-[1001px]:sticky min-[1001px]:inset-x-auto min-[1001px]:top-28 min-[1001px]:bottom-auto min-[1001px]:z-auto min-[1001px]:mx-0 min-[1001px]:w-auto min-[1001px]:max-w-none motion-safe:min-[1001px]:animate-in motion-safe:min-[1001px]:delay-200 motion-safe:min-[1001px]:duration-800 motion-safe:min-[1001px]:ease-soft motion-safe:min-[1001px]:fade-in motion-safe:min-[1001px]:fill-mode-backwards motion-safe:min-[1001px]:slide-in-from-top-10 print:hidden';
+    'fixed inset-x-3 bottom-[calc(16px+env(safe-area-inset-bottom,0px))] z-40 mx-auto w-fit max-w-[calc(100%-24px)] text-16-17 leading-tight text-primary-950 max-[1000px]:transition-[opacity,visibility] max-[1000px]:duration-300 min-[1001px]:pointer-events-auto min-[1001px]:sticky min-[1001px]:inset-x-auto min-[1001px]:top-28 min-[1001px]:bottom-auto min-[1001px]:z-auto min-[1001px]:mx-0 min-[1001px]:w-auto min-[1001px]:max-w-none motion-safe:min-[1001px]:animate-in motion-safe:min-[1001px]:delay-200 motion-safe:min-[1001px]:duration-800 motion-safe:min-[1001px]:ease-soft motion-safe:min-[1001px]:fade-in motion-safe:min-[1001px]:fill-mode-backwards print:hidden';
 const SLOT =
     'relative z-1 hidden h-size-24-26 rounded-pill bg-primary-700 after:absolute after:inset-x-3.5 after:inset-y-[9px] after:rounded-pill after:bg-primary-950 min-[1001px]:block';
 const PAPER =

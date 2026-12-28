@@ -20,7 +20,11 @@ const Refused = z.object({
     errors: z.array(
         z.object({
             data: z
-                .object({ errors: z.array(z.object({ message: z.string() })) })
+                .object({
+                    errors: z
+                        .array(z.object({ message: z.string() }))
+                        .optional(),
+                })
                 .nullish(),
             message: z.string(),
         }),
@@ -38,7 +42,7 @@ export async function refusalOf(answer: APIResponse): Promise<string> {
     return errors
         .flatMap(({ data, message }) => [
             message,
-            ...(data?.errors.map((error) => error.message) ?? []),
+            ...(data?.errors?.map((error) => error.message) ?? []),
         ])
         .join(' ');
 }

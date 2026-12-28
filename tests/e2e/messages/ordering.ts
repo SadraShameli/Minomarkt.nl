@@ -14,11 +14,11 @@ import type { Page } from '@playwright/test';
 import { z } from 'zod';
 
 import { dashboard } from '../access/own-staff.ts';
+import { forgetSharedLimits } from '../fixtures/limits.ts';
 import type { KeptMessage, KeptMessages } from '../fixtures/messages.ts';
 import type { MolliePage } from '../fixtures/mollie.ts';
 import { expect } from '../fixtures/shop.ts';
 import { dishPage } from '../menu/shop-data.ts';
-import { forgetSharedLimits } from '../requests/requests.ts';
 import { sendConfirmed } from '../settings/settings-page.ts';
 
 const ORDER_PAGE = /\/afrekenen\/bestelling-ontvangen\/(\d+)\//;
@@ -91,7 +91,9 @@ async function placeOrder(
         .getByRole('radiogroup', { name: 'Betaalmethode' })
         .getByRole('radio', { name: way })
         .check({ force: true });
-    await page.getByRole('checkbox', { name: /zelf moet ophalen/ }).check();
+    const box = page.getByRole('checkbox', { name: /zelf moet ophalen/ });
+    await box.press('Space');
+    await expect(box).toBeChecked();
     await page.getByRole('button', { name: /^Bestellen en betalen/ }).click();
 }
 
@@ -166,14 +168,12 @@ export class StaffOrder {
     public async refundAmount(amountCents: number): Promise<void> {
         const target = { amountCents, what: RefundWhat.Amount };
         const { id } = await this.read();
-        const address = `/admin/shop/orders/${id}/refund`;
         const answer = await this.page.request.post(
-            dashboard(`${address}/preview`),
+            dashboard(`/admin/shop/orders/${id}/refund/preview`),
             { data: { target } },
         );
         const { key } = RefundPreview.parse(await answer.json());
-        await forgetSharedLimits();
-        await sendConfirmed(this.page, address, {
+        await this.post('refund', {
             previewKey: key,
             reason: 'Verzonnen reden',
             stock: [],
@@ -183,8 +183,13 @@ export class StaffOrder {
     }
 
     private async post(work: string, data: object): Promise<void> {
+        const { id } = await this.read();
         await forgetSharedLimits();
-        await sendConfirmed(this.page, `${this.address}/${work}`, data);
+        await sendConfirmed(
+            this.page,
+            `/admin/shop/orders/${id}/${work}`,
+            data,
+        );
     }
 }
 

@@ -89,7 +89,16 @@ export function CustomerReviews({
         }
     }, [mayAsk]);
 
+    const clean = useEffectEvent(cleanAddress);
+
+    useEffect(() => {
+        if (isAsking) {
+            clean();
+        }
+    }, [isAsking]);
+
     function ask(): void {
+        cleanAddress();
         window.gapi?.load(QUESTION, () => {
             window.gapi?.surveyoptin?.render({
                 merchant_id: merchantId,

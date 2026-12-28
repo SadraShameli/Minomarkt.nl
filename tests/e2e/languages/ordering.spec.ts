@@ -7,18 +7,17 @@ import {
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
 import { messagesIn } from '@minomarkt/web/src/lib/i18n/messages/index';
+import { z } from 'zod';
 
+import { inDatabase } from '../access/own-staff.ts';
 import { inventEmail, said } from '../account/account-page.ts';
+import { handOver } from '../customers/invented.ts';
+import { onSite } from '../findability/look.ts';
 import { expect, test } from '../fixtures/shop.ts';
+import { expectNothingSideways } from '../fixtures/sideways.ts';
 import { chooseBefore, NOTHING } from '../measuring/visit.ts';
 import { ONE_PROJECT } from '../menu/shop-data.ts';
-import {
-    fitsAcross,
-    isIn,
-    languageLink,
-    openIn,
-    putInCart,
-} from './in-language.ts';
+import { chooseLanguage, isIn, openIn, putInCart } from './in-language.ts';
 
 const LONGEST_MS = 240_000;
 const LONGEST_PLACING_MS = 60_000;
@@ -33,11 +32,19 @@ test.beforeEach(async ({ context }, { project }) => {
     await chooseBefore(context, NOTHING);
 });
 
+async function findOrder(number: string): Promise<string> {
+    const [found] = await inDatabase(
+        (sql) => sql`select "id" from "order" where "display_id" = ${number}`,
+    );
+    return z.object({ id: z.string() }).parse(found).id;
+}
+
 for (const locale of [Locale.Turkish, Locale.Arabic, Locale.Ukrainian]) {
     test(`a cart in Dutch becomes an order in ${locale}`, async ({
         menu,
         messages,
         page,
+        staffPage,
         store,
     }) => {
         const { checkout, common, order } = messagesIn(locale);
@@ -49,7 +56,7 @@ for (const locale of [Locale.Turkish, Locale.Arabic, Locale.Ukrainian]) {
 
         await putInCart(page, Locale.Dutch, dish);
         await page.goto('/winkelmandje/');
-        await languageLink(page, Locale.Dutch, locale).click();
+        await chooseLanguage(page, Locale.Dutch, locale);
         await isIn(page, locale);
         await expect(
             page.locator('#cart-lines').getByText(nameIn).first(),
@@ -58,7 +65,10 @@ for (const locale of [Locale.Turkish, Locale.Arabic, Locale.Ukrainian]) {
         await openIn(page, locale, '/afrekenen/');
         const form = page.getByRole('form', { name: checkout.title });
         await form
-            .getByRole('textbox', { name: checkout.details.firstName })
+            .getByRole('textbox', {
+                exact: true,
+                name: checkout.details.firstName,
+            })
             .fill('Noor');
         await form
             .getByRole('textbox', { name: common.contact.phone })
@@ -87,20 +97,19 @@ for (const locale of [Locale.Turkish, Locale.Arabic, Locale.Ukrainian]) {
             main.getByRole('heading', { level: 1, name: order.titles.placed }),
         ).toBeVisible();
         await expect(main.getByText(nameIn).first()).toBeVisible();
-        await fitsAcross(page);
-        const receipt = main.getByRole('link', {
-            name: said(order.receipts.receipt),
-        });
-        await expect(receipt).toHaveAttribute(
-            'href',
-            new RegExp(
-                `^${localizedPath('/afrekenen/bestelling-ontvangen/1/bon/', locale).replace('/1/', String.raw`/\d+/`)}$`,
-            ),
+        await expectNothingSideways(page);
+        const number =
+            page
+                .url()
+                .match(/\d+(?=\/)/g)
+                ?.at(-1) ?? '';
+        await handOver(staffPage, await findOrder(number));
+        const { search } = new URL(page.url());
+        const receipt = localizedPath(
+            `/afrekenen/bestelling-ontvangen/${number}/bon/`,
+            locale,
         );
-        const file = await page.request.get(
-            new URL((await receipt.getAttribute('href')) ?? '', page.url())
-                .href,
-        );
+        const file = await page.request.get(onSite(`${receipt}${search}`));
         expect(file.headers()['content-type']).toContain('application/pdf');
 
         const mail = await messages.waitFor({

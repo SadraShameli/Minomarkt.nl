@@ -8,6 +8,7 @@ import { OrderSteps } from './order-steps.ts';
 import { CENTS, expect, test } from './own-menu.ts';
 import { LONGEST_CACHE_MS, packagePage } from './shop-data.ts';
 
+const LOOK_AGAIN_MS = 3000;
 const ONE_PACKAGE = 1;
 const THIN_CENTS = CENTS.Pizza + CENTS.Other - CENTS.Discount;
 
@@ -145,12 +146,12 @@ test('a package with a dish that is off is refused by name', async ({
         seen: 'on',
         wanted: 'off',
     });
-    await expect
-        .poll(async () => (await page.goto(packagePage(pack)))?.status(), {
-            timeout: LONGEST_CACHE_MS,
-        })
-        .toBe(200);
-    await expect(page.getByText('Uitverkocht').first()).toBeVisible();
+    await expect(async () => {
+        await page.goto(packagePage(pack));
+        await expect(page.getByText('Uitverkocht').first()).toBeVisible({
+            timeout: LOOK_AGAIN_MS,
+        });
+    }).toPass({ timeout: LONGEST_CACHE_MS });
     await steps.orderButton().click();
     await expect(
         page.getByText(`${dish.name} is niet`, { exact: false }).first(),

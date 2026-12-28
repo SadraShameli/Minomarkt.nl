@@ -13,11 +13,10 @@ import {
     CatalogueSteps,
     namesIn,
     namesWhere,
-    namesWith,
     narrowed,
     ORDER_PAGE,
     searchPage,
-    termOnOnePage,
+    smallestTerm,
     twoCategories,
 } from './catalogue-steps.ts';
 import { OrderSteps } from './order-steps.ts';
@@ -109,7 +108,7 @@ test('filters stand in an address that another visitor can open', async ({
     const sheet = await steps.openFilters();
     await sheet.getByRole('checkbox', { exact: true, name: term.name }).click();
     await sheet.getByRole('checkbox', { name: category.name }).click();
-    await sheet.getByRole('button', { name: /^Toon/ }).click();
+    await sheet.getByRole('button', { name: /^Toon \d/ }).press('Enter');
     await expect(sheet).toHaveCount(0);
     await steps.shows(wanted);
     await expect(
@@ -197,6 +196,10 @@ test('without any search a category can still be chosen', async ({
         steps.page.getByRole('heading', { name: 'Zoeken lukt nu even niet' }),
     ).toBeVisible();
     const [category] = await twoCategories(menu);
+    if (steps.isStacked()) {
+        await steps.page.getByRole('link', { name: 'Wis zoekwoord' }).click();
+        await steps.closeSearch();
+    }
     await steps.chooseCategory(category.name);
     await steps.shows(await namesIn(menu, category));
     await context.close();
@@ -257,7 +260,7 @@ for (const kind of Object.values(TermKind)) {
         page,
     }) => {
         const steps = new CatalogueSteps(page);
-        const term = await termOnOnePage(menu, kind);
+        const { names, term } = await smallestTerm(menu, kind);
         await page.goto(termPage(term));
         await expect(steps.title).toHaveText(term.name);
         if (term.text !== '') {
@@ -267,7 +270,7 @@ for (const kind of Object.values(TermKind)) {
             'content',
             /noindex/,
         );
-        await steps.shows(await namesWith(menu, term));
+        await steps.showsFirstOf(names);
     });
 }
 
@@ -317,10 +320,15 @@ test.describe('without scripts', () => {
             .filter({ hasText: category.name })
             .click();
         await steps.shows(names);
+        const filter = page.getByRole('checkbox', {
+            exact: true,
+            name: term.name,
+        });
+        await filter.press('Space');
+        await expect(filter).toBeChecked();
         await page
-            .getByRole('checkbox', { exact: true, name: term.name })
-            .check();
-        await page.getByRole('button', { name: 'Toon resultaten' }).click();
+            .getByRole('button', { name: 'Toon resultaten' })
+            .press('Enter');
         await steps.shows(fitting);
     });
 });

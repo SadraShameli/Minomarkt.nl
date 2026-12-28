@@ -131,7 +131,7 @@ function SignInButton() {
     const t = useTranslations('menuBoard.download');
 
     return (
-        <MainButton aria-label={t('signIn')} onClick={goToSignIn}>
+        <MainButton onClick={goToSignIn}>
             <span className="max-[1000px]:hidden">{t('signIn')}</span>
             <span className="min-[1001px]:hidden">{t('signInShort')}</span>
         </MainButton>

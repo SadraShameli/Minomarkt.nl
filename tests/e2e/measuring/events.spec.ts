@@ -5,6 +5,7 @@ import type { Locator, Page } from '@playwright/test';
 
 import { AccountPage, inventPassword } from '../account/account-page.ts';
 import { makeCoupon, makeExpiredCoupon } from '../cart/discount-steps.ts';
+import { openReady } from '../fixtures/ready.ts';
 import { searchPage } from '../menu/catalogue-steps.ts';
 import { dishPage, packagePage } from '../menu/shop-data.ts';
 import {
@@ -261,17 +262,20 @@ const MOMENTS: Readonly<
         return [shopDetails(visit.dish)];
     },
     [BrowserEventName.ReviewSubmit]: async ({ dish, page }) => {
-        await page.goto(dishPage(dish));
+        await openReady(page, dishPage(dish));
+        await page.locator('#reviews').evaluate((reviews) => {
+            reviews.scrollIntoView({ behavior: 'instant' });
+        });
         const form = page.getByRole('form', {
             name: 'Schrijf een beoordeling',
         });
-        await form.getByRole('radio', { name: '4 sterren' }).click();
+        await form.getByRole('radio', { name: '4 sterren' }).press('Space');
         await form.getByLabel('Wat vond je ervan?').fill(inventName());
         await form.getByLabel('Naam').fill('Verzonnen Gast');
         await form.getByLabel('E-mailadres').fill('gast@example.test');
         await form
             .getByRole('button', { name: 'Beoordeling versturen' })
-            .click();
+            .press('Enter');
         await expect(
             page.getByText(/^Bedankt voor je beoordeling!/),
         ).toBeVisible();
@@ -427,7 +431,7 @@ test('5.1 page speed has at most four decimals, and no FCP', async ({
 }) => {
     await chooseBefore(context, EVERYTHING);
     await page.goto('/');
-    await page.getByRole('heading', { level: 1 }).click();
+    await page.keyboard.press('Tab');
     await page.goto('/over-ons/');
     await expect
         .poll(() => services.detailsOf('web_vital').length)
@@ -468,8 +472,8 @@ test('5.2 a package is one item with its own number', async ({
     }
     const added = page.getByText(/toegevoegd aan winkelmandje/).first();
     await expect(async () => {
-        if (!(await added.isVisible())) {
-            await next.click();
+        if (!(await added.isVisible()) && (await next.isVisible())) {
+            await next.press('Enter');
         }
         await expect(added).toBeVisible({ timeout: ADDED_WITHIN_MS });
     }).toPass();
@@ -509,7 +513,7 @@ test('5.3 a filter is no page, and another page is one', async ({
     await page
         .getByRole('group', { name: 'Toon alleen' })
         .getByRole('button', { name: 'Vegetarisch' })
-        .click();
+        .press('Enter');
     await expect(page).toHaveURL(/\/menu\/\?/);
     await letTimePass(page, services);
     expect(views()).toEqual(['/menu/']);
@@ -517,16 +521,16 @@ test('5.3 a filter is no page, and another page is one', async ({
     await page.evaluate(() => Reflect.set(window, 'isSameLoad', true));
     await page
         .getByRole('contentinfo')
-        .getByRole('link', { name: 'Cookiebeleid' })
+        .getByRole('link', { exact: true, name: 'Over ons' })
         .first()
-        .click();
-    await expect(page).toHaveURL(/\/cookiebeleid\/$/);
+        .press('Enter');
+    await expect(page).toHaveURL(/\/over-ons\/$/);
     expect(
         await page.evaluate(() => Reflect.get(window, 'isSameLoad') === true),
     ).toBe(true);
-    await expect.poll(views).toEqual(['/menu/', '/cookiebeleid/']);
+    await expect.poll(views).toEqual(['/menu/', '/over-ons/']);
     await page.goBack();
-    await expect.poll(views).toEqual(['/menu/', '/cookiebeleid/', '/menu/']);
+    await expect.poll(views).toEqual(['/menu/', '/over-ons/', '/menu/']);
     await letTimePass(page, services);
     expect(views()).toHaveLength(3);
 });

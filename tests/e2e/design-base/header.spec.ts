@@ -78,16 +78,22 @@ test('Tab goes through the panel and then to the next item', async ({
     await expect(second).toBeFocused();
 });
 
+test('the panel closes when the focus leaves the header', async ({ page }) => {
+    const { first, header, panel } = partsOf(page);
+    await first.focus();
+    await page.keyboard.press('Enter');
+    await expect(panel).toBeVisible();
+    await header.locator(':is(a, button):visible').last().focus();
+    await expect(panel).toBeVisible();
+    await page.keyboard.press('Tab');
+    await expect(panel).toHaveCount(0);
+});
+
 test('the picture follows the link', async ({ page }) => {
-    const { menu, panel } = partsOf(page);
+    const { first, panel } = partsOf(page);
     const pictures = panel.locator('[data-picture]');
-    for (const item of await menu.getByRole('button').all()) {
-        await item.click();
-        await expect(panel.getByRole('link').first()).toBeVisible();
-        if ((await pictures.count()) > 1) {
-            break;
-        }
-    }
+    await first.click();
+    await expect(pictures.nth(1)).toBeAttached();
     await expect(pictures.first()).toBeVisible();
     await panel.locator('ul').getByRole('link').last().hover();
     await expect(pictures.last()).toBeVisible();

@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
+import { loadMessages } from '../fixtures/ready.ts';
 import { noticeOf } from '../measuring/visit.ts';
 
 export const FRAME_PAGE = '/contact/';
@@ -27,6 +28,7 @@ export async function openFilters(page: Page): Promise<void> {
 export const OPENED: Readonly<Record<string, (page: Page) => Promise<void>>> = {
     'a message': async (page) => {
         await page.goto(LIST_PAGE);
+        await loadMessages(page);
         await page.context().setOffline(true);
         await page.getByRole('link', { exact: true, name: 'Pagina 2' }).click();
         await expect(messagesOf(page)).toHaveCount(1);

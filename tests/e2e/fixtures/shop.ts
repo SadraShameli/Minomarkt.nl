@@ -15,6 +15,7 @@ import { FoundMenu } from './found-menu.ts';
 import { FoundPages } from './found-pages.ts';
 import { KeptMessages } from './messages.ts';
 import { MolliePage } from './mollie.ts';
+import { scrollAtOnce } from './ready.ts';
 import { readSetting } from './settings.ts';
 import { sessionFile } from './staff.ts';
 import { openStore, type Store } from './store.ts';
@@ -54,6 +55,7 @@ async function withStaffPage(
         baseURL: readSetting('DASHBOARD_ADDRESS'),
         storageState: sessionFile(role),
     });
+    await scrollAtOnce(context);
     const refused = await keepInside(context, inventVisitorAddress());
     await use(await context.newPage());
     await context.close();
@@ -62,6 +64,7 @@ async function withStaffPage(
 
 export const test = base.extend<Fixtures, WorkerFixtures>({
     context: async ({ context }, use) => {
+        await scrollAtOnce(context);
         const refused = await keepInside(context, inventVisitorAddress());
         await use(context);
         expect(refused, 'the site called nobody outside').toEqual([]);
@@ -99,6 +102,7 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
         }[] = [];
         await use(async () => {
             const context = await browser.newContext();
+            await scrollAtOnce(context);
             const refused = await keepInside(context, inventVisitorAddress());
             visits.push({ close: () => context.close(), refused });
             return context.newPage();

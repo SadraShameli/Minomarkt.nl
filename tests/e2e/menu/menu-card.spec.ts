@@ -133,7 +133,10 @@ test('labels and a word leave only what fits, in the address too', async ({
     const all = await dishNames(page);
     expect(all).toContain(other.name);
 
-    const vegetarian = page.getByRole('button', { name: 'Vegetarisch' });
+    const vegetarian = page.getByRole('button', {
+        exact: true,
+        name: 'Vegetarisch',
+    });
     await vegetarian.click();
     await expect.poll(() => dishNames(page)).not.toContain(other.name);
     const greens = await dishNames(page);
@@ -161,7 +164,9 @@ test('labels and a word leave only what fits, in the address too', async ({
 
 test('nothing fits a label and a word, and that is said', async ({ page }) => {
     await page.goto(MENU);
-    await page.getByRole('button', { name: 'Vegetarisch' }).click();
+    await page
+        .getByRole('button', { exact: true, name: 'Vegetarisch' })
+        .click();
     await page.getByRole('main').getByRole('searchbox').fill('qqzzxx');
     await expect(
         page.getByRole('heading', { name: 'Geen gerechten gevonden' }),

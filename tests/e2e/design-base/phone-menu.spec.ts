@@ -35,7 +35,7 @@ for (const screen of SCREENS) {
         }
         await expect(groups.first()).toHaveAttribute('aria-expanded', 'false');
         await menu
-            .getByRole('link', { exact: true, name: 'Account' })
+            .getByRole('link', { exact: true, name: 'Inloggen' })
             .scrollIntoViewIfNeeded();
         const isWide = await page.evaluate(
             () =>
@@ -81,7 +81,9 @@ test.describe('on a phone', () => {
         await page.goto(PAGE);
         const { menu, open } = partsOf(page);
         await open.click();
-        const link = menu.locator('a[href^="/"]:not([href*="#"])').first();
+        const link = menu
+            .locator('a[href^="/"]:not([href*="#"], [href*="?"])')
+            .first();
         const address = (await link.getAttribute('href')) ?? '';
         await page.goto(address);
         await open.click();

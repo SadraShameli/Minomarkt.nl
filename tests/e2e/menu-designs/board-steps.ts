@@ -1,6 +1,7 @@
 import type { Browser, Locator, Page } from '@playwright/test';
 
 import { expect, test as base } from '../fixtures/shop.ts';
+import { chooseBefore, NOTHING } from '../measuring/visit.ts';
 import { siteAddress } from '../pages/content.ts';
 
 export const DesignKind = {
@@ -30,6 +31,7 @@ export class BoardSteps {
     }
 
     public async open(question = ''): Promise<void> {
+        await chooseBefore(this.page.context(), NOTHING);
         await this.page.goto(siteAddress(`${BOARD}${question}`));
         await expect(this.page.locator('[data-design]').first()).toBeVisible();
     }
@@ -66,7 +68,22 @@ export class BoardSteps {
         return this.card(design)
             .locator('[data-slot="carousel-item"] > a')
             .evaluateAll((links) =>
-                links.map((link) => link.getAttribute('aria-label') ?? ''),
+                links.map(
+                    (link) =>
+                        link.querySelector('.sr-only')?.textContent.trim() ??
+                        '',
+                ),
+            );
+    }
+
+    public screenIds(design: BoardDesign): Promise<string[]> {
+        return this.card(design)
+            .locator('[data-slot="carousel-item"] > a')
+            .evaluateAll((links: HTMLAnchorElement[]) =>
+                links.map(
+                    ({ href }) =>
+                        new URL(href).searchParams.get('screens') ?? '',
+                ),
             );
     }
 
@@ -81,8 +98,7 @@ export class BoardSteps {
         expect(place, `${name} is a screen of ${design.name}`).not.toBe(-1);
         for (let step = 0; step < place; step += 1) {
             await this.next(design).click();
-            await expect(this.currentScreen(design)).toHaveAttribute(
-                'aria-label',
+            await expect(this.currentScreen(design)).toHaveAccessibleName(
                 names[step + 1] ?? '',
             );
         }
