@@ -3,7 +3,7 @@ import { Term } from '@minomarkt/shared/shapes/choices';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
 import * as z from 'zod';
 
-const ShownTerm = Term.pick({ id: true, kind: true, name: true });
+export const ShownTerm = Term.pick({ id: true, kind: true, name: true });
 
 export const ShownDish = DishCard.omit({
     categoryIds: true,

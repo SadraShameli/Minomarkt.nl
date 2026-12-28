@@ -99,6 +99,8 @@ export const routes = {
 } as const;
 
 export const apiRoutes = {
+    dishList: `${folders.api}/menu/list`,
+    foundIds: `${folders.api}/search/ids`,
     dishWindow: (address: string) =>
         `${folders.api}/menu/dishes/${encodeURIComponent(address)}` as const,
     packageWindow: (address: string) =>
@@ -110,5 +112,6 @@ export const apiRoutes = {
     refusal: `${folders.api}/measuring/refusal`,
     requestChallenge: `${folders.api}/requests/challenge`,
     requestStart: `${folders.api}/requests/start`,
+    searchResults: `${folders.api}/search/results`,
     stopMessages: `${folders.api}/afmelden`,
 } as const;
