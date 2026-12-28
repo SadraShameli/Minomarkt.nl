@@ -46,6 +46,7 @@ const {
     earlier,
     incoming,
     io,
+    leavePageOutOfMemory,
     keepAs,
     KEY,
     nameCustomer,
@@ -56,6 +57,7 @@ const {
     earlier: [] as unknown[],
     incoming: new Map<string, string>(),
     io: vi.fn(),
+    leavePageOutOfMemory: vi.fn(),
     keepAs: vi.fn(),
     KEY: 'pk_invented',
     nameCustomer: vi.fn(),
@@ -79,6 +81,9 @@ vi.mock('next/headers', () => ({ headers: readHeaders }));
 vi.mock('~/lib/present-moment', () => ({ presentMoment: () => Date.now() }));
 vi.mock('~/server/name-customer', () => ({ nameCustomer }));
 vi.mock('~/server/session', () => ({ readSession }));
+vi.mock('~/server/incomplete-page', () => ({
+    leavePageOutOfMemory,
+}));
 vi.mock('next/cache', () => ({
     io,
     unstable_cache: (
@@ -312,24 +317,24 @@ describe('what everybody may see', () => {
         });
 
         it('is gone when the shop says so', async () => {
-            io.mockClear();
+            leavePageOutOfMemory.mockClear();
             ask.mockResolvedValue(new Response(null, { status: 404 }));
             await expect(readStatus()).resolves.toEqual({
                 code: ProblemCode.NotFound,
                 values: {},
             });
-            expect(io).not.toHaveBeenCalled();
+            expect(leavePageOutOfMemory).not.toHaveBeenCalled();
         });
     });
 
     it('is a refusal when nothing was kept and the shop is silent', async () => {
-        io.mockClear();
+        leavePageOutOfMemory.mockClear();
         ask.mockRejectedValue(new TypeError('fetch failed'));
         await expect(readMenu()).resolves.toEqual({
             code: ProblemCode.Busy,
             values: {},
         });
-        expect(io).toHaveBeenCalledOnce();
+        expect(leavePageOutOfMemory).toHaveBeenCalledOnce();
     });
 });
 

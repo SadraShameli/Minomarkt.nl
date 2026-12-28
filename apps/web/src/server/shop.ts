@@ -122,6 +122,7 @@ import type { OwnDataKind } from '~/lib/own-data-kind';
 import { presentMoment } from '~/lib/present-moment';
 
 import { CacheName } from './cache-names';
+import { leavePageOutOfMemory } from './incomplete-page';
 import { keep } from './keep';
 import { nameCustomer } from './name-customer';
 import { ownerOfPage } from './owner-of-page';
@@ -351,7 +352,7 @@ async function askForEverybody<Shape extends z.ZodType<object>>(
         );
     } catch (error) {
         if (!isGone(error)) {
-            await io();
+            await leavePageOutOfMemory();
         }
         if (error instanceof Refused) {
             return error.refusal;

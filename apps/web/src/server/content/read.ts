@@ -4,7 +4,6 @@ import { forNobody } from '@minomarkt/observability/caller';
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
 import { getLocale } from 'next-intl/server';
-import { io } from 'next/cache';
 import {
     type CollectionSlug,
     flattenAllFields,
@@ -23,6 +22,7 @@ import { CacheName } from '~/server/cache-names';
 import { RECORD_FIELDS } from '~/server/content-parts';
 import type { FieldsOfBlock } from '~/server/content-view';
 import { showsDrafts } from '~/server/drafts';
+import { leavePageOutOfMemory } from '~/server/incomplete-page';
 import { keep } from '~/server/keep';
 
 const RENEWED_AFTER_SECONDS = 60;
@@ -94,7 +94,7 @@ export async function readKept<Kept>(
             async () => read(await openPayload(), words),
         );
     } catch (error) {
-        await io();
+        await leavePageOutOfMemory();
         throw error;
     }
 }
