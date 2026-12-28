@@ -4,7 +4,8 @@ import { Photo } from '~/components/photo/photo';
 import type { PhotoView } from '~/content/utilities/photo-from-media';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
-import { type Fact, Facts } from '~/views/parts/facts';
+import type { Fact } from '~/views/parts/fact-values';
+import { Facts } from '~/views/parts/facts';
 
 const HALF_PAGE_SIZES = '(max-width: 50em) 100vw, 50vw';
 const HALF_PAGE_SHAPE = 0.85;

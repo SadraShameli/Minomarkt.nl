@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { Panel, PanelTone } from '~/components/page/panels';
 import { PackageTone } from '~/features/menu/package-card';
 import type { PackageCardFacts } from '~/features/menu/package-card-facts';
-import { PackageCardRow } from '~/features/menu/package-row';
+import { PackageCardRow } from '~/features/menu/package-card-row';
 import { routes } from '~/lib/routes';
 
 import { useCatalogue } from './catalogue-here';
