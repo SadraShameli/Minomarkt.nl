@@ -24,6 +24,7 @@ import { SQL } from 'bun';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
+import { makeGroup } from '../catalogue/catalogue.ts';
 import { type StartedShop, startShop } from '../start.ts';
 
 const READ_TABLE = /(?:from|join)\s+"(?:public"\.")?([a-z_]+)"/g;
@@ -98,6 +99,7 @@ beforeAll(async () => {
     }
     dishId = product.id;
     variantId = variant.id;
+    await makeGroup(shop.scope, [1]);
     await createInventoryLevelsWorkflow(shop.scope).run({
         input: {
             inventory_levels: [
