@@ -36,7 +36,8 @@ Every program answers only this computer. `bun run email:preview` starts the pre
 | `bun run test`, `bun run test:watch` | The unit tests. All others: [testing.md](docs/testing.md)                |
 | `bun run test:e2e`                   | Builds the shop and tests that build in a browser, on ports of its own   |
 | `bun run build`                      | Makes the generated files, then Medusa and the site                      |
-| `bun run --cwd=apps/web start`       | Starts the site that `build` compiled, with the settings of the terminal |
+| `bun run start`                      | Starts what `build` made, on the ports of `dev`: stop `dev` first        |
+| `bun run preview`                    | `build` and then `start`                                                 |
 | `bun run profile`                    | Which pages are slow, slowest first: [profiling.md](docs/profiling.md)   |
 | `bun run weight`                     | Compares the last build with `apps/web/scripts/weight-limits.json`       |
 | `bun run weight:save`                | Makes the weight of the last build, plus a little, the new limits        |
