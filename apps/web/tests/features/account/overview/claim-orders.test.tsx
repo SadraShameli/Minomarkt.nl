@@ -16,6 +16,7 @@ vi.mock('~/components/messages', () => ({
     MessageType: { Error: 'error', Info: 'info', Success: 'success' },
     showMessage,
 }));
+vi.mock('~/lib/press-guard', () => ({ holdPress: () => () => undefined }));
 vi.mock('~/features/account/server/actions', () => ({ submitClaim }));
 
 const reload = vi.fn();

@@ -1,6 +1,7 @@
 import type { OrderingForSite } from '@minomarkt/shared/shapes/site-settings';
 import { Locale } from '@minomarkt/shared/values/locale';
 import { PayMethod, WayToPay } from '@minomarkt/shared/values/order';
+import { WithQuery } from '@minomarkt/web/tests/with-query';
 import {
     act,
     fireEvent,
@@ -74,7 +75,7 @@ function screenOf(row: OrderRow) {
 }
 
 function show(row: OrderRow): void {
-    render(screenOf(row));
+    render(screenOf(row), { wrapper: WithQuery });
 }
 
 beforeEach(() => {
@@ -108,7 +109,9 @@ describe('the pay page', () => {
     });
 
     it('puts the order before the ways to pay, and nothing after the button', () => {
-        const { container } = render(screenOf(OrderRow.PaymentFailed));
+        const { container } = render(screenOf(OrderRow.PaymentFailed), {
+            wrapper: WithQuery,
+        });
         const summary = screen.getByRole('complementary', {
             name: 'Jouw bestelling',
         });

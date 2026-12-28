@@ -1,3 +1,4 @@
+import { answered } from '@minomarkt/web/tests/answered';
 import { render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -33,7 +34,8 @@ it('offers the phone number of the footer', async () => {
             />
         </ChosenPages>,
     );
-    const link = await screen.findByRole('link', { name: /^Bel/ });
+    await answered();
+    const link = screen.getByRole('link', { name: /^Bel/ });
     expect(link.getAttribute('href')).toBe('tel:+31200001234');
 });
 

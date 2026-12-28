@@ -9,9 +9,10 @@ import type { ShownSaved } from '~/features/account/saved/shown-saved';
 import { createQueryClient } from '~/lib/query/query-client';
 import { queryKeys } from '~/lib/query/query-keys';
 
-const { askSavedList, search } = vi.hoisted(() => ({
+const { askSavedList, search, visitor } = vi.hoisted(() => ({
     askSavedList: vi.fn(),
     search: { text: '' },
+    visitor: { customerId: 'cus_1', savedDishIds: ['pizza'] },
 }));
 
 vi.mock('next/navigation', () => ({
@@ -23,7 +24,7 @@ vi.mock('~/features/menu', () => ({
     DishCard: ({ dish }: { readonly dish: { readonly id: string } }) => (
         <p>{dish.id}</p>
     ),
-    useVisitor: () => ({ customerId: 'cus_1', savedDishIds: ['pizza'] }),
+    useVisitor: () => visitor,
 }));
 
 const LIST: ShownList = {

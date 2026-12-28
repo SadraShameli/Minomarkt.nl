@@ -19,6 +19,7 @@ const KEY = 'invented-key-1';
 const ORDER = { key: KEY, number: '1001' };
 const SHORT = 5000;
 const LONG = 30_000;
+const TICK = 1;
 
 const { asked, askOrder, readAgain, reviews } = vi.hoisted(() => ({
     asked: vi.fn(),
@@ -120,12 +121,20 @@ async function pass(ms: number): Promise<void> {
     await act(async () => {
         await vi.advanceTimersByTimeAsync(ms);
     });
+    for (const _step of ['answer', 'drawing']) {
+        await act(async () => {
+            await vi.dynamicImportSettled();
+            await vi.advanceTimersByTimeAsync(TICK);
+        });
+    }
 }
 
 function showTab(state: DocumentVisibilityState): void {
     vi.spyOn(document, 'visibilityState', 'get').mockReturnValue(state);
     act(() => {
-        document.dispatchEvent(new Event('visibilitychange'));
+        document.dispatchEvent(
+            new Event('visibilitychange', { bubbles: true }),
+        );
     });
 }
 

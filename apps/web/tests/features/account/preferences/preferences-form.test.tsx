@@ -1,5 +1,6 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { NewsletterChange } from '@minomarkt/shared/values/people';
+import { WithQuery } from '@minomarkt/web/tests/with-query';
 import {
     act,
     cleanup,
@@ -59,6 +60,7 @@ function show(isNewsletterOn = true): void {
             isNewsletterOn={isNewsletterOn}
             slotMinutes={30}
         />,
+        { wrapper: WithQuery },
     );
 }
 

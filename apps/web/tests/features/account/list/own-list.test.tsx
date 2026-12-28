@@ -135,7 +135,7 @@ describe('a list of the account', () => {
                 : next.promise,
         );
         show(ordersOn(1, '1001'));
-        await turnTo('Bladzijde 2');
+        await turnTo('Pagina 2');
 
         expect(window.location.search).toBe('?pagina=2');
         expect(screen.getByText(MADE_BY_SERVER)).toBeDefined();
@@ -159,7 +159,7 @@ describe('a list of the account', () => {
                 : Promise.reject(new Error('The site got status 503.')),
         );
         show(ordersOn(1, '1001'));
-        await turnTo('Bladzijde 2');
+        await turnTo('Pagina 2');
 
         await waitFor(() => expect(window.location.search).toBe(''));
         expect(screen.getByText(MADE_BY_SERVER)).toBeDefined();
