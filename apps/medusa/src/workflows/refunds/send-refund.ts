@@ -195,13 +195,13 @@ export function leftAtMedusa(
 
 export function canGoThroughMedusa(
     atMedusa: RefundedPayment,
-    { amount_cents: amountCents, key }: Pick<RefundRow, 'amount_cents' | 'key'>,
+    { amount_cents: amountCents }: Pick<RefundRow, 'amount_cents'>,
     ours: number,
     keysOnTheWay: ReadonlySet<string>,
 ): boolean {
     return (
         ours <= leftAtMedusa(atMedusa, keysOnTheWay) &&
-        amountCents <= leftAtMedusa(atMedusa, new Set([key]))
+        amountCents <= leftAtMedusa(atMedusa, new Set())
     );
 }
 
