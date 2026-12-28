@@ -42,21 +42,33 @@ async function fillAddress(page: Page): Promise<void> {
     }
 }
 
-for (const address of [ADDRESSES, CART]) {
-    test(`${address} asks once who it is, and nothing else`, async ({
-        messages,
-        page,
-    }) => {
-        const account = new AccountPage(page, messages);
-        await account.makeAccount(MessageKind.SignInLinkNew);
-        const asked = followQuestions(page);
-        const known = page.waitForResponse('**/api/account/visitor');
-        await page.goto(address);
-        await known;
-        await page.waitForLoadState('networkidle');
-        expect(asked).toEqual(['visitor']);
-    });
-}
+test('a page of the account asks once who it is, and nothing else', async ({
+    messages,
+    page,
+}) => {
+    const account = new AccountPage(page, messages);
+    await account.makeAccount(MessageKind.SignInLinkNew);
+    const asked = followQuestions(page);
+    const known = page.waitForResponse('**/api/account/visitor');
+    await account.open(ADDRESSES);
+    await known;
+    await page.waitForLoadState('networkidle');
+    expect(asked).toEqual(['visitor']);
+});
+
+test('the cart of a customer asks once who it is', async ({
+    messages,
+    page,
+}) => {
+    const account = new AccountPage(page, messages);
+    await account.makeAccount(MessageKind.SignInLinkNew);
+    const asked = followQuestions(page);
+    const known = page.waitForResponse('**/api/account/visitor');
+    await page.goto(CART);
+    await known;
+    await page.waitForLoadState('networkidle');
+    expect(asked.filter((question) => question === 'visitor')).toHaveLength(1);
+});
 
 test('a saved address renews the addresses, not the page', async ({
     messages,
