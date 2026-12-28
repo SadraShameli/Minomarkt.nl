@@ -86,6 +86,21 @@ afterEach(() => {
 });
 
 describe('reading a group', () => {
+    it('never keeps a value that was read before the last change', async () => {
+        const { promise, resolve } =
+            Promise.withResolvers<ReadonlyMap<string, unknown>>();
+        readRows.mockReturnValueOnce(promise);
+        const early = readSettings('pickup');
+        await vi.waitFor(() => {
+            expect(readRows).toHaveBeenCalledTimes(1);
+        });
+        store({ pickup: { content: { slotMinutes: 30 } } });
+        forgetSettings('pickup');
+        resolve(new Map());
+        expect(await early).toMatchObject({ slotMinutes: 15 });
+        expect(await readSettings('pickup')).toMatchObject({ slotMinutes: 30 });
+    });
+
     it('gives the start values when nothing is saved', async () => {
         expect(await readSettings('pickup')).toMatchObject({
             slotMinutes: 15,

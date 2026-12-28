@@ -30,6 +30,7 @@ interface Question {
     readonly rows: Promise<ReadonlyMap<string, unknown>>;
 }
 
+const changes = new Map<SettingGroup, number>();
 const kept = new Map<SettingGroup, Kept>();
 let coming: Question | null = null;
 let ownConnection: Connection | null = null;
@@ -53,11 +54,14 @@ function openQuestion(): Question {
 }
 
 async function readNow(group: SettingGroup): Promise<SettingRow | null> {
+    const change = changes.get(group);
     coming ??= openQuestion();
     coming.groups.add(group);
     const found = (await coming.rows).get(group);
     const row = found === undefined ? null : SettingRow.parse(found);
-    kept.set(group, { row, until: Date.now() + KEEP_MS });
+    if (changes.get(group) === change) {
+        kept.set(group, { row, until: Date.now() + KEEP_MS });
+    }
     return row;
 }
 
@@ -84,5 +88,6 @@ export async function readKey<Group extends KeyGroup>(
 }
 
 export function forgetSettings(group: SettingGroup): void {
+    changes.set(group, (changes.get(group) ?? 0) + 1);
     kept.delete(group);
 }
