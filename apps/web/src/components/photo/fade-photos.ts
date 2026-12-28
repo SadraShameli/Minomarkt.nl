@@ -1,5 +1,11 @@
-export function fadePhotos(): void {
+export function fadePhotos(signal?: AbortSignal): void {
     const FADE = { duration: 450, easing: 'cubic-bezier(0.3, 0, 0.3, 1)' };
+    const APPEAR = { opacity: [0, 1] };
+    const SHARPEN = {
+        composite: 'add',
+        filter: ['blur(24px)', 'blur(0)'],
+    } as const;
+    const shown = new WeakSet<HTMLImageElement>();
 
     const isFirstPaintOver = (): boolean =>
         performance.getEntriesByType('paint').length > 0;
@@ -16,15 +22,19 @@ export function fadePhotos(): void {
     document.addEventListener(
         'load',
         ({ target }) => {
+            if (!(target instanceof HTMLImageElement) || shown.has(target)) {
+                return;
+            }
+            shown.add(target);
             if (
-                target instanceof HTMLImageElement &&
                 isFirstPaintOver() &&
                 !isFromMemory(target) &&
                 !matchMedia('(prefers-reduced-motion: reduce)').matches
             ) {
-                target.animate([{ opacity: 0 }, { opacity: 1 }], FADE);
+                const hasPreview = target.style.backgroundImage !== '';
+                target.animate(hasPreview ? SHARPEN : APPEAR, FADE);
             }
         },
-        { capture: true },
+        { capture: true, ...(signal && { signal }) },
     );
 }
