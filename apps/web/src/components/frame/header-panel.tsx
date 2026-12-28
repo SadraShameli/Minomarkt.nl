@@ -60,6 +60,7 @@ export function HeaderPanel({ item }: { readonly item: NavigationItem }) {
                 DARK_LAYOUTS.has(layout) && DARK,
             )}
             data-layout={layout}
+            render={<nav aria-label={item.title} />}
         >
             <div className="grid min-h-[max(var(--picture-size),calc(9*(1.05*var(--menu-letter)+10px)+68px))] grid-cols-[minmax(0,1fr)_var(--picture-size)] items-center gap-space-33-40 [--menu-letter:clamp(18px,calc(2.4vw-7px),27px)] [--picture-size:min(46svh,34vw,430px)]">
                 <div>

@@ -168,6 +168,27 @@ export async function CatalogueScreen({
                     groups={groups}
                     selection={selection}
                 >
+                    <CatalogueBar
+                        drawing={
+                            barDrawing && (
+                                <NamedDrawing
+                                    className="size-full [&>svg]:size-full"
+                                    name={barDrawing}
+                                />
+                            )
+                        }
+                        rows={rows.map((row) => ({
+                            categories: row.categories,
+                            count: row.count,
+                            name: row.name,
+                            picture: (
+                                <NamedDrawing
+                                    className="size-[38px] [&>svg]:size-full"
+                                    name={row.drawing}
+                                />
+                            ),
+                        }))}
+                    />
                     <Panels
                         className={`${SIDE_ROOM} min-[1001px]:grid min-[1001px]:grid-cols-1 min-[1001px]:grid-rows-[auto_1fr] min-[1001px]:[&>section]:col-start-1`}
                     >
@@ -314,27 +335,6 @@ export async function CatalogueScreen({
                         results={slice.dishes.map(({ id }) => id).join(',')}
                     />
                     <CartLinkBar />
-                    <CatalogueBar
-                        drawing={
-                            barDrawing && (
-                                <NamedDrawing
-                                    className="size-full [&>svg]:size-full"
-                                    name={barDrawing}
-                                />
-                            )
-                        }
-                        rows={rows.map((row) => ({
-                            categories: row.categories,
-                            count: row.count,
-                            name: row.name,
-                            picture: (
-                                <NamedDrawing
-                                    className="size-[38px] [&>svg]:size-full"
-                                    name={row.drawing}
-                                />
-                            ),
-                        }))}
-                    />
                 </CatalogueWishProvider>
             </List>
         </PartMessages>

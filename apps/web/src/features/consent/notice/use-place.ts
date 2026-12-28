@@ -7,6 +7,7 @@ import { currentPageType } from '~/features/measuring';
 import {
     type Edges,
     followPage,
+    onNextFrame,
     overlaps,
     partsOf,
     whenAtRest,
@@ -33,6 +34,8 @@ const MOVES = [
     'scroll',
     'transitionend',
 ] as const;
+const FOCUS_MOVES = ['focusin', 'focusout', 'scroll'] as const;
+const FOCUSED = ':focus-visible:not([tabindex="-1"])';
 const BESIDE_QUERY = '(min-width: 1001px)';
 const TURN_MS = 250;
 const PATIENCE_MS = 3000;
@@ -41,6 +44,7 @@ const FAN = { across: 40, up: 62 } as const;
 
 export interface Place {
     readonly isAside: boolean;
+    readonly isBehindFocus: boolean;
     readonly isBesideOrder: boolean;
     readonly isShown: boolean;
 }
@@ -106,6 +110,18 @@ function isOnMainAction(notice: Element): boolean {
     );
 }
 
+function isOnFocus(notice: Element): boolean {
+    const focused = document.querySelector(FOCUSED);
+    return (
+        focused !== null &&
+        !notice.contains(focused) &&
+        overlaps(
+            notice.getBoundingClientRect(),
+            focused.getBoundingClientRect(),
+        )
+    );
+}
+
 function isOnTitle(notice: Element): boolean {
     const { bottom, left, right, top } = notice.getBoundingClientRect();
     const fan = { bottom, left: left - FAN.across, right, top: top - FAN.up };
@@ -134,6 +150,7 @@ export function usePlace(
 ): Place {
     const [place, setPlace] = useState<Place>({
         isAside: false,
+        isBehindFocus: false,
         isBesideOrder: false,
         isShown: opensAtOnce,
     });
@@ -142,6 +159,7 @@ export function usePlace(
         const startedAt = performance.now();
         let current: Place = {
             isAside: false,
+            isBehindFocus: false,
             isBesideOrder: false,
             isShown: opensAtOnce,
         };
@@ -196,8 +214,21 @@ export function usePlace(
             }
             change({ isShown: true });
         });
+        const seeing = onNextFrame(() => {
+            const isBehindFocus =
+                notice.current !== null && isOnFocus(notice.current);
+            if (isBehindFocus !== current.isBehindFocus) {
+                change({ isBehindFocus });
+            }
+        });
+        const stopSeeing = followPage({
+            hear: seeing.plan,
+            moves: FOCUS_MOVES,
+        });
         return () => {
             stopFollowing();
+            stopSeeing();
+            seeing.cancel();
             window.clearTimeout(turn);
         };
     }, [notice, opensAtOnce]);

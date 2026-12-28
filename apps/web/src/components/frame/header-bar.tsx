@@ -22,6 +22,7 @@ import {
     navigationMenuTriggerStyle,
 } from '~/components/ui/navigation-menu';
 import { SEARCH_OPENER_MARK } from '~/features/search/opener-mark';
+import { HEADER } from '~/lib/follow-page';
 import { Link, usePathname } from '~/lib/i18n/navigation';
 import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
@@ -55,6 +56,7 @@ const OPENED = '[aria-expanded="true"]';
 const SEARCH_OPENER = `[${SEARCH_OPENER_MARK}]`;
 const WIDE = '(width >= 1081px)';
 const HIGH_BAR = 60;
+const AROUND_PANEL = `${HEADER}, [data-slot="navigation-menu-popup"]`;
 const PLAIN_LINK = { 'aria-expanded': undefined, role: undefined } as const;
 
 const BAR =
@@ -231,6 +233,22 @@ export function HeaderBar({
         document.addEventListener('click', openSearch);
         return () => document.removeEventListener('click', openSearch);
     }, []);
+
+    useEffect(() => {
+        if (panel === null) {
+            return undefined;
+        }
+        const leave = ({ target }: FocusEvent): void => {
+            if (
+                target instanceof Element &&
+                target.closest(AROUND_PANEL) === null
+            ) {
+                setPanel(null);
+            }
+        };
+        document.addEventListener('focusin', leave);
+        return () => document.removeEventListener('focusin', leave);
+    }, [panel]);
 
     const change: ChangeValue = (value, details) => {
         if (details.reason === HOVER) {
