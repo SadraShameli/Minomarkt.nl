@@ -19,10 +19,10 @@ function textOf({ text }: KeptMessage): string {
     return text.replaceAll(/\s+/g, ' ');
 }
 
-function numberIn({ subject }: KeptMessage): string {
-    const number = /#(\d+)/.exec(subject)?.[1];
+function numberIn({ subject, text }: KeptMessage): string {
+    const number = /(?:#|\/betalen\/)(\d+)/.exec(`${subject} ${text}`)?.[1];
     if (number === undefined) {
-        throw new Error('The subject names no order.');
+        throw new Error('The message names no order.');
     }
     return number;
 }

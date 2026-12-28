@@ -119,12 +119,14 @@ test('staff download the data of a guest after the tick', async ({
     await page
         .getByLabel('Ik heb gecontroleerd dat dit nummer van deze klant is.')
         .click();
-    for (const [button, name] of [
-        ['Download leesbaar bestand', 'gegevens-van-klant.html'],
-        ['Download bestand voor computers', 'gegevens-van-klant.json'],
+    for (const [button, type] of [
+        ['Download leesbaar bestand', 'html'],
+        ['Download bestand voor computers', 'json'],
     ] as const) {
         const file = await downloadText(page, button);
-        expect(file.name).toBe(name);
+        expect(file.name).toMatch(
+            new RegExp(String.raw`^mijn-gegevens-\d{4}-\d{2}-\d{2}\.${type}$`),
+        );
         expect(file.text).toContain(order.number);
         expect(file.text).toContain(phone);
         expect(file.text).not.toContain(another.phone);

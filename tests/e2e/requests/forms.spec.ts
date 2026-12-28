@@ -251,7 +251,7 @@ test('6.1 a link leads to the form with its title', async ({ page }) => {
     const section = page
         .getByRole('main')
         .locator('[id]')
-        .filter({ has: formWith(page, 'Versturen') })
+        .filter({ has: page.getByRole('button', { name: 'Versturen' }) })
         .last();
     const anchor = await section.getAttribute('id');
     await page.goto(`/contact/#${anchor}`);

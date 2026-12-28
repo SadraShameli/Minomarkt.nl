@@ -20,7 +20,7 @@ Every test file belongs to exactly one of these commands: `tests/unit/test-scrip
 - The databases, Redis, `MEDIA_FOLDER`, `MESSAGES_FOLDER` and the keys come from `.env`. Stop a development shop on the same databases first: its worker would take the work of the tests.
 - The messages of the built Medusa stand in `MESSAGES_FOLDER`.
 - `bun run test:e2e` builds the site with the address of that receiver. After a plain `bun run build` the test of the reports is skipped.
-- Nothing needs the development server. With `SHOP_MODE=test` the pretend services stay away, for the test of Mollie's own card fields.
+- Nothing needs the development server. With `SHOP_MODE=test` the pretend services stay away, for the test of Mollie's own card fields and the ones of the second step of staff.
 
 ## How a browser test waits
 
@@ -33,7 +33,7 @@ Never for a fixed time. For what appears, `expect` or `expect.poll`. For "nothin
 - They know no name, price or text beforehand. They ask the running shop: `menu`, `pages` and `settings` in `tests/e2e/fixtures/`. What the shop does not have, or what a test changes, the test makes itself with `make` or `content`, and removes it.
 - Staff, customers, orders and coupons are invented, with `example.test`. The two people who sign in are made at the start and removed at the end. No test opens or changes an order or account of a real customer, but lists of staff show them: what stands in `test-results/` after a failure stays on this computer.
 - Ordering must be on. A moved shop starts with ordering off: switch it on under "Instellingen", "Online bestellen".
-- The pretend Mollie takes only a key that starts with `test_`. The setup saves one and the end puts the moved key back. After a run that was broken off, the next run does that. The own mailbox of the shop must be filled in. The tests of the settings connect a pretend Telegram bot and put the setting back; the test of wrong secrets for a bot is skipped without one.
+- The pretend Mollie takes only a key that starts with `test_`. The setup saves one and the end puts the moved key back. After a run that was broken off, the next run does that. The own mailbox and the VAT number of the shop must be filled in, the jobs must run ("Instellingen", "Onderhoud") and the newsletter form of the footer must be on. The tests of the settings connect a pretend Telegram bot and put the setting back; the test of wrong secrets for a bot is skipped without one.
 - Orders, accounts and sent forms of the tests stay in the database, as the shop keeps them. So run the tests on a copy of the databases, and put it back afterwards.
 - On another computer: a copy made by hand, never in git, with the menu, the coupon of the welcome offer, the pages with their photos, and the settings without keys. No people, orders, messages, reviews or staff. It needs the row of `MEDUSA_PUBLISHABLE_KEY` of the `.env` there.
 
