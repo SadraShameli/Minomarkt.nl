@@ -1,0 +1,71 @@
+import type { Translated } from '@minomarkt/shared/translated';
+
+import type { menu as source } from '~/lib/i18n/messages/nl/menu';
+
+export const menu: Translated<typeof source> = {
+    advice: {
+        fewerOrOther: 'فیلترهای کمتری انتخاب کنید یا دسته دیگری را ببینید.',
+        filter: 'فیلتر دیگری انتخاب کنید.',
+        word: 'کلمه دیگری امتحان کنید.',
+        wordOrClear: 'کلمه دیگری امتحان کنید یا فیلترها را پاک کنید.',
+        wordOrFewer: 'کلمه دیگری یا فیلترهای کمتری امتحان کنید.',
+    },
+    card: {
+        about: 'درباره {category}',
+        failed: 'جست‌وجو الان کار نمی‌کند. کمی بعد دوباره امتحان کنید.',
+        less: 'کمتر',
+        more: 'بیشتر بخوانید',
+        only: 'فقط نشان دهید',
+        orderDish: 'سفارش {dish}',
+        sections: 'بخش‌های منو',
+        unavailable: 'فعلاً موجود نیست',
+        whole: 'کل منو',
+        withExtra: 'با {extra}',
+        wordExample: 'کلمه دیگری امتحان کنید، مثلاً دونر یا پیتزا.',
+    },
+    catalogue: {
+        allIngredients:
+            '{count, plural, one {نمایش {count} ماده} other {نمایش هر {count} ماده}}',
+        allPizzas: 'همه پیتزاها',
+        bar: 'دسته، فیلترها و جست‌وجو',
+        both: 'هر دو',
+        categories: 'دسته‌ها',
+        category: 'دسته',
+        chosen: 'انتخاب‌شده',
+        closeSearch: 'بستن جست‌وجو',
+        dishes: 'غذاها',
+        everything: 'همه',
+        failed: {
+            text: 'کمی بعد دوباره امتحان کنید یا یک دسته انتخاب کنید.',
+            title: 'جست‌وجو الان کار نمی‌کند',
+        },
+        fewerIngredients: 'نمایش مواد کمتر',
+        filters: 'فیلترها',
+        ingredients: 'مواد تشکیل‌دهنده',
+        pages: 'صفحه‌های غذا',
+        pizzas: 'پیتزاها',
+        preference: 'ترجیح',
+        removeFilter: 'حذف فیلتر {filter}',
+        search: 'جست‌وجوی غذا',
+        several: '{count, plural, one {{count} دسته} other {{count} دسته}}',
+        show: 'نمایش {results}',
+        showResults: 'نمایش نتیجه‌ها',
+        side: 'جست‌وجو و انتخاب',
+        toCart: 'مشاهده سبد خرید',
+    },
+    headings: {
+        allergen: 'غذاهای دارای ماده حساسیت‌زای ثبت‌شده: {name}',
+        category: 'سفارش {name}',
+        ingredient: 'غذاهای دارای {name}',
+    },
+    looking: 'دنبال چه غذایی هستید؟',
+    noDishes: 'غذایی پیدا نشد',
+    orderPage: 'سفارش غذا',
+    packages: {
+        compose: 'پک خود را بچینید',
+        none: 'پکی پیدا نشد',
+        pages: 'صفحه‌های پک‌ها',
+        search: 'جست‌وجوی پک',
+        snacks: 'سیب‌زمینی و اسنک',
+    },
+};

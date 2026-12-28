@@ -1,0 +1,99 @@
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type {
+    CartChange,
+    CartLine,
+    CartNotes,
+    CartPackage,
+} from '@minomarkt/shared/shapes/cart';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
+import { CartSubject, POINTS_DISCOUNT } from '@minomarkt/shared/values/order';
+
+import { type CheckedCoupon, staysOnCart } from '~/workflows/cart/check-coupon';
+
+type ChangedLine = Pick<CartLine, 'name' | 'problems'>;
+
+export interface PresentCart {
+    readonly lines: readonly ChangedLine[];
+    readonly packages: readonly (Pick<CartPackage, 'name' | 'problems'> & {
+        readonly lines: readonly ChangedLine[];
+    })[];
+}
+
+function changeOfLine(name: string, problem: ShopProblem): CartChange[] {
+    if (problem.code === ProblemCode.DishGone) {
+        return [{ subject: CartSubject.Dish, name, problem }];
+    }
+    if (problem.code === ProblemCode.ChoiceOff) {
+        return [
+            {
+                subject: CartSubject.Choice,
+                name: problem.values.choice.name,
+                problem,
+            },
+        ];
+    }
+    if ('group' in problem.values) {
+        return [
+            {
+                subject: CartSubject.Choice,
+                name: problem.values.group.name,
+                problem,
+            },
+        ];
+    }
+    return [];
+}
+
+export function missingPoints(
+    { discountOrder, pointsWanted }: CartNotes,
+    balance: number,
+): CartChange[] {
+    return pointsWanted === 0 && discountOrder.includes(POINTS_DISCOUNT)
+        ? [
+              {
+                  subject: CartSubject.Points,
+                  name: POINTS_DISCOUNT,
+                  problem: {
+                      code: ProblemCode.PointsTooFew,
+                      values: { balance },
+                  },
+              },
+          ]
+        : [];
+}
+
+export function lostCodes(
+    codesBefore: readonly string[],
+    coupons: readonly CheckedCoupon[],
+): string[] {
+    const staying = new Set(
+        coupons.filter(staysOnCart).map(({ code }) => code),
+    );
+    return codesBefore.filter(
+        (code) => code !== POINTS_DISCOUNT && !staying.has(code),
+    );
+}
+
+export function changesOf(
+    { lines, packages }: PresentCart,
+    lost: readonly CheckedCoupon[],
+): CartChange[] {
+    return [
+        ...[...lines, ...packages.flatMap((ordered) => ordered.lines)].flatMap(
+            ({ name, problems }) =>
+                problems.flatMap((problem) => changeOfLine(name, problem)),
+        ),
+        ...packages.flatMap(({ name, problems }) =>
+            problems.map((problem) => ({
+                subject: CartSubject.Package,
+                name,
+                problem,
+            })),
+        ),
+        ...lost.flatMap(({ code, problem }) =>
+            problem === null
+                ? []
+                : [{ subject: CartSubject.Coupon, name: code, problem }],
+        ),
+    ];
+}

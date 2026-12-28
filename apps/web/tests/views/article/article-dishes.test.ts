@@ -1,0 +1,106 @@
+import type { Category } from '@minomarkt/shared/shapes/catalogue';
+import { DishAvailability } from '@minomarkt/shared/values/catalogue';
+import { sampleDish } from '@minomarkt/web/tests/sample-dish';
+import { describe, expect, it } from 'vitest';
+
+import { articleDishes } from '~/views/article/article-dishes';
+
+function category(id: string, ...bestSoldDishIds: string[]): Category {
+    return { address: id, bestSoldDishIds, id } as Category;
+}
+
+const menu = {
+    categories: [
+        category('pizza', 'p1', 'p2', 'p3', 'p4'),
+        category('kapsalon', 'k1', 'k2'),
+    ],
+    dishes: [
+        ...['p1', 'p2', 'p3', 'p4', 'k1', 'k2', 'cola'].map((id) =>
+            sampleDish(id),
+        ),
+        sampleDish('op', { availability: DishAvailability.SoldOut }),
+        sampleDish('verborgen', { hiddenFromList: true }),
+    ],
+};
+
+function linksTo(...urls: string[]) {
+    return {
+        root: {
+            children: urls.map((url) => ({
+                children: [{ text: 'hier', type: 'text' }],
+                fields: { linkType: 'custom', url },
+                type: 'link',
+            })),
+            type: 'root',
+        },
+    };
+}
+
+function shown(urls: string[]): string[] {
+    return articleDishes(linksTo(...urls), menu).map(({ id }) => id);
+}
+
+describe('the dishes below an article', () => {
+    it('are the linked ones, in the order of the text', () => {
+        expect(shown(['/gerecht/k1/', '/menu/', '/gerecht/cola/'])).toEqual([
+            'k1',
+            'cola',
+        ]);
+        expect(
+            shown(['https://shop.example.test/gerecht/p1/?utm_source=x']),
+        ).toEqual(['p1']);
+    });
+
+    it.each([
+        '/pl/danie/kola/',
+        '/pl/danie/cola/',
+        '/fa/dish/cola/',
+        '/gerecht/cola/',
+    ])('are found by the address of any language: %s', (url) => {
+        const local = {
+            ...menu,
+            dishes: menu.dishes.map((dish) =>
+                dish.id === 'cola' ? { ...dish, localAddress: 'kola' } : dish,
+            ),
+        };
+        expect(articleDishes(linksTo(url), local).map(({ id }) => id)).toEqual([
+            'cola',
+        ]);
+        expect(shown(['/pl/kategoria/kapsalon/'])).toEqual(['k1', 'k2']);
+    });
+
+    it('come from each linked category in turn', () => {
+        expect(shown(['/categorie/pizza/', '/categorie/kapsalon/'])).toEqual([
+            'p1',
+            'k1',
+            'p2',
+            'k2',
+        ]);
+    });
+
+    it('are linked dishes first, each once, and at most four', () => {
+        expect(
+            shown(['/categorie/pizza/', '/gerecht/p1/', '/gerecht/p1/']),
+        ).toEqual(['p1', 'p2', 'p3', 'p4']);
+        expect(
+            shown(
+                ['p1', 'p2', 'p3', 'p4', 'k1'].map((id) => `/gerecht/${id}/`),
+            ),
+        ).toHaveLength(4);
+    });
+
+    it('leave out what is sold out, hidden or gone', () => {
+        expect(
+            shown(
+                ['op', 'verborgen', 'weg', 'cola'].map(
+                    (id) => `/gerecht/${id}/`,
+                ),
+            ),
+        ).toEqual(['cola']);
+    });
+
+    it('are not there without links or text', () => {
+        expect(shown(['/contact/'])).toEqual([]);
+        expect(articleDishes(null, menu)).toEqual([]);
+    });
+});

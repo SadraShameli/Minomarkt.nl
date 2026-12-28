@@ -1,0 +1,50 @@
+import type {
+    AuthenticatedMedusaRequest,
+    MedusaResponse,
+} from '@medusajs/framework/http';
+import { MedusaError } from '@medusajs/framework/utils';
+import {
+    fetchPriceList,
+    fetchPriceListPriceIdsForProduct,
+} from '@medusajs/medusa/api/admin/price-lists/helpers';
+import type { AdminRemoveProductsPriceListType } from '@medusajs/medusa/api/admin/price-lists/validators';
+import { Id } from '@minomarkt/shared/shapes/basics';
+
+import { asOfferWork } from '~/workflows/catalogue/offer-rules';
+import { NO_PRICES, setOffer } from '~/workflows/catalogue/set-offer';
+
+export async function POST(
+    request: AuthenticatedMedusaRequest<AdminRemoveProductsPriceListType>,
+    response: MedusaResponse<{ price_list: unknown }>,
+): Promise<void> {
+    const { params, queryConfig, scope, validatedBody } = request;
+    const { remove = [] } = validatedBody;
+    if (remove.length === 0) {
+        throw new MedusaError(
+            MedusaError.Types.INVALID_DATA,
+            'Kies eerst welke gerechten uit de aanbieding gaan.',
+        );
+    }
+    const listId = Id.parse(params.id);
+    await asOfferWork(request, listId, async (act) => {
+        const removed = await fetchPriceListPriceIdsForProduct(
+            listId,
+            remove,
+            scope,
+        );
+        await setOffer(scope).run({
+            input: {
+                ...act,
+                list: {},
+                listId,
+                prices: { ...NO_PRICES, delete: removed },
+            },
+        });
+    });
+    const priceList: unknown = await fetchPriceList(
+        listId,
+        scope,
+        queryConfig.fields,
+    );
+    response.json({ price_list: priceList });
+}

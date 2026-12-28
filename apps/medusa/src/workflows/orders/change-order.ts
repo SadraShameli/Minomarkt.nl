@@ -1,0 +1,618 @@
+import type { MedusaContainer } from '@medusajs/framework/types';
+import {
+    ChangeActionType,
+    ContainerRegistrationKeys,
+    Modules,
+    OrderChangeStatus,
+} from '@medusajs/framework/utils';
+import {
+    createStep,
+    createWorkflow,
+    StepResponse,
+    transform,
+    when,
+    type WorkflowData,
+    WorkflowResponse,
+} from '@medusajs/framework/workflows-sdk';
+import {
+    beginOrderEditOrderWorkflow,
+    createOrderChangeActionsWorkflow,
+    orderEditAddNewItemWorkflow,
+    orderEditUpdateItemQuantityWorkflow,
+} from '@medusajs/medusa/core-flows';
+import { priceOfPiece, toEuros } from '@minomarkt/money';
+import { dayOf } from '@minomarkt/shared/dates';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { LineAmounts } from '@minomarkt/shared/shapes/amounts';
+import type { ChangeOrderInput } from '@minomarkt/shared/shapes/order';
+import { OrderState } from '@minomarkt/shared/values/order';
+import { StaffAction } from '@minomarkt/shared/values/staff-actions';
+import { z } from 'zod';
+
+import { HiddenProduct } from '~/lib/hidden-products';
+import { readProblem } from '~/lib/problem';
+import {
+    adjustmentsOf,
+    depositOnOwnLine,
+} from '~/workflows/cart/apply-amounts';
+import { newCopyKey } from '~/workflows/cart/package-lines';
+import { LineKind } from '~/workflows/cart/read-cart';
+import { closeAttempt } from '~/workflows/payments/attempts';
+import { closeCashPayment } from '~/workflows/payments/cash-payment';
+import { cancelWaitingSessions } from '~/workflows/payments/medusa-payments';
+import { askMollie } from '~/workflows/payments/settle-payment';
+import { idOfActor, refuseOrder } from '~/workflows/place/change-state';
+import type { StockLine } from '~/workflows/stock/choice-stock';
+import type { DishPieces } from '~/workflows/stock/dish-stock';
+
+import { rememberCollections } from './book-difference';
+import { completeChange } from './complete-change';
+import { closeChange, OpenChange, saveChange } from './open-change';
+import type { LineOnOrder, OrderToChange } from './order-to-change';
+import type { OrderPlan, PlannedLine } from './plan-change';
+import { readChange } from './preview-change';
+import { type SettledDifference, settleDifference } from './settle-difference';
+import { orRefuse } from './staff-step';
+import { withWholeOrder } from './whole-order';
+
+export interface ItemToAdd {
+    readonly allow_backorder: true;
+    readonly is_tax_inclusive: true;
+    readonly metadata: Record<string, unknown>;
+    readonly quantity: number;
+    readonly unit_price: string;
+    readonly variant_id: string;
+}
+
+export interface ItemToUpdate {
+    readonly id: string;
+    readonly quantity: number;
+    readonly unit_price?: string;
+}
+
+export interface EditOfOrder {
+    readonly added: readonly ItemToAdd[];
+    readonly updated: readonly ItemToUpdate[];
+}
+
+export interface PlannedOrder extends Pick<OrderPlan, 'preorderDay' | 'rows'> {
+    readonly amounts: OrderPlan['amounts'];
+    readonly coupons: readonly {
+        readonly code: string;
+        readonly promotionId: string;
+    }[];
+    readonly edit: EditOfOrder;
+    readonly lines: readonly PlannedLine[];
+    readonly keptCents: number;
+    readonly newCents: number;
+    readonly oldCents: number;
+    readonly state: OrderState;
+    readonly way: OrderPlan['preview']['way'];
+}
+
+interface EditedItem {
+    readonly id: string;
+    readonly metadata: unknown;
+}
+
+export interface ChangedOrder extends SettledDifference {
+    readonly changeId: string;
+}
+
+const DepositProduct = z.object({
+    variants: z.array(z.object({ id: z.string() })).min(1),
+});
+
+const PlaceOfItem = z.object({ position: z.number() });
+
+export function leftOnRemovedLines(
+    amounts: readonly LineAmounts[],
+    lines: readonly { readonly id: string }[],
+): number {
+    return amounts
+        .filter(({ lineId }) => lines.every(({ id }) => id !== lineId))
+        .reduce((sum, { netCents }) => sum + netCents, 0);
+}
+
+export function editDeposit(
+    before: OrderToChange['deposit'],
+    cents: number,
+    variantId: string | null,
+): EditOfOrder {
+    if (before !== null) {
+        return {
+            added: [],
+            updated:
+                before.cents === cents
+                    ? []
+                    : [
+                          {
+                              id: before.id,
+                              quantity: cents === 0 ? 0 : 1,
+                              unit_price: toEuros(cents),
+                          },
+                      ],
+        };
+    }
+    if (cents === 0 || variantId === null) {
+        return { added: [], updated: [] };
+    }
+    return {
+        added: [
+            {
+                allow_backorder: true,
+                is_tax_inclusive: true,
+                metadata: { kind: LineKind.Deposit },
+                quantity: 1,
+                unit_price: toEuros(cents),
+                variant_id: variantId,
+            },
+        ],
+        updated: [],
+    };
+}
+
+export function editLines(
+    before: readonly LineOnOrder[],
+    lines: readonly PlannedLine[],
+    makeKey: () => string,
+): EditOfOrder {
+    const known = new Set(
+        before.flatMap(({ package: copy }) =>
+            copy === null ? [] : [copy.key],
+        ),
+    );
+    const newKeys = new Map<string, string>();
+    const keyOf = (key: string): string => {
+        if (known.has(key)) {
+            return key;
+        }
+        const made = newKeys.get(key) ?? makeKey();
+        newKeys.set(key, made);
+        return made;
+    };
+    return {
+        added: lines
+            .filter(({ isNew }) => isNew)
+            .map((line) => ({
+                allow_backorder: true,
+                is_tax_inclusive: true,
+                metadata: {
+                    choices: line.choices,
+                    package:
+                        line.package === null
+                            ? null
+                            : {
+                                  ...line.package,
+                                  key: keyOf(line.package.key),
+                              },
+                    position: line.position,
+                },
+                quantity: line.pieces,
+                unit_price: toEuros(priceOfPiece(line)),
+                variant_id: line.variantId,
+            })),
+        updated: before.flatMap(({ id, pieces }) => {
+            const now = lines.find((line) => line.id === id)?.pieces ?? 0;
+            return now === pieces ? [] : [{ id, quantity: now }];
+        }),
+    };
+}
+
+export function realIds(
+    before: readonly string[],
+    lines: readonly PlannedLine[],
+    items: readonly EditedItem[],
+): Record<string, string> {
+    const added = items.filter(({ id }) => !before.includes(id));
+    const ids = Object.fromEntries(
+        lines.map(({ id, isNew, position }) => {
+            const item = isNew
+                ? added.find(
+                      ({ metadata }) =>
+                          PlaceOfItem.safeParse(metadata).data?.position ===
+                          position,
+                  )
+                : { id };
+            if (item === undefined) {
+                throw new Error('Medusa did not add every new line.');
+            }
+            return [id, item.id];
+        }),
+    );
+    if (new Set(Object.values(ids)).size !== lines.length) {
+        throw new Error('Two new lines have the same place.');
+    }
+    return ids;
+}
+
+export function withRealIds(
+    lines: readonly LineAmounts[],
+    ids: Readonly<Record<string, string>>,
+): LineAmounts[] {
+    return lines.map((line) => ({
+        ...line,
+        lineId: ids[line.lineId] ?? line.lineId,
+    }));
+}
+
+async function readDepositVariant(
+    scope: MedusaContainer,
+): Promise<string | null> {
+    const { data } = await scope
+        .resolve(ContainerRegistrationKeys.QUERY)
+        .graph({
+            entity: 'product',
+            fields: ['variants.id'],
+            filters: { handle: HiddenProduct.Deposit },
+        });
+    return DepositProduct.parse(data[0]).variants[0]?.id ?? null;
+}
+
+const planEdit = createStep(
+    'plan-order-change',
+    async (input: ChangeOrderInput, { container }) => {
+        const { order, plan } = await readChange(
+            container,
+            input,
+            input.previewKey,
+        );
+        if (plan.preview.key !== input.previewKey) {
+            return refuseOrder(
+                container,
+                input.orderId,
+                ProblemCode.ChangedMeanwhile,
+            );
+        }
+        if (!plan.isChanged) {
+            return refuseOrder(
+                container,
+                input.orderId,
+                ProblemCode.AlreadyDone,
+            );
+        }
+        const ofLines = editLines(order.lines, plan.lines, newCopyKey);
+        const depositCents = depositOnOwnLine(plan.amounts.lines);
+        const ofDeposit = editDeposit(
+            order.deposit,
+            depositCents,
+            order.deposit === null && depositCents > 0
+                ? await readDepositVariant(container)
+                : null,
+        );
+        const planned: PlannedOrder = {
+            amounts: plan.amounts,
+            coupons: order.coupons.map(({ code, promotionId }) => ({
+                code,
+                promotionId,
+            })),
+            edit: {
+                added: [...ofLines.added, ...ofDeposit.added],
+                updated: [...ofLines.updated, ...ofDeposit.updated],
+            },
+            lines: plan.lines,
+            keptCents:
+                leftOnRemovedLines(plan.amounts.lines, plan.lines) -
+                leftOnRemovedLines(order.allLines, order.lines),
+            newCents: plan.amounts.total.netCents,
+            oldCents: plan.preview.old.total.netCents,
+            preorderDay: plan.preorderDay,
+            rows: plan.rows,
+            state: order.record.state,
+            way: plan.preview.way,
+        };
+        return new StepResponse({
+            before: [
+                ...order.lines.map(({ id }) => id),
+                ...(order.deposit === null ? [] : [order.deposit.id]),
+            ],
+            piecesBefore: order.lines.map(
+                ({ id, pieces, variantId }): DishPieces => ({
+                    lineId: id,
+                    pieces,
+                    variantId,
+                }),
+            ),
+            planned,
+        });
+    },
+);
+
+const requireNotPaid = createStep(
+    'require-attempt-not-paid',
+    async (
+        { orderId, paidId }: { orderId: string; paidId: string | null },
+        { container },
+    ) =>
+        paidId === null
+            ? new StepResponse(orderId)
+            : refuseOrder(container, orderId, ProblemCode.ChangedMeanwhile),
+);
+
+const confirmEdit = createStep(
+    'confirm-order-edit',
+    async (
+        {
+            changeId,
+            orderId,
+            person,
+        }: { changeId: string; orderId: string; person: string | null },
+        { container },
+    ) => {
+        await container.resolve(Modules.ORDER).confirmOrderChange({
+            confirmed_by: person ?? undefined,
+            id: changeId,
+        });
+        return new StepResponse(changeId, { changeId, orderId });
+    },
+    async (confirmed, { container }) => {
+        if (confirmed) {
+            const { changeId, orderId } = confirmed;
+            await container.resolve(Modules.ORDER).undoLastChange(orderId, {
+                id: changeId,
+                order_id: orderId,
+                status: OrderChangeStatus.PENDING,
+            });
+        }
+    },
+);
+
+const closeCash = createWorkflow(
+    'close-cash-for-change',
+    (input: WorkflowData<{ orderId: string }>) => {
+        closeCashPayment(input);
+        return new WorkflowResponse(input.orderId);
+    },
+);
+
+function choicesToHold(
+    { lines }: Pick<PlannedOrder, 'lines'>,
+    ids: Readonly<Record<string, string>>,
+    before: readonly DishPieces[],
+): StockLine[] {
+    const removed = before.filter(({ lineId }) =>
+        lines.every(({ id }) => id !== lineId),
+    );
+    return [
+        ...lines.map((line) => ({
+            choiceIds: line.choices.map(({ choiceId }) => choiceId),
+            dishId: line.dishId,
+            lineId: ids[line.id] ?? line.id,
+            pieces: line.pieces,
+        })),
+        ...removed.map(({ lineId }) => ({
+            choiceIds: [],
+            dishId: '',
+            lineId,
+            pieces: 0,
+        })),
+    ];
+}
+
+export function openChangeOf(
+    { actor, channel, key, orderId, tellCustomer }: ChangeOrderInput,
+    changeId: string,
+    planned: PlannedOrder,
+    ids: Readonly<Record<string, string>>,
+    before: readonly DishPieces[],
+): OpenChange {
+    const isSold = planned.state !== OrderState.WaitingForPayment;
+    return OpenChange.parse({
+        asked: { actor, channel, key, tellCustomer },
+        changeId,
+        choices: choicesToHold(planned, ids, before),
+        dishesBefore: before,
+        isBooked: false,
+        lines: {
+            amounts: withRealIds(planned.amounts.lines, ids),
+            lines: planned.lines.map(
+                ({ choices, depositInPriceCents, id, name }) => ({
+                    choices,
+                    depositInPriceCents,
+                    id: ids[id] ?? id,
+                    name,
+                }),
+            ),
+            preorderDay: planned.preorderDay,
+        },
+        newCents: planned.newCents,
+        oldCents: planned.oldCents,
+        orderId,
+        rows: isSold ? planned.rows : [],
+        rowsOn: dayOf(new Date()),
+        way: planned.way,
+    });
+}
+
+const saveOpenChange = createStep(
+    'save-open-change',
+    async (change: OpenChange, { container }) => {
+        await saveChange(container, change);
+        return new StepResponse(change.changeId, change.changeId);
+    },
+    async (changeId, { container }) => {
+        if (changeId) {
+            await closeChange(container, changeId);
+        }
+    },
+);
+
+function creditActions(
+    { keptCents }: Pick<PlannedOrder, 'keptCents'>,
+    change: { readonly id: string; readonly version: number },
+    orderId: string,
+) {
+    return keptCents === 0
+        ? []
+        : [
+              {
+                  action: ChangeActionType.CREDIT_LINE_ADD,
+                  amount: toEuros(-keptCents),
+                  order_change_id: change.id,
+                  order_id: orderId,
+                  reference: 'order_change',
+                  reference_id: change.id,
+                  version: change.version,
+              },
+          ];
+}
+
+function adjustmentActions(
+    { amounts, coupons, lines }: PlannedOrder,
+    ids: Readonly<Record<string, string>>,
+    change: { readonly id: string; readonly version: number },
+    orderId: string,
+) {
+    const adjustments = adjustmentsOf(
+        { ...amounts, lines: withRealIds(amounts.lines, ids) },
+        coupons.map((coupon) => ({
+            ...coupon,
+            discount: null,
+            problem: null,
+        })),
+    );
+    return lines.map(({ id }) => {
+        const itemId = ids[id] ?? id;
+        return {
+            action: ChangeActionType.ITEM_ADJUSTMENTS_REPLACE,
+            details: {
+                adjustments: adjustments.filter(
+                    ({ item_id: ownerId }) => ownerId === itemId,
+                ),
+                reference_id: itemId,
+            },
+            order_change_id: change.id,
+            order_id: orderId,
+            version: change.version,
+        };
+    });
+}
+
+const changeOrderOnce = createWorkflow(
+    'change-order',
+    (input: WorkflowData<ChangeOrderInput>) => {
+        const changed = withWholeOrder(input.orderId, () => {
+            const order = { orderId: input.orderId };
+            const { before, piecesBefore, planned } = planEdit(input);
+            const attempts = closeAttempt(order);
+            requireNotPaid({
+                orderId: input.orderId,
+                paidId: attempts.paidId,
+            });
+            cancelWaitingSessions(order);
+            closeCash.runAsStep({ input: order });
+            rememberCollections(order);
+            const change = beginOrderEditOrderWorkflow.runAsStep({
+                input: transform({ input }, ({ input: given }) => ({
+                    created_by: idOfActor(given.actor) ?? undefined,
+                    order_id: given.orderId,
+                })),
+            });
+            const edited = when(
+                'lines-are-new',
+                { planned },
+                (given) => given.planned.edit.added.length > 0,
+            ).then(() =>
+                orderEditAddNewItemWorkflow.runAsStep({
+                    input: transform({ input, planned }, (given) => ({
+                        items: [...given.planned.edit.added],
+                        order_id: given.input.orderId,
+                    })),
+                }),
+            );
+            when(
+                'pieces-are-different',
+                { planned },
+                (given) => given.planned.edit.updated.length > 0,
+            ).then(() => {
+                orderEditUpdateItemQuantityWorkflow.runAsStep({
+                    input: transform({ input, planned }, (given) => ({
+                        items: [...given.planned.edit.updated],
+                        order_id: given.input.orderId,
+                    })),
+                });
+            });
+
+            const ids = transform({ before, edited, planned }, (given) =>
+                realIds(
+                    given.before,
+                    given.planned.lines,
+                    (given.edited?.items ?? []).map(({ id, metadata }) => ({
+                        id,
+                        metadata,
+                    })),
+                ),
+            );
+            createOrderChangeActionsWorkflow.runAsStep({
+                input: transform({ change, ids, input, planned }, (given) => [
+                    ...adjustmentActions(
+                        given.planned,
+                        given.ids,
+                        given.change,
+                        given.input.orderId,
+                    ),
+                    ...creditActions(
+                        given.planned,
+                        given.change,
+                        given.input.orderId,
+                    ),
+                ]),
+            });
+            saveOpenChange(
+                transform(
+                    { change, ids, input, piecesBefore, planned },
+                    (given) =>
+                        openChangeOf(
+                            given.input,
+                            given.change.id,
+                            given.planned,
+                            given.ids,
+                            given.piecesBefore,
+                        ),
+                ),
+            );
+            confirmEdit(
+                transform({ change, input }, (given) => ({
+                    changeId: given.change.id,
+                    orderId: given.input.orderId,
+                    person: idOfActor(given.input.actor),
+                })),
+            );
+            return completeChange.runAsStep({
+                input: transform({ change, input }, (given) => ({
+                    changeId: given.change.id,
+                    mayGoBelowStock: false,
+                    orderId: given.input.orderId,
+                })),
+            });
+        });
+        return new WorkflowResponse(changed);
+    },
+);
+
+export async function changeOrder(
+    scope: MedusaContainer,
+    input: ChangeOrderInput,
+): Promise<ChangedOrder> {
+    const { actor, channel, orderId } = input;
+    const changeId = await orRefuse(
+        scope,
+        { action: StaffAction.OrderChange, actor, channel, subject: orderId },
+        async () => {
+            await askMollie(scope, orderId);
+            try {
+                const { result } = await changeOrderOnce(scope).run({ input });
+                return result;
+            } catch (error) {
+                if (readProblem(error)?.code === ProblemCode.ChangedMeanwhile) {
+                    await askMollie(scope, orderId);
+                }
+                throw error;
+            }
+        },
+    );
+    return {
+        changeId,
+        ...(await settleDifference(scope, orderId, changeId)),
+    };
+}

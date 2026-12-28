@@ -1,0 +1,95 @@
+import { DishUnit } from '@minomarkt/shared/values/catalogue';
+import { DepositMode } from '@minomarkt/shared/values/order';
+import { translatorIn } from '@minomarkt/web/tests/translator-in';
+import { render } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+
+import {
+    depositText,
+    DishPrice,
+    type PricedDish,
+} from '~/features/menu/dish-price';
+
+const t = translatorIn('nl', 'common.price');
+
+const DISH: PricedDish = {
+    depositCents: 0,
+    offer: null,
+    priceCents: 950,
+    priceFrom: false,
+    requiredCents: 0,
+    unit: DishUnit.Piece,
+};
+
+function textOf(
+    dish: Partial<PricedDish>,
+    others: {
+        depositMode?: DepositMode;
+        pieces?: number;
+        showsUnit?: boolean;
+    } = {},
+): string {
+    const { container } = render(
+        <DishPrice
+            depositMode={DepositMode.Off}
+            dish={{ ...DISH, ...dish }}
+            {...others}
+        />,
+    );
+    return container.textContent
+        .replaceAll('\u00A0', ' ')
+        .replaceAll(/\s+/g, ' ')
+        .trim();
+}
+
+describe('DishPrice', () => {
+    it('writes cents as euros', () => {
+        expect(textOf({})).toBe('€9,50');
+    });
+
+    it('says "vanaf" when the price depends on a choice', () => {
+        expect(textOf({ priceFrom: true })).toBe('vanaf €9,50');
+    });
+
+    it('counts a required choice that costs money', () => {
+        const offer = { endsAt: null, priceCents: 800, wasCents: 950 };
+
+        expect(textOf({ requiredCents: 100 })).toBe('€10,50');
+        expect(textOf({ offer, priceFrom: true, requiredCents: 100 })).toBe(
+            'vanaf Oorspronkelijke prijs: €10,50 €9,00',
+        );
+    });
+
+    it('shows an offer with the old price for a screen reader', () => {
+        const offer = { endsAt: null, priceCents: 800, wasCents: 950 };
+
+        expect(textOf({ offer })).toBe('Oorspronkelijke prijs: €9,50 €8,00');
+    });
+
+    it('leaves the old price out when it may not be shown', () => {
+        const offer = { endsAt: null, priceCents: 800, wasCents: null };
+
+        expect(textOf({ offer })).toBe('€8,00');
+    });
+
+    it('counts the pieces and names the unit', () => {
+        expect(
+            textOf({ unit: DishUnit.Kilo }, { pieces: 3, showsUnit: true }),
+        ).toBe('€28,50 per kilo');
+    });
+
+    it('shows nothing without a price', () => {
+        expect(textOf({ priceCents: null })).toBe('');
+    });
+
+    it('names the deposit as the setting says', () => {
+        expect(depositText(15, DepositMode.Separate, t, 'nl')).toMatch(
+            /^\+ €0,15 statiegeld$/,
+        );
+        expect(depositText(15, DepositMode.Included, t, 'nl')).toMatch(
+            /^incl\. €0,15 statiegeld$/,
+        );
+        expect(depositText(15, DepositMode.Off, t, 'nl')).toBeNull();
+        expect(depositText(0, DepositMode.Separate, t, 'nl')).toBeNull();
+    });
+});

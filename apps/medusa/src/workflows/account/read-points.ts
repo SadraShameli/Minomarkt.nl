@@ -1,0 +1,109 @@
+import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
+import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
+import { worthOfPoints } from '@minomarkt/money';
+import { dayOf } from '@minomarkt/shared/dates';
+import type {
+    OwnPoints,
+    PointsQuestion,
+} from '@minomarkt/shared/shapes/account';
+import { PointsState } from '@minomarkt/shared/values/order';
+import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+
+import { idsOf } from '~/lib/ids-of';
+import { readOrderNumbers } from '~/modules/orders/order-numbers';
+import { POINTS_MODULE } from '~/modules/points/index';
+import type { PointsEntry } from '~/modules/points/models/points-entry';
+import type { PointsService } from '~/modules/points/service';
+import { readSettings } from '~/modules/system/settings/read';
+
+const PER_PAGE = 10;
+
+type Entry = InferTypeOf<typeof PointsEntry>;
+
+interface Row {
+    readonly balance: number | null;
+    readonly entry: Entry;
+}
+
+function rowsOf(entries: readonly Entry[]): Row[] {
+    const pending: Row[] = [];
+    const final: Row[] = [];
+    let balance = 0;
+    for (const entry of entries) {
+        if (entry.state === PointsState.Pending) {
+            pending.push({ balance: null, entry });
+        }
+        if (entry.state !== PointsState.Final) {
+            continue;
+        }
+        balance += entry.points;
+        final.push({ balance, entry });
+    }
+    return [...pending.toReversed(), ...final.toReversed()];
+}
+
+function valueOf(points: number, valueHundredths: number): number {
+    const worth = worthOfPoints(Math.abs(points), valueHundredths);
+    return points < 0 ? -worth : worth;
+}
+
+async function readNumbers(
+    scope: MedusaContainer,
+    customerId: string,
+    rows: readonly Row[],
+): Promise<ReadonlyMap<string, string>> {
+    const asked = rows.flatMap(({ entry }) => entry.order_id ?? []);
+    if (asked.length === 0) {
+        return new Map();
+    }
+    const { data: own } = await scope
+        .resolve(ContainerRegistrationKeys.QUERY)
+        .graph({
+            entity: 'order',
+            fields: ['id'],
+            filters: { customer_id: customerId, id: asked },
+        });
+    return readOrderNumbers(scope, idsOf(own));
+}
+
+export async function readPoints(
+    scope: MedusaContainer,
+    customerId: string,
+    { kind, page }: PointsQuestion,
+): Promise<OwnPoints> {
+    const points = scope.resolve<PointsService>(POINTS_MODULE);
+    const settings = await readSettings(SettingGroup.Points);
+    const [{ balance, pending }, next, entries] = await Promise.all([
+        points.readBalance(customerId),
+        points.nextExpiry(customerId, settings),
+        points.listPointsEntries(
+            { customer_id: customerId },
+            { order: { created_at: 'ASC', id: 'ASC' } },
+        ),
+    ]);
+    const chosen = rowsOf(entries).filter(
+        ({ entry }) => kind === null || entry.kind === kind,
+    );
+    const shown = chosen.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+    const numbers = await readNumbers(scope, customerId, shown);
+    return {
+        balance,
+        entries: shown.map(({ balance: after, entry }) => ({
+            at: entry.created_at.toISOString(),
+            balance: after,
+            id: entry.id,
+            kind: entry.kind,
+            orderNumber: numbers.get(entry.order_id ?? '') ?? null,
+            pending: entry.state === PointsState.Pending,
+            points: entry.points,
+            valueCents: valueOf(
+                entry.points,
+                entry.point_value ?? settings.pointValueHundredths,
+            ),
+        })),
+        nextExpiry:
+            next === null ? null : { day: dayOf(next.at), points: next.points },
+        pending,
+        total: chosen.length,
+    };
+}

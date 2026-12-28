@@ -1,0 +1,202 @@
+'use client';
+
+import { List } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import type { MouseEvent } from 'react';
+
+import { EntranceEffect } from '~/components/motion/effects';
+import { Enter } from '~/components/motion/enter';
+import { PanelTone } from '~/components/page/panels';
+import { Button } from '~/components/ui/button';
+import { ScrollArea } from '~/components/ui/scroll-area';
+import {
+    GLIDE_AREA,
+    GLIDES_FROM,
+    GLIDING_MARKER,
+    useChosenInView,
+} from '~/features/menu/chosen-in-view';
+import { unbroken } from '~/lib/unbroken';
+import { cn } from '~/lib/utils';
+
+import type { CardCategory } from './card-data';
+import { CALM_FADE } from './use-calm-change';
+import type { MenuGuideState } from './use-menu-guide';
+
+interface GuideProps {
+    readonly categories: readonly CardCategory[];
+    readonly guide: MenuGuideState;
+}
+
+interface MenuGuideProps extends GuideProps {
+    readonly onOpenIndex: () => void;
+}
+
+const TONES: Readonly<Record<PanelTone, string>> = {
+    [PanelTone.Dark]:
+        '[--guide-color:var(--color-primary-950)] [--guide-ink:var(--color-white)] focus-on-dark',
+    [PanelTone.Light]: '[--guide-color:var(--color-primary-100)]',
+    [PanelTone.Sand]: '[--guide-color:var(--color-primary-200)]',
+    [PanelTone.Terra]:
+        '[--guide-color:var(--color-primary-700)] [--guide-ink:var(--color-white)] focus-on-dark',
+    [PanelTone.Warm]: '[--guide-color:var(--color-primary-300)]',
+    [PanelTone.White]:
+        '[--guide-color:var(--color-white)] [--guide-soft:var(--color-primary-100)]',
+};
+
+export function isPlainClick({
+    altKey,
+    ctrlKey,
+    metaKey,
+    shiftKey,
+}: MouseEvent): boolean {
+    return !(altKey || ctrlKey || metaKey || shiftKey);
+}
+
+function GuideLink({
+    category: { anchor, dishes, name },
+    className,
+    guide: { active, jumpTo },
+    showsCount = false,
+}: {
+    readonly category: CardCategory;
+    readonly className: string;
+    readonly guide: MenuGuideState;
+    readonly showsCount?: boolean;
+}) {
+    const isActive = anchor === active;
+
+    return (
+        <a
+            aria-current={isActive || undefined}
+            className={cn(
+                'items-center font-bold focus-visible:-outline-offset-3',
+                isActive && GLIDES_FROM,
+                className,
+            )}
+            href={`#${anchor}`}
+            onClick={(event) => {
+                if (isPlainClick(event)) {
+                    event.preventDefault();
+                    jumpTo(anchor);
+                }
+            }}
+        >
+            {unbroken(name)}
+            {showsCount && (
+                <span className="text-14-15 font-semibold tabular-nums">
+                    {dishes.length}
+                </span>
+            )}
+        </a>
+    );
+}
+
+export function MenuGuide({ categories, guide, onOpenIndex }: MenuGuideProps) {
+    const t = useTranslations('menu.card');
+    const row = useChosenInView(guide.active);
+
+    return (
+        <nav
+            aria-label={t('sections')}
+            className={cn(
+                "sticky top-(--menu-top) z-20 mb-[calc(var(--radius-panel)+var(--spacing-space-20-24))] h-(--menu-guide) min-w-0 self-start text-(--guide-ink) [--guide-ink:var(--color-primary-950)] [--guide-soft:--alpha(var(--guide-ink)_/_11%)] [grid-area:1/1] before:pointer-events-none before:absolute before:inset-x-0 before:top-[calc(-1*var(--menu-top))] before:bottom-0 before:bg-(--guide-color) before:opacity-0 before:content-[''] navigation:invisible [@media(scripting:none)]:before:top-0 [@media(scripting:none)]:before:opacity-100",
+                TONES[guide.tone],
+                guide.isStuck && 'before:opacity-100',
+            )}
+        >
+            <Enter
+                className={cn(
+                    'relative flex h-full items-center gap-0.5 ps-[11px] transition-[opacity,visibility] desktop:gap-1.5 desktop:ps-gutter',
+                    guide.isLeaving && 'invisible opacity-0',
+                )}
+                effect={EntranceEffect.Row}
+            >
+                <Button
+                    aria-haspopup="dialog"
+                    className="h-size-44-48 w-11 gap-space-9-10 rounded-pill bg-(--guide-soft) text-16-18 hover:bg-(--guide-ink)/20 focus-visible:-outline-offset-3 desktop:w-auto desktop:px-5 large-text:min-h-size-44-48 [@media(scripting:none)]:hidden"
+                    onClick={onOpenIndex}
+                    size="none"
+                    variant="plain"
+                >
+                    <List className="size-size-20-22" />
+                    <span className="max-desktop:sr-only">{t('whole')}</span>
+                </Button>
+                <ul
+                    className={cn(
+                        'no-scrollbar flex min-w-0 snap-x snap-mandatory scroll-ps-1 gap-1 overflow-x-auto overscroll-x-contain py-2 ps-1 pe-space-16-20 desktop:scroll-ps-0 desktop:ps-0 desktop:pe-gutter',
+                        GLIDE_AREA,
+                        CALM_FADE,
+                    )}
+                    ref={row}
+                >
+                    {categories.map((category) => (
+                        <li className="flex-none snap-start" key={category.id}>
+                            <GuideLink
+                                category={category}
+                                className="flex h-size-44-48 rounded-pill px-3.5 text-[16px] whitespace-nowrap transition-colors duration-300 hover:bg-(--guide-soft) aria-current:bg-(--guide-ink) aria-current:text-(--guide-color) supports-[anchor-scope:--chosen]:aria-current:bg-transparent desktop:px-5 desktop:text-[18px]"
+                                guide={guide}
+                            />
+                        </li>
+                    ))}
+                    <li
+                        aria-hidden
+                        className={cn(
+                            GLIDING_MARKER,
+                            'rounded-pill bg-(--guide-ink)',
+                        )}
+                    />
+                </ul>
+            </Enter>
+        </nav>
+    );
+}
+
+export function MenuSide({ categories, guide }: GuideProps) {
+    const t = useTranslations('menu.card');
+    const rows = useChosenInView(guide.active);
+    const isDark = guide.sideTone === PanelTone.Dark;
+
+    return (
+        <aside className="pointer-events-none absolute start-(--side-edge) top-[calc(var(--radius-panel)+48px)] bottom-22 z-21 hidden w-(--side-width) navigation:block">
+            <div
+                className={cn(
+                    'pointer-events-auto sticky top-28 flex max-h-[calc(100svh-128px)] flex-col overflow-clip rounded-corner-26-30 bg-primary-950 p-space-12-14 text-white shadow-[0_18px_20px] shadow-primary-950/26 transition-[background-color,opacity] duration-[300ms,800ms] ease-soft focus-on-dark starting:opacity-0',
+                    isDark && 'bg-primary-900',
+                )}
+            >
+                <ScrollArea
+                    aria-label={t('sections')}
+                    className="flex min-h-0 flex-auto flex-col rounded-corner-12-14"
+                    render={<nav />}
+                >
+                    <ul
+                        className={cn('grid gap-[3px]', GLIDE_AREA, CALM_FADE)}
+                        ref={rows}
+                    >
+                        {categories.map((category) => (
+                            <li key={category.id}>
+                                <GuideLink
+                                    category={category}
+                                    className={cn(
+                                        'grid min-h-[clamp(34px,calc((100svh-160px)/17-3px),46px)] grid-cols-[minmax(0,1fr)_auto] gap-space-11-12 rounded-corner-12-14 px-space-14-16 py-1 text-16-17 leading-[1.1] transition-colors not-aria-current:hover:bg-primary-900 aria-current:bg-primary-100 aria-current:text-primary-950 supports-[anchor-scope:--chosen]:aria-current:bg-transparent',
+                                        isDark &&
+                                            'not-aria-current:hover:bg-primary-800',
+                                    )}
+                                    guide={guide}
+                                    showsCount
+                                />
+                            </li>
+                        ))}
+                        <li
+                            aria-hidden
+                            className={cn(
+                                GLIDING_MARKER,
+                                'rounded-corner-12-14 bg-primary-100',
+                            )}
+                        />
+                    </ul>
+                </ScrollArea>
+            </div>
+        </aside>
+    );
+}

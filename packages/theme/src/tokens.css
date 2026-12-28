@@ -1,0 +1,398 @@
+@theme static {
+    --breakpoint-*: initial;
+    --drop-shadow-*: initial;
+    --inset-shadow-*: initial;
+    --radius-*: initial;
+    --shadow-*: initial;
+    --text-*: initial;
+
+    --breakpoint-sm: 576px;
+    --breakpoint-md: 768px;
+    --breakpoint-desktop: 801px;
+    --breakpoint-lg: 992px;
+    --breakpoint-navigation: 1081px;
+    --breakpoint-xl: 1200px;
+    --breakpoint-2xl: 1400px;
+
+    --default-transition-duration: 200ms;
+    --default-transition-timing-function: ease;
+    --ease-soft: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-spring: cubic-bezier(0.3, 1.5, 0.5, 1);
+    --ease-glide: cubic-bezier(0.6, 0, 0.2, 1);
+    --ease-shutter: cubic-bezier(0.7, 0, 0.15, 1);
+
+    --shadow-float: 0 8px 28px
+        color-mix(in srgb, var(--color-primary-950) 24%, transparent);
+    --shadow-popover: 0 10px 36px
+        color-mix(in srgb, var(--color-primary-950) 22%, transparent);
+    --shadow-card-pile:
+        0 1px 5px color-mix(in srgb, var(--color-primary-950) 16%, transparent),
+        0 14px 30px
+            color-mix(in srgb, var(--color-primary-950) 20%, transparent);
+
+    --radius-xs: 6px;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 24px;
+    --radius-2xl: 32px;
+    --radius-pill: 9999px;
+    --radius-panel: 44px;
+
+    --spacing-gutter: max(36px, (100vw - 1360px) / 2);
+    --spacing-panel: 88px;
+    --spacing-touch: 44px;
+    --spacing-above-bar: calc(
+        104px + max(24px, env(safe-area-inset-bottom, 0px))
+    );
+
+    --spacing-space-8-9: 9px;
+    --spacing-space-9-10: 10px;
+    --spacing-space-10-11: 11px;
+    --spacing-space-11-12: 12px;
+    --spacing-space-11-13: 13px;
+    --spacing-space-12-14: 14px;
+    --spacing-space-14-16: 16px;
+    --spacing-space-16-18: 18px;
+    --spacing-space-17-19: 19px;
+    --spacing-space-16-20: 20px;
+    --spacing-space-18-22: 22px;
+    --spacing-space-20-24: 24px;
+    --spacing-space-21-26: 26px;
+    --spacing-space-23-28: 28px;
+    --spacing-space-25-30: 30px;
+    --spacing-space-26-32: 32px;
+    --spacing-space-28-34: 34px;
+    --spacing-space-30-36: 36px;
+    --spacing-space-33-40: 40px;
+    --spacing-space-36-44: 44px;
+    --spacing-space-37-45: 45px;
+    --spacing-space-38-46: 46px;
+    --spacing-space-39-48: 48px;
+    --spacing-space-43-52: 52px;
+    --spacing-space-46-56: 56px;
+    --spacing-space-49-60: 60px;
+    --spacing-space-52-64: 64px;
+    --spacing-space-59-72: 72px;
+    --spacing-space-69-84: 84px;
+    --spacing-space-102-124: 124px;
+    --spacing-space-105-128: 128px;
+    --spacing-below-73-82: 82px;
+    --spacing-below-79-90: 90px;
+    --spacing-below-84-96: 96px;
+    --spacing-below-86-98: 98px;
+    --spacing-below-87-100: 100px;
+    --spacing-below-91-104: 104px;
+    --spacing-below-97-112: 112px;
+    --spacing-size-14-16: 16px;
+    --spacing-size-16-18: 18px;
+    --spacing-size-18-19: 19px;
+    --spacing-size-18-20: 20px;
+    --spacing-size-18-21: 21px;
+    --spacing-size-20-22: 22px;
+    --spacing-size-20-23: 23px;
+    --spacing-size-22-24: 24px;
+    --spacing-size-24-26: 26px;
+    --spacing-size-26-28: 28px;
+    --spacing-size-28-30: 30px;
+    --spacing-size-28-32: 32px;
+    --spacing-size-30-34: 34px;
+    --spacing-size-44-46: 46px;
+    --spacing-size-44-48: 48px;
+    --spacing-size-44-50: 50px;
+    --spacing-size-44-52: 52px;
+    --spacing-size-46-54: 54px;
+    --spacing-size-48-56: 56px;
+    --spacing-size-50-58: 58px;
+    --spacing-size-52-60: 60px;
+    --spacing-size-56-64: 64px;
+    --spacing-size-58-68: 68px;
+    --spacing-size-62-72: 72px;
+    --spacing-size-66-76: 76px;
+    --spacing-size-72-84: 84px;
+    --spacing-size-74-86: 86px;
+    --spacing-size-80-92: 92px;
+    --spacing-size-82-96: 96px;
+    --spacing-size-90-104: 104px;
+    --spacing-size-96-112: 112px;
+    --spacing-size-104-120: 120px;
+    --spacing-size-114-132: 132px;
+    --spacing-size-120-140: 140px;
+    --spacing-size-130-150: 150px;
+    --spacing-size-138-160: 160px;
+    --spacing-size-146-170: 170px;
+    --spacing-size-152-176: 176px;
+    --spacing-size-172-200: 200px;
+    --spacing-size-190-220: 220px;
+    --spacing-size-202-236: 236px;
+    --spacing-size-258-300: 300px;
+    --spacing-size-276-320: 320px;
+    --radius-corner-10-12: 12px;
+    --radius-corner-11-13: 13px;
+    --radius-corner-12-14: 14px;
+    --radius-corner-13-15: 15px;
+    --radius-corner-14-16: 16px;
+    --radius-corner-16-18: 18px;
+    --radius-corner-17-20: 20px;
+    --radius-corner-19-22: 22px;
+    --radius-corner-21-24: 24px;
+    --radius-corner-23-26: 26px;
+    --radius-corner-24-28: 28px;
+    --radius-corner-26-30: 30px;
+    --radius-corner-28-32: 32px;
+    --radius-corner-31-36: 36px;
+    --radius-corner-35-40: 40px;
+    --radius-corner-38-44: 44px;
+    --leading-line-20: 20px;
+    --leading-line-20-22: 22px;
+    --leading-line-52-60: 60px;
+    --text-14-12: 12px;
+    --text-14-15: 15px;
+    --text-15-16: 16px;
+    --text-16-17: 17px;
+    --text-16-18: 18px;
+    --text-17-19: 19px;
+    --text-18-20: 20px;
+    --text-19-21: 21px;
+    --text-20-22: 22px;
+    --text-22-24: 24px;
+    --text-23-26: 26px;
+    --text-24-28: 28px;
+    --text-25-30: 30px;
+    --text-27-32: 32px;
+    --text-30-36: 36px;
+    --text-35-42: 42px;
+    --text-37-44: 44px;
+    --text-40-48: 48px;
+}
+
+@theme inline {
+    --color-background: var(--color-white);
+    --color-foreground: var(--color-primary-950);
+    --color-card: var(--color-white);
+    --color-card-foreground: var(--color-primary-950);
+    --color-popover: var(--color-white);
+    --color-popover-foreground: var(--color-primary-950);
+    --color-primary: var(--color-primary-700);
+    --color-primary-foreground: var(--color-white);
+    --color-secondary: var(--color-primary-200);
+    --color-secondary-foreground: var(--color-primary-950);
+    --color-muted: var(--color-primary-100);
+    --color-muted-foreground: var(--color-primary-900);
+    --color-accent: var(--color-primary-100);
+    --color-accent-foreground: var(--color-primary-950);
+    --color-destructive: var(--color-primary-950);
+    --color-border: var(--color-primary-200);
+    --color-input: var(--color-primary-700);
+    --color-ring: var(--color-primary-700);
+}
+
+:root {
+    --title-scale: 1;
+    --drawing-scale: 1;
+
+    @media (width < 801px) {
+        --title-scale: 0.84;
+        --drawing-scale: 0.86;
+        --radius-panel: 28px;
+        --spacing-gutter: 20px;
+        --spacing-panel: 37px;
+        --spacing-space-8-9: 8px;
+        --spacing-space-9-10: 9px;
+        --spacing-space-10-11: 10px;
+        --spacing-space-11-12: 11px;
+        --spacing-space-11-13: 11px;
+        --spacing-space-12-14: 12px;
+        --spacing-space-14-16: 14px;
+        --spacing-space-16-18: 16px;
+        --spacing-space-17-19: 17px;
+        --spacing-space-16-20: 16px;
+        --spacing-space-18-22: 18px;
+        --spacing-space-20-24: 20px;
+        --spacing-space-21-26: 21px;
+        --spacing-space-23-28: 23px;
+        --spacing-space-25-30: 25px;
+        --spacing-space-26-32: 26px;
+        --spacing-space-28-34: 28px;
+        --spacing-space-30-36: 30px;
+        --spacing-space-33-40: 33px;
+        --spacing-space-36-44: 36px;
+        --spacing-space-37-45: 37px;
+        --spacing-space-38-46: 38px;
+        --spacing-space-39-48: 39px;
+        --spacing-space-43-52: 43px;
+        --spacing-space-46-56: 46px;
+        --spacing-space-49-60: 49px;
+        --spacing-space-52-64: 52px;
+        --spacing-space-59-72: 59px;
+        --spacing-space-69-84: 69px;
+        --spacing-space-102-124: 102px;
+        --spacing-space-105-128: 105px;
+        --spacing-below-73-82: 73px;
+        --spacing-below-79-90: 79px;
+        --spacing-below-84-96: 84px;
+        --spacing-below-86-98: 86px;
+        --spacing-below-87-100: 87px;
+        --spacing-below-91-104: 91px;
+        --spacing-below-97-112: 97px;
+        --spacing-size-14-16: 14px;
+        --spacing-size-16-18: 16px;
+        --spacing-size-18-19: 18px;
+        --spacing-size-18-20: 18px;
+        --spacing-size-18-21: 18px;
+        --spacing-size-20-22: 20px;
+        --spacing-size-20-23: 20px;
+        --spacing-size-22-24: 22px;
+        --spacing-size-24-26: 24px;
+        --spacing-size-26-28: 26px;
+        --spacing-size-28-30: 28px;
+        --spacing-size-28-32: 28px;
+        --spacing-size-30-34: 30px;
+        --spacing-size-44-46: 44px;
+        --spacing-size-44-48: 44px;
+        --spacing-size-44-50: 44px;
+        --spacing-size-44-52: 44px;
+        --spacing-size-46-54: 46px;
+        --spacing-size-48-56: 48px;
+        --spacing-size-50-58: 50px;
+        --spacing-size-52-60: 52px;
+        --spacing-size-56-64: 56px;
+        --spacing-size-58-68: 58px;
+        --spacing-size-62-72: 62px;
+        --spacing-size-66-76: 66px;
+        --spacing-size-72-84: 72px;
+        --spacing-size-74-86: 74px;
+        --spacing-size-80-92: 80px;
+        --spacing-size-82-96: 82px;
+        --spacing-size-90-104: 90px;
+        --spacing-size-96-112: 96px;
+        --spacing-size-104-120: 104px;
+        --spacing-size-114-132: 114px;
+        --spacing-size-120-140: 120px;
+        --spacing-size-130-150: 130px;
+        --spacing-size-138-160: 138px;
+        --spacing-size-146-170: 146px;
+        --spacing-size-152-176: 152px;
+        --spacing-size-172-200: 172px;
+        --spacing-size-190-220: 190px;
+        --spacing-size-202-236: 202px;
+        --spacing-size-258-300: 258px;
+        --spacing-size-276-320: 276px;
+        --radius-corner-10-12: 10px;
+        --radius-corner-11-13: 11px;
+        --radius-corner-12-14: 12px;
+        --radius-corner-13-15: 13px;
+        --radius-corner-14-16: 14px;
+        --radius-corner-16-18: 16px;
+        --radius-corner-17-20: 17px;
+        --radius-corner-19-22: 19px;
+        --radius-corner-21-24: 21px;
+        --radius-corner-23-26: 23px;
+        --radius-corner-24-28: 24px;
+        --radius-corner-26-30: 26px;
+        --radius-corner-28-32: 28px;
+        --radius-corner-31-36: 31px;
+        --radius-corner-35-40: 35px;
+        --radius-corner-38-44: 38px;
+        --leading-line-20-22: 20px;
+        --leading-line-52-60: 52px;
+        --text-14-12: 14px;
+        --text-14-15: 14px;
+        --text-15-16: 15px;
+        --text-16-17: 16px;
+        --text-16-18: 16px;
+        --text-17-19: 17px;
+        --text-18-20: 18px;
+        --text-19-21: 19px;
+        --text-20-22: 20px;
+        --text-22-24: 22px;
+        --text-23-26: 23px;
+        --text-24-28: 24px;
+        --text-25-30: 25px;
+        --text-27-32: 27px;
+        --text-30-36: 30px;
+        --text-35-42: 35px;
+        --text-37-44: 37px;
+        --text-40-48: 40px;
+        --spacing-above-bar: calc(
+            84px + max(16px, env(safe-area-inset-bottom, 0px))
+        );
+    }
+
+    @media (width <= 310px) {
+        --spacing-above-bar: calc(
+            128px + max(16px, env(safe-area-inset-bottom, 0px))
+        );
+    }
+
+    @media (max-height: 480px) and (min-aspect-ratio: 1/2) {
+        --spacing-above-bar: calc(92px + env(safe-area-inset-bottom, 0px));
+    }
+}
+
+@custom-variant with-bar {
+    :root:has([data-page-bar]) & {
+        @slot;
+    }
+
+    @media not ((max-height: 480px) and (min-aspect-ratio: 1/2)) {
+        :root:has([data-messages-above='bar']):not(:has([data-no-order-bar]))
+            & {
+            @slot;
+        }
+    }
+}
+
+@custom-variant beside {
+    @media (min-width: 600px) and (max-width: 800px) and (min-height: 741px) {
+        @slot;
+    }
+}
+
+@custom-variant short {
+    @media (max-width: 800px) and (max-height: 740px) {
+        @slot;
+    }
+}
+
+@custom-variant smallest {
+    @media (max-width: 800px) and (max-height: 600px) {
+        @slot;
+    }
+}
+
+@custom-variant low {
+    @media (min-width: 801px) and (max-height: 800px) {
+        @slot;
+    }
+}
+
+@custom-variant lowest {
+    @media (min-width: 801px) and (max-height: 700px) {
+        @slot;
+    }
+}
+
+@custom-variant narrow {
+    @media (min-width: 801px) and (max-width: 1180px) {
+        @slot;
+    }
+}
+
+@custom-variant tablet {
+    @media (min-width: 801px) and (max-width: 960px) {
+        @slot;
+    }
+}
+
+@custom-variant upright {
+    @media (min-width: 801px) and (max-width: 1180px) and (orientation: portrait) {
+        @slot;
+    }
+}
+
+@custom-variant large-text {
+    @media (max-width: 310px) {
+        @slot;
+    }
+}

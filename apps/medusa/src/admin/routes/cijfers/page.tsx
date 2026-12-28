@@ -1,0 +1,96 @@
+import { defineRouteConfig } from '@medusajs/admin-sdk';
+import { ChartBar } from '@medusajs/icons';
+import { Container, Heading, Tabs } from '@medusajs/ui';
+import type { ComponentType } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { useStaff } from '~/admin/components/access/use-staff';
+import { StoredFile } from '~/admin/components/reports/downloads';
+import { useQuestion } from '~/admin/components/reports/use-question';
+
+import { OrderExport } from './parts/order-export';
+import {
+    ChosenPeriod,
+    Deposits,
+    OwnerFigures,
+    Requested,
+    RequestedDays,
+    Reviews,
+    SearchWords,
+    Today,
+} from './parts/requests';
+import { StandardReports } from './parts/standard';
+
+const TODAY = 'today';
+
+interface Tab {
+    readonly Content: ComponentType;
+    readonly isForStaff: boolean;
+    readonly name: string;
+}
+
+const TABS: readonly Tab[] = [
+    { Content: Today, isForStaff: true, name: TODAY },
+    { Content: ChosenPeriod, isForStaff: false, name: 'period' },
+    { Content: OwnerFigures, isForStaff: false, name: 'owner' },
+    {
+        Content: () => (
+            <RequestedDays
+                choices={[7, 30, 90, 365]}
+                name="points"
+                start={30}
+            />
+        ),
+        isForStaff: false,
+        name: 'points',
+    },
+    { Content: Deposits, isForStaff: true, name: 'deposits' },
+    {
+        Content: () => <Requested name="preorders" query={{}} />,
+        isForStaff: true,
+        name: 'preorders',
+    },
+    { Content: Reviews, isForStaff: true, name: 'reviews' },
+    { Content: SearchWords, isForStaff: false, name: 'searchWords' },
+    { Content: StandardReports, isForStaff: false, name: 'standard' },
+    { Content: OrderExport, isForStaff: false, name: 'orders' },
+];
+
+export default function FiguresPage() {
+    const { t } = useTranslation('reports');
+    const { choose, valueOf } = useQuestion();
+    const { isOwner, isPending } = useStaff();
+    if (isPending) {
+        return null;
+    }
+    const tabs = TABS.filter(({ isForStaff }) => isOwner || isForStaff);
+    const shown = tabs.find(({ name }) => name === valueOf('tab')) ?? tabs[0];
+    return (
+        <div className="flex flex-col gap-y-3">
+            <Container className="flex flex-col gap-y-4">
+                <Heading>{t('title')}</Heading>
+                <Tabs onValueChange={choose} value={shown?.name ?? TODAY}>
+                    <Tabs.List className="flex-wrap">
+                        {tabs.map(({ name }) => (
+                            <Tabs.Trigger
+                                aria-controls={undefined}
+                                key={name}
+                                value={name}
+                            >
+                                {t(`tabs.${name}`)}
+                            </Tabs.Trigger>
+                        ))}
+                    </Tabs.List>
+                </Tabs>
+                <StoredFile />
+            </Container>
+            {shown && <shown.Content key={shown.name} />}
+        </div>
+    );
+}
+
+export const config = defineRouteConfig({
+    icon: ChartBar,
+    label: 'title',
+    translationNs: 'reports',
+});

@@ -1,0 +1,295 @@
+import type {
+    MedusaContainer,
+    WorkflowTransaction,
+} from '@medusajs/framework/types';
+import {
+    createStep,
+    createWorkflow,
+    StepResponse,
+    transform,
+    when,
+    type WorkflowData,
+    WorkflowResponse,
+} from '@medusajs/framework/workflows-sdk';
+import { refundPaymentWorkflow } from '@medusajs/medusa/core-flows';
+import { toEuros } from '@minomarkt/money';
+import { captureError } from '@minomarkt/observability/logger';
+import { dayOf } from '@minomarkt/shared/dates';
+import type { Day } from '@minomarkt/shared/shapes/basics';
+import type { RefundByHandInput } from '@minomarkt/shared/shapes/refund';
+import {
+    OrderState,
+    RefundSource,
+    RefundWay,
+} from '@minomarkt/shared/values/order';
+import {
+    ActionResult,
+    StaffAction,
+} from '@minomarkt/shared/values/staff-actions';
+
+import { PAYMENTS_MODULE } from '~/modules/payments/index';
+import type { PaymentsService } from '~/modules/payments/service';
+import { logAction } from '~/workflows/access/log-action';
+import { orRefuse } from '~/workflows/orders/staff-step';
+import { withMoneyFirst } from '~/workflows/orders/whole-order';
+import {
+    personOfActor,
+    readOrderRecord,
+    refuseOrder,
+} from '~/workflows/place/change-state';
+import { readOrderMoney } from '~/workflows/place/read-order-money';
+
+import { bookRefund, takeBookingsBack } from './book-refund';
+import { continueCancel } from './cancel-order';
+import { readRefundRecord } from './refund-shares';
+import { type RefundToSave, saveRefundRecords } from './save-refund-records';
+import {
+    leftAtMedusa,
+    type MedusaRefund,
+    readAtMedusa,
+    readRefundAtMedusa,
+    writeRefundTransaction,
+} from './send-refund';
+
+interface OwnRefund {
+    readonly orderId: string;
+    readonly refundId: string;
+}
+
+export function isPossibleDay(day: Day, placedOn: Day, today: Day): boolean {
+    return day >= placedOn && day <= today;
+}
+
+const checkDay = createStep(
+    'check-day-of-refund',
+    async ({ day, orderId }: RefundByHandInput, { container }) => {
+        const { placed_at: placedAt } = await readOrderRecord(
+            container,
+            orderId,
+        );
+        if (!isPossibleDay(day, dayOf(placedAt), dayOf(new Date()))) {
+            return refuseOrder(container, orderId);
+        }
+        return new StepResponse(day);
+    },
+);
+
+const bookRefunds = createStep(
+    'book-refunds-by-hand',
+    async (refundIds: readonly string[], { container }) => {
+        const booked: WorkflowTransaction[] = [];
+        try {
+            for (const refundId of refundIds) {
+                const { transaction } = await bookRefund(container).run({
+                    input: { refundId },
+                });
+                booked.push(transaction);
+            }
+        } catch (error) {
+            await takeBookingsBack(container, booked);
+            throw error;
+        }
+        return new StepResponse(refundIds.length, booked);
+    },
+    async (booked, { container }) => {
+        await takeBookingsBack(container, booked ?? []);
+    },
+);
+
+const recordRefund = createWorkflow(
+    'refund-by-hand',
+    (input: WorkflowData<RefundByHandInput>) => {
+        const refundIds = withMoneyFirst(input.orderId, () => {
+            checkDay(input);
+            const saved = saveRefundRecords(
+                transform({ input }, ({ input: given }): RefundToSave => ({
+                    orderId: given.orderId,
+                    amountCents: given.amountCents,
+                    source: RefundSource.Staff,
+                    person: personOfActor(given.actor),
+                    reason: given.reason,
+                    retryOf: given.triesAgain ?? undefined,
+                    byHandOn: given.day,
+                })),
+            );
+            logAction(
+                transform({ input, saved }, (given) => ({
+                    person: given.input.actor,
+                    channel: given.input.channel,
+                    action: StaffAction.OrderRefund,
+                    subject: given.input.orderId,
+                    result: ActionResult.Done,
+                    details: {
+                        amountCents: given.input.amountCents,
+                        refundId: given.saved[0],
+                        way: RefundWay.ByHand,
+                    },
+                    key: given.input.key,
+                })),
+            );
+            bookRefunds(saved);
+            return saved;
+        });
+        return new WorkflowResponse(refundIds);
+    },
+);
+
+interface Telling {
+    readonly atMedusa: MedusaRefund | null;
+}
+
+async function planAtMedusa(
+    scope: MedusaContainer,
+    refundId: string,
+): Promise<MedusaRefund | null> {
+    const refund = await readRefundRecord(scope, refundId);
+    const [cash] =
+        refund.cash_payment_id === null || refund.refund_id !== null
+            ? []
+            : await scope
+                  .resolve<PaymentsService>(PAYMENTS_MODULE)
+                  .listCashPayments({ id: refund.cash_payment_id });
+    if (!cash) {
+        return null;
+    }
+    const payment = await readAtMedusa(scope, cash.payment_id);
+    const mayRefund =
+        payment !== null &&
+        payment.refunds.every((row) => row.idempotency_key !== refund.key) &&
+        leftAtMedusa(payment, new Set()) >= refund.amount_cents;
+    return mayRefund
+        ? {
+              amount: toEuros(refund.amount_cents),
+              idempotency_key: refund.key,
+              payment_id: cash.payment_id,
+          }
+        : null;
+}
+
+const planTelling = createStep(
+    'plan-telling-medusa',
+    async ({ refundId }: OwnRefund, { container }) =>
+        new StepResponse<Telling>({
+            atMedusa: await planAtMedusa(container, refundId),
+        }),
+);
+
+const refundAtMedusa = createWorkflow(
+    'refund-by-hand-at-medusa',
+    (input: WorkflowData<OwnRefund>) => {
+        withMoneyFirst(input.orderId, () => {
+            const plan = planTelling(input);
+            when(
+                'medusa-does-not-know-the-refund',
+                { plan },
+                (given) => given.plan.atMedusa !== null,
+            ).then(() => {
+                refundPaymentWorkflow.runAsStep({
+                    input: transform({ plan }, (given) => {
+                        const { atMedusa } = given.plan;
+                        if (atMedusa === null) {
+                            throw new Error('Medusa knows this refund.');
+                        }
+                        return atMedusa;
+                    }),
+                });
+            });
+        });
+        return new WorkflowResponse(input.refundId);
+    },
+);
+
+const saveMedusaId = createStep(
+    'save-medusa-refund',
+    async ({ refundId }: OwnRefund, { container }) => {
+        const { refund_id: before } = await readRefundRecord(
+            container,
+            refundId,
+        );
+        const known = await readRefundAtMedusa(container, refundId);
+        if (known !== null) {
+            await container
+                .resolve<PaymentsService>(PAYMENTS_MODULE)
+                .updateRefundRecords({ id: refundId, refund_id: known.id });
+        }
+        return new StepResponse(refundId, { before, refundId });
+    },
+    async (saved, { container }) => {
+        if (saved) {
+            await container
+                .resolve<PaymentsService>(PAYMENTS_MODULE)
+                .updateRefundRecords({
+                    id: saved.refundId,
+                    refund_id: saved.before,
+                });
+        }
+    },
+);
+
+const keepMedusaRefund = createWorkflow(
+    'keep-refund-of-medusa',
+    (input: WorkflowData<OwnRefund>) => {
+        withMoneyFirst(input.orderId, () => {
+            writeRefundTransaction({
+                orderId: input.orderId,
+                refundId: input.refundId,
+            });
+            saveMedusaId(input);
+        });
+        return new WorkflowResponse(input.refundId);
+    },
+);
+
+export async function tellMedusa(
+    scope: MedusaContainer,
+    input: OwnRefund,
+): Promise<void> {
+    await refundAtMedusa(scope).run({ input });
+    await keepMedusaRefund(scope).run({ input });
+}
+
+async function finishWaitingCancel(
+    scope: MedusaContainer,
+    orderId: string,
+): Promise<void> {
+    const [{ state }, { leftToRefundCents, onTheWayCents }] = await Promise.all(
+        [readOrderRecord(scope, orderId), readOrderMoney(scope, orderId)],
+    );
+    if (
+        state === OrderState.CancelRequested &&
+        leftToRefundCents === 0 &&
+        onTheWayCents === 0
+    ) {
+        await continueCancel(scope, orderId);
+    }
+}
+
+export async function refundByHand(
+    scope: MedusaContainer,
+    input: RefundByHandInput,
+): Promise<string[]> {
+    const { actor, channel, orderId } = input;
+    const { result: refundIds } = await orRefuse(
+        scope,
+        {
+            action: StaffAction.OrderRefund,
+            actor,
+            channel,
+            subject: orderId,
+        },
+        () => recordRefund(scope).run({ input }),
+    );
+    for (const refundId of refundIds) {
+        try {
+            await tellMedusa(scope, { orderId, refundId });
+        } catch (error) {
+            captureError(
+                new Error('Medusa did not take a refund by hand', {
+                    cause: error,
+                }),
+            );
+        }
+    }
+    await finishWaitingCancel(scope, orderId);
+    return refundIds;
+}

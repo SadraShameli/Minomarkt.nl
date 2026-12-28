@@ -1,0 +1,16 @@
+{
+    "extends": "../../tsconfig.json",
+    "compilerOptions": {
+        "exactOptionalPropertyTypes": false,
+        "module": "NodeNext",
+        "moduleResolution": "NodeNext",
+        "noEmit": false,
+        "paths": {
+            "~/*": ["./src/*", "./src/*.ts"]
+        },
+        "rewriteRelativeImportExtensions": true,
+        "verbatimModuleSyntax": false
+    },
+    "include": ["*.ts", "*.mts", "src", ".medusa/types"],
+    "exclude": ["node_modules", ".medusa/server", ".medusa/admin"]
+}

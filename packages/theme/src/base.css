@@ -1,0 +1,152 @@
+@layer base {
+    *,
+    ::before,
+    ::after,
+    ::backdrop,
+    ::file-selector-button {
+        border-color: var(--color-primary-200);
+    }
+
+    :root {
+        --forward: 1;
+        --focus-ring: var(--color-primary-700);
+
+        @media (prefers-reduced-motion: no-preference) {
+            scroll-behavior: smooth;
+        }
+    }
+
+    [dir='rtl'] {
+        --forward: -1;
+    }
+
+    [dir='ltr'] {
+        --forward: 1;
+    }
+
+    [dir='rtl'] :is(input, p)[dir='ltr'] {
+        text-align: end;
+    }
+
+    [dir='rtl'] :is(input, p, textarea)[dir='auto'] {
+        text-align: right;
+    }
+
+    [dir='rtl'] :is(input, textarea)[dir='auto']:placeholder-shown {
+        direction: rtl;
+    }
+
+    [dir='rtl'] :is(h1, h2, h3, h4) {
+        line-height: 1.18 !important;
+    }
+
+    body {
+        background-color: var(--color-white);
+        color: var(--color-primary-950);
+        font-family: var(--font-sans);
+        font-size: var(--text-16-18);
+        -webkit-font-smoothing: antialiased;
+        font-weight: 400;
+        line-height: 1.45;
+        overflow-x: hidden;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    h1,
+    h2,
+    h3,
+    legend,
+    summary {
+        text-wrap: balance;
+    }
+
+    p,
+    li,
+    dd,
+    blockquote {
+        text-wrap: pretty;
+    }
+
+    strong {
+        font-weight: 500;
+    }
+
+    :lang(ar),
+    :lang(fa) {
+        letter-spacing: 0 !important;
+    }
+
+    address,
+    cite {
+        font-style: normal;
+    }
+
+    a,
+    button,
+    input,
+    select,
+    summary,
+    textarea {
+        scroll-margin-block: var(--spacing-below-84-96)
+            var(--spacing-space-105-128);
+    }
+
+    button:not(:disabled),
+    [role='button'],
+    summary {
+        cursor: pointer;
+    }
+
+    :where(main, footer) :where([id]) {
+        scroll-margin-top: var(--spacing-below-97-112);
+    }
+
+    input,
+    select,
+    textarea {
+        scroll-margin-top: 175px;
+    }
+
+    .lucide {
+        stroke-width: 2.2;
+    }
+
+    .lucide-arrow-right,
+    .lucide-arrow-up-right {
+        stroke-width: 2.8;
+    }
+
+    [dir='rtl'] .lucide-arrow-up-right {
+        scale: -1 1;
+    }
+
+    :focus-visible {
+        outline: 3px solid var(--focus-ring);
+        outline-offset: 3px;
+    }
+
+    :where(a, button, summary):focus-visible {
+        border-radius: var(--radius-corner-10-12);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        ::before,
+        ::after,
+        ::backdrop {
+            transition-delay: 0s !important;
+            transition-duration: 0s !important;
+        }
+
+        [class*='transition'] {
+            transition-duration: 0.01ms !important;
+        }
+
+        :not([data-slot='spinner']),
+        ::before,
+        ::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+        }
+    }
+}

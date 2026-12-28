@@ -1,0 +1,30 @@
+{
+    "extends": "../../tsconfig.json",
+    "compilerOptions": {
+        "incremental": true,
+        "paths": {
+            "@minomarkt/shared/tests/*": ["../../packages/shared/tests/*"],
+            "@minomarkt/tests/*": ["../../tests/*"],
+            "@minomarkt/web/*": ["./*"],
+            "~/*": ["./src/*"]
+        },
+        "plugins": [
+            {
+                "name": "next"
+            }
+        ],
+        "types": ["bun", "google.maps", "react", "react-dom"]
+    },
+    "include": [
+        "next-env.d.ts",
+        "next.config.ts",
+        "scripts",
+        "src",
+        "src/app/.well-known/**/*",
+        "tests",
+        "tests/app/.well-known/**/*",
+        ".next/types/**/*.ts",
+        ".next/dev/types/**/*.ts"
+    ],
+    "exclude": ["node_modules"]
+}

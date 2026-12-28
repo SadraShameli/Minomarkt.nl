@@ -1,0 +1,107 @@
+@utility holds-scroll {
+    overflow-y: scroll;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+
+    &::after {
+        block-size: calc(100% + 1px);
+        content: '';
+        display: block;
+    }
+}
+
+@utility fades-inside {
+    [data-page-leaving]
+        &
+        :is(section, [data-layer-panel]):not(section section)
+        > :not([data-entered='waiting']) {
+        opacity: 0.5;
+        transition: opacity 180ms 100ms;
+    }
+}
+
+@utility link-line {
+    background: linear-gradient(currentcolor, currentcolor)
+        calc(50% - 50% * var(--forward)) 100% / 0 var(--line-thickness, 2px)
+        no-repeat;
+    transition: background-size 0.2s;
+
+    :is(a, button):is(:hover, :focus-visible) &,
+    &:is(a, button):is(:hover, :focus-visible) {
+        background-size: 100% var(--line-thickness, 2px);
+    }
+}
+
+@utility link-line-strong {
+    --line-thickness: 3px;
+}
+
+@utility link-line-always {
+    background: linear-gradient(
+            90deg,
+            currentcolor 34%,
+            transparent 34% 66%,
+            currentcolor 66%
+        )
+        calc(50% + 50% * var(--forward)) 100% / 300% var(--line-thickness, 2px)
+        no-repeat;
+    transition: background-position 0.4s;
+
+    :is(a, button):is(:hover, :focus-visible) &,
+    &:is(a, button):is(:hover, :focus-visible) {
+        @media (prefers-reduced-motion: no-preference) {
+            background-position: calc(50% - 50% * var(--forward)) 100%;
+        }
+    }
+}
+
+@utility shutter-slats {
+    background: repeating-linear-gradient(
+        var(--color-primary-800) 0 30px,
+        var(--color-primary-900) 30px 34px
+    );
+}
+
+@utility tap-target {
+    @media (width < 801px) {
+        position: relative;
+
+        &::after {
+            content: '';
+            height: var(--spacing-touch);
+            inset-inline: min(0px, (100% - var(--spacing-touch)) / 2);
+            position: absolute;
+            top: calc(50% - var(--spacing-touch) / 2);
+        }
+    }
+}
+
+@utility fit-words {
+    --word-width: min(
+        var(--longest-word) * 0.53,
+        var(--longest-word) * 0.47 + 0.7
+    );
+
+    font-size: min(
+        var(--fit-size),
+        var(--fit-room, 100cqi) / var(--word-width)
+    );
+}
+
+@utility field-focus {
+    border-color: var(--color-primary-700);
+    outline: 4px solid --alpha(var(--color-primary-500) / 32%);
+    outline-offset: 0;
+}
+
+@utility focus-on-dark {
+    --focus-ring: var(--color-white);
+}
+
+@utility shows-late-shape {
+    animation:
+        var(--animate-pulse),
+        entrance-late 1ms backwards;
+    animation-delay: 100ms;
+    animation-duration: 2.2s, 1ms;
+}

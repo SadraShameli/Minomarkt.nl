@@ -1,0 +1,31 @@
+import type {
+    AuthenticatedMedusaRequest,
+    MedusaResponse,
+} from '@medusajs/framework/http';
+import { Id } from '@minomarkt/shared/shapes/basics';
+import { Channel } from '@minomarkt/shared/values/people';
+import { StaffAction } from '@minomarkt/shared/values/staff-actions';
+
+import { requireStaff } from '~/modules/staff/access/require-staff';
+import { Correction } from '~/workflows/customers/correction-input';
+import { readAct } from '~/workflows/customers/staff-act';
+import {
+    type CorrectedCustomer,
+    startCorrecting,
+} from '~/workflows/customers/start-correcting';
+import { readBody } from '~/workflows/settings/input';
+
+export async function POST(
+    { auth_context: auth, body, params, scope }: AuthenticatedMedusaRequest,
+    response: MedusaResponse<CorrectedCustomer>,
+): Promise<void> {
+    const person = await requireStaff(scope, auth, StaffAction.CustomerCorrect);
+    response.json(
+        await startCorrecting(
+            scope,
+            { channel: Channel.Dashboard, person },
+            readBody(Id, params.id),
+            readAct(Correction, body),
+        ),
+    );
+}

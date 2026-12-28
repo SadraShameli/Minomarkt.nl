@@ -1,9 +1,0 @@
-.mino-search-start {
-    &__part + &__part {
-        margin-top: 37px;
-
-        @include screen-desktop {
-            margin-top: 72px;
-        }
-    }
-}

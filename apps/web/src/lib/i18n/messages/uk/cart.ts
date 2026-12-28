@@ -1,0 +1,94 @@
+import type { Translated } from '@minomarkt/shared/translated';
+
+import type { cart as source } from '~/lib/i18n/messages/nl/cart';
+
+export const cart: Translated<typeof source> = {
+    again: {
+        added: 'Знову додано: {count, plural, one {{count} товар} few {{count} товари} many {{count} товарів} other {{count} товару}}.',
+        apart: '{name}: товари лежать у кошику окремо, без знижки за набір.',
+        notAdded: '{name}: не додано.',
+        notAsPackage: '{name}: не можна додати як набір.',
+        nothing: 'Жоден товар із цього замовлення не вдалося додати знову.',
+        notPossible: 'Не вдалося повторити це замовлення.',
+        seeDish: 'Переглянути: {name}',
+        seePackage: 'Переглянути набір',
+        skipped: 'Деяких товарів зараз немає, тому ми їх пропустили: {names}',
+    },
+    count: '<number>{count}</number> {count, plural, one {товар} few {товари} many {товарів} other {товару}}',
+    coupon: {
+        apply: 'Додати',
+        label: 'Промокод',
+        missing: 'Введіть промокод.',
+    },
+    couponFor:
+        'Промокод {code} ({pieces, plural, one {{pieces} товар} few {{pieces} товари} many {{pieces} товарів} other {{pieces} товару}})',
+    dish: 'Страва',
+    empty: {
+        button: 'Замовити їжу',
+        text: 'Оберіть щось смачне з наших страв.',
+    },
+    extras: 'Смачне доповнення',
+    favourites: 'Улюблені страви',
+    goOn: 'Назад до меню',
+    line: {
+        amount: '{name}: кількість',
+        change: 'Змінити',
+        changeName: 'Змінити: {name}',
+        pickupOn: 'Самовивіз: {day}',
+        pieces: 'Кількість: {pieces}',
+        remove: 'Прибрати: {name}',
+        removePackage: 'Прибрати набір: {name}',
+        saving: 'Ви заощаджуєте <sum>{amount}</sum>',
+    },
+    notices: {
+        points: 'Кількість ваших балів Mino змінилася. Перевірте знижку.',
+        unpaid: 'Це замовлення ще не оплачено.',
+    },
+    overview: {
+        checkOut: 'Оформити',
+        firstPickup: 'Найближчий самовивіз: {day} · {time}',
+        noServiceCosts: 'Самовивіз без сервісного збору',
+        noTimes: 'Немає вільного часу. <link>Зв’яжіться з нами.</link>',
+        title: 'Підсумок',
+    },
+    packages: 'Перегляньте наші набори',
+    placed: 'Переглянути замовлення',
+    points: {
+        guest: 'З кабінетом ви збираєте бали Mino з кожним замовленням.',
+        guestEarns:
+            'З кабінетом ви отримаєте за це замовлення <points>{earned}</points> {earned, plural, one {бал Mino} few {бали Mino} many {балів Mino} other {бала Mino}} (<sum>{amount}</sum>).',
+        memberEarns:
+            'За це замовлення ви отримаєте <points>{earned}</points> {earned, plural, one {бал Mino} few {бали Mino} many {балів Mino} other {бала Mino}} (<sum>{amount}</sum>).',
+        needed: 'Ще <points>{needed}</points> {needed, plural, one {бал} few {бали} many {балів} other {бала}} до знижки <sum>{amount}</sum>',
+        progress: 'Скільки зібрано до знижки за бали Mino',
+        progressValue:
+            '{balance} з {goal} {goal, plural, one {бала} few {балів} many {балів} other {бала}}',
+        signIn: 'Увійти або створити кабінет',
+        spend: 'Обміняти бали',
+        spendable:
+            'У вас {balance} {balance, plural, one {бал Mino} few {бали Mino} many {балів Mino} other {бала Mino}}. Обміняйте на знижку <sum>{amount}</sum>.',
+    },
+    retry: 'Спробувати ще раз',
+    updated:
+        'Кошик оновлено: {count, plural, one {{count} товар} few {{count} товари} many {{count} товарів} other {{count} товару}}, разом {total}',
+    welcome: {
+        applied: 'Вітальна знижка вже у вашому кошику.',
+        available: 'Застосується в кошику автоматично.',
+        conditions: {
+            first: 'На ваше перше онлайн-замовлення в Mino.',
+            last: 'Лише для онлайн-замовлень із самовивозом, не поєднується з іншими промокодами.',
+            minimum: 'Якщо сума за товари становить щонайменше {amount}.',
+            until: 'Діє до {date} включно.',
+        },
+        copied: 'Скопійовано',
+        copy: 'Копіювати',
+        discount: 'знижки',
+        label: '{amount} знижки',
+        orCode: 'Або введіть промокод',
+        order: 'Обрати страви',
+        selected: 'Виділено',
+        title: 'Вітаємо в Mino',
+        toCart: 'Переглянути кошик',
+        used: 'Вітальна знижка діє лише на перше онлайн-замовлення.',
+    },
+};

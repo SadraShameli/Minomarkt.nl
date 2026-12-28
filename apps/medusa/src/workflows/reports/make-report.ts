@@ -1,0 +1,275 @@
+import type { MedusaContainer } from '@medusajs/framework/types';
+import { generateEntityId } from '@medusajs/framework/utils';
+import {
+    createStep,
+    createWorkflow,
+    StepResponse,
+    transform,
+    type WorkflowData,
+    WorkflowResponse,
+} from '@medusajs/framework/workflows-sdk';
+import { captureError } from '@minomarkt/observability/logger';
+import { withStylesheet } from '@minomarkt/print/layout/render';
+import { reportPage } from '@minomarkt/print/report/page';
+import { readReportStylesheet } from '@minomarkt/print/styles/stylesheets';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { Moment } from '@minomarkt/shared/shapes/basics';
+import { SHOP_NAME } from '@minomarkt/shared/shop-name';
+import { PaperLayout } from '@minomarkt/shared/values/order';
+import type { Channel } from '@minomarkt/shared/values/people';
+import {
+    ActionResult,
+    ReportFileType,
+    SettingGroup,
+    StaffAction,
+} from '@minomarkt/shared/values/staff-actions';
+
+import { throwProblem } from '~/lib/problem';
+import { PrintRefusal } from '~/modules/printing/refusals';
+import { type StaffActor, writeLog } from '~/modules/staff/access/log';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { SystemService } from '~/modules/system/service';
+import { readSettings } from '~/modules/system/settings/read';
+import { logAction, type LogActionInput } from '~/workflows/access/log-action';
+import { renderFile } from '~/workflows/documents/render-document';
+
+import {
+    actionFor,
+    type AskedReport,
+    kindOf,
+    periodAsked,
+    readAskedReport,
+    type ReadReport,
+    ReportName,
+    TAX_KINDS,
+} from './asked-report';
+import { type OrderExportQuestion, readOrderExport } from './read/order-export';
+import { keepFile, type MadeFile, markFileFailed } from './stored-file';
+import { cellText, reportTable, rowsOf, toTable } from './table-file';
+
+const FILE_ID = 'repfile';
+const MOST_ROWS_AT_ONCE = 10_000;
+
+export const FileRefusal = {
+    ChoosePdf: 'choose_pdf',
+    RenderFailed: PrintRefusal.RenderFailed,
+} as const;
+
+export type FileRefusal = (typeof FileRefusal)[keyof typeof FileRefusal];
+
+export interface FileRequest {
+    readonly actor: StaffActor;
+    readonly asked: AskedReport;
+    readonly channel: Channel;
+    readonly type: ReportFileType;
+}
+
+interface BackgroundFile extends FileRequest {
+    readonly askedAt: Moment;
+    readonly id: string;
+}
+
+export type FileAnswer = { readonly file: MadeFile } | { readonly id: string };
+
+function refuseLongImage(): never {
+    return throwProblem(ProblemCode.NotPossibleNow, {
+        at: null,
+        person: null,
+        state: FileRefusal.ChoosePdf,
+    });
+}
+
+function fileName({ asked, type }: FileRequest, now: Date): string {
+    const period = periodAsked(asked, now);
+    const days =
+        period === null
+            ? 'totaal'
+            : [...new Set([period.from, period.to])].join('-tot-');
+    return `mino-${kindOf(asked)}-${days}.${type}`;
+}
+
+async function contentOf(
+    { view, warning }: ReadReport,
+    { actor, type }: FileRequest,
+): Promise<Buffer> {
+    const { legalName } = await readSettings(SettingGroup.Company);
+    const frame = {
+        brand: legalName || SHOP_NAME,
+        madeBy: actor.name,
+        warning,
+    };
+    if (type === ReportFileType.Csv) {
+        return Buffer.from(reportTable(view, frame), 'utf8');
+    }
+    const html = withStylesheet(
+        reportPage(view, frame),
+        await readReportStylesheet(),
+    );
+    return renderFile(type, html, PaperLayout.A4, refuseLongImage);
+}
+
+async function ordersTable(
+    scope: MedusaContainer,
+    question: OrderExportQuestion,
+): Promise<Buffer> {
+    const { columns, turns } = await readOrderExport(scope, question);
+    const rows: string[][] = [[...columns]];
+    for await (const lines of turns) {
+        rows.push(...lines.map((line) => line.map(cellText)));
+    }
+    return Buffer.from(toTable(rows), 'utf8');
+}
+
+function logEntry(
+    { actor, asked, channel, type }: FileRequest,
+    key: string,
+    now: Date,
+): LogActionInput {
+    const kind = kindOf(asked);
+    const period = periodAsked(asked, now);
+    const about = {
+        channel,
+        key,
+        person: actor,
+        result: ActionResult.Done,
+        subject: null,
+    };
+    const days = period === null ? {} : { from: period.from, until: period.to };
+    return TAX_KINDS.includes(kind)
+        ? {
+              ...about,
+              action: StaffAction.TaxDownload,
+              details: { ...days, type },
+          }
+        : {
+              ...about,
+              action: StaffAction.FiguresDownload,
+              details: { ...days, report: kind, type },
+          };
+}
+
+const addFileRow = createStep(
+    'add-report-file',
+    async ({ actor, asked, id }: BackgroundFile, { container }) => {
+        const system = container.resolve<SystemService>(SYSTEM_MODULE);
+        const [known] = await system.listReportFiles({ id }, { take: 1 });
+        if (known) {
+            return new StepResponse(id, null);
+        }
+        await system.createReportFiles({
+            id,
+            kind: kindOf(asked),
+            person: actor.staffId,
+        });
+        return new StepResponse(id, id);
+    },
+    async (id, { container }) => {
+        if (id) {
+            await container
+                .resolve<SystemService>(SYSTEM_MODULE)
+                .deleteReportFiles(id);
+        }
+    },
+);
+
+const fillFile = createStep(
+    { async: true, name: 'fill-report-file' },
+    async (request: BackgroundFile, { container }) => {
+        const { asked, askedAt, id, type } = request;
+        const now = new Date(askedAt);
+        try {
+            const content =
+                asked.report === ReportName.Orders
+                    ? await ordersTable(container, asked.question)
+                    : await contentOf(
+                          await readAskedReport(container, asked, now),
+                          request,
+                      );
+            await keepFile(container, id, {
+                content,
+                name: fileName(request, now),
+                type,
+            });
+        } catch (error) {
+            captureError(error);
+            await markFileFailed(container, id);
+        }
+        return new StepResponse(id);
+    },
+);
+
+const makeReportFile = createWorkflow(
+    'make-report',
+    (request: WorkflowData<BackgroundFile>) => {
+        addFileRow(request);
+        logAction(
+            transform({ request }, ({ request: given }) =>
+                logEntry(given, given.id, new Date(given.askedAt)),
+            ),
+        );
+        fillFile(request);
+        return new WorkflowResponse(request.id);
+    },
+);
+
+async function startInBackground(
+    scope: MedusaContainer,
+    request: FileRequest,
+    now: Date,
+): Promise<FileAnswer> {
+    const id = generateEntityId(undefined, FILE_ID);
+    await makeReportFile(scope).run({
+        input: { ...request, askedAt: now.toISOString(), id },
+    });
+    return { id };
+}
+
+export async function makeReport(
+    scope: MedusaContainer,
+    asked: FileRequest,
+): Promise<FileAnswer> {
+    const now = new Date();
+    if (asked.asked.report === ReportName.Orders) {
+        return startInBackground(
+            scope,
+            { ...asked, type: ReportFileType.Csv },
+            now,
+        );
+    }
+    const report = await readAskedReport(scope, asked.asked, now);
+    if (rowsOf(report.view) > MOST_ROWS_AT_ONCE) {
+        return startInBackground(scope, asked, now);
+    }
+    const file: MadeFile = {
+        content: await contentOf(report, asked),
+        name: fileName(asked, now),
+        type: asked.type,
+    };
+    await writeLog(scope, logEntry(asked, crypto.randomUUID(), now));
+    return { file };
+}
+
+export async function noteStoredDownload(
+    scope: MedusaContainer,
+    actor: StaffActor,
+    channel: Channel,
+    { kind, type }: Pick<MadeFile, 'type'> & { readonly kind: string },
+): Promise<void> {
+    const about = {
+        channel,
+        key: crypto.randomUUID(),
+        person: actor,
+        result: ActionResult.Done,
+        subject: null,
+    };
+    await writeLog(
+        scope,
+        actionFor(kind) === StaffAction.TaxDownload
+            ? { ...about, action: StaffAction.TaxDownload, details: { type } }
+            : {
+                  ...about,
+                  action: StaffAction.FiguresDownload,
+                  details: { report: kind, type },
+              },
+    );
+}

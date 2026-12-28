@@ -1,0 +1,120 @@
+import { Modules } from '@medusajs/framework/utils';
+import {
+    createStep,
+    createWorkflow,
+    StepResponse,
+    transform,
+    when,
+    type WorkflowData,
+    WorkflowResponse,
+} from '@medusajs/framework/workflows-sdk';
+import {
+    createInvitesWorkflow,
+    refreshInviteTokensWorkflow,
+} from '@medusajs/medusa/core-flows';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import {
+    ActionResult,
+    StaffAction,
+} from '@minomarkt/shared/values/staff-actions';
+
+import { throwProblem } from '~/lib/problem';
+import { actorOf } from '~/modules/staff/access/log';
+import { logAction } from '~/workflows/access/log-action';
+import { queueMessage } from '~/workflows/messages/queue-message';
+
+import { makeInviteLinkStep } from './invite-link';
+import { inviteMessage } from './invite-staff';
+import { requireMember, type StaffAct, withStaffLock } from './staff-rules';
+
+export interface InviteStaffAgainInput extends StaffAct {
+    readonly staffId: string;
+}
+
+const readInvitedStep = createStep(
+    'read-invited-staff',
+    async ({ staffId }: InviteStaffAgainInput, { container }) => {
+        const { email, id, name, on, user_id } = await requireMember(
+            container,
+            staffId,
+        );
+        if (user_id !== null || !on) {
+            throwProblem(ProblemCode.NotPossibleNow, {
+                at: null,
+                person: null,
+                state: null,
+            });
+        }
+        const [invite] = await container
+            .resolve(Modules.USER)
+            .listInvites({ email }, { select: ['id'], take: 1 });
+        return new StepResponse({
+            inviteId: invite?.id ?? null,
+            member: { email, id, name },
+        });
+    },
+);
+
+export const inviteStaffAgain = createWorkflow(
+    'invite-staff-again',
+    (input: WorkflowData<InviteStaffAgainInput>) => {
+        const { link, member } = withStaffLock(() => {
+            const found = readInvitedStep(input);
+            const refreshed = when(
+                'invitation-exists',
+                { found },
+                ({ found: { inviteId } }) => inviteId !== null,
+            ).then(() =>
+                refreshInviteTokensWorkflow.runAsStep({
+                    input: transform({ found }, ({ found: { inviteId } }) => ({
+                        invite_ids: inviteId === null ? [] : [inviteId],
+                    })),
+                }),
+            );
+            const made = when(
+                'invitation-is-gone',
+                { found },
+                ({ found: { inviteId } }) => inviteId === null,
+            ).then(() =>
+                createInvitesWorkflow.runAsStep({
+                    input: transform({ found }, (given) => ({
+                        invites: [{ email: given.found.member.email }],
+                    })),
+                }),
+            );
+            return {
+                link: makeInviteLinkStep(
+                    transform(
+                        { made, refreshed },
+                        (given) => given.refreshed ?? given.made ?? [],
+                    ),
+                ),
+                member: found.member,
+            };
+        });
+        const work = transform(
+            { input, link, member },
+            ({
+                input: { channel, key, person, staffId },
+                link: made,
+                member: invited,
+            }) => ({
+                line: {
+                    action: StaffAction.StaffChange,
+                    channel,
+                    details: { work: 'invite_again' },
+                    key,
+                    person: actorOf(person),
+                    result: ActionResult.Done,
+                    subject: staffId,
+                },
+                message: inviteMessage(invited, made),
+            }),
+        );
+        queueMessage(work.message);
+        logAction(work.line);
+        return new WorkflowResponse(
+            transform({ link }, ({ link: { address } }) => ({ address })),
+        );
+    },
+);

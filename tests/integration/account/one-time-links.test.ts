@@ -1,0 +1,107 @@
+import { readProblem } from '@minomarkt/medusa/src/lib/problem';
+import { PEOPLE_MODULE } from '@minomarkt/medusa/src/modules/people/index';
+import type { PeopleService } from '@minomarkt/medusa/src/modules/people/service';
+import { addMinutes } from '@minomarkt/shared/dates';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import { LinkKind } from '@minomarkt/shared/values/people';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+import { type StartedShop, startShop } from '../start.ts';
+
+const ABOUT = { subject: 'cus_invented', target: 'new@example.test' };
+
+let shop: StartedShop;
+let people: PeopleService;
+
+async function problemOf(work: Promise<unknown>) {
+    const error = await work.then(
+        () => null,
+        (error: unknown) => error,
+    );
+    return readProblem(error)?.code;
+}
+
+beforeAll(async () => {
+    shop = await startShop();
+    people = shop.scope.resolve<PeopleService>(PEOPLE_MODULE);
+});
+
+afterAll(async () => {
+    await shop.stop();
+});
+
+describe('a link that works once', () => {
+    it('gives one success for ten uses at the same moment', async () => {
+        const kind = LinkKind.EmailChange;
+        const { code, id } = await people.makeLink({ kind, ...ABOUT });
+        const uses = await Promise.allSettled(
+            Array.from({ length: 10 }, () => people.useLink({ code, kind })),
+        );
+        expect(
+            uses.flatMap((use) =>
+                use.status === 'fulfilled' ? [use.value] : [],
+            ),
+        ).toEqual([{ id, ...ABOUT }]);
+        expect(
+            uses.flatMap((use) =>
+                use.status === 'rejected'
+                    ? [readProblem(use.reason)?.code]
+                    : [],
+            ),
+        ).toEqual(Array.from({ length: 9 }, () => ProblemCode.LinkUsed));
+    });
+
+    it('is not used by looking, and tells its kind', async () => {
+        const kind = LinkKind.SignIn;
+        const { code, id } = await people.makeLink({ kind, ...ABOUT });
+        for (let look = 0; look < 3; look += 1) {
+            expect(await people.lookAtLink({ code })).toEqual({
+                id,
+                kind,
+                ...ABOUT,
+            });
+        }
+        await people.useLink({ code, kind });
+        expect(await problemOf(people.lookAtLink({ code }))).toBe(
+            ProblemCode.LinkUsed,
+        );
+    });
+
+    it('is unknown under another kind', async () => {
+        const { code } = await people.makeLink({
+            kind: LinkKind.StockAlert,
+            ...ABOUT,
+        });
+        expect(
+            await problemOf(
+                people.useLink({ code, kind: LinkKind.SetPassword }),
+            ),
+        ).toBe(ProblemCode.LinkUnknown);
+    });
+
+    it('is refused after its end', async () => {
+        const kind = LinkKind.Privacy;
+        const { code, id } = await people.makeLink({ kind, ...ABOUT });
+        await people.updateOneTimeLinks({
+            expires_at: addMinutes(new Date(), -1),
+            id,
+        });
+        expect(await problemOf(people.lookAtLink({ code }))).toBe(
+            ProblemCode.LinkExpired,
+        );
+        expect(await problemOf(people.useLink({ code, kind }))).toBe(
+            ProblemCode.LinkExpired,
+        );
+    });
+
+    it('is open for good for the newsletter', async () => {
+        const kind = LinkKind.Newsletter;
+        const { code, expiresAt, id } = await people.makeLink({
+            kind,
+            ...ABOUT,
+        });
+        expect(expiresAt).toBeNull();
+        expect(await people.useLink({ code, kind })).toEqual({ id, ...ABOUT });
+        expect(await people.useLink({ code, kind })).toEqual({ id, ...ABOUT });
+    });
+});

@@ -1,0 +1,141 @@
+import { isDeepStrictEqual } from 'node:util';
+
+import type { MedusaContainer } from '@medusajs/framework/types';
+import { Modules } from '@medusajs/framework/utils';
+import {
+    createStep,
+    createWorkflow,
+    StepResponse,
+    when,
+    WorkflowResponse,
+} from '@medusajs/framework/workflows-sdk';
+import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
+import { z } from 'zod';
+
+import { withCatalogueLock } from '~/lib/locks';
+
+import { dishesLinkedTo } from './affected-dishes';
+import { mergedMetadata } from './category-metadata';
+import { readStoredCategory } from './read/read-category';
+import { CategoryInput } from './schemas';
+import {
+    type CatalogueAct,
+    CatalogueWork,
+    logCatalogue,
+    runAsStaff,
+} from './staff-work';
+import { requireSameState } from './state-of';
+import { readSubjects, sendDishChanged } from './subjects';
+
+export const SaveCategoryBody = z.strictObject({
+    category: CategoryInput,
+    state: z.string().min(1),
+});
+export type SaveCategoryBody = z.infer<typeof SaveCategoryBody>;
+
+export interface SaveCategoryInput extends CatalogueAct, SaveCategoryBody {
+    readonly categoryId: string;
+}
+
+export interface SavedCategory {
+    readonly fields: readonly string[];
+}
+
+function changedFields(before: CategoryInput, after: CategoryInput): string[] {
+    return Object.entries(after)
+        .filter(
+            ([field, value]) =>
+                !isDeepStrictEqual(before[field as keyof CategoryInput], value),
+        )
+        .map(([field]) => field);
+}
+
+const writeCategory = createStep(
+    'write-category',
+    async (
+        { category, categoryId, state }: SaveCategoryInput,
+        { container },
+    ) => {
+        const { fields, id, metadata, name } = await readStoredCategory(
+            container,
+            categoryId,
+        );
+        requireSameState(fields, state);
+        const { photo, ...plain } = category;
+        await container.resolve(Modules.PRODUCT).updateProductCategories(id, {
+            metadata: mergedMetadata(metadata, {
+                ...plain,
+                home_name_of: plain.home_name === null ? null : name,
+                photo_address: photo?.address ?? null,
+                photo_id: photo?.photo_id ?? null,
+            }),
+        });
+        return new StepResponse(
+            { fields: changedFields(fields, category) },
+            { id, metadata },
+        );
+    },
+    async (before, { container }) => {
+        if (before) {
+            await container
+                .resolve(Modules.PRODUCT)
+                .updateProductCategories(before.id, {
+                    metadata: before.metadata ?? {},
+                });
+        }
+    },
+);
+
+const tellCategoryChanged = createStep(
+    'tell-category-changed',
+    async (
+        { categoryId }: { categoryId: string },
+        { container, eventGroupId },
+    ) => {
+        const dishIds = await dishesLinkedTo(
+            container,
+            'product_category',
+            categoryId,
+        );
+        await sendDishChanged(
+            container,
+            await readSubjects(container, dishIds),
+            eventGroupId,
+            [categoryId],
+        );
+        return new StepResponse(null);
+    },
+);
+
+export const saveCategory = createWorkflow(
+    'save-category',
+    (input: SaveCategoryInput) =>
+        withCatalogueLock(() => {
+            const saved = writeCategory(input);
+            when(
+                'category-changed',
+                { saved },
+                (data) => data.saved.fields.length > 0,
+            ).then(() => {
+                tellCategoryChanged({ categoryId: input.categoryId });
+                logCatalogue(CatalogueWork.SaveCategory, input, {
+                    fields: saved.fields,
+                    subject: input.categoryId,
+                });
+            });
+            return new WorkflowResponse(saved);
+        }),
+);
+
+export function startSavingCategory(
+    scope: MedusaContainer,
+    person: StaffPerson,
+    categoryId: string,
+    body: SaveCategoryBody,
+): Promise<SavedCategory> {
+    return runAsStaff(scope, person, { subject: categoryId }, (act) =>
+        saveCategory(scope).run({
+            input: { ...act, ...body, categoryId },
+        }),
+    );
+}

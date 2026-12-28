@@ -1,0 +1,115 @@
+import type { MedusaContainer } from '@medusajs/framework/types';
+import { captureError } from '@minomarkt/observability/logger';
+import { receiptPage } from '@minomarkt/print/layout/render';
+import { connectorData } from '@minomarkt/print/receipt/connector-data';
+import { STYLESHEETS } from '@minomarkt/print/styles/stylesheets';
+import type {
+    ClaimAnswer,
+    ClaimedJob,
+} from '@minomarkt/shared/shapes/print-connector';
+import { JobState } from '@minomarkt/shared/values/order';
+import { subMinutes } from 'date-fns';
+
+import { readEnvironment } from '~/environment';
+import {
+    cancel,
+    JOB_MESSAGES,
+    LEASE_SECONDS,
+    postpone,
+    reject,
+} from '~/modules/printing/job-machine';
+import type { JobRow } from '~/modules/printing/service';
+import { hashSecret, makeSecret } from '~/modules/printing/stations';
+import type { KnownStation } from '~/modules/staff/access/print-station';
+import { readPrintContent } from '~/workflows/printing/print-content';
+import { catchUpPrinting } from '~/workflows/printing/print-receipt';
+import { printingOf } from '~/workflows/printing/print-settings';
+
+const LOOKS_AT_MOST = 5;
+const MINUTES_TO_KEEP_TRYING = 10;
+const MILLISECONDS = 1000;
+
+async function claimOne(
+    scope: MedusaContainer,
+    station: KnownStation,
+    { id, order_id: orderId }: JobRow,
+): Promise<ClaimedJob | null> {
+    const content = await readPrintContent(scope, orderId);
+    if (content === null) {
+        await printingOf(scope).changeJob(id, {
+            person: null,
+            step: (job) => cancel(job, new Date()),
+        });
+        return null;
+    }
+    const { fingerprint, receipt } = content;
+    const leaseToken = makeSecret();
+    const now = new Date();
+    const claimed = await printingOf(scope).claimJob({
+        fingerprint,
+        jobId: id,
+        leaseHash: hashSecret(leaseToken),
+        now,
+        stationId: station.id,
+    });
+    return claimed?.state === JobState.Claimed
+        ? {
+              attempt: claimed.attempt,
+              cssUrl: new URL(
+                  `/print/${STYLESHEETS[station.paper]}`,
+                  readEnvironment().SITE_ADDRESS,
+              ).href,
+              data: connectorData(receipt),
+              html: receiptPage(receipt, station.paper),
+              id,
+              layout: station.paper,
+              leaseToken,
+              leaseUntil:
+                  Math.floor(now.getTime() / MILLISECONDS) + LEASE_SECONDS,
+              receiptHash: fingerprint,
+          }
+        : null;
+}
+
+async function noteUnreadable(
+    scope: MedusaContainer,
+    { id, message, updated_at: notedAt }: JobRow,
+): Promise<void> {
+    const now = new Date();
+    const isNoted = message === JOB_MESSAGES.tryingAgain;
+    if (isNoted && notedAt > subMinutes(now, MINUTES_TO_KEEP_TRYING)) {
+        return;
+    }
+    await printingOf(scope).changeJob(id, {
+        person: null,
+        step: (job) =>
+            isNoted ? reject(job, now, JOB_MESSAGES.unreadable) : postpone(job),
+    });
+}
+
+export async function claimNextJob(
+    scope: MedusaContainer,
+    station: KnownStation,
+): Promise<ClaimAnswer> {
+    const printing = printingOf(scope);
+    await printing.noteStationSeen(station.id, new Date(), '');
+    await catchUpPrinting(scope);
+    const queued = await printing.listQueuedJobs(station.id, LOOKS_AT_MOST);
+    const faults: unknown[] = [];
+    for (const job of queued) {
+        try {
+            const claimed = await claimOne(scope, station, job);
+            if (claimed !== null) {
+                return { job: claimed };
+            }
+        } catch (error) {
+            captureError(error);
+            faults.push(error);
+            await noteUnreadable(scope, job);
+        }
+    }
+    if (faults.length > 0 && faults.length === queued.length) {
+        throw new AggregateError(faults, 'No waiting receipt can be read.');
+    }
+    return { job: null };
+}

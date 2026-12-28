@@ -1,0 +1,97 @@
+import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
+import type { Moment } from '@minomarkt/shared/shapes/basics';
+import type { NamedPerson } from '@minomarkt/shared/shapes/staff';
+import { PrivacyKind, PrivacyState } from '@minomarkt/shared/values/people';
+
+import { readOrderNumbers } from '~/modules/orders/order-numbers';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import type { PrivacyRequest } from '~/modules/people/models/privacy-request';
+import type { PeopleService } from '~/modules/people/service';
+import { readOpenOrderIds } from '~/workflows/account/privacy-request';
+import { SourceStates } from '~/workflows/customers/erase-person';
+import { questionOf } from '~/workflows/customers/privacy-question';
+
+import { findPersonData } from './person-data';
+import { readStaffNames } from './staff-names';
+
+const PRIVACY_REQUESTS_PER_PAGE = 20;
+
+type RequestRow = InferTypeOf<typeof PrivacyRequest>;
+
+export interface PrivacyRequestForStaff {
+    readonly askedAt: Moment;
+    readonly contact: string | null;
+    readonly doneAt: Moment | null;
+    readonly id: string;
+    readonly kind: PrivacyKind;
+    readonly person: NamedPerson | null;
+    readonly sources: readonly {
+        readonly erased: number;
+        readonly isDone: boolean;
+        readonly name: string;
+    }[];
+    readonly state: PrivacyState;
+    readonly waitsFor: readonly string[];
+}
+
+export interface FoundPrivacyRequests {
+    readonly requests: readonly PrivacyRequestForStaff[];
+    readonly total: number;
+}
+
+async function readWaitsFor(
+    scope: MedusaContainer,
+    { contact, kind, state }: RequestRow,
+): Promise<string[]> {
+    if (
+        kind !== PrivacyKind.Erase ||
+        state !== PrivacyState.Waiting ||
+        contact === null
+    ) {
+        return [];
+    }
+    const { person } = await findPersonData(scope, questionOf({ contact }));
+    const open = await readOpenOrderIds(scope, person.orderIds);
+    return [...(await readOrderNumbers(scope, [...open])).values()];
+}
+
+export async function readPrivacyRequests(
+    scope: MedusaContainer,
+    page = 1,
+): Promise<FoundPrivacyRequests> {
+    const [rows, total] = await scope
+        .resolve<PeopleService>(PEOPLE_MODULE)
+        .listAndCountPrivacyRequests(
+            {},
+            {
+                order: { created_at: 'DESC', id: 'DESC' },
+                skip: (page - 1) * PRIVACY_REQUESTS_PER_PAGE,
+                take: PRIVACY_REQUESTS_PER_PAGE,
+            },
+        );
+    const names = await readStaffNames(
+        scope,
+        rows.map(({ person }) => person),
+    );
+    return {
+        requests: await Promise.all(
+            rows.map(async (row) => ({
+                askedAt: row.created_at.toISOString(),
+                contact: row.contact,
+                doneAt: row.done_at?.toISOString() ?? null,
+                id: row.id,
+                kind: row.kind,
+                person:
+                    row.person === null
+                        ? null
+                        : (names.get(row.person) ?? null),
+                sources: Object.entries(
+                    SourceStates.parse(row.source_states),
+                ).map(([name, state]) => ({ name, ...state })),
+                state: row.state,
+                waitsFor: await readWaitsFor(scope, row),
+            })),
+        ),
+        total,
+    };
+}

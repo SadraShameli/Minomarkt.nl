@@ -1,0 +1,294 @@
+import { asValue } from '@medusajs/framework/awilix';
+import type { MedusaContainer } from '@medusajs/framework/types';
+import {
+    ContainerRegistrationKeys,
+    createMedusaContainer,
+    EventPriority,
+    Modules,
+} from '@medusajs/framework/utils';
+import {
+    createStep,
+    createWorkflow,
+    type StepResponse,
+    type WorkflowData,
+    WorkflowResponse,
+} from '@medusajs/framework/workflows-sdk';
+import { pretendEventBus } from '@minomarkt/medusa/tests/workflows/pretend-event-bus';
+import { ShopEvent } from '@minomarkt/shared/events';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { DISH_MODULE } from '~/modules/dish/index';
+import { PACKAGES_MODULE } from '~/modules/packages/index';
+import {
+    findNewRows,
+    keepPrices,
+    priceAt,
+    writePriceChange,
+} from '~/workflows/catalogue/write-price-change';
+import type {
+    MedusaPrice,
+    Offer,
+    PriceRow,
+} from '~/workflows/catalogue/write-price-change';
+
+const NOW = new Date('2027-01-05T12:00:00.000Z');
+
+const PRICE = {
+    currency_code: 'eur',
+    id: 'price_1',
+    price_set_id: 'pset_1',
+};
+
+function day(number: number): Date {
+    return new Date(Date.UTC(2027, 0, number, 12));
+}
+
+function makePrice(priceCents: number, ...offers: Offer[]): MedusaPrice {
+    return { offers, priceCents };
+}
+
+function makeRow(values: Partial<PriceRow> = {}): PriceRow {
+    return {
+        price_cents: 1000,
+        offer_cents: null,
+        valid_from: day(1),
+        valid_to: null,
+        created_at: values.valid_from ?? day(1),
+        ...values,
+    };
+}
+
+const PLANNED: Offer = { from: day(10), offerCents: 800, to: day(20) };
+
+const PLANNED_ROW = makeRow({
+    offer_cents: 800,
+    valid_from: day(10),
+    valid_to: day(20),
+    created_at: day(2),
+});
+
+function follow(
+    history: readonly PriceRow[],
+    price: MedusaPrice,
+    now: Date,
+): PriceRow[] {
+    return [
+        ...history,
+        ...findNewRows(history, price, now).map((row) => ({
+            ...row,
+            created_at: now,
+        })),
+    ];
+}
+
+describe('new rows in the price history', () => {
+    it('is one for the first price and one for each other price', () => {
+        const first = findNewRows([], makePrice(1000), NOW);
+        expect(first).toEqual([
+            {
+                price_cents: 1000,
+                offer_cents: null,
+                valid_from: NOW,
+                valid_to: null,
+            },
+        ]);
+        expect(findNewRows([makeRow()], makePrice(1100), NOW)).toHaveLength(1);
+    });
+
+    it('is none when nothing differs', () => {
+        expect(findNewRows([makeRow()], makePrice(1000), NOW)).toEqual([]);
+    });
+
+    it('is one with its dates for a planned offer', () => {
+        const rows = findNewRows([makeRow()], makePrice(1000, PLANNED), NOW);
+        expect(rows).toEqual([
+            {
+                price_cents: 1000,
+                offer_cents: 800,
+                valid_from: day(10),
+                valid_to: day(20),
+            },
+        ]);
+    });
+
+    it.each([
+        ['before it starts', 5, [PLANNED]],
+        ['while it runs', 15, [PLANNED]],
+        ['after it ended', 25, []],
+    ])('is none for a known offer %s', (_name, number, offers) => {
+        const history = [makeRow(), PLANNED_ROW];
+        const price = makePrice(1000, ...offers);
+        expect(findNewRows(history, price, day(number))).toEqual([]);
+    });
+
+    it('ends an offer that is stopped, before or while it runs', () => {
+        for (const number of [5, 15]) {
+            const history = follow(
+                [makeRow(), PLANNED_ROW],
+                makePrice(1000),
+                day(number),
+            );
+            expect(history).toHaveLength(3);
+            expect(priceAt(history, day(16))).toEqual({
+                offerCents: null,
+                priceCents: 1000,
+            });
+        }
+    });
+
+    it('keeps a planned offer when the normal price changes', () => {
+        const history = follow(
+            [makeRow(), PLANNED_ROW],
+            makePrice(1200, PLANNED),
+            NOW,
+        );
+        expect(priceAt(history, day(6))).toEqual({
+            offerCents: null,
+            priceCents: 1200,
+        });
+        expect(priceAt(history, day(15))).toEqual({
+            offerCents: 800,
+            priceCents: 1200,
+        });
+        expect(priceAt(history, day(21))).toEqual({
+            offerCents: null,
+            priceCents: 1200,
+        });
+    });
+});
+
+describe('writing prices', () => {
+    const emit = vi.fn();
+    let amount: number;
+    let rows: (PriceRow & { id: string; variant_id: string })[];
+    let scope: MedusaContainer;
+
+    beforeEach(() => {
+        vi.useFakeTimers({ now: NOW, toFake: ['Date'] });
+        emit.mockReset().mockResolvedValue(undefined);
+        amount = 9.5;
+        rows = [];
+        scope = createMedusaContainer();
+        scope.register({
+            [ContainerRegistrationKeys.QUERY]: asValue({
+                graph: async ({ entity }: { entity: string }) => ({
+                    data:
+                        entity === 'variant'
+                            ? [
+                                  {
+                                      id: 'variant_1',
+                                      product_id: 'prod_1',
+                                      price_set: { id: 'pset_1' },
+                                  },
+                                  {
+                                      id: 'variant_2',
+                                      product_id: 'prod_2',
+                                      price_set: null,
+                                  },
+                              ]
+                            : [{ id: 'prod_1', handle: 'soup', type: null }],
+                }),
+            }),
+            [Modules.PRICING]: asValue({
+                listPrices: async () => [
+                    { ...PRICE, amount, price_list: null },
+                    {
+                        ...PRICE,
+                        amount: 1,
+                        min_quantity: 10,
+                        price_list: null,
+                    },
+                    {
+                        ...PRICE,
+                        amount: 2,
+                        price_list: {
+                            ends_at: null,
+                            id: 'plist_1',
+                            starts_at: null,
+                            status: 'draft',
+                            title: 'Winteractie',
+                            type: 'sale',
+                        },
+                    },
+                ],
+            }),
+            [Modules.EVENT_BUS]: asValue(pretendEventBus(emit)),
+            [PACKAGES_MODULE]: asValue({
+                listPackageItems: async () => [{ package_id: 'prod_2' }],
+            }),
+            [DISH_MODULE]: asValue({
+                listPriceChanges: async () => rows,
+                createPriceChanges: async (
+                    made: Omit<(typeof rows)[number], 'created_at' | 'id'>[],
+                ) => {
+                    const stored = made.map((row, index) => ({
+                        ...row,
+                        created_at: new Date(),
+                        id: `price_${rows.length + index}`,
+                    }));
+                    rows.push(...stored);
+                    return stored;
+                },
+                deletePriceChanges: async (ids: string[]) => {
+                    rows = rows.filter(({ id }) => !ids.includes(id));
+                },
+            }),
+        });
+    });
+
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
+    it('leaves one row when two hooks see one change', async () => {
+        const ids = ['variant_1', 'variant_2'];
+        await keepPrices(scope, ids, 'group_1');
+        await keepPrices(scope, ids, 'group_1');
+        expect(rows).toEqual([
+            expect.objectContaining({
+                variant_id: 'variant_1',
+                price_cents: 950,
+                offer_cents: null,
+            }),
+        ]);
+        expect(emit).toHaveBeenCalledTimes(1);
+        expect(emit).toHaveBeenCalledWith(
+            {
+                name: ShopEvent.DishChanged,
+                data: {
+                    dishIds: ['prod_1'],
+                    packageIds: ['prod_2'],
+                    categoryIds: [],
+                },
+                metadata: { eventGroupId: 'group_1' },
+            },
+            { priority: EventPriority.LOWEST },
+        );
+    });
+
+    it('leaves no trace of a price when a later step fails', async () => {
+        const fail = createStep(
+            'price-test-fail',
+            async (): Promise<StepResponse<null>> => {
+                vi.setSystemTime(NOW.getTime() + 1000);
+                throw new Error('Invented fault');
+            },
+        );
+        const change = createWorkflow(
+            'price-test-change',
+            (input: WorkflowData<{ variantIds: string[] }>) => {
+                writePriceChange(input);
+                fail();
+                return new WorkflowResponse(undefined);
+            },
+        );
+        await keepPrices(scope, ['variant_1']);
+        const before = [...rows];
+        amount = 1.5;
+        vi.setSystemTime(NOW.getTime() + 500);
+        await expect(
+            change(scope).run({ input: { variantIds: ['variant_1'] } }),
+        ).rejects.toThrow('Invented fault');
+        expect(rows).toEqual(before);
+    });
+});

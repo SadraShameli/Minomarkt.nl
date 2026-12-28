@@ -1,0 +1,199 @@
+import {
+    Badge,
+    Button,
+    Container,
+    Heading,
+    Input,
+    Label,
+    Table,
+    Text,
+    toast,
+} from '@medusajs/ui';
+import { addDays, dayOf } from '@minomarkt/shared/dates';
+import { percentText, shortDayText } from '@minomarkt/shared/format';
+import { Day, VatRate } from '@minomarkt/shared/shapes/basics';
+import { VatClass } from '@minomarkt/shared/values/order';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { type SubmitEvent, useId, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { z } from 'zod';
+
+import { readFromShop } from '~/admin/components/access/read-shop';
+import { useConfirmedAction } from '~/admin/components/access/use-confirmed-action';
+import { useLeaveQuestion } from '~/admin/components/access/use-leave-question';
+import { Choice } from '~/admin/components/filters';
+import { NotRead } from '~/admin/components/not-read';
+import { REPORTS_KEY } from '~/admin/components/reports/read-report';
+
+const ADDRESS = '/admin/shop/tax/rates';
+const RATES_KEY = [...REPORTS_KEY, 'rates'];
+const RATE_PARTS = 100;
+
+const StoredRates = z.object({
+    rates: z.array(
+        z.object({
+            canChange: z.boolean(),
+            rate: VatRate,
+            validFrom: Day,
+            vatClass: z.enum(VatClass),
+        }),
+    ),
+});
+type StoredRates = z.infer<typeof StoredRates>['rates'];
+
+function rateOf(percent: string): number | null {
+    const words = percent.trim().replace(',', '.');
+    const rate = Math.round(Number(words) * RATE_PARTS);
+    return words === '' ? null : (VatRate.safeParse(rate).data ?? null);
+}
+
+function RatesTable({ rates }: { readonly rates: StoredRates }) {
+    const { t } = useTranslation('reports');
+    return (
+        <div className="overflow-x-auto">
+            <Table>
+                <Table.Header>
+                    <Table.Row>
+                        <Table.HeaderCell>{t('rates.class')}</Table.HeaderCell>
+                        <Table.HeaderCell>
+                            {t('rates.percent')}
+                        </Table.HeaderCell>
+                        <Table.HeaderCell>{t('rates.from')}</Table.HeaderCell>
+                        <Table.HeaderCell />
+                    </Table.Row>
+                </Table.Header>
+                <Table.Body>
+                    {rates.map(({ canChange, rate, validFrom, vatClass }) => (
+                        <Table.Row key={`${vatClass}:${validFrom}`}>
+                            <Table.Cell>
+                                {t(`rates.classes.${vatClass}`)}
+                            </Table.Cell>
+                            <Table.Cell>{percentText(rate)}</Table.Cell>
+                            <Table.Cell>{shortDayText(validFrom)}</Table.Cell>
+                            <Table.Cell>
+                                {canChange && (
+                                    <Badge color="blue" size="2xsmall">
+                                        {t('rates.planned')}
+                                    </Badge>
+                                )}
+                            </Table.Cell>
+                        </Table.Row>
+                    ))}
+                </Table.Body>
+            </Table>
+        </div>
+    );
+}
+
+function ChangeRate({ onDone }: { readonly onDone: () => Promise<unknown> }) {
+    const { t } = useTranslation('reports');
+    const { isRunning, run } = useConfirmedAction();
+    const [vatClass, setVatClass] = useState<string>(VatClass.Low);
+    const [percent, setPercent] = useState('');
+    const [validFrom, setValidFrom] = useState('');
+    const ids = { day: useId(), percent: useId() };
+    useLeaveQuestion(percent.trim() !== '' || validFrom !== '');
+    const tomorrow = addDays(dayOf(new Date()), 1);
+    const rate = rateOf(percent);
+    const isComplete =
+        rate !== null &&
+        Day.safeParse(validFrom).success &&
+        validFrom >= tomorrow;
+
+    async function change(event: SubmitEvent): Promise<void> {
+        event.preventDefault();
+        const { isDone } = await run({
+            address: ADDRESS,
+            body: { rate, validFrom, vatClass },
+            title: t('rates.change'),
+        });
+        if (isDone) {
+            setPercent('');
+            setValidFrom('');
+            toast.success(t('rates.done'));
+            await onDone();
+        }
+    }
+
+    return (
+        <form
+            className="flex flex-wrap items-end gap-3 px-6 py-4"
+            onSubmit={(event) => void change(event)}
+        >
+            <Choice
+                choices={Object.values(VatClass).map((one) => [
+                    one,
+                    t(`rates.classes.${one}`),
+                ])}
+                label={t('rates.class')}
+                onChange={setVatClass}
+                value={vatClass}
+            />
+            <div className="flex w-32 flex-col gap-y-1">
+                <Label htmlFor={ids.percent} size="small">
+                    {t('rates.newPercent')}
+                </Label>
+                <Input
+                    id={ids.percent}
+                    inputMode="decimal"
+                    onChange={({ target }) => setPercent(target.value)}
+                    size="small"
+                    value={percent}
+                />
+            </div>
+            <div className="flex flex-col gap-y-1">
+                <Label htmlFor={ids.day} size="small">
+                    {t('rates.firstDay')}
+                </Label>
+                <Input
+                    id={ids.day}
+                    min={tomorrow}
+                    onChange={({ target }) => setValidFrom(target.value)}
+                    size="small"
+                    type="date"
+                    value={validFrom}
+                />
+            </div>
+            <Button
+                disabled={!isComplete}
+                isLoading={isRunning}
+                size="small"
+                type="submit"
+                variant="secondary"
+            >
+                {t('rates.change')}
+            </Button>
+        </form>
+    );
+}
+
+export function Rates() {
+    const { t } = useTranslation('reports');
+    const client = useQueryClient();
+    const query = useQuery({
+        queryFn: async () => (await readFromShop(ADDRESS, StoredRates)).rates,
+        queryKey: RATES_KEY,
+    });
+    const { data } = query;
+    return (
+        <Container className="divide-y p-0">
+            <div className="px-6 py-4">
+                <Heading level="h2">{t('rates.title')}</Heading>
+                <Text className="text-ui-fg-subtle" size="small">
+                    {t('rates.hint')}
+                </Text>
+            </div>
+            {data === undefined && (
+                <NotRead className="px-6 py-4" query={query} />
+            )}
+            {data && <RatesTable rates={data} />}
+            {data && (
+                <ChangeRate
+                    onDone={() =>
+                        client.invalidateQueries({ queryKey: RATES_KEY })
+                    }
+                />
+            )}
+        </Container>
+    );
+}

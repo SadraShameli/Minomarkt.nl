@@ -1,0 +1,1 @@
+export const CONTENT_CONNECTIONS = 10;

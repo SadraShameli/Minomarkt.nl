@@ -1,0 +1,120 @@
+import type { ComponentType } from 'react';
+
+import { SCREEN_BLOCKS } from '~/content/utilities/screen-blocks';
+import { cn } from '~/lib/utils';
+import type { ContentBlock } from '~/server/content-view';
+
+import { anchorsOf } from './anchors';
+import { BlockBoundary } from './block-boundary';
+import { blockViews } from './block-views';
+import { BlockNode } from './parts/block-values';
+import { SiteText } from './parts/site-text';
+import { ScreenBlock } from './screen-block';
+import {
+    BlockPlace,
+    type BlockProps,
+    type OuterBlockProps,
+    type PageBlocksProps,
+    type ViewProps,
+} from './types';
+
+const BLOCK_VIEWS: Readonly<Record<string, ComponentType<OuterBlockProps>>> =
+    blockViews;
+
+function BlockView(props: BlockProps) {
+    const { blockType } = props.block;
+    const View = BLOCK_VIEWS[blockType];
+    if (View === undefined) {
+        throw new Error(`There is no view for the block ${blockType}.`);
+    }
+    return <View {...props} Blocks={Blocks} />;
+}
+
+function BlockPart({
+    anchor,
+    ...props
+}: Omit<BlockProps, 'place'> & { readonly anchor: string | undefined }) {
+    return (
+        <div className="min-w-0 empty:hidden" data-slot="block" id={anchor}>
+            <BlockBoundary name={props.block.blockType}>
+                <BlockView {...props} place={BlockPlace.Part} />
+            </BlockBoundary>
+        </div>
+    );
+}
+
+export function Blocks({
+    blocks,
+    className,
+    page,
+    searchParams,
+}: PageBlocksProps & { readonly blocks: readonly ContentBlock[] }) {
+    const anchors = anchorsOf(page);
+
+    return (
+        blocks.length > 0 && (
+            <div
+                className={cn(
+                    'grid grid-cols-[minmax(0,1fr)] gap-[46px] desktop:gap-[72px]',
+                    className,
+                )}
+            >
+                {blocks.map((block) => (
+                    <BlockPart
+                        anchor={anchors.get(block.id)}
+                        block={block}
+                        key={block.id}
+                        page={page}
+                        searchParams={searchParams}
+                    />
+                ))}
+            </div>
+        )
+    );
+}
+
+export function PageText({
+    className,
+    entersByPart,
+    page,
+    searchParams,
+}: PageBlocksProps & { readonly entersByPart?: boolean }) {
+    const anchors = anchorsOf(page);
+
+    return (
+        <SiteText
+            className={className}
+            entersByPart={entersByPart}
+            showBlock={(node) => {
+                const block = BlockNode.parse(node).fields;
+                return (
+                    <BlockPart
+                        anchor={anchors.get(block.id)}
+                        block={block}
+                        page={page}
+                        searchParams={searchParams}
+                    />
+                );
+            }}
+            text={page.text}
+        />
+    );
+}
+
+export function ScreenView({ page, searchParams }: ViewProps) {
+    const block = page.blocks.find(({ blockType }) =>
+        SCREEN_BLOCKS.includes(blockType),
+    );
+    if (block === undefined) {
+        throw new Error(`The page ${page.id} has no screen block.`);
+    }
+
+    return (
+        <ScreenBlock
+            block={block}
+            page={page}
+            searchParams={searchParams}
+            View={BlockView}
+        />
+    );
+}

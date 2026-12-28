@@ -1,0 +1,229 @@
+'use client';
+
+import { DEFAULT_LOCALE } from '@minomarkt/shared/values/locale';
+import { useLocale, useTranslations } from 'next-intl';
+import { useRef, useState } from 'react';
+
+import { EntranceEffect, play } from '~/components/motion/effects';
+import { Enter } from '~/components/motion/enter';
+import { hasReducedMotion } from '~/components/motion/reduced';
+import { Easing, type MotionStyle } from '~/components/motion/timing';
+import { ArrowLink, type PageLink } from '~/components/page/arrow-link';
+import { StepButtons } from '~/components/page/step-buttons';
+import { Photo } from '~/components/photo/photo';
+import { nameList } from '~/lib/name-list';
+import { followFinger, isSwiped } from '~/lib/swipe';
+import { unbroken } from '~/lib/unbroken';
+import { useIsMobile } from '~/lib/use-mobile';
+import { usePan } from '~/lib/use-pan';
+import { cn } from '~/lib/utils';
+
+import { PanelTitle } from './panel-title';
+import type { ShownQuote } from './quotes-of';
+
+const PHOTO_SHAPE = 1.5;
+const PHOTO_SIZES = '(max-width: 50em) 156px, min(40vw - 54px, 518px)';
+
+const ITEM =
+    'grid grid-cols-[minmax(0,1fr)_var(--spacing-size-90-104)] items-center gap-x-[11px] gap-y-[9px] border-b-2 border-primary-300 py-4 last:border-0 desktop:col-start-1 desktop:row-start-1 desktop:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] desktop:grid-rows-[1fr_auto_auto_1fr] desktop:gap-x-16 desktop:gap-y-0 desktop:border-0 desktop:py-0 desktop:transition-[opacity,visibility] desktop:duration-350 noscript:visible! noscript:row-auto! noscript:opacity-100! noscript:not-first:mt-space-39-48';
+
+const FOLLOWS_FINGER =
+    'translate-x-(--review-drag,0px) transition-[translate] duration-300 ease-soft in-data-dragged:transition-none';
+
+const PHOTO =
+    'relative col-start-2 row-start-2 size-[90px] overflow-clip rounded-[19px] [--framed-photo:clamp(190px,min(31vw,100svh-440px),440px)] desktop:row-span-full desktop:h-(--framed-photo) desktop:w-[min(100%,var(--framed-photo)*1.5)] desktop:self-center desktop:justify-self-end desktop:rounded-[44px]';
+
+function moveIn(item: Element | undefined): void {
+    if (!item || hasReducedMotion()) {
+        return;
+    }
+    const [quote, author, photo] = ['quote', 'author', 'photo'].map((part) =>
+        item.querySelector(`[data-review="${CSS.escape(part)}"]`),
+    );
+    if (quote) {
+        play(quote, [{ opacity: 0, transform: 'translateY(32px)' }, {}], {
+            delay: 0,
+            duration: 750,
+        });
+    }
+    if (author) {
+        play(author, [{ opacity: 0 }, {}], { delay: 400, duration: 600 });
+    }
+    if (photo) {
+        const corner = `round ${getComputedStyle(photo).borderRadius}`;
+        play(
+            photo,
+            [
+                { clipPath: `inset(0 0 0 100% ${corner})` },
+                { clipPath: `inset(0 0 0 0 ${corner})` },
+            ],
+            { delay: 0, duration: 1000, easing: Easing.Shutter },
+        );
+    }
+}
+
+function Quote({
+    isLoaded,
+    isShown,
+    quote: { name, photo, role, text },
+}: {
+    readonly isLoaded: boolean;
+    readonly isShown: boolean;
+    readonly quote: ShownQuote;
+}) {
+    const locale = useLocale();
+
+    return (
+        <li
+            className={cn(
+                ITEM,
+                !isShown && 'desktop:invisible desktop:opacity-0',
+            )}
+        >
+            <blockquote
+                className={cn(
+                    'col-span-2 text-[20px] leading-[1.2] font-bold tracking-[-0.01em] desktop:col-span-1 desktop:row-start-2 desktop:text-[clamp(28px,3.1vw,46px)] desktop:leading-[1.12] desktop:tracking-[-0.02em] low:text-[clamp(22px,min(3.1vw,4.2svh),34px)]',
+                    FOLLOWS_FINGER,
+                )}
+                data-review="quote"
+                lang={DEFAULT_LOCALE}
+            >
+                <bdi>{unbroken(text)}</bdi>
+            </blockquote>
+            <p
+                className={cn(
+                    'row-start-2 text-[16px] desktop:row-start-3 desktop:mt-6 desktop:text-[19px] low:mt-3.5 low:text-[17px]',
+                    FOLLOWS_FINGER,
+                )}
+                data-review="author"
+            >
+                <cite className="font-extrabold">
+                    <bdi>{name}</bdi>
+                </cite>
+                {role && nameList(['', role], locale)}
+            </p>
+            {photo && (
+                <div
+                    className={cn(PHOTO, !isLoaded && 'desktop:hidden')}
+                    data-review="photo"
+                >
+                    <Photo
+                        boxShape={PHOTO_SHAPE}
+                        photo={photo}
+                        sizes={PHOTO_SIZES}
+                    />
+                </div>
+            )}
+        </li>
+    );
+}
+
+export interface ReviewSliderProps {
+    readonly googleUrl: string;
+    readonly link: PageLink | null;
+    readonly quotes: readonly ShownQuote[];
+    readonly title: string;
+}
+
+export function ReviewSlider({
+    googleUrl,
+    link,
+    quotes,
+    title,
+}: ReviewSliderProps) {
+    const t = useTranslations('common.views');
+    const list = useRef<HTMLUListElement>(null);
+    const isPhone = useIsMobile();
+    const [current, setCurrent] = useState(0);
+    const [furthest, setFurthest] = useState(0);
+    const [drag, setDrag] = useState<number | null>(null);
+    const hasSteps = quotes.length > 1;
+    const dragged: MotionStyle = { '--review-drag': `${drag ?? 0}px` };
+
+    const show = (place: number) => {
+        if (place < 0 || place >= quotes.length) {
+            return;
+        }
+        setCurrent(place);
+        setFurthest(Math.max(furthest, place));
+        moveIn(list.current?.children[place]);
+    };
+    const follows = ({ pointerType }: PointerEvent) =>
+        hasSteps && !isPhone && pointerType !== 'mouse';
+
+    usePan(list, {
+        onEnd: (event, pan) => {
+            setDrag(null);
+            if (
+                follows(event) &&
+                event.type !== 'pointercancel' &&
+                isSwiped(pan, list.current?.offsetWidth ?? 0)
+            ) {
+                show(current - Math.sign(pan.offset.x));
+            }
+        },
+        onMove: (event, { offset }) => {
+            if (follows(event)) {
+                setDrag(followFinger(offset.x));
+            }
+        },
+    });
+
+    return (
+        <div className="relative">
+            <div className="flex items-center justify-between gap-4 desktop:gap-space-26-32 large-text:flex-wrap">
+                <PanelTitle className="min-w-0 large-text:flex-[1_0_100%]">
+                    {title}
+                </PanelTitle>
+                {hasSteps && (
+                    <StepButtons
+                        className="ms-auto max-desktop:hidden"
+                        hasNext={current < quotes.length - 1}
+                        hasPrevious={current > 0}
+                        names={{
+                            next: t('nextReview'),
+                            previous: t('previousReview'),
+                        }}
+                        onNext={() => show(current + 1)}
+                        onPrevious={() => show(current - 1)}
+                    />
+                )}
+            </div>
+            <Enter
+                className="mt-2 grid touch-pan-y touch-pinch-zoom grid-cols-[minmax(0,1fr)] desktop:mt-10 low:mt-5"
+                effect={EntranceEffect.Rise}
+                ref={list}
+                render={
+                    <ul
+                        aria-live="polite"
+                        data-dragged={drag === null ? undefined : ''}
+                        style={dragged}
+                    />
+                }
+            >
+                {quotes.map((quote, place) => (
+                    <Quote
+                        isLoaded={place <= furthest + 1}
+                        isShown={place === current}
+                        key={quote.id}
+                        quote={quote}
+                    />
+                ))}
+            </Enter>
+            {(link !== null || googleUrl !== '') && (
+                <div className="mt-3.5 flex flex-wrap items-center gap-x-space-23-28 gap-y-space-14-16 desktop:mt-8 low:mt-2">
+                    {link && <ArrowLink link={link} />}
+                    {googleUrl !== '' && (
+                        <ArrowLink
+                            link={{
+                                opensNewTab: true,
+                                title: t('rateUs'),
+                                url: googleUrl,
+                            }}
+                        />
+                    )}
+                </div>
+            )}
+        </div>
+    );
+}

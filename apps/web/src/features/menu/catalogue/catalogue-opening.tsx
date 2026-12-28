@@ -1,0 +1,100 @@
+import type { ShopStatus } from '@minomarkt/shared/shapes/pickup';
+import { DeliveryPlace } from '@minomarkt/shared/values/measuring';
+import { ArrowUpRight } from 'lucide-react';
+
+import { type DrawingName, DRAWINGS } from '~/components/drawings';
+import { EntranceEffect } from '~/components/motion/effects';
+import { Enter } from '~/components/motion/enter';
+import { OpeningLayout, PageOpening } from '~/components/page/page-opening';
+import type { TrailLink } from '~/components/page/trail';
+import { DELIVERY_PLACE_MARK } from '~/features/measuring';
+import { PickupStatus } from '~/features/pickup-status';
+import { cn } from '~/lib/utils';
+
+import { OpeningGlide } from './opening-glide';
+import { OrderBag } from './order-bag';
+
+interface CatalogueOpeningProps {
+    readonly deliveryUrl: string;
+    readonly drawings: readonly DrawingName[];
+    readonly intro: string;
+    readonly status: ShopStatus;
+    readonly title: string;
+    readonly trail: readonly TrailLink[];
+}
+
+const BAG_ROOM =
+    'desktop:pe-[calc(var(--bag-width)+56px)] [--bag-width:clamp(92px,30vw,172px)] desktop:[--bag-width:clamp(170px,16vw,210px)]';
+
+const INTRO = [
+    'smallest:[&_[data-slot=opening-introduction]]:mt-2',
+    '[&_[data-slot=opening-text]]:max-w-[36em] min-[600px]:max-desktop:[&_[data-slot=opening-text]]:max-w-[calc(100%-var(--bag-width)-24px)]',
+    'max-desktop:[&_[data-slot=opening-text]]:leading-[1.35] smallest:[&_[data-slot=opening-text]]:leading-tight',
+].join(' ');
+
+export function CatalogueOpening({
+    deliveryUrl,
+    drawings,
+    intro,
+    status,
+    title,
+    trail,
+}: CatalogueOpeningProps) {
+    const hasIntro = intro !== '';
+
+    return (
+        <PageOpening
+            after={(beat) => (
+                <Enter
+                    beat={beat}
+                    className={cn(
+                        'mt-4 flex max-w-[calc(100%-var(--bag-width)-12px)] flex-col items-start gap-1.5 font-semibold max-desktop:text-[16px] max-desktop:leading-[1.3] desktop:mt-6 desktop:max-w-none desktop:gap-x-space-23-28 desktop:gap-y-0 min-[1341px]:flex-row min-[1341px]:flex-wrap min-[1341px]:items-center',
+                        hasIntro
+                            ? 'max-[599px]:min-h-[max(92px,calc(var(--bag-width)*1.17-42px))]'
+                            : 'max-desktop:min-h-[92px]',
+                    )}
+                    effect={EntranceEffect.Rise}
+                >
+                    <PickupStatus
+                        className="min-[1001px]:max-[1140px]:min-h-[2lh]"
+                        status={status}
+                    />
+                    {deliveryUrl !== '' && (
+                        <a
+                            className="group inline-flex min-h-touch items-center gap-space-8-9 font-bold"
+                            href={deliveryUrl}
+                            rel="noopener"
+                            target="_blank"
+                            {...{
+                                [DELIVERY_PLACE_MARK]: DeliveryPlace.Catalogue,
+                            }}
+                        >
+                            <span className="link-line">Thuisbezorgd</span>
+                            <ArrowUpRight className="size-size-16-18 transition-[translate] duration-450 ease-soft motion-safe:group-hover:translate-x-[calc(0.14em*var(--forward))] motion-safe:group-hover:-translate-y-[0.14em]" />
+                        </a>
+                    )}
+                    <OpeningGlide title={title} />
+                </Enter>
+            )}
+            className={cn(
+                'min-h-0 pb-[26px] desktop:min-h-0 desktop:pb-space-49-60 min-[1001px]:col-start-1 min-[1001px]:row-start-1 min-[1001px]:ps-(--side-room) low:pb-12',
+                BAG_ROOM,
+                !hasIntro &&
+                    'max-desktop:[&_h1]:max-w-[calc(100%-var(--bag-width)-8px)] max-desktop:[&_h1]:[--title-inset:calc(2*var(--spacing-gutter)+var(--bag-width)+8px)]',
+                hasIntro && INTRO,
+            )}
+            layout={OpeningLayout.Plain}
+            picture={
+                <OrderBag
+                    dishes={drawings.map((name) => ({
+                        name,
+                        picture: DRAWINGS[name].picture,
+                    }))}
+                />
+            }
+            text={intro}
+            title={title}
+            trail={trail}
+        />
+    );
+}

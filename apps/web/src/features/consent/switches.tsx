@@ -1,0 +1,239 @@
+'use client';
+
+import { ConsentKind, MeasuringChoice } from '@minomarkt/shared/values/people';
+import { ChevronDown } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useId, useRef, useState } from 'react';
+
+import { showMessage } from '~/components/messages/messages';
+import { EntranceEffect } from '~/components/motion/effects';
+import { Enter } from '~/components/motion/enter';
+import { enterFoldContent } from '~/components/motion/fold-content';
+import { FOLD_PART_MARK } from '~/components/motion/fold-part';
+import { hasReducedMotion } from '~/components/motion/reduced';
+import type { MotionStyle } from '~/components/motion/timing';
+import { Button } from '~/components/ui/button';
+import {
+    Collapsible,
+    CollapsibleContent,
+    CollapsibleTrigger,
+} from '~/components/ui/collapsible';
+import { Switch } from '~/components/ui/switch';
+import { cn } from '~/lib/utils';
+
+import type { AskedKind, Choice } from './choice';
+import { saveChoice, useConsent } from './consent';
+import { KindChoice } from './kind-choice';
+
+const KINDS = Object.values(ConsentKind);
+const EVERYTHING: Choice = { marketing: true, statistics: true };
+const CRUMB_ANGLES = [-150, -110, -75, -40, -10, 160] as const;
+const CRUMB_STEP = 18;
+
+export function ConsentSwitches() {
+    const t = useTranslations('consent');
+    const { marketing, statistics } = useConsent();
+    const [answers, setAnswers] = useState(EVERYTHING);
+    const isChosen =
+        statistics !== MeasuringChoice.NotChosen &&
+        marketing !== MeasuringChoice.NotChosen;
+    const choice: Choice = {
+        marketing: marketing === MeasuringChoice.Yes,
+        statistics: statistics === MeasuringChoice.Yes,
+    };
+
+    const save = (next: Choice): void => {
+        saveChoice(next);
+        showMessage({ kind: 'success', text: t('switchSaved') });
+    };
+
+    const saveBoth = (): void => {
+        save(answers);
+        setAnswers(EVERYTHING);
+    };
+
+    return (
+        <>
+            <div
+                className="grid scroll-mt-42.5 grid-cols-1 gap-space-9-10 desktop:scroll-mt-57.5 noscript:hidden"
+                data-consent-switches=""
+                data-not-typeset=""
+            >
+                {KINDS.map((kind) => (
+                    <KindRow
+                        answer={
+                            kind === ConsentKind.Functional || answers[kind]
+                        }
+                        isChosen={isChosen}
+                        isOn={kind === ConsentKind.Functional || choice[kind]}
+                        key={kind}
+                        kind={kind}
+                        onAnswer={(asked, answer) =>
+                            setAnswers({ ...answers, [asked]: answer })
+                        }
+                        onSwitch={(asked, isOn) =>
+                            save({ ...choice, [asked]: isOn })
+                        }
+                    />
+                ))}
+                {!isChosen && (
+                    <Button
+                        className="justify-self-start"
+                        onClick={saveBoth}
+                        size="sm"
+                        variant="dark"
+                    >
+                        {t('save')}
+                    </Button>
+                )}
+            </div>
+            <p className="not-noscript:hidden">{t('withoutScripts')}</p>
+        </>
+    );
+}
+
+type RowProps = {
+    readonly answer: boolean;
+    readonly isChosen: boolean;
+    readonly isOn: boolean;
+    readonly kind: ConsentKind;
+    readonly onAnswer: (kind: AskedKind, answer: boolean) => void;
+    readonly onSwitch: (kind: AskedKind, isOn: boolean) => void;
+};
+
+function KindRow({
+    answer,
+    isChosen,
+    isOn,
+    kind,
+    onAnswer,
+    onSwitch,
+}: RowProps) {
+    const t = useTranslations('consent');
+    const titleId = useId();
+    const text = useRef<HTMLDivElement>(null);
+
+    return (
+        <Enter
+            className="rounded-[21px] bg-primary-100 desktop:rounded-[28px]"
+            effect={EntranceEffect.Rise}
+        >
+            <Collapsible
+                onOpenChange={(isOpen) => {
+                    if (isOpen && text.current) {
+                        enterFoldContent(text.current);
+                    }
+                }}
+            >
+                <div className="relative flex min-h-14 items-center gap-2 py-1.5 ps-4 pe-1 desktop:min-h-19 desktop:ps-6.5 desktop:pe-2.75">
+                    <span
+                        className="flex-1 text-[16px] leading-[1.2] font-extrabold tracking-[-0.01em] desktop:text-[21px]"
+                        id={titleId}
+                    >
+                        {t(`kinds.${kind}.title`)}
+                    </span>
+                    {kind === ConsentKind.Functional && (
+                        <span className="text-[14px] font-medium desktop:text-[16px]">
+                            {t('alwaysOn')}
+                        </span>
+                    )}
+                    {kind !== ConsentKind.Functional && isChosen && (
+                        <SwitchWithCrumbs
+                            isOn={isOn}
+                            labelledBy={titleId}
+                            onSwitch={(isSwitchedOn) =>
+                                onSwitch(kind, isSwitchedOn)
+                            }
+                        />
+                    )}
+                    <CollapsibleTrigger
+                        aria-labelledby={titleId}
+                        className="grid size-touch flex-none place-items-center rounded-full after:absolute after:inset-0 after:rounded-[21px] desktop:after:rounded-[28px] [&>svg]:size-size-20-22 [&>svg]:transition-[rotate] [&>svg]:duration-250 aria-expanded:[&>svg]:rotate-180"
+                    >
+                        <ChevronDown />
+                    </CollapsibleTrigger>
+                </div>
+                <CollapsibleContent>
+                    <div
+                        className="px-4 pb-3.5 text-[16px] leading-normal desktop:px-6.5 desktop:pb-4.5"
+                        ref={text}
+                    >
+                        <p {...{ [FOLD_PART_MARK]: '' }}>
+                            {t(`kinds.${kind}.text`)}
+                        </p>
+                    </div>
+                </CollapsibleContent>
+                {kind !== ConsentKind.Functional && !isChosen && (
+                    <div className="px-4 pb-4 desktop:px-6.5 desktop:pb-5">
+                        <KindChoice
+                            answer={answer}
+                            labelledBy={titleId}
+                            onAnswer={(given) => onAnswer(kind, given)}
+                        />
+                    </div>
+                )}
+            </Collapsible>
+        </Enter>
+    );
+}
+
+type SwitchProps = {
+    readonly isOn: boolean;
+    readonly labelledBy: string;
+    readonly onSwitch: (isOn: boolean) => void;
+};
+
+function SwitchWithCrumbs({ isOn, labelledBy, onSwitch }: SwitchProps) {
+    const [throws, setThrows] = useState(0);
+
+    return (
+        <span className="relative z-1 grid h-touch w-size-56-64 flex-none place-items-center in-entering:[&_[data-slot=switch-thumb]]:animate-enter-nudge in-entering:[&_[data-slot=switch-thumb]]:[animation-composition:add]">
+            <Switch
+                aria-labelledby={labelledBy}
+                checked={isOn}
+                onCheckedChange={(isSwitchedOn) => {
+                    if (isSwitchedOn && !hasReducedMotion()) {
+                        setThrows(throws + 1);
+                    }
+                    onSwitch(isSwitchedOn);
+                }}
+                variant="outline"
+            />
+            {throws > 0 &&
+                CRUMB_ANGLES.map((angle, order) => (
+                    <Crumb
+                        angle={angle}
+                        key={`${throws}-${angle}`}
+                        order={order}
+                    />
+                ))}
+        </span>
+    );
+}
+
+type CrumbProps = {
+    readonly angle: number;
+    readonly order: number;
+};
+
+function Crumb({ angle, order }: CrumbProps) {
+    const radius = 26 + (order % 3) * 9;
+    const x = Math.cos((angle * Math.PI) / 180) * radius;
+    const y = Math.sin((angle * Math.PI) / 180) * radius;
+    const style: MotionStyle = {
+        '--crumb-wait': `${order * CRUMB_STEP}ms`,
+        '--crumb-x': `${x}px`,
+        '--crumb-y': `${y}px`,
+    };
+
+    return (
+        <i
+            aria-hidden
+            className={cn(
+                'pointer-events-none absolute start-1/2 top-1/2 -m-[3.5px] size-1.75 animate-throw-crumb rounded-[50%_42%_55%_46%]',
+                order % 2 === 0 ? 'bg-primary-700' : 'bg-primary-500',
+            )}
+            style={style}
+        />
+    );
+}

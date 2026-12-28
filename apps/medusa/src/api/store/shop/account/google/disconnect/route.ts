@@ -1,0 +1,17 @@
+import type {
+    AuthenticatedMedusaRequest,
+    MedusaResponse,
+} from '@medusajs/framework/http';
+import type { Received } from '@minomarkt/shared/shapes/basics';
+
+import { requireCustomer } from '~/modules/people/access/require-customer';
+import { disconnectGoogle } from '~/workflows/account/google';
+
+export async function POST(
+    { auth_context, scope }: AuthenticatedMedusaRequest,
+    response: MedusaResponse<Received>,
+): Promise<void> {
+    const { customerId } = await requireCustomer(scope, auth_context);
+    await disconnectGoogle(scope, customerId);
+    response.json({ received: true });
+}

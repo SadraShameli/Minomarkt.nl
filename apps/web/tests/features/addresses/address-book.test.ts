@@ -1,0 +1,167 @@
+import { captureError } from '@minomarkt/observability/logger';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import {
+    keepAddressBook,
+    type StoredAddressBook,
+} from '~/features/addresses/address-book';
+
+const { forNobody } = vi.hoisted(() => ({
+    forNobody: vi.fn((work: () => unknown) => work()),
+}));
+
+vi.mock('@minomarkt/observability/caller', () => ({ forNobody }));
+vi.mock('@minomarkt/observability/logger', async (load) => ({
+    ...(await load<object>()),
+    captureError: vi.fn(),
+}));
+
+function bookOf(...live: string[]): StoredAddressBook {
+    return {
+        live,
+        local: [['/gerecht/friet/', { en: '/gerecht/fries/' }]],
+        welcome: null,
+    };
+}
+
+const ask = vi.fn<(isFirst: boolean) => Promise<unknown>>();
+
+function addressesOf(
+    book: ReturnType<ReturnType<typeof keepAddressBook>['read']>,
+): string[] | null {
+    return book && [...book.live];
+}
+
+beforeEach(() => {
+    vi.useFakeTimers();
+    ask.mockReset();
+    forNobody.mockClear();
+    vi.mocked(captureError).mockClear();
+});
+
+afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+});
+
+describe('the list of addresses', () => {
+    it('knows the words of every language, and one without them', async () => {
+        ask.mockResolvedValueOnce(bookOf('/gerecht/friet/'));
+        const book = await keepAddressBook(ask).open();
+        expect(book?.dutch.get('/gerecht/fries/')).toBe('/gerecht/friet/');
+        expect(book?.local.get('/gerecht/friet/')).toEqual({
+            en: '/gerecht/fries/',
+        });
+        ask.mockResolvedValueOnce({ live: ['/'] });
+        expect((await keepAddressBook(ask).open())?.local.size).toBe(0);
+    });
+
+    it('is waited for at a start, by everybody with one question', async () => {
+        ask.mockResolvedValue(bookOf('/'));
+        const keeper = keepAddressBook(ask);
+        const books = await Promise.all([keeper.open(), keeper.open()]);
+        expect(books.map(addressesOf)).toEqual([['/'], ['/']]);
+        expect(ask).toHaveBeenCalledTimes(1);
+        expect(forNobody).toHaveBeenCalledTimes(1);
+    });
+
+    it('may take longer as long as there is no list at all', async () => {
+        ask.mockRejectedValueOnce(new Error('No answer'));
+        ask.mockResolvedValue(bookOf('/'));
+        const keeper = keepAddressBook(ask);
+        for (let time = 0; time < 3; time += 1) {
+            await keeper.open();
+            await vi.advanceTimersByTimeAsync(3_600_000);
+        }
+        expect(ask.mock.calls).toEqual([[true], [true], [false]]);
+    });
+
+    it('is given at once after a quiet minute, and asked behind it', async () => {
+        ask.mockResolvedValueOnce(bookOf('/', '/oud/'));
+        const keeper = keepAddressBook(ask);
+        await keeper.open();
+        ask.mockReturnValue(new Promise(() => undefined));
+        await vi.advanceTimersByTimeAsync(60_000);
+        expect(addressesOf(await keeper.open())).toEqual(['/', '/oud/']);
+        expect(ask).toHaveBeenCalledTimes(2);
+    });
+
+    it('is waited for again after an hour without visitors', async () => {
+        ask.mockResolvedValueOnce(bookOf('/', '/oud/'));
+        const keeper = keepAddressBook(ask);
+        await keeper.open();
+        ask.mockResolvedValue(bookOf('/', '/nieuw/'));
+        await vi.advanceTimersByTimeAsync(3_599_999);
+        expect(addressesOf(await keeper.open())).toEqual(['/', '/oud/']);
+        await vi.advanceTimersByTimeAsync(0);
+        ask.mockResolvedValue(bookOf('/', '/later/'));
+        await vi.advanceTimersByTimeAsync(3_600_000);
+        expect(addressesOf(await keeper.open())).toEqual(['/', '/later/']);
+        expect(ask).toHaveBeenCalledTimes(3);
+    });
+
+    it('is not there without an answer at a start, and asks again later', async () => {
+        ask.mockRejectedValueOnce(new Error('No answer'));
+        const keeper = keepAddressBook(ask);
+        expect(await keeper.open()).toBeNull();
+        expect(await keeper.open()).toBeNull();
+        expect(ask).toHaveBeenCalledTimes(1);
+        ask.mockResolvedValue(bookOf('/'));
+        await vi.advanceTimersByTimeAsync(1000);
+        expect(addressesOf(await keeper.open())).toEqual(['/']);
+    });
+
+    it('is given as it is to who cannot wait', async () => {
+        ask.mockResolvedValue(bookOf('/'));
+        const keeper = keepAddressBook(ask);
+        expect(keeper.read()).toBeNull();
+        await vi.advanceTimersByTimeAsync(0);
+        const book = keeper.read();
+        expect(addressesOf(book)).toEqual(['/']);
+        expect(ask).toHaveBeenCalledTimes(1);
+    });
+
+    it('is taken again after ten seconds, for new and removed pages', async () => {
+        ask.mockResolvedValueOnce(bookOf('/', '/oud/'));
+        const keeper = keepAddressBook(ask);
+        await keeper.readAgain();
+        ask.mockResolvedValue(bookOf('/', '/nieuw/'));
+        await vi.advanceTimersByTimeAsync(9999);
+        expect(addressesOf(keeper.read())).toEqual(['/', '/oud/']);
+        expect(ask).toHaveBeenCalledTimes(1);
+        await vi.advanceTimersByTimeAsync(1);
+        keeper.read();
+        await vi.advanceTimersByTimeAsync(0);
+        expect(addressesOf(keeper.read())).toEqual(['/', '/nieuw/']);
+        expect(ask).toHaveBeenCalledTimes(2);
+    });
+
+    it('is taken at once for an unknown address, once a second', async () => {
+        ask.mockResolvedValue(bookOf('/'));
+        const keeper = keepAddressBook(ask);
+        await keeper.readAgain();
+        await vi.advanceTimersByTimeAsync(1000);
+        ask.mockResolvedValue(bookOf('/', '/nieuw/'));
+        const answers = await Promise.all(
+            Array.from({ length: 50 }, () => keeper.readAgain()),
+        );
+        expect(answers.map(addressesOf)).toEqual(
+            answers.map(() => ['/', '/nieuw/']),
+        );
+        await keeper.readAgain();
+        expect(ask).toHaveBeenCalledTimes(2);
+    });
+
+    it.each([
+        ['no answer', () => ask.mockRejectedValue(new Error('No answer'))],
+        ['a wrong answer', () => ask.mockResolvedValue({ live: 7 })],
+    ])('stays as it was after %s', async (_name, fail) => {
+        ask.mockResolvedValueOnce(bookOf('/'));
+        const keeper = keepAddressBook(ask);
+        await keeper.readAgain();
+        fail();
+        await vi.advanceTimersByTimeAsync(10_000);
+        expect(addressesOf(await keeper.readAgain())).toEqual(['/']);
+        expect(captureError).toHaveBeenCalledTimes(1);
+    });
+});

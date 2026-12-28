@@ -1,0 +1,94 @@
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { ProblemValues } from '@minomarkt/shared/shapes/problem';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { askQuestion } from './ask-question';
+import { askShop } from './ask-shop';
+import type { ShopAnswer } from './ask-shop';
+import { type Refuse, useWarning } from './use-warning';
+
+type Question = ProblemValues<typeof ProblemCode.NeedsConfirmation>;
+
+export interface ConfirmedAction {
+    readonly actionKey?: string;
+    readonly address: `/admin/shop/${string}`;
+    readonly body?: Readonly<Record<string, unknown>>;
+    readonly cancelText?: string;
+    readonly confirmText?: string | ((question: Question) => string);
+    readonly method?: 'DELETE' | 'POST';
+    readonly onRefused?: Refuse;
+    readonly title: string;
+}
+
+type Outcome =
+    | ShopAnswer
+    | { readonly isCancelled: true; readonly isDone: false }
+    | {
+          readonly isDone: false;
+          readonly isUnanswered: true;
+          readonly problem: null;
+      };
+
+export function useConfirmedAction() {
+    const [isRunning, setIsRunning] = useState(false);
+    const { t } = useTranslation('access');
+    const warn = useWarning();
+
+    async function askAndConfirm({
+        actionKey,
+        address,
+        body = {},
+        cancelText,
+        confirmText,
+        method = 'POST',
+        onRefused = warn,
+        title,
+    }: ConfirmedAction): Promise<Outcome> {
+        let asked = await askShop(address, { actionKey, body, method });
+        while (
+            !asked.isDone &&
+            asked.problem?.code === ProblemCode.NeedsConfirmation
+        ) {
+            const { code, lines } = asked.problem.values;
+            const isConfirmed = await askQuestion({
+                cancelText: cancelText ?? t('confirm.cancel'),
+                confirmText:
+                    (typeof confirmText === 'function'
+                        ? confirmText(asked.problem.values)
+                        : confirmText) ?? t('confirm.confirm'),
+                lines,
+                title,
+            });
+            if (!isConfirmed) {
+                await askShop('/admin/shop/confirmations/cancel', {
+                    body: { code },
+                }).catch(() => null);
+                return { isCancelled: true, isDone: false };
+            }
+            asked = await askShop(address, {
+                actionKey,
+                body: { confirmation: code },
+                method,
+            });
+        }
+        if (!asked.isDone) {
+            onRefused(asked.problem, false);
+        }
+        return asked;
+    }
+
+    async function run(action: ConfirmedAction): Promise<Outcome> {
+        setIsRunning(true);
+        try {
+            return await askAndConfirm(action);
+        } catch {
+            (action.onRefused ?? warn)(null, true);
+            return { isDone: false, isUnanswered: true, problem: null };
+        } finally {
+            setIsRunning(false);
+        }
+    }
+
+    return { isRunning, run };
+}

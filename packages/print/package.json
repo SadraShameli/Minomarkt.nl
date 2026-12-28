@@ -1,0 +1,34 @@
+{
+    "name": "@minomarkt/print",
+    "version": "0.1.0",
+    "private": true,
+    "type": "module",
+    "description": "The layout of a receipt.",
+    "exports": {
+        "./layout/*": "./src/layout/*.tsx",
+        "./receipt/*": "./src/receipt/*.ts",
+        "./report/*": "./src/report/*.tsx",
+        "./styles/*": "./src/styles/*.ts",
+        "./texts/*": "./src/texts/*.ts"
+    },
+    "scripts": {
+        "make-files": "bun src/styles/compile.ts",
+        "typecheck": "bun check --no-script --no-pretty"
+    },
+    "dependencies": {
+        "@minomarkt/emails": "workspace:*",
+        "@minomarkt/shared": "workspace:*",
+        "@minomarkt/theme": "workspace:*",
+        "@tailwindcss/postcss": "catalog:",
+        "postcss": "catalog:",
+        "react": "catalog:",
+        "react-dom": "catalog:",
+        "tailwindcss": "catalog:"
+    },
+    "devDependencies": {
+        "@types/bun": "catalog:",
+        "@types/react": "catalog:",
+        "@types/react-dom": "catalog:",
+        "typescript": "catalog:"
+    }
+}

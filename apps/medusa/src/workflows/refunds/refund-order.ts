@@ -1,0 +1,196 @@
+import type { MedusaContainer } from '@medusajs/framework/types';
+import {
+    createStep,
+    createWorkflow,
+    StepResponse,
+    transform,
+    type WorkflowData,
+    WorkflowResponse,
+} from '@medusajs/framework/workflows-sdk';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import {
+    type RefundOrderInput,
+    type RefundPreview,
+    RefundWhat,
+    type SendRefundInput,
+    type StockAnswer,
+} from '@minomarkt/shared/shapes/refund';
+import { CancelCause, RefundSource } from '@minomarkt/shared/values/order';
+import { ActorKind, Role } from '@minomarkt/shared/values/people';
+import {
+    ActionResult,
+    StaffAction,
+} from '@minomarkt/shared/values/staff-actions';
+
+import { readProblem, throwProblem } from '~/lib/problem';
+import type { StockBack } from '~/modules/payments/stock-back';
+import { writeRefused } from '~/modules/staff/access/log';
+import { logAction } from '~/workflows/access/log-action';
+import { withMoneyFirst } from '~/workflows/orders/whole-order';
+import { personOfActor, refuseOrder } from '~/workflows/place/change-state';
+import { giveBackStock } from '~/workflows/stock/dish-stock';
+
+import { startCancel } from './cancel-order';
+import { previewRefund } from './preview-refund';
+import { saveRefundRecords } from './save-refund-records';
+import { sendSavedRefunds, type SentRefund } from './send-refund';
+
+const DONE_BEFORE: ReadonlySet<ProblemCode> = new Set([
+    ProblemCode.AlreadyDone,
+    ProblemCode.RefundTooMuch,
+]);
+
+export interface RefundedOrder {
+    readonly cancelsOrder: boolean;
+    readonly refunds: readonly SentRefund[];
+}
+
+export function stockToGiveBack(
+    questions: RefundPreview['stockQuestions'],
+    answers: readonly StockAnswer[],
+): StockBack {
+    const back = questions.filter(({ choiceId, lineId }) =>
+        answers.some(
+            (answer) =>
+                answer.backInStock &&
+                answer.lineId === lineId &&
+                answer.choiceId === choiceId,
+        ),
+    );
+    return {
+        dishes: back.flatMap(({ choiceId, lineId, pieces }) =>
+            choiceId === null ? [{ lineId, pieces }] : [],
+        ),
+        choices: back.flatMap(({ choiceId, lineId, pieces }) =>
+            choiceId === null ? [] : [{ lineId, choiceId, pieces }],
+        ),
+    };
+}
+
+export function refundToSave(
+    { actor, orderId, reason, target }: RefundOrderInput,
+    { amountCents }: Pick<RefundPreview, 'amountCents'>,
+): SendRefundInput {
+    return {
+        orderId,
+        ...(target.what === RefundWhat.Lines
+            ? { lines: target.lines }
+            : { amountCents }),
+        source: RefundSource.Staff,
+        person: personOfActor(actor),
+        reason,
+    };
+}
+
+async function readAgreedPreview(
+    scope: MedusaContainer,
+    { orderId, previewKey, target }: RefundOrderInput,
+): Promise<RefundPreview> {
+    const preview = await previewRefund(scope, { orderId, target });
+    if (preview.key !== previewKey) {
+        return refuseOrder(scope, orderId, ProblemCode.ChangedMeanwhile);
+    }
+    return preview;
+}
+
+const planRefund = createStep(
+    'plan-refund',
+    async (input: RefundOrderInput, { container }) => {
+        const preview = await readAgreedPreview(container, input);
+        return new StepResponse({
+            preview,
+            refund: {
+                ...refundToSave(input, preview),
+                stockBack: stockToGiveBack(preview.stockQuestions, input.stock),
+            },
+        });
+    },
+);
+
+const saveRefundOfOrder = createWorkflow(
+    'refund-order',
+    (input: WorkflowData<RefundOrderInput>) => {
+        const refundIds = withMoneyFirst(input.orderId, () => {
+            const plan = planRefund(input);
+            const saved = saveRefundRecords(plan.refund);
+            giveBackStock({
+                orderId: input.orderId,
+                refundId: transform({ saved }, (given) => given.saved[0] ?? ''),
+            });
+            logAction(
+                transform({ input, plan, saved }, (given) => ({
+                    person: given.input.actor,
+                    channel: given.input.channel,
+                    action: StaffAction.OrderRefund,
+                    subject: given.input.orderId,
+                    result: ActionResult.Done,
+                    details: {
+                        amountCents: given.plan.preview.amountCents,
+                        lines: given.plan.preview.lines.length,
+                        refundId: given.saved[0],
+                        way: given.plan.preview.payments[0]?.way,
+                    },
+                    key: given.input.key,
+                })),
+            );
+            return saved;
+        });
+        return new WorkflowResponse(refundIds);
+    },
+);
+
+async function refundOrCancel(
+    scope: MedusaContainer,
+    input: RefundOrderInput,
+): Promise<RefundedOrder> {
+    const { actor, channel, key, orderId, reason } = input;
+    if (actor.kind !== ActorKind.Staff || actor.role !== Role.Owner) {
+        throwProblem(ProblemCode.NotAllowed, {});
+    }
+    const { cancelsOrder } = await readAgreedPreview(scope, input);
+    if (cancelsOrder) {
+        const refunds = await startCancel(scope, {
+            actor,
+            channel,
+            key,
+            orderId,
+            cause: CancelCause.Refunded,
+            reason,
+        });
+        return { cancelsOrder, refunds };
+    }
+    const { result } = await saveRefundOfOrder(scope).run({ input });
+    return { cancelsOrder, refunds: await sendSavedRefunds(scope, result) };
+}
+
+export async function refundOrder(
+    scope: MedusaContainer,
+    input: RefundOrderInput,
+): Promise<RefundedOrder> {
+    try {
+        return await refundOrCancel(scope, input);
+    } catch (error) {
+        const problem = readProblem(error);
+        if (problem) {
+            const isDoneBefore = DONE_BEFORE.has(problem.code);
+            await writeRefused(scope, input.actor, {
+                action: StaffAction.OrderRefund,
+                channel: input.channel,
+                details: {
+                    problem: isDoneBefore
+                        ? ProblemCode.ChangedMeanwhile
+                        : problem.code,
+                },
+                subject: input.orderId,
+            });
+            if (isDoneBefore) {
+                return refuseOrder(
+                    scope,
+                    input.orderId,
+                    ProblemCode.ChangedMeanwhile,
+                );
+            }
+        }
+        throw error;
+    }
+}

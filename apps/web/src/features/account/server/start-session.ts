@@ -1,0 +1,44 @@
+import 'server-only';
+
+import type { Session, SignedIn } from '@minomarkt/shared/shapes/sign-in';
+import { BrowserEventName } from '@minomarkt/shared/values/measuring';
+import { cookies, headers } from 'next/headers';
+
+import { PassedFor, passMessages } from '~/components/messages/pass-messages';
+import { STAFF_SESSION } from '~/content/sign-in/cookies';
+import { joinCart } from '~/features/cart/server/join-cart';
+import { flashCookie } from '~/features/measuring';
+import { writeSession } from '~/server/session';
+
+export function keepSession({ keepUntil, token }: Session): Promise<void> {
+    return writeSession({
+        keepUntil: keepUntil === null ? null : new Date(keepUntil),
+        token,
+    });
+}
+
+export async function enterSession(session: Session): Promise<void> {
+    await keepSession(session);
+    await passMessages(
+        (await joinCart()).map((text) => ({ kind: 'info', text })),
+        PassedFor.NextVisit,
+    );
+}
+
+export async function startSession(signedIn: SignedIn): Promise<void> {
+    await enterSession(signedIn);
+    const [incoming, store] = await Promise.all([headers(), cookies()]);
+    const flash = flashCookie({
+        cookies: incoming.get('cookie') ?? '',
+        events: [
+            signedIn.newAccount
+                ? BrowserEventName.SignUp
+                : BrowserEventName.Login,
+        ],
+        isStaff: store.has(STAFF_SESSION.name),
+        orderedAgain: [],
+    });
+    if (flash !== null) {
+        store.set(flash.name, flash.value, flash.options);
+    }
+}

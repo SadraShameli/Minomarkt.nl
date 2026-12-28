@@ -1,0 +1,118 @@
+import {
+    createStep,
+    createWorkflow,
+    StepResponse,
+    transform,
+    type WorkflowData,
+    WorkflowResponse,
+} from '@medusajs/framework/workflows-sdk';
+import { createInvitesWorkflow } from '@medusajs/medusa/core-flows';
+import { MessageKind } from '@minomarkt/shared/values/message-kinds';
+import {
+    ActionResult,
+    StaffAction,
+} from '@minomarkt/shared/values/staff-actions';
+
+import { actorOf } from '~/modules/staff/access/log';
+import { inviteMailKey } from '~/modules/staff/invite-key';
+import { logAction } from '~/workflows/access/log-action';
+import { queueMessage } from '~/workflows/messages/queue-message';
+
+import { type InviteLink, makeInviteLinkStep } from './invite-link';
+import { saveNumbersStep } from './save-staff';
+import type { NewStaff } from './staff-input';
+import {
+    firstNameOf,
+    refuseUsedEmail,
+    type StaffAct,
+    staffOf,
+    withStaffLock,
+} from './staff-rules';
+
+export interface InviteStaffInput extends StaffAct {
+    readonly wanted: NewStaff;
+}
+
+interface Invited {
+    readonly email: string;
+    readonly id: string;
+    readonly name: string;
+}
+
+export function inviteMessage({ email, id, name }: Invited, link: InviteLink) {
+    const expiresAt = new Date(link.expires_at).toISOString();
+    return {
+        key: inviteMailKey(link),
+        kind: MessageKind.StaffInvite,
+        receiver: email,
+        subject: { id, type: 'staff_member' },
+        values: {
+            address: link.address,
+            expiresAt,
+            firstName: firstNameOf(name),
+        },
+    };
+}
+
+const makeMemberStep = createStep(
+    'make-staff-member',
+    async ({ wanted }: InviteStaffInput, { container }) => {
+        const { email, name, role } = wanted;
+        await refuseUsedEmail(container, email);
+        const { id } = await staffOf(container).createStaffMembers({
+            email,
+            name,
+            role,
+        });
+        return new StepResponse({ email, id, name }, id);
+    },
+    async (id, { container }) => {
+        if (id) {
+            await staffOf(container).deleteStaffMembers(id);
+        }
+    },
+);
+
+export const inviteStaff = createWorkflow(
+    'invite-staff',
+    (input: WorkflowData<InviteStaffInput>) => {
+        const made = withStaffLock(() => {
+            const member = makeMemberStep(input);
+            saveNumbersStep(
+                transform({ input, member }, (given) => ({
+                    staffId: given.member.id,
+                    telegramNumbers: given.input.wanted.telegramNumbers,
+                })),
+            );
+            const invites = createInvitesWorkflow.runAsStep({
+                input: transform({ member }, ({ member: { email } }) => ({
+                    invites: [{ email }],
+                })),
+            });
+            return { link: makeInviteLinkStep(invites), member };
+        });
+        const work = transform(
+            { input, made },
+            ({ input: { channel, key, person, wanted }, made: given }) => ({
+                line: {
+                    action: StaffAction.StaffChange,
+                    channel,
+                    details: { role: wanted.role, work: 'invite' },
+                    key,
+                    person: actorOf(person),
+                    result: ActionResult.Done,
+                    subject: given.member.id,
+                },
+                message: inviteMessage(given.member, given.link),
+            }),
+        );
+        queueMessage(work.message);
+        logAction(work.line);
+        return new WorkflowResponse(
+            transform({ made }, (done) => ({
+                address: done.made.link.address,
+                staffId: done.made.member.id,
+            })),
+        );
+    },
+);

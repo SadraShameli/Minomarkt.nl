@@ -1,0 +1,135 @@
+import type { MedusaContainer } from '@medusajs/framework/types';
+import {
+    createStep,
+    createWorkflow,
+    StepResponse,
+    transform,
+    when,
+    type WorkflowData,
+    WorkflowResponse,
+} from '@medusajs/framework/workflows-sdk';
+import { emitEventStep } from '@medusajs/medusa/core-flows';
+import { ORDER_STATE_NAMES } from '@minomarkt/emails/lib/names';
+import { ShopEvent } from '@minomarkt/shared/events';
+import type { CorrectStepInput } from '@minomarkt/shared/shapes/order';
+import { OrderState, RefundState } from '@minomarkt/shared/values/order';
+import { CORRECT_STEPS } from '@minomarkt/shared/values/order-steps';
+import { StaffAction } from '@minomarkt/shared/values/staff-actions';
+
+import { StepKind } from '~/modules/orders/history';
+import { PAYMENTS_MODULE } from '~/modules/payments/index';
+import type { PaymentsService } from '~/modules/payments/service';
+import { logAction } from '~/workflows/access/log-action';
+import {
+    changeState,
+    readAllowedStep,
+    refuseOrder,
+} from '~/workflows/place/change-state';
+
+import { readLineOfStep } from './log-step';
+import { checkedOrderId, orRefuse } from './staff-step';
+import { takePickupBack } from './take-pickup-back';
+import { undoReady } from './undo-ready';
+import { withWholeOrder } from './whole-order';
+
+export async function readStepBack(
+    scope: MedusaContainer,
+    { orderId, seenState }: Pick<CorrectStepInput, 'orderId' | 'seenState'>,
+): Promise<OrderState> {
+    const [to] = CORRECT_STEPS[seenState];
+    if (to === undefined) {
+        return refuseOrder(scope, orderId);
+    }
+    await readAllowedStep(scope, {
+        kind: StepKind.Correction,
+        orderId,
+        seenState,
+        to,
+    });
+    if (seenState === OrderState.PickedUp) {
+        const givenBack = await scope
+            .resolve<PaymentsService>(PAYMENTS_MODULE)
+            .listRefundRecords(
+                {
+                    cash_payment_id: { $ne: null },
+                    order_id: orderId,
+                    state: { $ne: RefundState.Failed },
+                },
+                { take: 1 },
+            );
+        if (givenBack.length > 0) {
+            return refuseOrder(scope, orderId);
+        }
+    }
+    return to;
+}
+
+const planCorrection = createStep(
+    'plan-correction',
+    async (input: CorrectStepInput, { container }) => {
+        const { actor, channel, orderId } = input;
+        const to = await orRefuse(
+            container,
+            {
+                action: StaffAction.OrderCorrectStep,
+                actor,
+                channel,
+                subject: orderId,
+            },
+            () => readStepBack(container, input),
+        );
+        return new StepResponse({ to });
+    },
+);
+
+function noteOf(
+    { reason, seenState }: CorrectStepInput,
+    to: OrderState,
+): string {
+    return `Stap teruggezet van ‘${ORDER_STATE_NAMES[seenState]}’ naar ‘${ORDER_STATE_NAMES[to]}’: ${reason}`;
+}
+
+export const correctStep = createWorkflow(
+    'correct-step',
+    (input: WorkflowData<CorrectStepInput>) => {
+        const orderId = checkedOrderId(input);
+        const changed = withWholeOrder(orderId, () => {
+            const plan = planCorrection(input);
+            emitEventStep({
+                eventName: ShopEvent.OrderChanged,
+                data: { orderId },
+            });
+            const step = changeState(
+                transform({ input, plan }, (given) => ({
+                    actor: given.input.actor,
+                    cause: null,
+                    channel: given.input.channel,
+                    holdUntil: null,
+                    kind: StepKind.Correction,
+                    note: noteOf(given.input, given.plan.to),
+                    orderId: given.input.orderId,
+                    reason: null,
+                    seenState: given.input.seenState,
+                    to: given.plan.to,
+                })),
+            );
+            logAction(readLineOfStep({ orderId }));
+            when(
+                'ready-was-a-mistake',
+                { input },
+                (given) => given.input.seenState === OrderState.Ready,
+            ).then(() => {
+                undoReady.runAsStep({ input: { orderId } });
+            });
+            when(
+                'pickup-was-a-mistake',
+                { input },
+                (given) => given.input.seenState === OrderState.PickedUp,
+            ).then(() => {
+                takePickupBack.runAsStep({ input: { orderId } });
+            });
+            return step;
+        });
+        return new WorkflowResponse(changed);
+    },
+);

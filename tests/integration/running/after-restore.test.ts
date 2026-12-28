@@ -1,0 +1,135 @@
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+
+import { Modules } from '@medusajs/framework/utils';
+import { withRedis } from '@minomarkt/medusa/src/lib/redis';
+import {
+    createPayment,
+    MollieResult,
+} from '@minomarkt/medusa/src/modules/mollie/client';
+import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
+import type { PaymentsService } from '@minomarkt/medusa/src/modules/payments/service';
+import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
+import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
+import { encryptText } from '@minomarkt/medusa/src/modules/system/settings/cipher';
+import { readSettings } from '@minomarkt/medusa/src/modules/system/settings/read';
+import {
+    afterRestore,
+    NUMBERS_SKIPPED,
+} from '@minomarkt/medusa/src/workflows/running/after-restore';
+import { DEFAULT_LOCALE } from '@minomarkt/shared/values/locale';
+import { PaymentState, PayMethod } from '@minomarkt/shared/values/order';
+import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import { startMollie } from '@minomarkt/tests/fakes/mollie/server';
+import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
+import { subHours, subMinutes } from 'date-fns';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+import { type StartedShop, startShop } from '../start.ts';
+
+const INVENTED_KEY = `test_${'a'.repeat(30)}`;
+const restoredAt = subMinutes(new Date(), 5).toISOString();
+
+let shop: StartedShop;
+let mollie: ReturnType<typeof startMollie>;
+let hoursBack = 0;
+
+async function payAtMollie(
+    attemptId: string,
+    orderNumber: string,
+    choice: PaymentChoice = PaymentChoice.Paid,
+): Promise<string> {
+    const made = await createPayment({
+        amountCents: 2450,
+        attemptId,
+        cardToken: null,
+        language: DEFAULT_LOCALE,
+        method: PayMethod.Ideal,
+        orderId: `order_${orderNumber}`,
+        orderNumber,
+        returnAddress: 'http://127.0.0.1:9/bestelling',
+    });
+    if (made.result !== MollieResult.Done) {
+        throw new Error(`The pretend Mollie answers ${made.result}.`);
+    }
+    await fetch(`${mollie.address}/pay/${made.value.id}`, {
+        body: new URLSearchParams({ choice }),
+        method: 'POST',
+        redirect: 'manual',
+    });
+    return made.value.id;
+}
+
+async function nextOrderNumber(): Promise<number> {
+    const order = await shop.scope
+        .resolve(Modules.ORDER)
+        .createOrders({ currency_code: 'eur' });
+    return order.display_id;
+}
+
+beforeAll(async () => {
+    mollie = startMollie({
+        file: path.join(tmpdir(), `mollie-${crypto.randomUUID()}.json`),
+        now: () => subHours(new Date(), hoursBack),
+        port: 0,
+    });
+    shop = await startShop({
+        settings: { MOLLIE_API_ENDPOINT: mollie.address },
+    });
+    await shop.scope.resolve<SystemService>(SYSTEM_MODULE).createSettings({
+        content: {},
+        encrypted_keys: { mollieKey: encryptText(INVENTED_KEY) },
+        group: SettingGroup.Keys,
+    });
+});
+
+afterAll(async () => {
+    await shop.stop();
+    await mollie.stop();
+});
+
+describe('after a restore', () => {
+    it('the payments that lost their order are named, once', async () => {
+        hoursBack = 2;
+        await payAtMollie('molpay_before', '1000');
+        hoursBack = 0;
+        const known = await payAtMollie('molpay_known', '1001');
+        await shop.scope
+            .resolve<PaymentsService>(PAYMENTS_MODULE)
+            .createMolliePayments({
+                amount_cents: 2450,
+                id: 'molpay_known',
+                mollie_id: known,
+                order_id: 'order_1001',
+                state: PaymentState.Failed,
+            });
+        const lost = await payAtMollie('molpay_lost', '1002');
+        await payAtMollie('molpay_failed', '1003', PaymentChoice.Failed);
+        const numberBefore = await nextOrderNumber();
+        await withRedis((redis) => redis.set('invented', 'old'));
+
+        for (const _ of [1, 2]) {
+            const { result } = await afterRestore(shop.scope).run({
+                input: { restoredAt },
+            });
+            expect(result).toEqual([
+                expect.objectContaining({
+                    amountCents: 2450,
+                    description: 'Bestelling 1002',
+                    id: lost,
+                }),
+            ]);
+        }
+
+        expect(await nextOrderNumber()).toBeGreaterThan(
+            numberBefore + NUMBERS_SKIPPED,
+        );
+    });
+
+    it('Redis is empty, and the jobs are on', async () => {
+        expect(await withRedis((redis) => redis.get('invented'))).toBeNull();
+        expect(
+            await readSettings(SettingGroup.Running, { fresh: true }),
+        ).toEqual({ jobsStopped: false });
+    });
+});

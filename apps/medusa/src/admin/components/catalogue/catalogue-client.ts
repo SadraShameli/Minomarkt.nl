@@ -1,0 +1,306 @@
+import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
+import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
+import { ChoiceKind, TermKind } from '@minomarkt/shared/values/catalogue';
+import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useRef } from 'react';
+import { useTranslation } from 'react-i18next';
+import { z } from 'zod';
+
+import { readFromShop } from '~/admin/components/access/read-shop';
+import {
+    type ConfirmedAction,
+    useConfirmedAction,
+} from '~/admin/components/access/use-confirmed-action';
+import { namesOf, useWarning } from '~/admin/components/access/use-warning';
+import { readSettings } from '~/admin/components/settings/read-settings';
+import type { CatalogueVersionForOwner } from '~/workflows/catalogue/read-version';
+import type {
+    DishForStaff,
+    ListedDish,
+} from '~/workflows/catalogue/read/read-dishes';
+import type { ListedTerm } from '~/workflows/catalogue/read/read-terms';
+import type { RestoredVersion } from '~/workflows/catalogue/restore-version';
+import { PRODUCT_STATUS } from '~/workflows/catalogue/schemas';
+import { DishVersion } from '~/workflows/catalogue/version-shapes';
+
+export const CATALOGUE_KEY = ['shop', 'catalogue'] as const;
+
+const PRODUCTS = 'products';
+
+const MEDUSA_KEYS = [
+    'categories',
+    'price-lists',
+    'product_variants',
+    PRODUCTS,
+] as const;
+
+const BODY_PARTS = ['change.', 'group.', 'term.'] as const;
+
+const PLACE_IN_LIST = /\.\d+(?=\.)/g;
+
+const Named = z.object({ id: z.string(), name: z.string() });
+
+const count = z.number().int();
+
+const Stock = z.object({
+    free: count.nullable(),
+    held: count,
+    number: count.nullable(),
+});
+
+const OwnChoice = z.object({
+    available: z.boolean().nullable(),
+    held: count,
+    label: z.string().nullable(),
+    offUntil: z.string().nullable(),
+    priceCents: count.nullable(),
+    stock: count.nullable(),
+});
+
+const Dish: z.ZodType<DishForStaff> = z.object({
+    choices: z.object({
+        groups: z.array(
+            z.object({
+                choices: z.array(
+                    z.object({
+                        id: z.string(),
+                        isAvailableInGroup: z.boolean(),
+                        isStartAnswer: z.boolean(),
+                        labelInGroup: z.string(),
+                        own: OwnChoice,
+                        priceCentsInGroup: count.nullable(),
+                    }),
+                ),
+                id: z.string(),
+                kind: z.enum(ChoiceKind),
+                staffName: z.string(),
+                title: z.string(),
+            }),
+        ),
+        state: z.string(),
+    }),
+    dish: DishVersion,
+    googleId: z.string(),
+    id: z.string(),
+    isAvailable: z.boolean(),
+    offUntil: z.string().nullable(),
+    stock: Stock,
+    version: z.string().nullable(),
+});
+
+const Dishes: z.ZodType<{ dishes: ListedDish[] }> = z.object({
+    dishes: z.array(
+        z.object({
+            address: z.string(),
+            id: z.string(),
+            isHidden: z.boolean(),
+            name: z.string(),
+            photoAddress: z.string().nullable(),
+            position: count,
+            status: z.enum(PRODUCT_STATUS),
+        }),
+    ),
+});
+
+const Terms: z.ZodType<{ terms: ListedTerm[] }> = z.object({
+    terms: z.array(
+        z.object({
+            address: z.string(),
+            choiceCount: count,
+            description: z.string().nullable(),
+            dishCount: count,
+            id: z.string(),
+            kind: z.enum(TermKind),
+            name: z.string(),
+            position: count,
+        }),
+    ),
+});
+
+const Versions: z.ZodType<{ versions: CatalogueVersionForOwner[] }> = z.object({
+    versions: z.array(
+        z.object({
+            fields: z.array(z.string()),
+            id: z.string(),
+            number: count,
+            person: Named.nullable(),
+            time: z.string(),
+        }),
+    ),
+});
+
+export const Restored: z.ZodType<
+    Omit<RestoredVersion, 'gone'> & {
+        gone: { id: string; kind: string; name: string | null }[];
+    }
+> = z.object({
+    fields: z.array(z.string()),
+    gone: z.array(
+        z.object({
+            id: z.string(),
+            kind: z.string(),
+            name: z.string().nullable(),
+        }),
+    ),
+    productId: z.string(),
+});
+
+export function dishAddress(id: string) {
+    return `/admin/shop/dishes/${id}` as const;
+}
+
+function keyOfProduct(id: string, part: string) {
+    return [PRODUCTS, 'detail', id, 'shop', part] as const;
+}
+
+export function useDish(id: string) {
+    return useQuery({
+        queryFn: () => readFromShop(dishAddress(id), Dish),
+        queryKey: keyOfProduct(id, 'dish'),
+    });
+}
+
+export function useDishes() {
+    return useQuery({
+        queryFn: async () =>
+            (await readFromShop('/admin/shop/dishes', Dishes)).dishes,
+        queryKey: [...CATALOGUE_KEY, 'dishes'],
+    });
+}
+
+export function useTerms() {
+    return useQuery({
+        queryFn: async () =>
+            (await readFromShop('/admin/shop/terms', Terms)).terms,
+        queryKey: [...CATALOGUE_KEY, 'terms'],
+    });
+}
+
+export function useVersions(productId: string) {
+    return useQuery({
+        queryFn: async () =>
+            (
+                await readFromShop(
+                    `/admin/shop/versions?${new URLSearchParams({ product: productId })}`,
+                    Versions,
+                )
+            ).versions,
+        queryKey: keyOfProduct(productId, 'versions'),
+    });
+}
+
+export function useSiteAddress(): (address: string) => string | undefined {
+    const { data } = useQuery({
+        queryFn: async () =>
+            (await readSettings(SettingGroup.Company)).facts.siteAddress,
+        queryKey: ['shop', 'site-address'],
+        staleTime: Infinity,
+    });
+    return (address) =>
+        data === undefined ? undefined : new URL(address, data).href;
+}
+
+export function fieldKeyOf(name: string): string {
+    return `fields.${name.replace(PLACE_IN_LIST, '.each')}`;
+}
+
+export interface WrongField {
+    readonly isEmpty: boolean;
+    readonly name: string;
+}
+
+function withoutBodyPart(field: string): string {
+    const part = BODY_PARTS.find((one) => field.startsWith(one)) ?? '';
+    return field.slice(part.length);
+}
+
+export function wrongFieldsOf(problem: ShopProblem | null): WrongField[] {
+    return problem?.code === ProblemCode.DetailsMissing
+        ? problem.values.fields.map(({ fault, field }) => ({
+              isEmpty: fault === DetailFault.Required,
+              name: withoutBodyPart(field),
+          }))
+        : [];
+}
+
+export type SaveOutcome =
+    | { readonly answer: unknown; readonly isSaved: true }
+    | { readonly isSaved: false; readonly wrong: readonly WrongField[] };
+
+interface UnansweredWork {
+    readonly asked: string;
+    readonly key: string;
+}
+
+export function useCatalogueSave() {
+    const { t } = useTranslation('catalogue');
+    const { isRunning, run } = useConfirmedAction();
+    const queryClient = useQueryClient();
+    const unanswered = useRef<UnansweredWork | null>(null);
+
+    function valuesOf(problem: ShopProblem): Readonly<Record<string, string>> {
+        if (problem.code === ProblemCode.StillUsed) {
+            return { names: namesOf(problem.values.by) };
+        }
+        if (problem.code === ProblemCode.ConditionCircle) {
+            return { names: namesOf(problem.values.groups) };
+        }
+        if (problem.code === ProblemCode.DetailsMissing) {
+            const names = wrongFieldsOf(problem).map(({ name }) =>
+                t(`${fieldKeyOf(name)}.label`, {
+                    defaultValue: t('problems.aField'),
+                }),
+            );
+            return { names: [...new Set(names)].join(', ') };
+        }
+        if (problem.code === ProblemCode.StockChanged) {
+            const { name, now } = problem.values;
+            return {
+                names: name,
+                now: now?.toString() ?? t('problems.notCounted'),
+            };
+        }
+        return problem.code === ProblemCode.DishGone ||
+            problem.code === ProblemCode.DishOff
+            ? { names: problem.values.dish.name }
+            : {};
+    }
+
+    const warn = useWarning('catalogue:problems', valuesOf);
+
+    async function readAgain(): Promise<void> {
+        await Promise.all(
+            [CATALOGUE_KEY, ...MEDUSA_KEYS.map((key) => [key])].map(
+                (queryKey) => queryClient.invalidateQueries({ queryKey }),
+            ),
+        );
+    }
+
+    async function save(action: ConfirmedAction): Promise<SaveOutcome> {
+        const asked = JSON.stringify([action.address, action.body]);
+        const { current: before } = unanswered;
+        const actionKey =
+            before?.asked === asked ? before.key : crypto.randomUUID();
+        const outcome = await run({
+            actionKey,
+            onRefused: warn,
+            ...action,
+        });
+        unanswered.current = null;
+        if (!outcome.isDone) {
+            const problem = 'problem' in outcome ? outcome.problem : null;
+            if ('isUnanswered' in outcome) {
+                unanswered.current = { asked, key: actionKey };
+                void readAgain();
+            } else if (problem?.code === ProblemCode.StockChanged) {
+                await readAgain();
+            }
+            return { isSaved: false, wrong: wrongFieldsOf(problem) };
+        }
+        await readAgain();
+        return { answer: outcome.answer, isSaved: true };
+    }
+
+    return { isSaving: isRunning, save };
+}

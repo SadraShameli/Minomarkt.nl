@@ -1,0 +1,21 @@
+import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
+import type { Received } from '@minomarkt/shared/shapes/basics';
+import {
+    MEASURING_REFUSAL,
+    RefusalInput,
+} from '@minomarkt/shared/shapes/refusals';
+
+import { readInput } from '~/api/read-input';
+import { forgetVisitorNumber } from '~/workflows/measuring/refuse-measuring';
+import { refuseMessages } from '~/workflows/review-requests/refuse-messages';
+
+export async function POST(
+    { body, scope }: MedusaRequest,
+    response: MedusaResponse<Received>,
+): Promise<void> {
+    const input = readInput(RefusalInput, body);
+    await (input.kind === MEASURING_REFUSAL
+        ? forgetVisitorNumber(scope, input.clientId)
+        : refuseMessages(scope).run({ input }));
+    response.json({ received: true });
+}

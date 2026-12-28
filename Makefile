@@ -1,83 +1,59 @@
-.PHONY: install up down restart flush clean migrate-urls lint dev-setup dev-urls dev-ports-reset mails mails-list spx load profiles-fetch flamegraph observe observe-stop
+.PHONY: help install up down restart reset pgadmin logs status dev build clean
 
-DOCKER_COMPOSE = ./docker/development/compose.sh
-DEV_BUILD_FLAGS ?= --build
-to ?= $(shell git config user.email)
-only ?=
-requests ?= 10
-parallel ?= 3
-live ?= minomarkt
-live_profiles ?= domains/minomarkt.nl/profiles
-run ?=
-OBSERVABILITY = MINO_WEB_SERVICE=nginx MINO_METRICS_DB_USER=wp_user $(DOCKER_COMPOSE) -f docker/compose.observability.yaml --profile observability
-OBSERVABILITY_SERVICES = grafana prometheus pyroscope node-exporter nginx-exporter mysqld-exporter redis-exporter
+help:
+	@echo "Mino Grill & Toast Docker & Development Commands"
+	@echo ""
+	@echo "Setup:"
+	@echo "  make install           - First-time setup: .env, deps, databases, tables"
+	@echo ""
+	@echo "Docker Commands:"
+	@echo "  make up                - Start containers + dev server"
+	@echo "  make down              - Stop containers"
+	@echo "  make restart           - Restart containers"
+	@echo "  make reset             - Delete the databases and restart, after a question (also the moved data)"
+	@echo "  make pgadmin           - Start pgAdmin to look into the databases"
+	@echo "  make logs              - View PostgreSQL logs"
+	@echo "  make status            - Show container status"
+	@echo ""
+	@echo "Development Commands:"
+	@echo "  make dev               - Start dev server (bun run dev)"
+	@echo "  make build             - Build for production"
+	@echo "  make clean             - Remove built files"
+	@echo ""
+	@echo "Quick Setup:"
+	@echo "  make install && make dev"
 
-install: up
-	composer install
-	bun i
-	bun run build
+install:
+	test -f .env || perl -pe 's/=(pk_)?only.for.this.computer.*/"=" . ($$1 || "") . `openssl rand -hex 32`/e; s/\n+/\n/' .env.example > .env; bun install && docker compose up -d --wait && bun run make-files && bun run db:migrate
 
-dev-setup:
-	php docker/development/environment.php ensure
-
-dev-urls:
-	php docker/development/environment.php urls
-
-dev-ports-reset:
-	php docker/development/environment.php reset
-
-up: dev-setup
-	docker volume create minomarkt_wordpress
-	$(DOCKER_COMPOSE) up -d $(DEV_BUILD_FLAGS)
-	$(MAKE) dev-urls
+up:
+	docker compose up -d --wait && bun run dev
 
 down:
-	$(DOCKER_COMPOSE) down
+	docker compose --profile tools down
 
-restart: down up
+restart:
+	docker compose --profile tools down && docker compose up -d --wait
 
-flush:
-	$(DOCKER_COMPOSE) restart nginx
+reset:
+	@printf 'This deletes the local databases and Redis, also the moved data. Type yes to go on: '; \
+	read answer; test "$$answer" = yes || { echo 'Nothing was deleted.'; exit 1; }
+	docker compose --profile tools down -v && docker compose up -d --wait && bun run db:migrate
+
+pgadmin:
+	docker compose --profile tools up -d pgadmin
+
+logs:
+	docker compose logs -f postgres
+
+status:
+	docker compose ps
+
+dev:
+	bun run dev
+
+build:
+	bun run build
 
 clean:
-	$(DOCKER_COMPOSE) down -v
-
-migrate-urls:
-	$(DOCKER_COMPOSE) exec -T wordpress wp eval-file /var/www/html/wp-content/themes/minomarkt/docker/development/migrate-urls.php
-	$(MAKE) flush
-
-mails:
-	./deployment/send-test-mails.sh "$(to)" "$(only)"
-
-mails-list:
-	$(DOCKER_COMPOSE) exec -T wordpress wp mino mail test --to="$(to)" --list
-
-observe:
-	MINO_METRICS=true MINO_PYROSCOPE_URL=http://pyroscope:4040 $(OBSERVABILITY) up -d wordpress nginx $(OBSERVABILITY_SERVICES)
-	@echo "Grafana: http://127.0.0.1:3300"
-
-observe-stop:
-	$(OBSERVABILITY) stop $(OBSERVABILITY_SERVICES)
-	$(MAKE) up
-
-spx:
-	MINO_PHP_TOOL=spx $(MAKE) up
-	@echo "SPX: https://minomarktnl.test/?SPX_KEY=dev&SPX_UI_URI=/"
-
-load:
-	./docker/development/load.sh $(requests) $(parallel)
-
-profiles-fetch:
-	mkdir -p logs/profiles
-	rsync -az --remove-source-files --include='*/' --include='*.profile.gz' --exclude='*' "$(live):$(live_profiles)/" logs/profiles/
-
-flamegraph:
-	mkdir -p logs/profiles
-	$(DOCKER_COMPOSE) exec -T wordpress wp mino profile export $(run) > logs/profiles/flamegraph.speedscope.json
-	bunx speedscope@1.25.0 logs/profiles/flamegraph.speedscope.json
-
-lint:
-	bun run sort
-	bun run lint:fix
-	bun run typecheck
-	composer run lint
+	rm -rf apps/web/.next apps/medusa/.medusa

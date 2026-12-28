@@ -1,6 +1,0 @@
-{% for tax in taxLines %}
-    <div {{ cs('mino-order-overview__line', 'mino-order-overview__line--tax') }} data-mino-tax-line>
-        <dt>{{ tax.label }}</dt>
-        <dd><span data-mino-change="tax">{{ tax.amount|raw }}</span></dd>
-    </div>
-{% endfor %}

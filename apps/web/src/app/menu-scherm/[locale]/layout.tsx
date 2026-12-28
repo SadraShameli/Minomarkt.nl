@@ -1,0 +1,43 @@
+import '~/app/globals.css';
+import '~/features/menu-designs/screens.css';
+
+import { directionOf, isLocale } from '@minomarkt/shared/values/locale';
+import type { Metadata } from 'next';
+import { NextIntlClientProvider } from 'next-intl';
+import { getMessages } from 'next-intl/server';
+import { notFound } from 'next/navigation';
+
+import { PartMessages } from '~/components/part-messages';
+import { LETTERS } from '~/fonts/fonts';
+import { OtherLetters } from '~/fonts/other-letters';
+import { PARTS_OF_EVERY_PAGE, pickParts } from '~/lib/i18n/message-parts';
+
+export const metadata: Metadata = {
+    robots: { follow: false, index: false },
+};
+
+export default async function FileLayout({
+    children,
+    params,
+}: LayoutProps<'/menu-scherm/[locale]'>) {
+    const { locale } = await params;
+    if (!isLocale(locale)) {
+        notFound();
+    }
+    const messages = pickParts(await getMessages(), PARTS_OF_EVERY_PAGE);
+
+    return (
+        <html className={LETTERS} dir={directionOf(locale)} lang={locale}>
+            <head>
+                <OtherLetters locale={locale} />
+            </head>
+            <body>
+                <NextIntlClientProvider messages={messages}>
+                    <PartMessages parts={['menuSheets']}>
+                        {children}
+                    </PartMessages>
+                </NextIntlClientProvider>
+            </body>
+        </html>
+    );
+}

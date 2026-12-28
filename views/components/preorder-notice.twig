@@ -1,6 +1,0 @@
-{% if preorder %}
-    <div {{ cs('mino-preorder-notice', (not preorder.isOpen or preorder.isSoldOut) ? 'mino-preorder-notice--closed', class|default('')) }}>
-        <span class="mino-preorder-notice__icon" aria-hidden="true">{{ fetch_svg('line/calendar') }}</span>
-        <span class="mino-preorder-notice__text">{{ preorder.title|e }}</span>
-    </div>
-{% endif %}

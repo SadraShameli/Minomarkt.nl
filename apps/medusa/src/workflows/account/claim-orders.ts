@@ -1,0 +1,346 @@
+import type { MedusaContainer } from '@medusajs/framework/types';
+import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
+import {
+    createStep,
+    createWorkflow,
+    StepResponse,
+    transform,
+    when,
+    type WorkflowData,
+    WorkflowResponse,
+} from '@medusajs/framework/workflows-sdk';
+import { updateOrdersStep } from '@medusajs/medusa/core-flows';
+import { ProblemCode } from '@minomarkt/shared/problems';
+import type { ClaimedOrders } from '@minomarkt/shared/shapes/account';
+import type { ActionKey } from '@minomarkt/shared/shapes/basics';
+import type { ActorInput } from '@minomarkt/shared/shapes/staff';
+import type { Locale } from '@minomarkt/shared/values/locale';
+import { MessageKind } from '@minomarkt/shared/values/message-kinds';
+import {
+    ActorKind,
+    Channel,
+    LinkKind,
+    Role,
+} from '@minomarkt/shared/values/people';
+import {
+    ActionResult,
+    StaffAction,
+} from '@minomarkt/shared/values/staff-actions';
+import { z } from 'zod';
+
+import { SmallLock, underSmallLock } from '~/lib/locks';
+import { makeOnce } from '~/lib/make-once';
+import { personKeys } from '~/lib/person-key';
+import { throwProblem } from '~/lib/problem';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import type { PeopleService } from '~/modules/people/service';
+import { POINTS_MODULE } from '~/modules/points/index';
+import { PointsCause, type PointsService } from '~/modules/points/service';
+import { logAction } from '~/workflows/access/log-action';
+import { readPosition, readTarget } from '~/workflows/orders/order-points';
+import {
+    readOrderPoints,
+    settlePointsOf,
+} from '~/workflows/orders/read-order-points';
+import { withWholeOrder } from '~/workflows/orders/whole-order';
+import { readOrderRecord } from '~/workflows/place/change-state';
+
+import { allowAccountMail } from './allow-mail';
+import { isConfirmed } from './email-address';
+import { mailLink } from './mail-link';
+
+const OrdersWithCustomer = z.array(
+    z.object({
+        customer: z.object({ has_account: z.boolean().nullish() }).nullish(),
+        customer_id: z.string().nullish(),
+        id: z.string(),
+    }),
+);
+
+export interface OrderClaim {
+    readonly customerId: string;
+    readonly emailKey: string | null;
+    readonly orderId: string;
+}
+
+export type ClaimOrderInput = ActorInput & OrderClaim;
+
+export interface PointsOfClaim {
+    readonly pendingPoints: number;
+    readonly points: number;
+}
+
+interface ClaimLinkInput {
+    readonly customerId: string;
+    readonly email: string;
+    readonly firstName: string;
+    readonly language: Locale;
+}
+
+const NO_POINTS: PointsOfClaim = { pendingPoints: 0, points: 0 };
+
+async function isStillGuestOrder(
+    scope: MedusaContainer,
+    { customerId, emailKey, orderId }: OrderClaim,
+): Promise<boolean> {
+    const [{ data }, [account]] = await Promise.all([
+        scope.resolve(ContainerRegistrationKeys.QUERY).graph({
+            entity: 'order',
+            fields: ['id', 'customer_id', 'customer.has_account'],
+            filters: { id: orderId },
+        }),
+        scope
+            .resolve(Modules.CUSTOMER)
+            .listCustomers(
+                { has_account: true, id: customerId },
+                { select: ['id'], take: 1 },
+            ),
+    ]);
+    const [order] = OrdersWithCustomer.parse(data);
+    if (!order || !account) {
+        return throwProblem(ProblemCode.NotFound, {});
+    }
+    if (order.customer_id === customerId) {
+        return false;
+    }
+    if (order.customer?.has_account) {
+        return throwProblem(ProblemCode.NotPossibleNow, {
+            at: null,
+            person: null,
+            state: null,
+        });
+    }
+    if (emailKey !== null) {
+        const record = await readOrderRecord(scope, orderId);
+        if (record.email_key !== emailKey) {
+            return throwProblem(ProblemCode.NotFound, {});
+        }
+    }
+    return true;
+}
+
+const checkClaimStep = createStep(
+    'check-order-claim',
+    async (claim: ClaimOrderInput, { container }) => {
+        const { actor, customerId, emailKey } = claim;
+        const isAllowed =
+            actor.kind === ActorKind.Staff
+                ? actor.role === Role.Owner
+                : actor.kind === ActorKind.Customer &&
+                  actor.customerId === customerId &&
+                  emailKey !== null;
+        if (!isAllowed) {
+            throwProblem(ProblemCode.NotAllowed, {});
+        }
+        return new StepResponse(await isStillGuestOrder(container, claim));
+    },
+);
+
+const countPointsStep = createStep(
+    'count-points-of-claimed-order',
+    async ({ customerId, orderId }: OrderClaim, { container }) => {
+        const { earned, pending } = readPosition(
+            await container
+                .resolve<PointsService>(POINTS_MODULE)
+                .listPointsEntries(
+                    { customer_id: customerId, order_id: orderId },
+                    { order: { created_at: 'ASC', id: 'ASC' } },
+                ),
+        );
+        const counted: PointsOfClaim = {
+            pendingPoints: pending,
+            points: earned,
+        };
+        return new StepResponse(counted);
+    },
+);
+
+export const claimOrder = createWorkflow(
+    'claim-orders',
+    (claim: WorkflowData<ClaimOrderInput>) => {
+        const added = withWholeOrder(claim.orderId, () => {
+            const isGuestOrder = checkClaimStep(claim);
+            return when({ isGuestOrder }, (given) => given.isGuestOrder).then(
+                () => {
+                    updateOrdersStep(
+                        transform({ claim }, ({ claim: given }) => ({
+                            selector: { id: given.orderId },
+                            update: { customer_id: given.customerId },
+                        })),
+                    );
+                    settlePointsOf({
+                        cause: PointsCause.OrderClaimed,
+                        orderId: claim.orderId,
+                    });
+                    const counted = countPointsStep(claim);
+                    logAction(
+                        transform({ claim, counted }, (given) => ({
+                            action: StaffAction.CustomerClaim,
+                            channel: given.claim.channel,
+                            details: {
+                                orders: [given.claim.orderId],
+                                points:
+                                    given.counted.points +
+                                    given.counted.pendingPoints,
+                            },
+                            key: given.claim.key,
+                            person: given.claim.actor,
+                            result: ActionResult.Done,
+                            subject: given.claim.customerId,
+                        })),
+                    );
+                    return counted;
+                },
+            );
+        });
+        return new WorkflowResponse({ added });
+    },
+);
+
+export async function readPointsOfClaim(
+    scope: MedusaContainer,
+    claim: OrderClaim,
+): Promise<PointsOfClaim> {
+    if (!(await isStillGuestOrder(scope, claim))) {
+        return NO_POINTS;
+    }
+    const { earned, pending } = readTarget(
+        await readOrderPoints(scope, claim.orderId, PointsCause.OrderClaimed),
+        readPosition([]),
+    );
+    return { pendingPoints: pending, points: earned };
+}
+
+export async function readOrdersToClaim(
+    scope: MedusaContainer,
+    email: string,
+): Promise<string[]> {
+    const { emailKey } = personKeys({ email });
+    if (!emailKey) {
+        return [];
+    }
+    const records = await scope
+        .resolve<OrdersService>(ORDERS_MODULE)
+        .listOrderRecords(
+            { email_key: emailKey },
+            { order: { placed_at: 'ASC', id: 'ASC' } },
+        );
+    if (records.length === 0) {
+        return [];
+    }
+    const { data } = await scope
+        .resolve(ContainerRegistrationKeys.QUERY)
+        .graph({
+            entity: 'order',
+            fields: ['id', 'customer.has_account'],
+            filters: { id: records.map(({ order_id }) => order_id) },
+        });
+    const ofGuests = new Set(
+        OrdersWithCustomer.parse(data).flatMap(({ customer, id }) =>
+            customer?.has_account ? [] : id,
+        ),
+    );
+    return records.flatMap(({ order_id }) =>
+        ofGuests.has(order_id) ? order_id : [],
+    );
+}
+
+const askClaimLink = createWorkflow(
+    'ask-claim-link',
+    (input: WorkflowData<ClaimLinkInput>) => {
+        allowAccountMail(MessageKind.EmailConfirm);
+        return new WorkflowResponse(
+            mailLink(
+                transform({ input }, ({ input: given }) => ({
+                    customerId: given.customerId,
+                    kind: MessageKind.EmailConfirm,
+                    language: given.language,
+                    link: {
+                        kind: LinkKind.ClaimOrders,
+                        subject: given.customerId,
+                        target: given.email,
+                    },
+                    values: { email: given.email, firstName: given.firstName },
+                })),
+            ),
+        );
+    },
+);
+
+async function addOrders(
+    scope: MedusaContainer,
+    customerId: string,
+    email: string,
+): Promise<ClaimedOrders> {
+    const emailKey = personKeys({ email }).emailKey ?? null;
+    const added: PointsOfClaim[] = [];
+    for (const orderId of await readOrdersToClaim(scope, email)) {
+        const { result } = await claimOrder(scope).run({
+            input: {
+                actor: { customerId, kind: ActorKind.Customer },
+                channel: Channel.Site,
+                customerId,
+                emailKey,
+                key: `claim-orders:${customerId}:${orderId}`,
+                orderId,
+            },
+        });
+        if (result.added) {
+            added.push(result.added);
+        }
+    }
+    return {
+        linkSent: false,
+        orders: added.length,
+        pendingPoints: added.reduce((sum, one) => sum + one.pendingPoints, 0),
+        points: added.reduce((sum, one) => sum + one.points, 0),
+    };
+}
+
+async function claimOnce(
+    scope: MedusaContainer,
+    customerId: string,
+    language: Locale,
+): Promise<ClaimedOrders> {
+    const [{ email, first_name }, [profile]] = await Promise.all([
+        scope.resolve(Modules.CUSTOMER).retrieveCustomer(customerId),
+        scope
+            .resolve<PeopleService>(PEOPLE_MODULE)
+            .listCustomerProfiles({ customer_id: customerId }, { take: 1 }),
+    ]);
+    if (isConfirmed(email, profile?.confirmed_email)) {
+        return addOrders(scope, customerId, email);
+    }
+    await askClaimLink(scope).run({
+        input: { customerId, email, firstName: first_name ?? '', language },
+    });
+    return { linkSent: true };
+}
+
+export async function claimOrders(
+    scope: MedusaContainer,
+    {
+        customerId,
+        key,
+        language,
+    }: {
+        readonly customerId: string;
+        readonly key: ActionKey;
+        readonly language: Locale;
+    },
+): Promise<ClaimedOrders> {
+    const { email } = await scope
+        .resolve(Modules.CUSTOMER)
+        .retrieveCustomer(customerId, { select: ['id', 'email'] });
+    const { emailKey } = personKeys({ email });
+    if (!emailKey) {
+        throw new Error(`Customer ${customerId} has no address.`);
+    }
+    return underSmallLock(scope, SmallLock.address(emailKey), () =>
+        makeOnce(scope, `claim-orders:${customerId}:${key}`, () =>
+            claimOnce(scope, customerId, language),
+        ),
+    );
+}

@@ -1,0 +1,140 @@
+import type {
+    AuthenticatedMedusaRequest,
+    MedusaResponse,
+} from '@medusajs/framework/http';
+import { inventStored } from '@minomarkt/medusa/tests/admin/components/coupons/invent-coupon';
+import { StaffAction } from '@minomarkt/shared/values/staff-actions';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import {
+    GET as GET_ONE,
+    POST as CHANGE,
+} from '~/api/admin/shop/coupons/[id]/route';
+import { GET, POST } from '~/api/admin/shop/coupons/route';
+import { readProblem } from '~/lib/problem';
+
+const calls = vi.hoisted(() => ({
+    readCoupon: vi.fn(),
+    readCoupons: vi.fn(),
+    requireStaff: vi.fn(),
+    startChangingCoupon: vi.fn(),
+    startMakingCoupon: vi.fn(),
+}));
+
+vi.mock('~/modules/staff/access/require-staff', () => ({
+    requireStaff: calls.requireStaff,
+}));
+vi.mock(
+    import('~/workflows/customers/read/coupons'),
+    async (importOriginal) => ({
+        ...(await importOriginal()),
+        readCoupon: calls.readCoupon,
+        readCoupons: calls.readCoupons,
+    }),
+);
+vi.mock(
+    import('~/workflows/customers/start-coupon'),
+    async (importOriginal) => ({
+        ...(await importOriginal()),
+        startChangingCoupon: calls.startChangingCoupon,
+        startMakingCoupon: calls.startMakingCoupon,
+    }),
+);
+
+type Handler = typeof GET | typeof POST;
+
+const OWNER = { id: 'staff_1' };
+const ACT = { channel: 'dashboard', person: OWNER };
+const response = { json: vi.fn() } as unknown as MedusaResponse;
+
+function ask(
+    handler: Handler,
+    request: { body?: unknown; query?: unknown } = {},
+): Promise<void> {
+    return handler(
+        {
+            params: { id: 'promo_1' },
+            query: {},
+            scope: {},
+            ...request,
+        } as unknown as AuthenticatedMedusaRequest,
+        response,
+    );
+}
+
+beforeEach(() => {
+    vi.resetAllMocks();
+    calls.requireStaff.mockResolvedValue(OWNER);
+});
+
+describe('the addresses of coupons', () => {
+    it.each([
+        ['list', GET, StaffAction.CouponMake],
+        ['one', GET_ONE, StaffAction.CouponMake],
+        ['change', CHANGE, StaffAction.CouponMake],
+    ])('ask who it is: %s', async (_name, handler, action) => {
+        await ask(handler, { body: { work: 'stop' } });
+        expect(calls.requireStaff).toHaveBeenCalledWith({}, undefined, action);
+    });
+
+    it('do nothing for somebody who may not', async () => {
+        calls.requireStaff.mockRejectedValue(new Error('not allowed'));
+        for (const handler of [GET, GET_ONE, POST, CHANGE]) {
+            await expect(ask(handler)).rejects.toThrow('not allowed');
+        }
+        const { requireStaff: _, ...work } = calls;
+        for (const start of Object.values(work)) {
+            expect(start).not.toHaveBeenCalled();
+        }
+    });
+
+    it('pass on what the list is asked for', async () => {
+        await ask(GET, {
+            query: { page: '2', state: 'active', words: 'tien' },
+        });
+        expect(calls.readCoupons).toHaveBeenCalledWith(
+            {},
+            { page: 2, state: 'active', words: 'tien' },
+        );
+    });
+
+    it('take every field of a new coupon', async () => {
+        const coupon = inventStored(
+            {},
+            { notWithOffers: true, onlyCategoryIds: ['pcat_pizza'] },
+        );
+        await ask(POST, { body: coupon });
+        expect(calls.startMakingCoupon).toHaveBeenCalledWith({}, ACT, coupon);
+    });
+
+    it('take a change, or only the answer to the question', async () => {
+        const body = {
+            coupon: inventStored(),
+            seen: 'seen_1',
+            switchOn: true,
+            work: 'change',
+        };
+        await ask(CHANGE, { body });
+        await ask(CHANGE, { body: { work: 'delete' } });
+        await ask(CHANGE, { body: { confirmation: 'invented-code' } });
+        expect(
+            calls.startChangingCoupon.mock.calls.map((given): unknown =>
+                given.at(-1),
+            ),
+        ).toEqual([
+            body,
+            { work: 'delete' },
+            { confirmation: 'invented-code' },
+        ]);
+    });
+
+    it('name the wrong field', async () => {
+        const problem = await ask(POST, {
+            body: { ...inventStored(), code: 'x' },
+        }).then(() => null, readProblem);
+        expect(problem).toEqual({
+            code: 'details_missing',
+            values: { fields: [{ fault: 'invalid', field: 'code' }] },
+        });
+    });
+});

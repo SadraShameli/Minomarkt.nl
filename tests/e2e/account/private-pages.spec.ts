@@ -1,0 +1,50 @@
+import { Locale } from '@minomarkt/shared/values/locale';
+import { MessageKind } from '@minomarkt/shared/values/message-kinds';
+
+import { expectAccessible, walkWithTab } from '../fixtures/accessibility.ts';
+import { expectNothingSideways } from '../fixtures/sideways.ts';
+import { openIn, putInCart } from '../languages/in-language.ts';
+import { chooseBefore, NOTHING } from '../measuring/visit.ts';
+import { addEarlierOrders, orderPage, test } from './customer-orders.ts';
+
+const LONGEST_MS = 600_000;
+const LANGUAGES = [Locale.Dutch, Locale.Arabic, Locale.Persian] as const;
+const PAGES = [
+    '/account/',
+    '/account/adres/',
+    '/account/adres/?nieuw=1',
+    '/account/bestellingen/',
+    '/account/bewerken/',
+    '/account/loyaliteit/',
+    '/account/verlanglijst/',
+    '/account/voorkeuren/',
+    '/winkelmandje/',
+    '/afrekenen/',
+] as const;
+
+test.use({ contextOptions: { reducedMotion: 'reduce' }, trace: 'off' });
+
+for (const locale of LANGUAGES) {
+    test(`every page of a customer is for everybody in ${locale}`, async ({
+        account,
+        context,
+        menu,
+        orders,
+        page,
+    }) => {
+        test.setTimeout(LONGEST_MS);
+        await chooseBefore(context, NOTHING);
+        const email = await account.makeAccount(MessageKind.SignInLinkNew);
+        const order = await orders.place(email);
+        await addEarlierOrders(page);
+        await putInCart(page, locale, await menu.dish());
+        for (const address of [...PAGES, orderPage(order)]) {
+            await test.step(address, async () => {
+                await openIn(page, locale, address);
+                await expectNothingSideways(page);
+                await expectAccessible(page);
+                await walkWithTab(page);
+            });
+        }
+    });
+}

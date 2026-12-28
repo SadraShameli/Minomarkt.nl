@@ -1,0 +1,80 @@
+import {
+    createStep,
+    createWorkflow,
+    StepResponse,
+    transform,
+    type WorkflowData,
+    WorkflowResponse,
+} from '@medusajs/framework/workflows-sdk';
+import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
+import { ActorKind, Channel } from '@minomarkt/shared/values/people';
+import {
+    ActionResult,
+    StaffAction,
+} from '@minomarkt/shared/values/staff-actions';
+
+import { actorOf } from '~/modules/staff/access/log';
+import { readBots } from '~/telegram/connection';
+import { type BotReport, setUpBot, SetupWork } from '~/telegram/setup';
+import { logAction, type LogActionInput } from '~/workflows/access/log-action';
+
+export interface TelegramSetupInput {
+    readonly bot?: string;
+    readonly channel?: Channel;
+    readonly person: StaffPerson | null;
+    readonly work?: SetupWork;
+}
+
+export interface TelegramSetupResult {
+    readonly bots: readonly BotReport[];
+}
+
+const setUpBots = createStep(
+    'set-up-telegram-bots',
+    async (
+        { bot, work = SetupWork.Connection }: TelegramSetupInput,
+        { container },
+    ) => {
+        const bots = (await readBots()).filter(
+            ({ id }) => bot === undefined || id === bot,
+        );
+        const reports: BotReport[] = await Promise.all(
+            bots.map((one) => setUpBot(container, one, work)),
+        );
+        return new StepResponse(reports);
+    },
+);
+
+function logLineOf(
+    { bot, channel = Channel.Dashboard, person, work }: TelegramSetupInput,
+    reports: readonly BotReport[],
+): LogActionInput {
+    const isDone =
+        reports.length > 0 && reports.every(({ fault }) => fault === null);
+    const line = {
+        channel,
+        details: { bot },
+        key: `telegram-setup:${crypto.randomUUID()}`,
+        person: person === null ? { kind: ActorKind.System } : actorOf(person),
+        result: isDone ? ActionResult.Done : ActionResult.Failed,
+        subject: null,
+    };
+    return work === SetupWork.Commands
+        ? { ...line, action: StaffAction.TelegramCommands }
+        : { ...line, action: StaffAction.TelegramConnect };
+}
+
+export const telegramSetup = createWorkflow(
+    'telegram-setup',
+    (input: WorkflowData<TelegramSetupInput>) => {
+        const bots = setUpBots(input);
+        logAction(
+            transform({ bots, input }, ({ bots, input }) =>
+                logLineOf(input, bots),
+            ),
+        );
+        return new WorkflowResponse(
+            transform({ bots }, ({ bots }): TelegramSetupResult => ({ bots })),
+        );
+    },
+);

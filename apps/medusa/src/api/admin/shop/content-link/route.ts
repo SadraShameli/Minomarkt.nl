@@ -1,0 +1,37 @@
+import type {
+    AuthenticatedMedusaRequest,
+    MedusaResponse,
+} from '@medusajs/framework/http';
+import * as z from 'zod';
+
+import { readExactBody } from '~/api/read-exact-body';
+import { readEnvironment } from '~/environment';
+import {
+    ContentState,
+    makeContentCode,
+} from '~/modules/staff/access/content-code';
+
+const LinkInput = z.strictObject({ state: ContentState });
+
+interface ContentLink {
+    readonly address: string;
+}
+
+export function GET(
+    _request: AuthenticatedMedusaRequest,
+    response: MedusaResponse<ContentLink>,
+): void {
+    const { SITE_ADDRESS } = readEnvironment();
+    response.json({ address: new URL('/admin', SITE_ADDRESS).href });
+}
+
+export async function POST(
+    request: AuthenticatedMedusaRequest,
+    response: MedusaResponse<ContentLink>,
+): Promise<void> {
+    const { state } = await readExactBody(LinkInput, request.body);
+    const code = await makeContentCode(request, state);
+    const address = new URL('/staff/callback', readEnvironment().SITE_ADDRESS);
+    address.search = new URLSearchParams({ code, state }).toString();
+    response.set('cache-control', 'no-store').json({ address: address.href });
+}

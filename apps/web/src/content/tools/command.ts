@@ -1,0 +1,58 @@
+import { getPayload, type Payload } from 'payload';
+import * as z from 'zod';
+
+import config from '~/payload.config';
+
+import { countPhotos, makeCopies } from './photos';
+
+const TEST = 'test';
+const Seconds = z
+    .string()
+    .regex(/^seconds=[1-9]\d*$/)
+    .transform((word) => Number(word.slice('seconds='.length)));
+
+const USAGE = [
+    'content:upgrade [test]',
+    'content:photos count',
+    'content:photos make [seconds=60]',
+];
+
+type Work = (payload: Payload) => Promise<readonly string[]>;
+
+function readWork([tool, ...words]: readonly string[]): Work | null {
+    const [first, ...more] = words;
+    if (tool === 'photos' && first === 'count' && more.length === 0) {
+        return countPhotos;
+    }
+    if (tool === 'photos' && first === 'make' && more.length <= 1) {
+        const seconds = Seconds.optional().safeParse(more[0]);
+        return seconds.success
+            ? (payload) =>
+                  makeCopies(payload, { seconds: seconds.data ?? null })
+            : null;
+    }
+    const isTest = first === TEST;
+    if (words.length > 1 || (first !== undefined && !isTest)) {
+        return null;
+    }
+    if (tool === 'upgrade') {
+        return async (payload) => {
+            await (isTest ? payload.db.migrateStatus() : payload.db.migrate());
+            return [];
+        };
+    }
+    return null;
+}
+
+const work = readWork(process.argv.slice(2));
+if (work === null) {
+    console.error(['Zo gebruik je dit:', ...USAGE].join('\n  '));
+    process.exit(1);
+}
+const payload = await getPayload({ config });
+try {
+    const lines = await work(payload);
+    console.log(lines.join('\n'));
+} finally {
+    await payload.destroy();
+}

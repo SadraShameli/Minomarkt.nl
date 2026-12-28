@@ -1,0 +1,17 @@
+import { ShopEvent } from '@minomarkt/shared/events';
+
+import { listen } from '~/lib/listen';
+import { requirePrivacyRequest } from '~/workflows/customers/export-person';
+import { runRequest } from '~/workflows/customers/run-privacy-requests';
+
+const listener = listen(
+    ShopEvent.PrivacyConfirmed,
+    'customers/privacy-confirmed',
+    async ({ content: { requestId }, scope }) => {
+        await runRequest(scope, await requirePrivacyRequest(scope, requestId));
+    },
+);
+
+export default listener;
+
+export const config = listener.config;

@@ -1,0 +1,79 @@
+import { lowestPackagePrice } from '@minomarkt/money';
+import type {
+    Category,
+    Dish,
+    Package,
+} from '@minomarkt/shared/shapes/catalogue';
+import { DishAvailability } from '@minomarkt/shared/values/catalogue';
+import type { ProductLeaf } from 'schema-dts';
+
+import { categoriesOf, SHOP_BRAND } from './dish';
+import { offerNode, OfferState } from './offer';
+import {
+    fullAddress,
+    photoAddress,
+    type Site,
+    withoutEmpty,
+} from './shop-facts';
+
+interface ShownPackage {
+    readonly address: string;
+    readonly categories: readonly Pick<Category, 'id' | 'kind'>[];
+    readonly dishes: readonly Dish[];
+    readonly shownPackage: Package;
+}
+
+function stateOf({ available }: Package, dishes: readonly Dish[]): OfferState {
+    if (!available) {
+        return OfferState.OutOfStock;
+    }
+    return dishes.some(
+        ({ availability }) => availability === DishAvailability.PreorderOpen,
+    )
+        ? OfferState.PreOrder
+        : OfferState.InStock;
+}
+
+export function packageNode(
+    { address, categories, dishes, shownPackage }: ShownPackage,
+    site: Site,
+): ProductLeaf | null {
+    const { description, items, name, subtitle } = shownPackage;
+    const price = lowestPackagePrice(shownPackage);
+    const contents = items.flatMap(({ dishId, pieces }) =>
+        dishes
+            .filter(({ id }) => id === dishId)
+            .map((dish) => ({ dish, pieces })),
+    );
+    if (price === null || contents.length !== items.length) {
+        return null;
+    }
+    const url = fullAddress(address, site);
+    return withoutEmpty({
+        '@id': `${url}#product`,
+        '@type': 'Product',
+        brand: SHOP_BRAND,
+        description: description.trim() || subtitle.trim(),
+        image: photoAddress(shownPackage.photo, site),
+        name,
+        offers: offerNode({
+            address: url,
+            lines: contents.map(({ dish }) => ({
+                categoryKinds: categoriesOf(dish, categories).map(
+                    ({ kind }) => kind,
+                ),
+                name: dish.name,
+                packaged: dish.packaged,
+            })),
+            priceCents: price.nowCents,
+            siteAddress: site.siteAddress,
+            state: stateOf(
+                shownPackage,
+                contents.map(({ dish }) => dish),
+            ),
+            wasCents: price.wasCents,
+        }),
+        sku: shownPackage.googleId,
+        url,
+    });
+}

@@ -1,0 +1,38 @@
+{
+    "name": "@minomarkt/observability",
+    "version": "0.1.0",
+    "private": true,
+    "type": "module",
+    "description": "Log lines, error reports without personal data, and the counters of the limits.",
+    "exports": {
+        "./browser-reports": "./src/browser-reports.ts",
+        "./caller": "./src/caller.ts",
+        "./choices": "./src/choices.ts",
+        "./limit-counters": "./src/limit-counters.ts",
+        "./logger": "./src/logger.ts",
+        "./logs": "./src/logs.ts",
+        "./redis": "./src/redis.ts",
+        "./scrub": "./src/scrub.ts",
+        "./sentry": "./src/sentry.ts",
+        "./server-sentry": "./src/server-sentry.ts",
+        "./tunnel": "./src/tunnel.ts",
+        "./visitor": "./src/visitor.ts"
+    },
+    "scripts": {
+        "typecheck": "bun check --no-script --no-pretty"
+    },
+    "dependencies": {
+        "@minomarkt/shared": "workspace:*",
+        "@sentry/bun": "catalog:",
+        "@sentry/core": "11.29.0",
+        "pino": "10.4.0",
+        "rate-limiter-flexible": "11.9.0",
+        "redis": "6.4.0"
+    },
+    "devDependencies": {
+        "@sentry/nextjs": "catalog:",
+        "@types/bun": "catalog:",
+        "next": "catalog:",
+        "typescript": "catalog:"
+    }
+}

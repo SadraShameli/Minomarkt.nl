@@ -1,7 +1,0 @@
-{% extends 'emails/order.twig' %}
-{% set intro = needs_payment
-    ? __('Er is een bestelling voor je aangemaakt. Betaal via onderstaande link wanneer je er klaar voor bent:', 'minomarkt')
-    : __('Hier zijn de details van je bestelling van %s:', 'minomarkt')|format(order_date) %}
-{% block action %}
-    {% if needs_payment %}{{ include('emails/parts/button.twig', {url: pay_url, label: __('Bestelling betalen', 'minomarkt')}) }}{% endif %}
-{% endblock %}

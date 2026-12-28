@@ -1,0 +1,34 @@
+import {
+    AD_FRAME,
+    AD_SCRIPTS,
+    CLARITY,
+    ONLY_OWN_CODE,
+    TAG_MANAGER,
+    writePolicy,
+} from './checkout-policy';
+
+const GOOGLE = 'https://*.google.com';
+const MAP_SCRIPTS = [
+    'https://*.googleapis.com',
+    'https://*.gstatic.com',
+    'https://*.ggpht.com',
+    'https://*.googleusercontent.com',
+    'blob:',
+] as const;
+
+export const SITE_POLICY = writePolicy([
+    [
+        'script-src',
+        "'self'",
+        "'unsafe-inline'",
+        "'unsafe-eval'",
+        TAG_MANAGER,
+        CLARITY,
+        ...AD_SCRIPTS,
+        GOOGLE,
+        ...MAP_SCRIPTS,
+    ],
+    ['script-src-attr', "'none'"],
+    ['frame-src', "'self'", TAG_MANAGER, AD_FRAME, GOOGLE],
+    ...ONLY_OWN_CODE,
+]);

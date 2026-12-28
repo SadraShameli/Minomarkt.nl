@@ -1,0 +1,394 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import {
+    keepPresses,
+    MISSING_PART_ID,
+    PRESSES_READY,
+    TYPED_FIELD,
+} from '~/components/frame/keep-presses';
+
+const LONGEST_WAIT = 20_000;
+const LONGEST_SENDING = 30_000;
+const PAUSES = [1000, 2000, 4000];
+
+const SCRIPT = '/_next/static/chunks/page.js';
+const START = {
+    missingPartId: MISSING_PART_ID,
+    readyEvent: PRESSES_READY,
+    typedField: TYPED_FIELD,
+};
+
+let listeners = new AbortController();
+let fetched: (null | string)[] = [];
+const done = vi.fn<(id: string) => void>();
+
+function part(markup: string): HTMLElement {
+    document.body.insertAdjacentHTML('beforeend', markup);
+    const element = document.body.lastElementChild;
+    if (!(element instanceof HTMLElement)) {
+        throw new Error('No part was made');
+    }
+    element.addEventListener('click', () => done(element.id));
+
+    return element;
+}
+
+function press(element: Element, keys: MouseEventInit = {}): MouseEvent {
+    const event = new MouseEvent('click', {
+        bubbles: true,
+        cancelable: true,
+        ...keys,
+    });
+    Object.defineProperty(event, 'isTrusted', { value: true });
+    element.dispatchEvent(event);
+
+    return event;
+}
+
+function addScript(src: string): HTMLScriptElement {
+    const script = document.createElement('script');
+    script.type = 'text/plain';
+    script.src = src;
+    document.body.append(script);
+
+    return script;
+}
+
+function submit(form: Element): SubmitEvent {
+    const event = new SubmitEvent('submit', {
+        bubbles: true,
+        cancelable: true,
+    });
+    form.dispatchEvent(event);
+
+    return event;
+}
+
+function makeReady(): void {
+    document.dispatchEvent(new Event(PRESSES_READY));
+    vi.advanceTimersByTime(10);
+}
+
+beforeEach(() => {
+    vi.useFakeTimers();
+    listeners = new AbortController();
+    for (const target of [window, document]) {
+        const listen = target.addEventListener.bind(target);
+        vi.spyOn(target, 'addEventListener').mockImplementation(
+            (type: string, listener: unknown, options?: unknown) => {
+                if (typeof listener === 'function') {
+                    listen(type, listener as EventListener, {
+                        ...(typeof options === 'object' && options),
+                        signal: listeners.signal,
+                    });
+                }
+            },
+        );
+    }
+    document.body.innerHTML = `<div hidden id="${MISSING_PART_ID}"><p data-lost hidden>Weg</p><button data-reload type="button">Vernieuwen</button><button data-close type="button">Sluiten</button></div>`;
+    fetched = [];
+    vi.spyOn(document.head, 'append').mockImplementation((...nodes) => {
+        for (const node of nodes) {
+            if (node instanceof HTMLScriptElement) {
+                fetched.push(node.getAttribute('src'));
+            }
+        }
+    });
+    keepPresses(START);
+});
+
+afterEach(() => {
+    listeners.abort();
+    vi.clearAllTimers();
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+    done.mockReset();
+});
+
+it('does one press once, however often it was pressed', () => {
+    const button = part('<button id="dish" type="button">Bestellen</button>');
+    press(button);
+    press(button);
+    expect(done).not.toHaveBeenCalled();
+    makeReady();
+    expect(done).toHaveBeenCalledExactlyOnceWith('dish');
+});
+
+it('holds a press on a link that opens a panel once scripts run', () => {
+    const link = part('<a data-press-waits href="#menu" id="menu">Menu</a>');
+    expect(press(link).defaultPrevented).toBe(true);
+    expect(done).not.toHaveBeenCalled();
+    makeReady();
+    expect(done).toHaveBeenCalledExactlyOnceWith('menu');
+});
+
+it('counts every press on a counting button', () => {
+    const group = part(
+        '<div data-slot="button-group"><button type="button">+</button></div>',
+    );
+    const more = group.querySelector('button');
+    if (!more) {
+        throw new Error('No button was made');
+    }
+    press(more);
+    press(more);
+    press(more);
+    makeReady();
+    expect(done).toHaveBeenCalledTimes(3);
+});
+
+it('leaves a press with a key held down alone', () => {
+    part('<button type="button">Bestellen</button>');
+    const link = part('<a href="#cart" id="cart">Winkelmandje</a>');
+    press(document.querySelectorAll('button')[2] ?? link);
+    done.mockReset();
+    const event = press(link, { metaKey: true });
+    expect(event.defaultPrevented).toBe(false);
+    expect(done).toHaveBeenCalledExactlyOnceWith('cart');
+});
+
+it('follows a link after the press that came before it', () => {
+    const dish = part('<button id="dish" type="button">Bestellen</button>');
+    const link = part('<a href="#cart" id="cart">Winkelmandje</a>');
+    press(dish);
+    expect(press(link).defaultPrevented).toBe(true);
+    makeReady();
+    expect(done.mock.calls.flat()).toEqual(['dish', 'cart']);
+});
+
+it('opens only the last of two windows', () => {
+    const first = part('<a data-press-waits href="#one" id="one">Een</a>');
+    const last = part('<a data-press-waits href="#two" id="two">Twee</a>');
+    press(first);
+    press(last);
+    makeReady();
+    expect(done).toHaveBeenCalledExactlyOnceWith('two');
+});
+
+it('sends a form once in 30 seconds', () => {
+    const form = part('<form action="/zoeken/" method="get"></form>');
+    expect(submit(form).defaultPrevented).toBe(false);
+    expect(submit(form).defaultPrevented).toBe(true);
+    vi.advanceTimersByTime(LONGEST_SENDING);
+    expect(submit(form).defaultPrevented).toBe(false);
+});
+
+it('says after 20 seconds without scripts that a part is missing', () => {
+    const message = document.querySelector<HTMLElement>(`#${MISSING_PART_ID}`);
+    press(part('<button type="button">Bestellen</button>'));
+    vi.advanceTimersByTime(LONGEST_WAIT - 1);
+    expect(message?.hidden).toBe(true);
+    vi.advanceTimersByTime(1);
+    expect(message?.hidden).toBe(false);
+});
+
+describe('on a part that gets its code later than the page', () => {
+    let answers = (_: EventTarget | null): boolean => false;
+    const asked = vi.fn<(pointer: number) => void>();
+
+    beforeEach(() => {
+        answers = () => false;
+        asked.mockReset();
+        document.addEventListener(
+            'pointercancel',
+            (event) => {
+                asked(event.pointerId);
+                if (!answers(event.target)) {
+                    event.stopPropagation();
+                }
+            },
+            { capture: true },
+        );
+    });
+
+    it('a press waits for that part', () => {
+        press(part('<button id="dish" type="button">Bestellen</button>'));
+        makeReady();
+        vi.advanceTimersByTime(2000);
+        expect(done).not.toHaveBeenCalled();
+        answers = () => true;
+        vi.advanceTimersByTime(100);
+        expect(done).toHaveBeenCalledExactlyOnceWith('dish');
+    });
+
+    it('asks for it every 100 ms, as no pointer that exists', () => {
+        press(part('<button id="dish" type="button">Bestellen</button>'));
+        document.dispatchEvent(new Event(PRESSES_READY));
+        expect(asked).toHaveBeenCalledExactlyOnceWith(-1);
+        vi.advanceTimersByTime(99);
+        expect(asked).toHaveBeenCalledOnce();
+        vi.advanceTimersByTime(1);
+        expect(asked).toHaveBeenCalledTimes(2);
+    });
+
+    it('a press waits too when the page is ready already', () => {
+        const dish = part('<button id="dish" type="button">Bestellen</button>');
+        makeReady();
+        expect(press(dish).defaultPrevented).toBe(true);
+        expect(done).not.toHaveBeenCalled();
+        answers = () => true;
+        vi.advanceTimersByTime(100);
+        expect(done).toHaveBeenCalledExactlyOnceWith('dish');
+        expect(press(dish).defaultPrevented).toBe(false);
+        expect(done).toHaveBeenCalledTimes(2);
+    });
+
+    it('opens nothing over what somebody opened meanwhile', () => {
+        const late = part(
+            '<button aria-haspopup="dialog" id="late" type="button">Bestellen</button>',
+        );
+        const heart = part('<button id="heart" type="button">Bewaren</button>');
+        const menu = part(
+            '<button aria-haspopup="dialog" id="menu" type="button">Menu</button>',
+        );
+        answers = (target) => target === menu;
+        makeReady();
+        press(late);
+        press(heart);
+        press(menu);
+        answers = () => true;
+        vi.advanceTimersByTime(100);
+        expect(done.mock.calls.flat()).toEqual(['menu', 'heart']);
+    });
+
+    it('a press says after 20 seconds that the part is missing', () => {
+        const message = document.querySelector<HTMLElement>(
+            `#${MISSING_PART_ID}`,
+        );
+        press(part('<button id="dish" type="button">Bestellen</button>'));
+        makeReady();
+        expect(message?.hidden).toBe(true);
+        vi.advanceTimersByTime(LONGEST_WAIT + 100);
+        expect(message?.hidden).toBe(false);
+        expect(done).not.toHaveBeenCalled();
+    });
+});
+
+describe('a file that got lost on its way', () => {
+    function lose(tellLoader = vi.fn()): HTMLScriptElement {
+        const script = addScript(SCRIPT);
+        script.addEventListener('error', tellLoader);
+        script.dispatchEvent(new Event('error'));
+
+        return script;
+    }
+
+    it('is asked for again with patience, under the address of the page', () => {
+        const script = lose();
+        expect(script.isConnected).toBe(false);
+        vi.advanceTimersByTime(999);
+        expect(fetched).toEqual([]);
+        vi.advanceTimersByTime(1);
+        expect(fetched).toEqual([SCRIPT]);
+    });
+
+    it('is asked for once, however often it was missed meanwhile', () => {
+        lose();
+        lose();
+        vi.advanceTimersByTime(10_000);
+        expect(fetched).toEqual([SCRIPT]);
+    });
+
+    it('is told to the loader and to the visitor after the last try', () => {
+        const message = document.querySelector<HTMLElement>(
+            `#${MISSING_PART_ID}`,
+        );
+        const tellLoader = vi.fn();
+        press(part('<button type="button">Bestellen</button>'));
+        for (const pause of PAUSES) {
+            lose(tellLoader);
+            vi.advanceTimersByTime(pause);
+        }
+        expect(tellLoader).not.toHaveBeenCalled();
+        expect(message?.hidden).toBe(true);
+        lose(tellLoader);
+        expect(tellLoader).toHaveBeenCalledTimes(PAUSES.length + 1);
+        expect(fetched).toHaveLength(PAUSES.length);
+        expect(message?.hidden).toBe(false);
+        makeReady();
+        expect(message?.hidden).toBe(true);
+    });
+
+    it('is left to the part itself once the page is ready', () => {
+        const tellLoader = vi.fn();
+        makeReady();
+        lose(tellLoader);
+        vi.advanceTimersByTime(10_000);
+        expect(tellLoader).toHaveBeenCalledOnce();
+        expect(fetched).toEqual([]);
+    });
+
+    it('comes again in its own place when it is a style', () => {
+        const link = document.createElement('link');
+        link.href = '/_next/static/chunks/page.css';
+        document.body.append(link, document.createElement('hr'));
+        link.rel = 'stylesheet';
+        link.dispatchEvent(new Event('error'));
+        window.dispatchEvent(new Event('load'));
+        vi.advanceTimersByTime(999);
+        expect(link.isConnected).toBe(true);
+        vi.advanceTimersByTime(1);
+        expect(link.isConnected).toBe(false);
+        const styles = document.querySelectorAll('link[rel="stylesheet"]');
+        expect(styles).toHaveLength(1);
+        expect(styles[0]?.nextElementSibling?.tagName).toBe('HR');
+    });
+
+    it('is found when it failed before anybody listened', () => {
+        const states: Record<string, object[]> = {
+            '/_next/cached.js': [{ responseStatus: 200 }],
+            '/_next/failed.js': [{ responseStatus: 0 }],
+            '/_next/later.js': [{ responseStatus: 0 }, { responseStatus: 200 }],
+            '/_next/replaced.js': [{ responseStatus: 502 }],
+            '/_next/safari-cached.js': [{}],
+            '/_next/safari-failed.js': [],
+        };
+        for (const src of Object.keys(states)) {
+            addScript(src);
+        }
+        const old = addScript('/_next/old-browsers.js');
+        old.noModule = true;
+        vi.spyOn(performance, 'getEntriesByName').mockImplementation(
+            (name) =>
+                (states[new URL(name).pathname] ?? []) as PerformanceEntry[],
+        );
+        keepPresses(START);
+        vi.advanceTimersByTime(1000);
+        const atOnce = ['/_next/failed.js', '/_next/replaced.js'];
+        expect(fetched).toEqual(atOnce);
+        window.dispatchEvent(new Event('load'));
+        vi.advanceTimersByTime(1000);
+        expect(fetched).toEqual([...atOnce, '/_next/safari-failed.js']);
+    });
+});
+
+it('says it at the first press when nobody pressed before', () => {
+    const message = document.querySelector<HTMLElement>(`#${MISSING_PART_ID}`);
+    vi.advanceTimersByTime(LONGEST_WAIT);
+    expect(message?.hidden).toBe(true);
+    press(part('<button type="button">Bestellen</button>'));
+    expect(message?.hidden).toBe(false);
+});
+
+it.each([
+    ['at once when nothing is typed', null, 1],
+    ['only at the second press when a form is filled in', document.body, 0],
+])('reloads %s', (_name, typed, reloads) => {
+    const reload = vi
+        .spyOn(window.location, 'reload')
+        .mockImplementation(() => undefined);
+    const find = (selector: string): Element | null =>
+        document.documentElement.querySelector(selector);
+    vi.spyOn(document, 'querySelector').mockImplementation(
+        (selector: string) =>
+            selector === TYPED_FIELD ? typed : find(selector),
+    );
+    const again = find('[data-reload]') ?? document.body;
+    press(again);
+    expect(reload).toHaveBeenCalledTimes(reloads);
+    expect(find('[data-lost]')?.hasAttribute('hidden')).toBe(reloads === 1);
+    if (reloads === 0) {
+        press(again);
+        expect(reload).toHaveBeenCalledOnce();
+    }
+});

@@ -1,0 +1,11 @@
+@theme static {
+    --font-sans:
+        'Gabarito Extended', 'Rubik', 'Baloo Bhaijaan 2', var(--font-gabarito),
+        -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen-Sans,
+        Ubuntu, Cantarell, 'Helvetica Neue', sans-serif;
+    --font-heading: var(--font-sans);
+}
+
+@theme inline {
+    --font-halal: var(--font-vazirmatn), var(--font-sans);
+}

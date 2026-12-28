@@ -1,0 +1,101 @@
+name: ${COMPOSE_PROJECT_NAME:-minomarkt}
+
+x-service-defaults: &service-defaults
+    restart: 'no'
+    logging:
+        driver: json-file
+        options:
+            max-size: '10m'
+            max-file: '3'
+
+services:
+    postgres:
+        <<: *service-defaults
+        image: postgres:19.0-alpine@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8
+        command:
+            - postgres
+            - -c
+            - log_error_verbosity=terse
+            - -c
+            - log_min_error_statement=panic
+            - -c
+            - log_parameter_max_length=0
+            - -c
+            - log_parameter_max_length_on_error=0
+        environment:
+            POSTGRES_DB: medusa
+            POSTGRES_USER: minomarkt
+            POSTGRES_PASSWORD: minomarkt
+            POSTGRES_INITDB_ARGS: --encoding=UTF8 --locale=C --locale-provider=builtin --builtin-locale=C.UTF-8
+        shm_size: 128m
+        ports:
+            - 127.0.0.1:${POSTGRES_PORT:-5533}:5432
+        volumes:
+            - postgres_data:/var/lib/postgresql
+        configs:
+            - source: payload
+              target: /docker-entrypoint-initdb.d/payload.sql
+        healthcheck:
+            test:
+                [
+                    'CMD',
+                    'pg_isready',
+                    '--host=127.0.0.1',
+                    '--username=minomarkt',
+                    '--dbname=medusa',
+                ]
+            interval: 15m
+            timeout: 5s
+            retries: 3
+            start_period: 5m
+            start_interval: 2s
+
+    pgadmin:
+        <<: *service-defaults
+        profiles:
+            - tools
+        image: dpage/pgadmin4:9.20.0@sha256:be5b963a2c81bef2aef121e88d0258842b9594f096d83eb95ab6b11f071e1077
+        environment:
+            PGADMIN_DEFAULT_EMAIL: admin@example.com
+            PGADMIN_DEFAULT_PASSWORD: admin_password
+        ports:
+            - 127.0.0.1:${PGADMIN_PORT:-5051}:80
+        depends_on:
+            - postgres
+
+    redis:
+        <<: *service-defaults
+        image: redis:8.12.2-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
+        command:
+            - redis-server
+            - --appendonly
+            - 'yes'
+            - --appendfsync
+            - everysec
+            - --save
+            - ''
+            - --maxmemory
+            - 512mb
+            - --maxmemory-policy
+            - noeviction
+            - --tcp-keepalive
+            - '60'
+        ports:
+            - 127.0.0.1:${REDIS_PORT:-6333}:6379
+        volumes:
+            - redis_data:/data
+        healthcheck:
+            test: ['CMD', 'redis-cli', 'ping']
+            interval: 15m
+            timeout: 3s
+            retries: 3
+            start_period: 5m
+            start_interval: 1s
+
+configs:
+    payload:
+        content: CREATE DATABASE payload;
+
+volumes:
+    postgres_data:
+    redis_data:

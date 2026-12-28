@@ -1,0 +1,74 @@
+import { render, screen } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { Stations } from '~/admin/routes/bonnen/stations';
+import type { PrintBoard } from '~/workflows/printing/read/board-shape';
+
+import { inventBoard } from './invent-job';
+
+const { staff } = vi.hoisted(() => ({
+    staff: { isOwner: true, isPending: false },
+}));
+
+vi.mock('~/admin/components/access/use-staff', () => ({
+    useStaff: () => staff,
+}));
+vi.mock('~/admin/components/access/use-confirmed-action', () => ({
+    useConfirmedAction: () => ({ isRunning: false, run: vi.fn() }),
+}));
+
+const SEEN = new Date('2027-01-09T14:29:50.000Z');
+
+function show(secondsLater = 0, changes: Partial<PrintBoard> = {}): void {
+    render(
+        <Stations
+            board={inventBoard(changes)}
+            now={new Date(SEEN.getTime() + secondsLater * 1000)}
+            onChanged={async () => undefined}
+        />,
+    );
+}
+
+beforeEach(() => {
+    staff.isOwner = true;
+});
+
+describe('the stations', () => {
+    it.each([
+        [45, 'stations.online'],
+        [46, 'stations.offline'],
+    ])('%d seconds after the last sign say %s', (seconds, text) => {
+        show(seconds);
+        expect(screen.getByText(text)).toBeDefined();
+    });
+
+    it('show the last fault of the connector', () => {
+        const [station] = inventBoard().stations;
+        if (!station) {
+            throw new Error('The invented board has no station.');
+        }
+        const message = 'De printer reageert niet.';
+        show(0, { stations: [{ ...station, message }] });
+        expect(screen.getByText(message)).toBeDefined();
+    });
+
+    it('can be paired and withdrawn by the owner', () => {
+        show();
+        expect(
+            screen.getAllByRole('button').map((one) => one.textContent),
+        ).toEqual(['pair.title', 'pair.revoke']);
+    });
+
+    it('are only shown to staff', () => {
+        staff.isOwner = false;
+        show();
+        expect(screen.getByText('Keuken')).toBeDefined();
+        expect(screen.queryAllByRole('button')).toEqual([]);
+    });
+
+    it('say how to pair one, and that the VAT number is missing', () => {
+        show(0, { hasVatNumber: false, stations: [] });
+        expect(screen.getByText('stations.noStation')).toBeDefined();
+        expect(screen.getByText('settings.noVatNumber')).toBeDefined();
+    });
+});

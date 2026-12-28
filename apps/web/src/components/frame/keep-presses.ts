@@ -1,0 +1,419 @@
+export const PRESSES_READY = 'shop:presses-ready';
+export const MISSING_PART_ID = 'missing-part';
+export const TYPED_FIELD =
+    'form :is(input:not([type="checkbox"], [type="radio"], [type="search"]), textarea):is(:user-valid, :user-invalid)';
+
+interface Loss {
+    isPlanned: boolean;
+    readonly scripts: HTMLScriptElement[];
+    times: number;
+}
+
+export interface PressSettings {
+    readonly missingPartId: string;
+    readonly readyEvent: string;
+    readonly typedField: string;
+}
+
+export function keepPresses({
+    missingPartId,
+    readyEvent,
+    typedField,
+}: PressSettings): void {
+    const SCRIPTED =
+        'button[type="button"], form[method="post" i]:not([action]) [type="submit"], [role="button"], [data-press-waits], [role="checkbox"], [role="radio"], [role="switch"]';
+    const FOLLOWERS = 'a[href], [type="submit"]';
+    const OPENERS = '[aria-haspopup], [role="combobox"], [data-press-waits]';
+    const COUNTING = '[data-slot="button-group"] button';
+    const PRESSABLE =
+        'a[href], button, input, label, select, summary, textarea';
+    const SITE_FILES = '/_next/';
+    const STYLES = `link[rel="stylesheet"][href*="${SITE_FILES}"]`;
+    const WAITING = '[aria-busy="true"]';
+    const LONGEST_WAIT = 20_000;
+    const LONGEST_SENDING = 30_000;
+    const UNTIL_CLICK = 100;
+    const REFUSED = 400;
+    const HARMLESS = 'pointercancel';
+    const ASK_AGAIN = 100;
+    const PAUSES = [1000, 2000, 4000];
+
+    const sending = new Set<EventTarget>();
+    const losses = new Map<string, Loss>();
+    const lostStyles = new Set<HTMLLinkElement>();
+    const timesUnstyled = new Map<string, number>();
+    let kept: Element[] = [];
+    let halted: Animation[] = [];
+    let isReady = false;
+    let isMissing = false;
+    let isScriptLost = false;
+    let endsAt = 0;
+    let nextTry = 0;
+
+    const missingPart = (): HTMLElement | null =>
+        document.querySelector<HTMLElement>(`#${missingPartId}`);
+
+    const explain = (): void => {
+        const message = missingPart();
+        if (message) {
+            message.hidden = false;
+        }
+    };
+
+    const controlOf = (target: Element): Element | null =>
+        target.closest(SCRIPTED) ??
+        (kept.length > 0 ? target.closest(FOLLOWERS) : null);
+
+    const takeKept = (): Element[] => {
+        const taken = kept;
+        kept = [];
+
+        return taken;
+    };
+
+    const isAnswering = (control: Element): boolean => {
+        let hasArrived = false;
+        const arrive = (): void => {
+            hasArrived = true;
+        };
+        control.addEventListener(HARMLESS, arrive, { capture: true });
+        control.dispatchEvent(new PointerEvent(HARMLESS, { pointerId: -1 }));
+        control.removeEventListener(HARMLESS, arrive, { capture: true });
+
+        return hasArrived;
+    };
+
+    const press = (control: Element): void => {
+        if (control instanceof HTMLElement && control.isConnected) {
+            control.click();
+        }
+    };
+
+    const pressInTurn = ([control, ...rest]: readonly Element[]): void => {
+        if (control) {
+            press(control);
+            window.setTimeout(pressInTurn, 0, rest);
+        }
+    };
+
+    const answerKept = (): void => {
+        window.clearTimeout(nextTry);
+        const isWaiting = kept.some(
+            (control) => control.isConnected && !isAnswering(control),
+        );
+        if (!isWaiting) {
+            const opener = kept.findLast((control) => control.matches(OPENERS));
+            pressInTurn(
+                takeKept().filter(
+                    (control) =>
+                        control === opener || !control.matches(OPENERS),
+                ),
+            );
+        } else if (performance.now() < endsAt) {
+            nextTry = window.setTimeout(answerKept, ASK_AGAIN);
+        } else {
+            takeKept();
+            explain();
+        }
+    };
+
+    const keep = (event: MouseEvent): void => {
+        const { target } = event;
+        if (
+            !event.isTrusted ||
+            event.button !== 0 ||
+            event.metaKey ||
+            event.ctrlKey ||
+            event.shiftKey ||
+            event.altKey ||
+            !(target instanceof Element) ||
+            missingPart()?.contains(target)
+        ) {
+            return;
+        }
+        const control = controlOf(target);
+        if (!control) {
+            return;
+        }
+        if (isReady && (performance.now() > endsAt || isAnswering(control))) {
+            if (control.matches(OPENERS)) {
+                kept = kept.filter((earlier) => !earlier.matches(OPENERS));
+            }
+
+            return;
+        }
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (isMissing) {
+            explain();
+
+            return;
+        }
+        if (!control.matches(COUNTING)) {
+            kept = kept.filter((earlier) => earlier !== control);
+        }
+        kept.push(control);
+        if (isReady) {
+            answerKept();
+        }
+    };
+
+    const reload = (message: HTMLElement): void => {
+        const warning = message.querySelector<HTMLElement>('[data-lost]');
+        if (warning?.hidden && document.querySelector(typedField)) {
+            warning.hidden = false;
+        } else {
+            window.location.reload();
+        }
+    };
+
+    const answerMissingPart = ({ target }: MouseEvent): void => {
+        const message = missingPart();
+        if (!message || !(target instanceof Element)) {
+            return;
+        }
+        if (target.closest('[data-reload]') && message.contains(target)) {
+            reload(message);
+        } else if (target.closest('[data-close]') && message.contains(target)) {
+            message.hidden = true;
+        }
+    };
+
+    const fail = (): void => {
+        if (isReady || isMissing) {
+            return;
+        }
+        isMissing = true;
+        const lost = takeKept();
+        const followed = lost.filter(
+            (control) =>
+                control.matches(FOLLOWERS) && !control.matches(SCRIPTED),
+        );
+        if (lost.length > followed.length) {
+            explain();
+        }
+        const last = followed.at(-1);
+        if (last) {
+            press(last);
+        }
+    };
+
+    const explainShape = (): void => {
+        if (isScriptLost && document.querySelector(WAITING)) {
+            explain();
+        }
+    };
+
+    const addressOf = (script: HTMLScriptElement): string =>
+        script.getAttribute('src') ?? script.src;
+
+    const fetchAgain = (src: string, nonce: string): void => {
+        const isThere = [...document.scripts].some(
+            (script) => addressOf(script) === src,
+        );
+        if (isThere) {
+            return;
+        }
+        const script = document.createElement('script');
+        script.async = true;
+        script.nonce = nonce;
+        script.src = src;
+        document.head.append(script);
+    };
+
+    const willComeAgain = (script: HTMLScriptElement): boolean => {
+        const src = addressOf(script);
+        const loss = losses.get(src) ?? {
+            isPlanned: false,
+            scripts: [],
+            times: 0,
+        };
+        losses.set(src, loss);
+        script.remove();
+        const pause = PAUSES[loss.times];
+        if (loss.isPlanned || pause !== undefined) {
+            loss.scripts.push(script);
+        }
+        if (loss.isPlanned) {
+            return true;
+        }
+        if (pause !== undefined) {
+            loss.isPlanned = true;
+            loss.times += 1;
+            window.setTimeout(() => {
+                loss.isPlanned = false;
+                fetchAgain(src, script.nonce);
+            }, pause);
+
+            return true;
+        }
+        for (const hidden of loss.scripts.splice(0)) {
+            hidden.dispatchEvent(new Event('error'));
+        }
+        if (!isReady) {
+            isScriptLost = true;
+            fail();
+            explainShape();
+        }
+
+        return false;
+    };
+
+    const early = [
+        ...document.querySelectorAll<HTMLScriptElement>(
+            `script[src*="${SITE_FILES}"]:not([nomodule])`,
+        ),
+    ];
+    const earlyAddresses = new Set(early.map(addressOf));
+
+    const entriesOf = ({ src }: HTMLScriptElement): PerformanceEntryList =>
+        performance.getEntriesByName(src, 'resource');
+
+    const isFailure = (entry: PerformanceEntry): boolean =>
+        'responseStatus' in entry &&
+        typeof entry.responseStatus === 'number' &&
+        (entry.responseStatus === 0 || entry.responseStatus >= REFUSED);
+
+    const hasNothingArrived = (script: HTMLScriptElement): boolean =>
+        entriesOf(script).every(isFailure);
+
+    const hasFailed = (script: HTMLScriptElement): boolean =>
+        entriesOf(script).length > 0 && hasNothingArrived(script);
+
+    const lookBack = (isLost: (script: HTMLScriptElement) => boolean): void => {
+        for (const script of early) {
+            if (script.isConnected && isLost(script)) {
+                willComeAgain(script);
+            }
+        }
+    };
+
+    const fetchStyleAgain = (link: HTMLLinkElement): void => {
+        const times = timesUnstyled.get(link.href) ?? 0;
+        const pause = PAUSES[times];
+        if (pause === undefined || lostStyles.has(link)) {
+            return;
+        }
+        lostStyles.add(link);
+        timesUnstyled.set(link.href, times + 1);
+        window.setTimeout(() => {
+            link.replaceWith(link.cloneNode());
+        }, pause);
+    };
+
+    const hasRules = ({ sheet }: HTMLLinkElement): boolean => {
+        try {
+            return sheet !== null && sheet.cssRules.length > 0;
+        } catch {
+            return false;
+        }
+    };
+
+    const lookBackAtStyles = (): void => {
+        for (const link of document.querySelectorAll<HTMLLinkElement>(STYLES)) {
+            if (!hasRules(link)) {
+                fetchStyleAgain(link);
+            }
+        }
+    };
+
+    const answerLoss = (event: ErrorEvent): void => {
+        const { target } = event;
+        if (target instanceof HTMLLinkElement && target.matches(STYLES)) {
+            fetchStyleAgain(target);
+        }
+        if (
+            target instanceof HTMLScriptElement &&
+            target.src.includes(SITE_FILES) &&
+            (!isReady || earlyAddresses.has(addressOf(target))) &&
+            willComeAgain(target)
+        ) {
+            event.stopImmediatePropagation();
+        }
+    };
+
+    const start = (): void => {
+        isReady = true;
+        isMissing = false;
+        endsAt = performance.now() + LONGEST_WAIT;
+        const message = missingPart();
+        if (message) {
+            message.hidden = true;
+        }
+        answerKept();
+    };
+
+    const sendOnce = (event: SubmitEvent): void => {
+        const { target: form } = event;
+        if (isReady || event.defaultPrevented || !form) {
+            return;
+        }
+        if (sending.has(form)) {
+            event.preventDefault();
+
+            return;
+        }
+        sending.add(form);
+        window.setTimeout(() => sending.delete(form), LONGEST_SENDING);
+    };
+
+    const isSliding = ({ effect, playState }: Animation): boolean =>
+        playState === 'running' && effect?.getTiming().iterations !== Infinity;
+
+    const isOnTheWay = (part: Element | null): boolean =>
+        part !== null &&
+        (part.getAnimations().some(isSliding) ||
+            isOnTheWay(part.parentElement));
+
+    const moveOn = (): void => {
+        const paused = halted.filter(({ playState }) => playState === 'paused');
+        for (const animation of paused) {
+            animation.play();
+        }
+        halted = [];
+    };
+
+    const standStill = ({ isPrimary, target }: PointerEvent): void => {
+        if (!isPrimary || !(target instanceof Element)) {
+            return;
+        }
+        moveOn();
+        if (!isOnTheWay(target.closest(PRESSABLE))) {
+            return;
+        }
+        halted = document
+            .getAnimations()
+            .filter(
+                (animation) =>
+                    !(animation instanceof CSSTransition) &&
+                    isSliding(animation),
+            );
+        for (const animation of halted) {
+            animation.pause();
+        }
+    };
+
+    document.addEventListener(readyEvent, start);
+    document.addEventListener(readyEvent, explainShape);
+    window.addEventListener('click', keep, { capture: true });
+    window.addEventListener('click', answerMissingPart);
+    window.addEventListener('submit', sendOnce);
+    window.addEventListener('pointerdown', standStill, { capture: true });
+    window.addEventListener('pointercancel', moveOn);
+    window.addEventListener('pointerup', () => {
+        window.setTimeout(moveOn, UNTIL_CLICK);
+    });
+    window.addEventListener('pageshow', ({ persisted }) => {
+        if (persisted) {
+            sending.clear();
+        }
+    });
+    window.addEventListener('error', answerLoss, { capture: true });
+    window.addEventListener('DOMContentLoaded', explainShape);
+    window.addEventListener('load', () => {
+        lookBack(hasNothingArrived);
+        lookBackAtStyles();
+    });
+    lookBack(hasFailed);
+    window.setTimeout(fail, LONGEST_WAIT);
+}

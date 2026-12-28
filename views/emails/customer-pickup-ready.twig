@@ -1,5 +1,0 @@
-{% extends 'emails/order.twig' %}
-{% set intro = __('Goed nieuws: je bestelling staat klaar om opgehaald te worden.', 'minomarkt') %}
-{% block action %}
-    {{ include('emails/reorder-link.twig') }}
-{% endblock %}

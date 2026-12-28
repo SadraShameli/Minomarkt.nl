@@ -1,0 +1,23 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+
+import { Badge } from '~/components/ui/badge';
+
+import { useCart } from './cart-provider';
+
+export function CartCount() {
+    const t = useTranslations('frame');
+    const { count } = useCart();
+
+    if (count === 0) {
+        return null;
+    }
+
+    return (
+        <Badge className="absolute start-5.5 top-0.5 z-1 h-[max(var(--spacing-size-20-22),1.35em)] min-w-size-20-22 justify-center bg-primary-700 px-1.5 text-[14px] leading-none font-bold text-white tabular-nums desktop:start-7">
+            <span aria-hidden>{count}</span>
+            <span className="sr-only">{t('cartCount', { count })}</span>
+        </Badge>
+    );
+}

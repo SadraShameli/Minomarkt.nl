@@ -1,0 +1,75 @@
+import type { MedusaContainer } from '@medusajs/framework/types';
+import { Modules, OrderStatus } from '@medusajs/framework/utils';
+import { OrderState } from '@minomarkt/shared/values/order';
+import { subDays } from 'date-fns';
+
+import { readCancelRequest } from '~/modules/orders/history';
+import { ORDERS_MODULE } from '~/modules/orders/index';
+import type { OrdersService } from '~/modules/orders/service';
+import { PAYMENTS_MODULE } from '~/modules/payments/index';
+import type { PaymentsService } from '~/modules/payments/service';
+import type { StoppedWork } from '~/workflows/payments/sync-payments';
+import { wasRefused } from '~/workflows/payments/sync-refunds';
+import { readOrderMoney } from '~/workflows/place/read-order-money';
+
+import { freeAndAskMollie, refundAndFinish } from './cancel-order';
+
+const DAYS_TO_LOOK_BACK = 3;
+
+async function find(scope: MedusaContainer, settled: Date): Promise<string[]> {
+    const orders = scope.resolve<OrdersService>(ORDERS_MODULE);
+    const [requested, cancelled] = await Promise.all([
+        orders.listOrderRecords(
+            {
+                state: OrderState.CancelRequested,
+                updated_at: { $lte: settled },
+            },
+            { select: ['id', 'order_id'] },
+        ),
+        orders.listOrderRecords(
+            {
+                state: OrderState.Cancelled,
+                ended_at: {
+                    $gte: subDays(new Date(), DAYS_TO_LOOK_BACK),
+                    $lte: settled,
+                },
+            },
+            { select: ['id', 'order_id'] },
+        ),
+    ]);
+    const notCancelled = {
+        id: cancelled.map((record) => record.order_id),
+        status: { $ne: OrderStatus.CANCELED },
+    };
+    const stillOpen =
+        cancelled.length === 0
+            ? []
+            : await scope
+                  .resolve(Modules.ORDER)
+                  .listOrders(notCancelled, { select: ['id'] });
+    return [
+        ...requested.map((record) => record.order_id),
+        ...stillOpen.map(({ id }) => id),
+    ];
+}
+
+async function finish(scope: MedusaContainer, orderId: string): Promise<void> {
+    if (!(await freeAndAskMollie(scope, orderId))) {
+        return;
+    }
+    const [request, refunds, money] = await Promise.all([
+        readCancelRequest(scope.resolve<OrdersService>(ORDERS_MODULE), orderId),
+        scope
+            .resolve<PaymentsService>(PAYMENTS_MODULE)
+            .listRefundRecords({ order_id: orderId }),
+        readOrderMoney(scope, orderId),
+    ]);
+    const needsOwner =
+        money.leftToRefundCents > 0 &&
+        wasRefused(refunds, request ? new Date(request.changed_at) : null);
+    if (!needsOwner && money.onTheWayCents === 0) {
+        await refundAndFinish(scope, orderId);
+    }
+}
+
+export const stoppedCancel: StoppedWork = { find, finish };

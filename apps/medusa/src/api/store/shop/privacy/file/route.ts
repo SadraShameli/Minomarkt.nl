@@ -1,0 +1,26 @@
+import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
+import { CodeInput } from '@minomarkt/shared/shapes/basics';
+
+import { readInput } from '~/api/read-input';
+import { CONTENT_TYPES, DataFileType } from '~/workflows/customers/data-file';
+import { readCopyByLink } from '~/workflows/customers/export-person';
+
+export async function POST(
+    request: MedusaRequest,
+    response: MedusaResponse,
+): Promise<void> {
+    const wanted = request.accepts(['html', 'json']);
+    const { content, name, type } = await readCopyByLink(
+        request.scope,
+        readInput(CodeInput, request.body).code,
+        wanted === 'json' ? DataFileType.Json : DataFileType.Html,
+    );
+    response
+        .set({
+            'cache-control': 'no-store',
+            'content-disposition': `attachment; filename="${name}"`,
+            'content-type': CONTENT_TYPES[type],
+            'x-content-type-options': 'nosniff',
+        })
+        .send(content);
+}

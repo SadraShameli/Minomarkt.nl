@@ -1,0 +1,21 @@
+{
+    "name": "@minomarkt/money",
+    "version": "0.1.0",
+    "private": true,
+    "type": "module",
+    "sideEffects": false,
+    "description": "Cents, discounts, VAT and the amounts of a cart.",
+    "exports": {
+        ".": "./src/index.ts"
+    },
+    "scripts": {
+        "typecheck": "bun check --no-script --no-pretty"
+    },
+    "dependencies": {
+        "@minomarkt/shared": "workspace:*"
+    },
+    "devDependencies": {
+        "@types/bun": "catalog:",
+        "typescript": "catalog:"
+    }
+}

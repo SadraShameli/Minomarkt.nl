@@ -1,0 +1,16 @@
+import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
+import { CodeInput } from '@minomarkt/shared/shapes/basics';
+
+import { checkPreviewCode } from '~/workflows/catalogue/preview-code';
+
+export function readDraftId(
+    { query }: MedusaRequest,
+    response: MedusaResponse<never>,
+): string | null {
+    const question = CodeInput.safeParse(query);
+    if (!question.success) {
+        return null;
+    }
+    response.set('cache-control', 'no-store');
+    return checkPreviewCode(question.data.code);
+}

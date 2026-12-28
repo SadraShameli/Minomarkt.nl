@@ -1,0 +1,40 @@
+import type { MedusaContainer } from '@medusajs/framework/types';
+import { describe, expect, it, vi } from 'vitest';
+
+import { measuring } from '~/workflows/customers/erase/outside';
+import type { PersonData } from '~/workflows/customers/erase/source';
+
+const { forgetMeasuring } = vi.hoisted(() => ({ forgetMeasuring: vi.fn() }));
+
+vi.mock('~/workflows/measuring/forget', () => ({
+    forgetMeasuring,
+}));
+vi.mock('~/workflows/newsletter/end-signups', () => ({
+    forgetContact: vi.fn(),
+}));
+
+const scope = {} as MedusaContainer;
+const PERSON: PersonData = {
+    customerIds: [],
+    emails: [],
+    orderIds: ['order_1', 'order_2'],
+    ownEmails: [],
+    ownPhones: [],
+    phones: [],
+};
+
+describe('the measuring values', () => {
+    it('are done when Algolia has forgotten the visitor', async () => {
+        forgetMeasuring.mockResolvedValue({ isForgotten: true, status: null });
+        expect(await measuring.erase(scope, PERSON)).toEqual({
+            erased: 2,
+            isDone: true,
+        });
+        expect(forgetMeasuring).toHaveBeenCalledWith(scope, PERSON.orderIds);
+    });
+
+    it('are not done while Algolia fails', async () => {
+        forgetMeasuring.mockResolvedValue({ isForgotten: false, status: 503 });
+        expect((await measuring.erase(scope, PERSON)).isDone).toBe(false);
+    });
+});

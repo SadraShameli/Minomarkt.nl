@@ -1,0 +1,112 @@
+import { setTimeout } from 'node:timers/promises';
+
+import { PRINTING_MODULE } from '@minomarkt/medusa/src/modules/printing/index';
+import type {
+    NewJob,
+    PrintingService,
+} from '@minomarkt/medusa/src/modules/printing/service';
+import {
+    hashSecret,
+    makeSecret,
+} from '@minomarkt/medusa/src/modules/printing/stations';
+import { STAFF_MODULE } from '@minomarkt/medusa/src/modules/staff/index';
+import type { StaffService } from '@minomarkt/medusa/src/modules/staff/service';
+import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
+import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
+import { forgetSettings } from '@minomarkt/medusa/src/modules/system/settings/read';
+import type { PrintingSettings } from '@minomarkt/shared/settings/printing';
+import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
+import { Role } from '@minomarkt/shared/values/people';
+import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+
+import { type InventedDish, inventOrder } from '../money/invented-order.ts';
+import type { StartedShop } from '../start.ts';
+
+export function printingOf(shop: StartedShop): PrintingService {
+    return shop.scope.resolve<PrintingService>(PRINTING_MODULE);
+}
+
+export async function addStation(
+    printing: PrintingService,
+): Promise<{ readonly id: string; readonly key: string }> {
+    const id = crypto.randomUUID();
+    const key = makeSecret();
+    await printing.addStation({
+        id,
+        keyHash: hashSecret(key),
+        name: 'Invented kitchen',
+        paper: 'thermal',
+    });
+    return { id, key };
+}
+
+export function inventJob(
+    stationId: string,
+    job: Partial<NewJob> = {},
+): NewJob {
+    return {
+        fingerprint: 'content',
+        isReleased: true,
+        now: new Date(),
+        orderId: `order_${crypto.randomUUID()}`,
+        person: null,
+        receipt: null,
+        requestId: crypto.randomUUID(),
+        stationId,
+        ...job,
+    };
+}
+
+const SETTINGS_ARE_KEPT_MS = 5500;
+
+export async function choosePrinting(
+    shop: StartedShop,
+    content: Partial<PrintingSettings>,
+): Promise<void> {
+    const system = shop.scope.resolve<SystemService>(SYSTEM_MODULE);
+    const group = SettingGroup.Printing;
+    const [known] = await system.listSettings({ group });
+    await (known
+        ? system.updateSettings({ content, id: known.id })
+        : system.createSettings({ content, group }));
+    forgetSettings(group);
+    await setTimeout(SETTINGS_ARE_KEPT_MS);
+}
+
+export async function inventPerson(
+    shop: StartedShop,
+    name: string,
+    role: Role = Role.Staff,
+): Promise<StaffPerson> {
+    const email = `${name.toLowerCase()}@example.test`;
+    const { id } = await shop.scope
+        .resolve<StaffService>(STAFF_MODULE)
+        .createStaffMembers({ email, name, role });
+    return {
+        email,
+        id,
+        name,
+        role,
+        secondStepDone: true,
+        telegramNumbers: [],
+        userId: null,
+    };
+}
+
+export function newSoupOrder(
+    shop: StartedShop,
+    dish: InventedDish,
+): Promise<string> {
+    return inventOrder(shop.scope, dish, {
+        day: '2027-01-09',
+        end: '17:15',
+        start: '17:00',
+    });
+}
+
+export async function jobsOf(shop: StartedShop, orderId: string) {
+    return printingOf(shop).listPrintJobs(
+        { order_id: orderId },
+        { order: { created_at: 'ASC' }, relations: ['events'] },
+    );
+}

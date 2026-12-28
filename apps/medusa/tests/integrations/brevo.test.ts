@@ -1,0 +1,78 @@
+import type { MedusaContainer } from '@medusajs/framework/types';
+import { subDays } from 'date-fns';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import brevo, { optOutSubject, pickupSubject } from '~/integrations/brevo';
+
+const { alertAboutOptOut, findPickupsToSend, sendOptOut } = vi.hoisted(() => ({
+    alertAboutOptOut: vi.fn(),
+    findPickupsToSend: vi.fn(async () => ['order_1']),
+    sendOptOut: vi.fn(),
+}));
+
+vi.mock('~/workflows/newsletter/send-opt-out', () => ({
+    alertAboutOptOut,
+    sendOptOut,
+}));
+vi.mock('~/workflows/newsletter/update-contact', () => ({
+    findPickupsToSend,
+    updateContact: vi.fn(),
+}));
+
+const scope = {} as MedusaContainer;
+const optOut = { customerId: 'cus_1', signupId: 'signup_1' };
+
+beforeEach(() => {
+    vi.clearAllMocks();
+});
+
+afterEach(() => {
+    vi.useRealTimers();
+});
+
+describe('the copies for Brevo', () => {
+    it('are tried again after 5, 10, 20 and 40 minutes, then every hour', () => {
+        expect(brevo.waits).toEqual([
+            { minutes: 5 },
+            { minutes: 10 },
+            { minutes: 20 },
+            { minutes: 40 },
+            { hours: 1 },
+        ]);
+    });
+
+    it('are late after 1 day and given up after 7', () => {
+        expect(brevo.late?.after).toEqual({ days: 1 });
+        expect(brevo.maximumAge).toEqual({ days: 7 });
+    });
+
+    it('look 7 days back for a lost pickup', async () => {
+        const now = new Date('2027-01-09T12:00:00.000Z');
+        vi.useFakeTimers({ now });
+        expect(await brevo.findMissing?.(subDays(now, 3), scope)).toEqual([
+            pickupSubject('order_1'),
+        ]);
+        expect(findPickupsToSend).toHaveBeenCalledWith(scope, subDays(now, 7));
+    });
+
+    it('know the customer and the address of an opt-out', async () => {
+        await brevo.send(scope, optOutSubject(optOut));
+        expect(sendOptOut).toHaveBeenCalledWith(scope, optOut);
+    });
+
+    it('raise the alert only for an opt-out', async () => {
+        await brevo.late?.tell(scope, pickupSubject('order_1'));
+        await brevo.whenClosed?.(scope, pickupSubject('order_1'));
+        expect(alertAboutOptOut).not.toHaveBeenCalled();
+        await brevo.late?.tell(scope, optOutSubject(optOut));
+        await brevo.whenClosed?.(scope, optOutSubject(optOut));
+        expect(alertAboutOptOut.mock.calls).toEqual([
+            [scope, optOut, false],
+            [scope, optOut, true],
+        ]);
+    });
+
+    it('refuse work with another name', () => {
+        expect(() => brevo.send(scope, 'other')).toThrow('no work');
+    });
+});

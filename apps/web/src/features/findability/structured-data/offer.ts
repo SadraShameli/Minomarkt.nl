@@ -1,0 +1,114 @@
+import { toEuros } from '@minomarkt/money';
+import { coolingOff, type CoolingOffLine } from '@minomarkt/shared/cooling-off';
+import type { Cents } from '@minomarkt/shared/shapes/basics';
+import { DishAvailability } from '@minomarkt/shared/values/catalogue';
+import { CoolingOff } from '@minomarkt/shared/values/order';
+import type { MerchantReturnPolicy, OfferLeaf } from 'schema-dts';
+
+import {
+    COUNTRY,
+    CURRENCY,
+    NodeName,
+    referTo,
+    withoutEmpty,
+} from './shop-facts';
+
+const COOLING_OFF_DAYS = 14;
+
+export const OfferState = {
+    InStock: 'https://schema.org/InStock',
+    OutOfStock: 'https://schema.org/OutOfStock',
+    PreOrder: 'https://schema.org/PreOrder',
+} as const;
+
+export type OfferState = (typeof OfferState)[keyof typeof OfferState];
+
+interface OfferDetails {
+    readonly address: string;
+    readonly lines: readonly CoolingOffLine[];
+    readonly priceCents: Cents;
+    readonly siteAddress: string;
+    readonly state: OfferState;
+    readonly wasCents: Cents | null;
+}
+
+export function stateOfDish(availability: DishAvailability): OfferState {
+    switch (availability) {
+        case DishAvailability.Available: {
+            return OfferState.InStock;
+        }
+        case DishAvailability.PreorderOpen: {
+            return OfferState.PreOrder;
+        }
+        case DishAvailability.NoPrice:
+        case DishAvailability.PreorderClosed:
+        case DishAvailability.PreorderFull:
+        case DishAvailability.SoldOut: {
+            return OfferState.OutOfStock;
+        }
+    }
+}
+
+function returnPolicy(
+    lines: readonly CoolingOffLine[],
+): MerchantReturnPolicy | null {
+    switch (coolingOff(lines)) {
+        case CoolingOff.All: {
+            return {
+                '@type': 'MerchantReturnPolicy',
+                applicableCountry: COUNTRY,
+                merchantReturnDays: COOLING_OFF_DAYS,
+                returnMethod: 'https://schema.org/ReturnInStore',
+                returnPolicyCategory:
+                    'https://schema.org/MerchantReturnFiniteReturnWindow',
+            };
+        }
+        case CoolingOff.None: {
+            return {
+                '@type': 'MerchantReturnPolicy',
+                applicableCountry: COUNTRY,
+                returnPolicyCategory:
+                    'https://schema.org/MerchantReturnNotPermitted',
+            };
+        }
+        case CoolingOff.Part: {
+            return null;
+        }
+    }
+}
+
+export function offerNode({
+    address,
+    lines,
+    priceCents,
+    siteAddress,
+    state,
+    wasCents,
+}: OfferDetails): OfferLeaf {
+    return withoutEmpty({
+        '@type': 'Offer',
+        availability: state,
+        hasMerchantReturnPolicy: returnPolicy(lines),
+        price: toEuros(priceCents),
+        priceCurrency: CURRENCY,
+        priceSpecification:
+            wasCents === null || wasCents === priceCents
+                ? null
+                : {
+                      '@type': 'UnitPriceSpecification' as const,
+                      price: toEuros(wasCents),
+                      priceCurrency: CURRENCY,
+                      priceType: 'https://schema.org/StrikethroughPrice',
+                  },
+        seller: referTo(NodeName.Restaurant, siteAddress),
+        shippingDetails: {
+            '@type': 'OfferShippingDetails',
+            doesNotShip: true,
+            shippingDestination: {
+                '@type': 'DefinedRegion',
+                addressCountry: COUNTRY,
+            },
+        },
+        url: address,
+    });
+}

@@ -1,0 +1,38 @@
+import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
+import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import { Webhook } from 'lettermint';
+
+import { throwUnauthorized } from '~/lib/session';
+import { readKey } from '~/modules/system/settings/read';
+import { blockAddress, MailReport } from '~/workflows/messages/block-address';
+
+const TRY_AGAIN_LATER = 503;
+
+async function readGenuine(
+    { headers, rawBody }: MedusaRequest,
+    secret: string,
+): Promise<unknown> {
+    if (!Buffer.isBuffer(rawBody)) {
+        return throwUnauthorized();
+    }
+    const webhook = new Webhook(secret);
+    try {
+        return await webhook.verify(rawBody, headers);
+    } catch {
+        return throwUnauthorized();
+    }
+}
+
+export async function POST(
+    request: MedusaRequest,
+    response: MedusaResponse,
+): Promise<void> {
+    const secret = await readKey(SettingGroup.Keys, 'lettermintSigningSecret');
+    if (!secret.ok) {
+        response.sendStatus(TRY_AGAIN_LATER);
+        return;
+    }
+    const report = MailReport.parse(await readGenuine(request, secret.value));
+    await blockAddress(request.scope, report);
+    response.sendStatus(200);
+}
