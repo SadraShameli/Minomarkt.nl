@@ -128,6 +128,7 @@ const SOUP_CENTS = 550;
 const BEER_CENTS = 370;
 const TOTAL_CENTS = DISH_CENTS + SOUP_CENTS;
 const PART_CENTS = 300;
+const SOME_DAYS = 3 * 24 * 60;
 const LONG_TEST = 120_000;
 
 const onlyRequestCancel = createWorkflow(
@@ -749,6 +750,7 @@ describe('money check 3: refunds that do not go well', () => {
         const orderId = await paidOrder();
         await cancel(orderId);
         const [refund] = await readRefunds(shop, orderId);
+        await letTimePass(shop, orderId, SOME_DAYS);
         await shop.mollie.finishRefund(
             await mollieIdOf(orderId),
             refund?.mollie_refund_id ?? '',

@@ -68,12 +68,20 @@ const planContact = createStep(
             person: idOfActor(actor),
             removesEmail: contact.email === null && fields.includes('email'),
         };
+        const { shipping_address: stored } = await container
+            .resolve(Modules.ORDER)
+            .retrieveOrder(orderId, { relations: ['shipping_address'] });
+        const { id: _id, ...address } = stored ?? {};
         return new StepResponse(
             {
                 fields,
                 metadata: await notesWithChange(container, orderId, change),
             },
-            { change: await readContactChange(container, orderId), orderId },
+            {
+                address,
+                change: await readContactChange(container, orderId),
+                orderId,
+            },
         );
     },
     async (before, { container }) => {
@@ -82,6 +90,7 @@ const planContact = createStep(
                 .resolve(Modules.ORDER)
                 .updateOrders(before.orderId, {
                     metadata: { contact_change: before.change ?? '' },
+                    shipping_address: before.address,
                 });
         }
     },
