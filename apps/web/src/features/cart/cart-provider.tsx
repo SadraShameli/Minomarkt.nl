@@ -16,6 +16,7 @@ import {
 
 import { type OrderActions, OrderActionsContext } from '~/features/menu';
 import { usePathname } from '~/lib/i18n/navigation';
+import { folders, routes } from '~/lib/routes';
 
 import { CartClient } from './cart-client';
 import { type CartSnapshot, NOTHING_KNOWN } from './cart-state';
@@ -28,6 +29,13 @@ import { WishKind } from './wish-kind';
 export interface Cart extends CartSnapshot {
     readonly cartClient: CartClient;
 }
+
+const PAGES_WITH_CART: ReadonlySet<string> = new Set([
+    folders.cart,
+    folders.checkout,
+    routes.cart,
+    routes.checkout.index,
+]);
 
 const CartContext = createContext<Cart | null>(null);
 
@@ -118,8 +126,12 @@ export function CartProvider({
     useWaitingLinks(cartClient);
     useLayoutEffect(() => cartClient.start(), [cartClient]);
     useEffect(() => cartClient.listen(measureCartEvent), [cartClient]);
-    useEffect(() => {
-        cartClient.followCookie();
+    useLayoutEffect(() => {
+        if (PAGES_WITH_CART.has(page)) {
+            cartClient.awaitPage();
+        } else {
+            cartClient.followCookie();
+        }
     }, [cartClient, page]);
 
     return (

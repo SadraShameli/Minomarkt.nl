@@ -928,3 +928,50 @@ it('asks a signed-in customer for the cart once', async () => {
     expect(askCartNow).toHaveBeenCalledOnce();
     writeCookie('mino_signed_in', '', -1);
 });
+
+describe('a page that brings its own cart', () => {
+    beforeEach(() => {
+        address.path = '/winkelmandje/';
+        setCookie('2.2');
+    });
+
+    afterEach(() => {
+        address.path = '/menu/';
+    });
+
+    async function start(): Promise<void> {
+        render(
+            <WithQuery>
+                <CartProvider depositMode="off">
+                    <Page />
+                </CartProvider>
+            </WithQuery>,
+        );
+        await pass(0);
+    }
+
+    it('is not asked for it, and shows the number of the cookie', async () => {
+        await start();
+        expect(askCartNow).not.toHaveBeenCalled();
+        expect(cart.count).toBe(2);
+        act(() => {
+            cart.cartClient.take(kept(2));
+            cart.cartClient.open(kept(2));
+        });
+        await pass(0);
+        expect(askCartNow).not.toHaveBeenCalled();
+    });
+
+    it('reads first when somebody presses before that', async () => {
+        await start();
+        askCartNow.mockResolvedValue(kept(2));
+        actions.submitWish.mockResolvedValue(kept(3));
+        act(() => {
+            void order.setAmount(sampleSeenDish('kapsalon'), 1);
+        });
+        await pass(JOIN_MS);
+        expect(actions.submitWish.mock.lastCall?.[0].wish).toMatchObject({
+            change: { pieces: 3 },
+        });
+    });
+});

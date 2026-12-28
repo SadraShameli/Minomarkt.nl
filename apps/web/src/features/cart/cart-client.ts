@@ -221,8 +221,6 @@ export class CartClient {
         window.addEventListener('pageshow', follow, { signal });
         window.addEventListener('pagehide', hurry, { signal });
         document.addEventListener('visibilitychange', look, { signal });
-        this.seenSession = readSession();
-        follow();
         this.publish();
         return () => {
             ended.abort();
@@ -236,6 +234,13 @@ export class CartClient {
         return () => {
             this.owner = null;
         };
+    }
+
+    public awaitPage(): void {
+        this.hasToRead = true;
+        this.seenCookie = readCountCookie();
+        this.seenSession = readSession();
+        this.publish();
     }
 
     public open(loaded: CartAnswer): void {
@@ -255,6 +260,8 @@ export class CartClient {
             }
             this.seenCookie = cookie;
             this.seenSession = readSession();
+            this.hasToRead = false;
+            this.publish();
             if (loaded.kept && isLastDay(loaded.kept.keptUntil)) {
                 this.readAgain();
             }
