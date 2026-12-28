@@ -4,10 +4,12 @@ import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Cart } from '~/blocks/cart/cart';
+import { queryKeys } from '~/lib/query/query-keys';
 import { BlockPlace, type BlocksView } from '~/views/types';
 
-const { CartScreen, Packages, content, shop } = vi.hoisted(() => ({
+const { CartScreen, HandOver, Packages, content, shop } = vi.hoisted(() => ({
     CartScreen: vi.fn(() => null),
+    HandOver: vi.fn(({ children }: { children: ReactNode }) => children),
     Packages: vi.fn(() => null),
     content: { readPage: vi.fn(), readPageLinks: vi.fn() },
     shop: { readMenu: vi.fn(), readSettings: vi.fn() },
@@ -40,6 +42,7 @@ vi.mock('~/features/cart/server/load-cart', () => ({
     loadCart: () => Promise.resolve({ kept: null, problem: null }),
 }));
 vi.mock('~/features/menu', () => ({ PackageRow: Packages }));
+vi.mock('~/lib/query/hand-over', () => ({ HandOver }));
 vi.mock('~/server/content/page-links', () => content);
 vi.mock('~/server/content/pages', () => content);
 vi.mock('~/server/shop', () => shop);
@@ -105,6 +108,18 @@ describe('the block Cart', () => {
             showsExtras: false,
             title: 'Jouw mandje',
             toldCoupons: ['WELKOM'],
+        });
+    });
+
+    it('hands the cart of the page over to the browser', async () => {
+        await show();
+        expect(HandOver.mock.lastCall?.[0]).toMatchObject({
+            answers: [
+                {
+                    answer: { kept: null, problem: null },
+                    queryKey: queryKeys.cart('nl'),
+                },
+            ],
         });
     });
 

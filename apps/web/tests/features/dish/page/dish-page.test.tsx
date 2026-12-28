@@ -28,6 +28,8 @@ vi.mock('~/features/menu/availability-badge', () => ({
 }));
 vi.mock('~/features/reviews', () => ({ DishReviews: () => <p>Reviews</p> }));
 vi.mock('~/features/menu', () => {
+    const Through = ({ children }: { readonly children: ReactNode }) =>
+        children;
     const Row = ({ link, text, title }: RowProps) => (
         <div>
             <h2>{title}</h2>
@@ -38,6 +40,8 @@ vi.mock('~/features/menu', () => {
     return {
         DishRow: Row,
         MeasureViewedDish: () => null,
+        ItemsNowPlace: Through,
+        MenuNowPlace: Through,
         PackageRow: Row,
         RowTitle: ({ children }: { readonly children: ReactNode }) => (
             <h2>{children}</h2>

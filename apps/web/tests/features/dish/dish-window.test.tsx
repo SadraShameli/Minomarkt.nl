@@ -127,11 +127,23 @@ describe('the dish window', () => {
             fireEvent.click(order);
         });
 
-        expect(addDish).toHaveBeenCalledExactlyOnceWith({
-            choices: [{ choiceIds: ['small'], groupId: 'size' }],
-            dishId: 'kapsalon',
-            pieces: 1,
-        });
+        expect(addDish).toHaveBeenCalledExactlyOnceWith(
+            {
+                choices: [{ choiceIds: ['small'], groupId: 'size' }],
+                dishId: 'kapsalon',
+                pieces: 1,
+            },
+            expect.objectContaining({
+                choices: [
+                    expect.objectContaining({
+                        choiceId: 'small',
+                        groupId: 'size',
+                    }),
+                ],
+                id: 'kapsalon',
+                name: 'kapsalon',
+            }),
+        );
         expect(onDone).toHaveBeenCalledOnce();
     });
 

@@ -6,6 +6,7 @@ import {
     sampleGroup,
 } from '@minomarkt/web/tests/sample-dish';
 import { stillActions } from '@minomarkt/web/tests/still-actions';
+import { WithQuery } from '@minomarkt/web/tests/with-query';
 import {
     act,
     cleanup,
@@ -79,6 +80,7 @@ function show(dish = COLA, props = {}): void {
                 {...props}
             />
         </OrderActionsContext>,
+        { wrapper: WithQuery },
     );
 }
 
@@ -122,11 +124,15 @@ describe('the opening of a dish', () => {
         await act(async () => {
             fireEvent.click(order);
         });
-        expect(addDish).toHaveBeenCalledExactlyOnceWith({
-            choices: [],
-            dishId: 'Cola',
-            pieces: 3,
-        });
+        expect(addDish).toHaveBeenCalledExactlyOnceWith(
+            { choices: [], dishId: 'Cola', pieces: 3 },
+            expect.objectContaining({
+                depositCents: 15,
+                id: 'Cola',
+                name: 'Cola',
+                priceCents: 250,
+            }),
+        );
     });
 
     it('sends dish and amount with the form itself', () => {
