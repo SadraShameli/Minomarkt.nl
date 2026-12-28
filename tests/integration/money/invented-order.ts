@@ -180,7 +180,6 @@ export async function inventStaff(
             email: `${role}@example.test`,
             name,
             role,
-            user_id: `user_${role}`,
         });
     return { kind: ActorKind.Staff, name, role, staffId: id };
 }
