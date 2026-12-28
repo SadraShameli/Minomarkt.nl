@@ -26,6 +26,7 @@ import {
     isPlaceWithoutLanguage,
     isWithoutSlash,
 } from '~/features/addresses/fixed-addresses';
+import { headersOfPage } from '~/features/addresses/kept-pages';
 import { keepWelcomeVisit } from '~/features/cart/welcome/keep-visit';
 import { isPrivateAddress } from '~/features/measuring/private-address';
 import {
@@ -148,10 +149,11 @@ function passToMedusa(
 }
 
 function showInside(
-    { headers, locale, plain }: Asked,
+    { headers: given, locale, plain }: Asked,
     path: string,
     init: ResponseInit = {},
 ): NextResponse {
+    const headers = headersOfPage(given, path, plain.nextUrl.search);
     const target = new URL(plain.url);
     if (hasLanguage(path)) {
         target.pathname = insideLocalePath(path, locale);

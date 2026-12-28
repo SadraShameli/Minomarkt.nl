@@ -65,12 +65,12 @@ export function standsBesideOrder(page: PageType, cookies: string): boolean {
     }
 }
 
-export function isWindowOpen(): boolean {
-    return document.querySelector(WINDOWS) !== null;
-}
-
 function isSeen(element: Element): boolean {
     return element.checkVisibility({ visibilityProperty: true });
+}
+
+export function isWindowOpen(): boolean {
+    return [...document.querySelectorAll(WINDOWS)].some(isSeen);
 }
 
 function isFixed(element: Element | null): boolean {

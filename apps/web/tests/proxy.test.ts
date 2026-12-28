@@ -194,6 +194,28 @@ describe('the two headers of the site itself', () => {
     );
 });
 
+describe('a page made for one visit', () => {
+    const BROWSER = 'Mozilla/5.0 (example)';
+
+    it.each([
+        ['/en/account/', true],
+        ['/en/cart/', true],
+        ['/en/dish/pizza/', false],
+        ['/menu/?kenmerk=pittig', true],
+        ['/en/gerecht/pizza/', true],
+        ['/', false],
+        ['/en/menu/', false],
+        ['/gerecht/pizza/', false],
+    ])('is told to Next.js at %s: %s', async (path, isPerVisit) => {
+        const response = await ask(path, {
+            headers: { 'user-agent': BROWSER },
+        });
+        expect(passedOn(response, 'user-agent')).toBe(
+            isPerVisit ? `${BROWSER} MinoPerVisit` : BROWSER,
+        );
+    });
+});
+
 describe('what the home address shows', () => {
     it('is the page of a link that stops messages', async () => {
         const response = await ask('/?mino_review_optout=1&key=a');

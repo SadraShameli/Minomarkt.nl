@@ -38,9 +38,20 @@ it('leaves a window open that was asked before this part had started', () => {
 });
 
 it('is ready before the first press on a page with an order button', async () => {
-    const { container } = render(shown);
+    const { container } = render(
+        <>
+            <button
+                data-order-opener="left"
+                style={{ display: 'none' }}
+                type="button"
+            >
+                Op de vorige pagina
+            </button>
+            {shown}
+        </>,
+    );
     await act(() => vi.dynamicImportSettled());
-    expect(container.textContent).toBe('');
+    expect(container.textContent).toBe('Op de vorige pagina');
     cleanup();
     render(
         <>

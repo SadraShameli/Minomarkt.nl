@@ -4,6 +4,7 @@ import { forNobody } from '@minomarkt/observability/caller';
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
 import { getLocale } from 'next-intl/server';
+import { io } from 'next/cache';
 import {
     type CollectionSlug,
     flattenAllFields,
@@ -83,14 +84,19 @@ export async function readKept<Kept>(
     read: (payload: Payload, words: WordsIn) => Promise<Kept>,
 ): Promise<Kept> {
     const words = await wordsOfVisitor();
-    return keep(
-        {
-            name: ['content', words.locale, name],
-            seconds: RENEWED_AFTER_SECONDS,
-            tags: [CacheName.Content, ...tags],
-        },
-        async () => read(await openPayload(), words),
-    );
+    try {
+        return await keep(
+            {
+                name: ['content', words.locale, name],
+                seconds: RENEWED_AFTER_SECONDS,
+                tags: [CacheName.Content, ...tags],
+            },
+            async () => read(await openPayload(), words),
+        );
+    } catch (error) {
+        await io();
+        throw error;
+    }
 }
 
 export async function findAll(

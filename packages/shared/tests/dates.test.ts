@@ -24,6 +24,7 @@ describe.each(['UTC', 'Europe/Amsterdam', 'America/New_York'])(
             ['2027-01-09T23:00:00.000Z', '2027-01-10', '00:00'],
             ['2027-07-09T21:59:00.000Z', '2027-07-09', '23:59'],
             ['2027-07-09T22:00:00.000Z', '2027-07-10', '00:00'],
+            ['2027-03-14T01:30:00.000Z', '2027-03-14', '02:30'],
         ])('reads %s as %s at %s and back', (iso, day, time) => {
             const moment = new Date(iso);
             expect(dayOf(moment)).toBe(day);
@@ -81,6 +82,8 @@ describe.each(['UTC', 'Europe/Amsterdam', 'America/New_York'])(
         });
 
         it('refuses a day that does not exist', () => {
+            expect(() => addDays('2027-02-30', 1)).toThrow(RangeError);
+            expect(() => dayOf(new Date('never'))).toThrow(RangeError);
             expect(() => momentOf('2027-02-30', '12:00')).toThrow(RangeError);
         });
     },

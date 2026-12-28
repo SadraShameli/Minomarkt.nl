@@ -17,12 +17,9 @@ vi.mock('pino', async (load) => {
             done();
         },
     });
-    const build = (options: pino.LoggerOptions) =>
-        original.default(options, sink);
     return {
-        default: Object.assign(build, {
-            stdTimeFunctions: original.default.stdTimeFunctions,
-        }),
+        default: (options: pino.LoggerOptions) =>
+            original.default(options, sink),
     };
 });
 
@@ -47,6 +44,7 @@ beforeEach(() => {
 
 afterEach(() => {
     vi.useRealTimers();
+    vi.restoreAllMocks();
 });
 
 it('says what went wrong when the cause is no real error', () => {
@@ -133,6 +131,17 @@ it('leaves Sentry alone for a line without a report', () => {
     logger.error('Medusa gave no good answer to GET /store: phone: too_big');
     expect(lines.join('')).toContain('phone: too_big');
     expect(captureException).not.toHaveBeenCalled();
+});
+
+it('never asks the clock that stops a page from being kept', () => {
+    const readClock = vi.spyOn(Date, 'now');
+    logger.error('The menu was not renewed');
+    captureError(new Error('The menu is away'), { tag: 'kept' });
+    expect(readClock).not.toHaveBeenCalled();
+    expect(lines).toHaveLength(2);
+    expect(JSON.parse(lines[0] ?? '')).toMatchObject({
+        time: expect.stringMatching(/^\d{4}-\d\d-\d\dT[\d:.]+Z$/) as unknown,
+    });
 });
 
 it('reports a fault that comes back once, and later how often it came', () => {

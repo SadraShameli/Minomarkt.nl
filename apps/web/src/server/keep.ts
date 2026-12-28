@@ -7,6 +7,7 @@ import { captureError, logger } from '@minomarkt/observability/logger';
 import { unstable_cache } from 'next/cache';
 
 import { LONGEST_KEPT_MS } from '~/lib/longest-kept';
+import { presentMoment } from '~/lib/present-moment';
 
 const LONGEST_WAIT_MS = 2000;
 const REST_AFTER_FAULT_MS = 5000;
@@ -24,10 +25,17 @@ interface Kept<Value> {
     readonly value: Value;
 }
 
+interface Refusal {
+    readonly error: unknown;
+    readonly readAt: number;
+}
+
+const refusals = new Map<string, Refusal>();
 const readings = new Map<string, Promise<Kept<unknown>>>();
 
 export function forgetReadings(): void {
     readings.clear();
+    refusals.clear();
 }
 
 function isReadingOf<Value>(
@@ -69,7 +77,7 @@ async function readKeeping<Value>(
     const started: { reading?: Promise<Kept<Value>> } = {};
 
     async function readNow(): Promise<Kept<Value>> {
-        const readAt = Date.now();
+        const readAt = presentMoment();
         return { readAt, value: await read() };
     }
 
@@ -87,15 +95,25 @@ async function readKeeping<Value>(
         revalidate: seconds,
         tags: [...tags],
     })();
-    const age = Date.now() - kept.readAt;
+    const age = presentMoment() - kept.readAt;
     if (age < Math.max(seconds * 1000, LONGEST_KEPT_MS)) {
+        refusals.delete(key);
         started.reading?.catch((error: unknown) => {
             noteOld(name[0], error, isReported);
         });
         return kept.value;
     }
 
+    const refusal = refusals.get(key);
+    if (!started.reading && refusal?.readAt === kept.readAt) {
+        if (endsKeeping(refusal.error)) {
+            throw refusal.error;
+        }
+        return kept.value;
+    }
+
     const renewed = (started.reading ?? readOnce()).catch((error: unknown) => {
+        refusals.set(key, { error, readAt: kept.readAt });
         if (endsKeeping(error)) {
             throw error;
         }

@@ -18,7 +18,7 @@ This part gives every other part a place to build in: the folders, one command t
 4. **Given** a shop that does not run in local mode, **When** it is told to use the pretend Mollie, **Then** it refuses to start and says why.
 5. **Given** the unchanged print connector, **When** a test sends a receipt, **Then** it arrives at the pretend printer once.
 6. **Given** `bun run email:preview`, **When** the page opens, **Then** the mails show with invented content.
-7. **Given** a commit, **When** Dokploy builds it, **Then** the build asks for no database and no secret, the image holds no Node.js, no secret and no address of a server.
+7. **Given** a commit, **When** Dokploy builds it, **Then** the build asks for no database and no secret, makes no page of the shop ahead ([why](../001-nextjs-shop/contracts/store-api.md#pages-kept-whole)), the image holds no Node.js, no secret and no address of a server.
 
 ## Edge cases
 

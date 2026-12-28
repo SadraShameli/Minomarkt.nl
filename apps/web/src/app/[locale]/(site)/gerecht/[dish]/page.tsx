@@ -24,6 +24,7 @@ import {
     StructuredData,
     websiteNode,
 } from '~/features/findability';
+import { BUILD_ONLY } from '~/lib/build-only';
 import { pathsOfItem } from '~/lib/page-paths';
 import { routes } from '~/lib/routes';
 import { readPreviewCode } from '~/server/preview';
@@ -46,6 +47,10 @@ async function readReviewedDish(
     const shown = await readShownDish(params);
     const answer = await readDishReviews(shown.dish.id);
     return { ...shown, reviews: isProblem(answer) ? [] : answer.reviews };
+}
+
+export function generateStaticParams() {
+    return [{ dish: BUILD_ONLY }];
 }
 
 export async function generateMetadata({

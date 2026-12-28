@@ -1,6 +1,7 @@
 import '@payloadcms/next/css';
 
 import { handleServerFunctions, RootLayout } from '@payloadcms/next/layouts';
+import { connection } from 'next/server';
 import type { ServerFunctionClient } from 'payload';
 import type { ReactNode } from 'react';
 
@@ -13,7 +14,14 @@ const serverFunction: ServerFunctionClient = async (question) => {
     return handleServerFunctions({ ...question, config, importMap });
 };
 
-export default function PayloadLayout({ children }: { children: ReactNode }) {
+export const instant = false;
+
+export default async function PayloadLayout({
+    children,
+}: {
+    children: ReactNode;
+}) {
+    await connection();
     return (
         <RootLayout
             config={config}

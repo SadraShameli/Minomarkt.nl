@@ -3,7 +3,6 @@ import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import { DEFAULT_LOCALE } from '@minomarkt/shared/values/locale';
 import type { Metadata } from 'next';
 import { getLocale, getMessages, getTranslations } from 'next-intl/server';
-import { connection } from 'next/server';
 import type { SearchParams } from 'nuqs/server';
 import * as z from 'zod';
 
@@ -75,7 +74,6 @@ async function readPackagesPage(searchParams: Promise<SearchParams>) {
 export async function generateMetadata({
     searchParams,
 }: PageProps<'/[locale]/pakketten'>): Promise<Metadata> {
-    await connection();
     const [{ photo, texts, town, view }, site, titleLanguages, language] =
         await Promise.all([
             readPackagesPage(searchParams),
@@ -104,7 +102,6 @@ export async function generateMetadata({
 export default async function PackagesPage({
     searchParams,
 }: PageProps<'/[locale]/pakketten'>) {
-    await connection();
     const [{ menu, settings, texts, view }, { homeName, orderPage, shop }, t] =
         await Promise.all([
             readPackagesPage(searchParams),

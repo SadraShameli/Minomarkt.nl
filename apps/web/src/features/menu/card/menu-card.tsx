@@ -8,9 +8,11 @@ import { hasReducedMotion } from '~/components/motion/reduced';
 import type { MotionStyle } from '~/components/motion/timing';
 import { PanelTone } from '~/components/page/panels';
 import { MeasureResults } from '~/features/menu/measure-lists';
+import { useInBrowser } from '~/lib/use-in-browser';
 import { cn } from '~/lib/utils';
 
 import { type CardCategory, type CardPanel, cardPanels } from './card-data';
+import { type AddressFilter, FilterInAddress } from './filter-in-address';
 import { MenuCategory } from './menu-category';
 import { MENU_WORD_ID, MenuFilter, MenuResults } from './menu-filter';
 import { cardResult, filterCard, isFiltering } from './menu-filter-state';
@@ -100,12 +102,20 @@ export function MenuCard({ anchor, categories }: MenuCardProps) {
     const card = useRef<HTMLDivElement>(null);
     const [isIndexOpen, setIndexOpen] = useState(false);
     const area = useRef<HTMLDivElement>(null);
-    const state = useMenuFilter();
+    const isInBrowser = useInBrowser();
+    const [inAddress, setInAddress] = useState<AddressFilter | null>(null);
+    const state = useMenuFilter(inAddress);
     const {
         isLeaving,
         shown: filter,
         skipFade,
     } = useCalmChange(state.filter, area);
+    const follow = (read: AddressFilter): void => {
+        if (inAddress === null && read.asked.labels.length > 0) {
+            skipFade();
+        }
+        setInAddress(read);
+    };
     const isFiltered = isFiltering(filter);
     const shown = useMemo(
         () => filterCard(categories, filter),
@@ -138,6 +148,7 @@ export function MenuCard({ anchor, categories }: MenuCardProps) {
             id={anchor}
             ref={card}
         >
+            {isInBrowser && <FilterInAddress onRead={follow} />}
             {shown.length > 0 && <MenuSide categories={shown} guide={guide} />}
             <MeasureResults
                 filters={{ [FilterName.MenuLabel]: state.labels }}

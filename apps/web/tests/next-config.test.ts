@@ -99,6 +99,27 @@ describe('the settings of Next.js', () => {
         expect(cacheMaxMemorySize).toBeGreaterThan(100 * 1024 ** 2);
     });
 
+    it('keep whole pages, and load a page ahead whole', async () => {
+        const whole = await loadConfig();
+        expect(whole.cacheComponents).toBe(true);
+        expect(whole.partialPrefetching).toBe(true);
+    });
+
+    it('show nobody a kept page of more than an hour old', async () => {
+        const whole = await loadConfig();
+        expect(whole.expireTime).toBe(3600);
+    });
+
+    it.each([
+        ['Mozilla/5.0 (example) MinoPerVisit', true],
+        ['Bingbot/2.0', true],
+        ['Mozilla/5.0 (example)', false],
+        ['Googlebot/2.1', false],
+    ])('finish the start of a page first for %s: %s', async (name, isFirst) => {
+        const { htmlLimitedBots } = await loadConfig();
+        expect(htmlLimitedBots?.test(name)).toBe(isFirst);
+    });
+
     it('leave the caches to Next.js in the development server', async () => {
         const whole = await loadConfig();
         expect(whole.output).toBeUndefined();

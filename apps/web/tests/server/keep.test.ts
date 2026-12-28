@@ -15,6 +15,7 @@ vi.mock('@minomarkt/observability/logger', async (load) => ({
     captureError: vi.fn(),
 }));
 vi.mock('node:timers/promises', () => ({ setTimeout: wait }));
+vi.mock('~/lib/present-moment', () => ({ presentMoment: () => Date.now() }));
 vi.mock('next/cache', () => ({
     unstable_cache:
         (read: () => Promise<unknown>, name: string[]) => async () => {
@@ -43,6 +44,14 @@ function letTimePass(seconds: number): void {
     for (const [key, { value }] of stored) {
         stored.set(key, { isOld: seconds >= 60, value });
     }
+}
+
+function makeSamePageAgain(): void {
+    for (const [key, { value }] of stored) {
+        stored.set(key, { isOld: false, value });
+    }
+    read.mockClear();
+    wait.mockClear();
 }
 
 function expectReport(): void {
@@ -210,6 +219,40 @@ describe('what the site keeps', () => {
         forgetReadings();
         await keep(MENU, read);
         expect(read).toHaveBeenCalledTimes(3);
+    });
+
+    it('asks a silent source once for both rounds of one page', async () => {
+        letTimePass(3600);
+        read.mockRejectedValue(new TypeError('fetch failed'));
+        await keep(MENU, read);
+        makeSamePageAgain();
+        await expect(keep(MENU, read)).resolves.toBe('evening');
+        expect(read).not.toHaveBeenCalled();
+        expect(wait).not.toHaveBeenCalled();
+        expectReport();
+    });
+
+    it('stays gone in the second round of one page', async () => {
+        letTimePass(3600);
+        const gone = new Error('Gone');
+        const keeping = {
+            ...MENU,
+            endsKeeping: (error: unknown) => error === gone,
+        };
+        read.mockRejectedValue(gone);
+        await expect(keep(keeping, read)).rejects.toBe(gone);
+        makeSamePageAgain();
+        await expect(keep(keeping, read)).rejects.toBe(gone);
+        expect(read).not.toHaveBeenCalled();
+    });
+
+    it('asks again at the next page after a silent source', async () => {
+        letTimePass(3600);
+        read.mockRejectedValue(new TypeError('fetch failed'));
+        await keep(MENU, read);
+        letTimePass(60);
+        read.mockResolvedValue('back');
+        await expect(keep(MENU, read)).resolves.toBe('back');
     });
 
     it('gives the fault when nothing was kept', async () => {

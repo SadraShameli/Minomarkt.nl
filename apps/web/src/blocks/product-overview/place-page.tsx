@@ -2,7 +2,6 @@ import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
-import { connection } from 'next/server';
 import type { SearchParams } from 'nuqs/server';
 
 import { environment } from '~/environment';
@@ -50,7 +49,6 @@ interface PlacePageProps {
 }
 
 async function readPlace(kind: PlaceKind, address: string) {
-    await connection();
     const [{ book, menu, orderPageName }, settings] = await Promise.all([
         readCatalogueBase(),
         readSettings(),

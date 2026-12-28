@@ -94,14 +94,19 @@ describe('a page is loaded ahead', () => {
         expect(link.dataset.prefetch).toBe('false');
     });
 
-    it.each([
-        ['is never loaded by its own choice', '/contact/', false, 'false'],
-        ['belongs to one visitor', '/account/', undefined, 'null'],
-    ])('not when it %s', (_name, href, prefetch, seen) => {
-        const link = show({ href, prefetch });
+    it('not when its link never wants it', () => {
+        const link = show({ href: '/contact/', prefetch: false });
         fireEvent.pointerEnter(link);
         pass(REST_MS);
-        expect(link.dataset.prefetch).toBe(seen);
+        expect(link.dataset.prefetch).toBe('false');
+    });
+
+    it('as its waiting look only when it belongs to one visitor', () => {
+        const link = show({ href: '/account/' });
+        expect(link.dataset.prefetch).toBe('false');
+        fireEvent.pointerEnter(link);
+        pass(REST_MS);
+        expect(link.dataset.prefetch).toBe('null');
     });
 });
 

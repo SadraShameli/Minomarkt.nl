@@ -111,12 +111,15 @@ import { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
 import { SpamChallenge } from '@minomarkt/shared/shapes/spam-check';
 import type { FormKind } from '@minomarkt/shared/values/requests';
 import { getLocale, getTranslations } from 'next-intl/server';
+import { io } from 'next/cache';
+import { PHASE_PRODUCTION_BUILD } from 'next/constants.js';
 import { cache } from 'react';
 import * as z from 'zod';
 
 import { environment } from '~/environment';
 import { withLocalLinks } from '~/features/addresses/menu-places';
 import type { OwnDataKind } from '~/lib/own-data-kind';
+import { presentMoment } from '~/lib/present-moment';
 
 import { CacheName } from './cache-names';
 import { keep } from './keep';
@@ -322,6 +325,9 @@ async function askForEverybody<Shape extends z.ZodType<object>>(
     shape: Shape,
     tags: string[],
 ): ShopAnswer<z.output<Shape>> {
+    if (process.env.NEXT_PHASE === PHASE_PRODUCTION_BUILD) {
+        await io();
+    }
     try {
         return await keep(
             {
@@ -344,6 +350,9 @@ async function askForEverybody<Shape extends z.ZodType<object>>(
             },
         );
     } catch (error) {
+        if (!isGone(error)) {
+            await io();
+        }
         if (error instanceof Refused) {
             return error.refusal;
         }
@@ -500,7 +509,7 @@ export const readStatus = cache(async (): ShopAnswer<ShopStatus> => {
     ]);
     return isProblem(status)
         ? status
-        : { ...status, now: new Date().toISOString() };
+        : { ...status, now: new Date(presentMoment()).toISOString() };
 });
 
 export const readCurrentStatus = cache((orderPass: string | null) =>

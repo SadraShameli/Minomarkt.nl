@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { connection } from 'next/server';
 
 import { ArrivedMessages } from '~/components/messages/arrived-messages';
 import { routes } from '~/lib/routes';
@@ -10,14 +9,10 @@ import { PageFrame } from '~/views/page-frame';
 export async function generateMetadata({
     searchParams,
 }: PageProps<'/[locale]'>): Promise<Metadata> {
-    await connection();
     return describeContentPage(routes.home, searchParams);
 }
 
-export default async function HomePage({
-    searchParams,
-}: PageProps<'/[locale]'>) {
-    await connection();
+export default function HomePage({ searchParams }: PageProps<'/[locale]'>) {
     return (
         <>
             <PageFrame address={routes.home}>

@@ -41,6 +41,7 @@ const {
 }));
 
 vi.mock('next/cache', () => ({
+    io: () => Promise.resolve(),
     unstable_cache: (
         read: () => Promise<unknown>,
         names: string[],

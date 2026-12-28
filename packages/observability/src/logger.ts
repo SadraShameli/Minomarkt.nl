@@ -1,9 +1,9 @@
-import { captureException } from '@sentry/core';
 import pino from 'pino';
 
 import { CHOICES } from './choices.ts';
 import { tellOnce } from './repeats.ts';
 import { cleanLogLine, cleanText, placesOf } from './scrub.ts';
+import { captureException } from './sentry-core.ts';
 
 const DEEPEST_CAUSE = 4;
 const MARK = /^[\w:]{2,40}$/;
@@ -43,12 +43,17 @@ interface DescribedError {
     readonly type: string;
 }
 
+function timeOfLine(): string {
+    const now = new Date(performance.timeOrigin + performance.now());
+    return `,"time":"${now.toISOString()}"`;
+}
+
 const output = pino({
     base: null,
     formatters: { level: (label) => ({ level: label }) },
     redact: { censor: '[hidden]', paths: HIDDEN_FIELDS },
     serializers: { err: (error: unknown) => describe(error) },
-    timestamp: pino.stdTimeFunctions.isoTime,
+    timestamp: timeOfLine,
 });
 
 function cleanWords(text: string): string {

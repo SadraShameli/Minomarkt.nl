@@ -6,6 +6,7 @@ import {
     PayMethod,
     WayToPay,
 } from '@minomarkt/shared/values/order';
+import { PHASE_PRODUCTION_BUILD } from 'next/constants.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { OwnDataKind } from '~/lib/own-data-kind';
@@ -44,6 +45,7 @@ import {
 const {
     earlier,
     incoming,
+    io,
     keepAs,
     KEY,
     nameCustomer,
@@ -53,6 +55,7 @@ const {
 } = vi.hoisted(() => ({
     earlier: [] as unknown[],
     incoming: new Map<string, string>(),
+    io: vi.fn(),
     keepAs: vi.fn(),
     KEY: 'pk_invented',
     nameCustomer: vi.fn(),
@@ -73,9 +76,11 @@ vi.mock('~/environment', () => ({
     },
 }));
 vi.mock('next/headers', () => ({ headers: readHeaders }));
+vi.mock('~/lib/present-moment', () => ({ presentMoment: () => Date.now() }));
 vi.mock('~/server/name-customer', () => ({ nameCustomer }));
 vi.mock('~/server/session', () => ({ readSession }));
 vi.mock('next/cache', () => ({
+    io,
     unstable_cache: (
         read: () => Promise<unknown>,
         _name: string[],
@@ -203,6 +208,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+    vi.unstubAllEnvs();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
     ask.mockReset();
@@ -258,6 +264,14 @@ describe('what everybody may see', () => {
         });
     });
 
+    it('is not asked while the site is built, which has no shop', () => {
+        vi.stubEnv('NEXT_PHASE', PHASE_PRODUCTION_BUILD);
+        io.mockClear().mockReturnValueOnce(new Promise(() => undefined));
+        void readStatus();
+        expect(io).toHaveBeenCalledOnce();
+        expect(ask).not.toHaveBeenCalled();
+    });
+
     it('is shown at once when it is older than 60 seconds', async () => {
         earlier.push({ readAt: Date.now() - 60_000, value: STATUS });
         ask.mockReturnValue(new Promise(() => undefined));
@@ -298,20 +312,24 @@ describe('what everybody may see', () => {
         });
 
         it('is gone when the shop says so', async () => {
+            io.mockClear();
             ask.mockResolvedValue(new Response(null, { status: 404 }));
             await expect(readStatus()).resolves.toEqual({
                 code: ProblemCode.NotFound,
                 values: {},
             });
+            expect(io).not.toHaveBeenCalled();
         });
     });
 
     it('is a refusal when nothing was kept and the shop is silent', async () => {
+        io.mockClear();
         ask.mockRejectedValue(new TypeError('fetch failed'));
         await expect(readMenu()).resolves.toEqual({
             code: ProblemCode.Busy,
             values: {},
         });
+        expect(io).toHaveBeenCalledOnce();
     });
 });
 
