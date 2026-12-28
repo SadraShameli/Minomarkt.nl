@@ -77,7 +77,7 @@ const REST = '0% 0%';
 
 const FILLS = 'absolute inset-0 block size-full';
 const DIGIT =
-    'w-[0.5964em] text-center leading-(--missing-dish) motion-safe:animate-[entrance-title_0.8s_var(--ease-soft)_backwards]';
+    'w-[0.5964em] text-center leading-(--missing-dish) motion-safe:animate-[entrance-title_0.8s_var(--ease-soft)_var(--digit-wait,0s)_backwards]';
 
 function pause(duration: number): Promise<void> {
     return new Promise((resolve) => {
@@ -158,7 +158,7 @@ function Digit({
     return (
         <span
             aria-hidden
-            className={cn(DIGIT, isLast && '[animation-delay:0.1s]')}
+            className={cn(DIGIT, isLast && '[--digit-wait:0.1s]')}
         >
             <span
                 className={cn(
