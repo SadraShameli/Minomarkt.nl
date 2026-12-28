@@ -1090,7 +1090,6 @@ files = ["tests/fakes/printer.ts"]
 
 [[lint.overrides]]
 files = [
-    "apps/medusa/tests/api/admin/shop/live/route.test.ts",
     "apps/medusa/tests/api/limits/apply.test.ts",
 ]
 
