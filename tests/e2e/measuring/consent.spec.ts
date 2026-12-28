@@ -193,8 +193,8 @@ test.describe('the notice', () => {
         await opener.scrollIntoViewIfNeeded();
         await opener.press('Enter');
         const card = cardOf(page);
-        await expect(opener).toBeVisible();
         await expect(card).toContainText('Je keuze');
+        await expect(opener).toBeVisible();
         await expect(card).toContainText(
             'Statistieken staan aan, marketing staat uit.',
         );
