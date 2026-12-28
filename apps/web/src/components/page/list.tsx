@@ -209,7 +209,7 @@ export function List({
         focusFirstResult();
     };
 
-    const settle = useEffectEvent(() => {
+    const settle = useEffectEvent((address: string) => {
         const hasOpened = opensResults.current;
         const isTurned = turnsPage.current;
         opensResults.current = false;
@@ -222,7 +222,7 @@ export function List({
             }
             return;
         }
-        goodAddress.current = window.location.href;
+        goodAddress.current = address;
         replaceMessages(MessageSource.List, []);
         if (isTurned) {
             showStart();
@@ -236,9 +236,20 @@ export function List({
         complain(t('tooLong'));
     });
 
+    const noteStart = useEffectEvent(() => {
+        if (!hasFailed) {
+            goodAddress.current = window.location.href;
+        }
+    });
+
+    useEffect(() => {
+        noteStart();
+    }, []);
+
     useEffect(() => {
         if (!isBusy) {
-            const settling = window.setTimeout(() => settle(), 0);
+            const { href } = window.location;
+            const settling = window.setTimeout(() => settle(href), 0);
             return () => window.clearTimeout(settling);
         }
         const timer = window.setTimeout(() => giveUp(), LONGEST_WAIT);

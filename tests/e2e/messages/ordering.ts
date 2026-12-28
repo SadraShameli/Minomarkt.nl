@@ -18,10 +18,11 @@ import { forgetSharedLimits } from '../fixtures/limits.ts';
 import type { KeptMessage, KeptMessages } from '../fixtures/messages.ts';
 import type { MolliePage } from '../fixtures/mollie.ts';
 import { expect } from '../fixtures/shop.ts';
-import { dishPage } from '../menu/shop-data.ts';
+import { dishPage, LONGEST_CACHE_MS } from '../menu/shop-data.ts';
 import { sendConfirmed } from '../settings/settings-page.ts';
 
 const ORDER_PAGE = /\/afrekenen\/bestelling-ontvangen\/(\d+)\//;
+const LOOK_MS = 2000;
 const PLACE_TIME = 30_000;
 const MESSAGE_TIME = 90_000;
 const TIMES_FOR_DELAYS = 3;
@@ -67,12 +68,15 @@ async function placeOrder(
     way: RegExp,
     dish: Dish,
 ): Promise<void> {
-    await page.goto(dishPage(dish));
-    await page
+    const order = page
         .getByRole('main')
         .getByRole('button', { name: /^Bestellen/ })
-        .first()
-        .click();
+        .first();
+    await expect(async () => {
+        await page.goto(dishPage(dish));
+        await expect(order).toBeVisible({ timeout: LOOK_MS });
+    }).toPass({ timeout: LONGEST_CACHE_MS });
+    await order.click();
     await expect(
         page.getByText(`${dish.name} toegevoegd aan winkelmandje`).first(),
     ).toBeVisible();

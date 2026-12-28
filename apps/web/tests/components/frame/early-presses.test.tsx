@@ -424,6 +424,19 @@ describe('what was typed before the page works', () => {
         expect(heard.mock.calls.flat()).toEqual(['WELKOM', 'apply']);
     });
 
+    it('goes on at the end when the page had emptied the field', () => {
+        const code = field('<input type="text">');
+        if (!(code instanceof HTMLInputElement)) {
+            throw new Error('No text was made');
+        }
+        use(code, new Event('input', { bubbles: true }), 'VE');
+        code.focus();
+        code.value = '';
+        makeReady();
+        expect(code.value).toBe('VE');
+        expect(code.selectionStart).toBe(2);
+    });
+
     it('is confirmed when Enter was used', () => {
         const amount = field('<input type="number" value="1">');
         use(amount, new Event('input', { bubbles: true }), '20');

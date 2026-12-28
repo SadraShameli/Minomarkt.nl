@@ -15,7 +15,12 @@ import { type CardCategory, type CardPanel, cardPanels } from './card-data';
 import { type AddressFilter, FilterInAddress } from './filter-in-address';
 import { MenuCategory } from './menu-category';
 import { MENU_WORD_ID, MenuFilter, MenuResults } from './menu-filter';
-import { cardResult, filterCard, isFiltering } from './menu-filter-state';
+import {
+    cardResult,
+    filterCard,
+    isFiltering,
+    isSameFilter,
+} from './menu-filter-state';
 import { MenuGuide, MenuSide } from './menu-guide';
 import { MenuIndex } from './menu-index';
 import { CALM_FADE, useCalmChange } from './use-calm-change';
@@ -109,7 +114,7 @@ export function MenuCard({ anchor, categories }: MenuCardProps) {
         isLeaving,
         shown: filter,
         skipFade,
-    } = useCalmChange(state.filter, area);
+    } = useCalmChange(state.filter, area, isSameFilter);
     const follow = (read: AddressFilter): void => {
         if (inAddress === null && read.asked.labels.length > 0) {
             skipFade();

@@ -64,6 +64,12 @@ export function isFiltering({ foundIds, labels }: CardFilter): boolean {
     return foundIds !== null || labels.length > 0;
 }
 
+export function isSameFilter(one: CardFilter, other: CardFilter): boolean {
+    return (
+        one.foundIds === other.foundIds && isSameList(one.labels, other.labels)
+    );
+}
+
 export function filterCard(
     categories: readonly CardCategory[],
     { foundIds, labels }: CardFilter,

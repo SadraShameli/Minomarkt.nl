@@ -135,6 +135,7 @@ export function keepPresses({
             return;
         }
         const { selectionEnd, selectionStart } = field;
+        const isWhole = field.value === value;
         const untouched =
             field instanceof HTMLInputElement
                 ? HTMLInputElement.prototype
@@ -142,7 +143,10 @@ export function keepPresses({
         field.value = '';
         Reflect.set(untouched, 'value', value, field);
         if (selectionStart !== null && field === document.activeElement) {
-            field.setSelectionRange(selectionStart, selectionEnd);
+            field.setSelectionRange(
+                isWhole ? selectionStart : value.length,
+                isWhole ? selectionEnd : value.length,
+            );
         }
         field.dispatchEvent(new Event('input', { bubbles: true }));
         if (isEntered) {

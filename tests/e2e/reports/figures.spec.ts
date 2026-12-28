@@ -1,7 +1,8 @@
-import { dayOf } from '@minomarkt/shared/dates';
+import { addDays, dayOf, momentOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { ActionResult } from '@minomarkt/shared/values/staff-actions';
+import type { Page, PlaywrightWorkerArgs } from '@playwright/test';
 
 import { inDatabase } from '../access/own-staff.ts';
 import { takeSteps } from '../customers/invented.ts';
@@ -96,9 +97,30 @@ test('scenario 9: staff may not see last month in any way', async ({
     expect(await countRefused()).toBe(before + refused.length);
 });
 
+async function sellYesterday(
+    owner: Page,
+    playwright: PlaywrightWorkerArgs['playwright'],
+): Promise<void> {
+    const store = await openStore(playwright);
+    const { orderId } = await store.order();
+    await store.close();
+    await takeSteps(owner, orderId, [
+        OrderState.Preparing,
+        OrderState.Ready,
+        OrderState.PickedUp,
+    ]);
+    const day = addDays(dayOf(new Date()), -1);
+    await inDatabase(
+        (sql) =>
+            sql`update "pickup_booking" set "day" = ${day}, "starts_at" = ${momentOf(day, '16:00')} where "order_id" = ${orderId}`,
+    );
+}
+
 test('the owner chooses a period with its comparison', async ({
     ownerPage,
+    playwright,
 }) => {
+    await sellYesterday(ownerPage, playwright);
     await ownerPage.goto('/app/cijfers?tab=period');
     await expect(
         ownerPage.getByRole('heading', { name: 'Vergelijking' }),
@@ -109,13 +131,16 @@ test('the owner chooses a period with its comparison', async ({
 
 test('scenario 12: every file holds the amounts of the screen', async ({
     ownerPage,
+    playwright,
 }) => {
+    await sellYesterday(ownerPage, playwright);
     await ownerPage.goto('/app/cijfers?tab=period&choice=30_days');
     await expect(
         ownerPage.getByRole('heading', { name: 'Verkoopcijfers' }),
     ).toBeVisible();
     const view = await readView(ownerPage, `${FIGURES}?choice=30_days`);
     const euros = figureOf(view, 'Verkoop', 'Bestelwaarde') / 100;
+    expect(euros).toBeGreaterThan(0);
     const table = await downloadText(ownerPage, 'Tabel');
     expect(table.name).toMatch(/^mino-figures-period-.*\.csv$/);
     expect(table.text).toContain(

@@ -6,7 +6,7 @@ import type { Account } from '@minomarkt/shared/shapes/account';
 import type { MedusaAddress } from '@minomarkt/shared/shapes/addresses';
 import type { Refusal } from '@minomarkt/shared/shapes/answers';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useEffectEvent, useMemo } from 'react';
+import { useEffect, useEffectEvent, useMemo, useRef } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 
 import {
@@ -108,10 +108,13 @@ export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
     const keepEntry = (): void => keepDraft(draftOwner, form.getValues());
     const place = useDraftKeeper(keepEntry);
 
+    const shownDetails = useRef(stored);
+
     const showStored = useEffectEvent((details: DetailsEntry) => {
-        if (!isDirty) {
+        if (shownDetails.current !== details && !isDirty) {
             form.reset(details);
         }
+        shownDetails.current = details;
     });
 
     useEffect(() => {
