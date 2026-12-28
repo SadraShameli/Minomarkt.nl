@@ -8,6 +8,7 @@ import {
 
 import { EXAMPLE_PICKUP, TODAY, TOMORROW } from './example-pickup';
 
+vi.mock('~/features/cart', () => ({ useCart: vi.fn() }));
 vi.mock('~/features/checkout/ask-checkout', () => ({
     askCheckoutNow: vi.fn(),
 }));
