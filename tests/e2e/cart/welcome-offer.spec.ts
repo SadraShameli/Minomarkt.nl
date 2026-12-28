@@ -132,7 +132,11 @@ test.describe('a robot', () => {
 
     test('5.1 a robot remembers nothing', async ({ context, offer, page }) => {
         await page.goto(WELCOME);
-        await expect(page.getByText(offer.code)).toBeVisible();
+        await expect(
+            page
+                .getByText(offer.code, { exact: true })
+                .filter({ visible: true }),
+        ).toHaveCount(1);
         await expect(
             page.getByRole('button', { name: 'Kopieer' }),
         ).toBeHidden();

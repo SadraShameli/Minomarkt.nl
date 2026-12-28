@@ -7,12 +7,13 @@ import { dashboard, inDatabase } from '../access/own-staff.ts';
 import { OWN_COUPON } from '../fixtures/store.ts';
 import { OrderSteps } from '../menu/order-steps.ts';
 import { dishPage } from '../menu/shop-data.ts';
+import { forgetSharedLimits } from '../requests/requests.ts';
 import { sendConfirmed } from '../settings/settings-page.ts';
 
 const CART = '/winkelmandje/';
 const CHECKOUT = '/afrekenen/';
 const EUROS = /(\d+),(\d{2})/;
-const REST_AFTER_PRESS_MS = 600;
+export const REST_AFTER_PRESS_MS = 600;
 
 const NO_CONDITIONS = {
     allowedEmails: [],
@@ -51,6 +52,7 @@ export async function makeCoupon(
     } = {},
 ): Promise<string> {
     const code = `${OWN_COUPON}${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
+    await forgetSharedLimits();
     await sendConfirmed(owner, '/admin/shop/coupons', {
         code,
         conditions: { ...NO_CONDITIONS, ...conditions },

@@ -14,6 +14,7 @@ import {
 } from '@minomarkt/shared/values/catalogue';
 import { type APIRequestContext, expect } from '@playwright/test';
 
+import { dishPage, packagePage } from '../menu/shop-data.ts';
 import {
     type CatalogueMaker,
     type OwnDish,
@@ -227,20 +228,7 @@ export class FoundMenu {
         const dish = await this.appears(({ dishes }) =>
             dishes.find((one) => one.id === id),
         );
-        await expect
-            .poll(
-                async () =>
-                    (
-                        await this.request.get(
-                            new URL(
-                                `/gerecht/${address}/`,
-                                readSetting('SITE_ADDRESS'),
-                            ).href,
-                        )
-                    ).status(),
-                { message: `${address} on the site`, timeout: SHOWN_WITHIN_MS },
-            )
-            .toBe(200);
+        await this.opens(dishPage({ address }));
         return dish;
     }
 
@@ -251,6 +239,16 @@ export class FoundMenu {
 
     public async removeMade(): Promise<void> {
         await (await this.maker)?.removeMade();
+    }
+
+    private async opens(path: string): Promise<void> {
+        const { href } = new URL(path, readSetting('SITE_ADDRESS'));
+        await expect
+            .poll(async () => (await this.request.get(href)).status(), {
+                message: `${path} on the site`,
+                timeout: SHOWN_WITHIN_MS,
+            })
+            .toBe(200);
     }
 
     private async appears<Item>(
@@ -309,8 +307,10 @@ export class FoundMenu {
             ],
             { discountCents: 100, rule: PriceRule.FixedDiscount },
         );
-        return this.appears(({ packages }) =>
+        const made = await this.appears(({ packages }) =>
             packages.find((one) => one.id === id),
         );
+        await this.opens(packagePage(made));
+        return made;
     }
 }

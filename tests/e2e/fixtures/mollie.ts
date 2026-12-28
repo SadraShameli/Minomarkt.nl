@@ -24,7 +24,7 @@ export class MolliePage {
         await ((await this.opensPretendPage())
             ? this.page
                   .locator(`button[name="choice"][value="${choice}"]`)
-                  .click()
+                  .click({ noWaitAfter: true })
             : this.answerOnRealPage(choice));
         await this.page.waitForURL(`${readSetting('SITE_ADDRESS')}/**`, {
             timeout: PAY_TIME,

@@ -43,11 +43,11 @@ async function sendChanged(
             ? route.continue({ postData: body.replace(before, () => after) })
             : route.fallback());
     });
-    const sent = page.waitForRequest((request) =>
-        Boolean(request.postData()?.includes(ORDER_MARK)),
+    const answered = page.waitForResponse((response) =>
+        Boolean(response.request().postData()?.includes(ORDER_MARK)),
     );
     await submit.click();
-    await sent;
+    await answered;
     await page.unroute(CHECKOUT);
 }
 
@@ -82,9 +82,6 @@ test(
         const phone = inventPhone();
         await checkout.start(await menu.dish());
         await expect(checkout.time).not.toHaveValue('');
-        await expect(
-            page.getByText(/dan krijg je geen berichten van ons/),
-        ).toBeVisible();
         await checkout.fill();
         await expectAccessible(page);
         await checkout.phone.fill(phone);

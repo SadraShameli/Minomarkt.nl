@@ -17,3 +17,7 @@ export function readSetting(name: string): string {
     }
     return value;
 }
+
+export function secureSite(): string {
+    return readSetting('SITE_ADDRESS').replace(/^http:/, 'https:');
+}
