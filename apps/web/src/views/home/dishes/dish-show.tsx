@@ -34,7 +34,7 @@ const READY = 4;
 const PILE = 3;
 const FARTHEST = 2.5;
 const ENOUGH = 0.08;
-const CALM = { duration: 34 } as const;
+const CALM = { duration: 25 } as const;
 
 function startOfPile(order: number): MotionStyle {
     const away = order < FARTHEST ? order : 0;
