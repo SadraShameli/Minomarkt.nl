@@ -48,11 +48,16 @@ async function lettersInside(): Promise<string> {
 export async function compileStyles(folder: URL): Promise<void> {
     await mkdir(folder, { recursive: true });
     const names = [...Object.values(STYLESHEETS), REPORT_STYLESHEET];
-    for (const name of names) {
-        const source = new URL(name, import.meta.url);
-        await writeFile(new URL(name, folder), await compileStylesheet(source));
-    }
-    await writeFile(new URL(LETTERS_STYLESHEET, folder), await lettersInside());
+    await Promise.all([
+        ...names.map(async (name) => {
+            const source = new URL(name, import.meta.url);
+            const styles = await compileStylesheet(source);
+            await writeFile(new URL(name, folder), styles);
+        }),
+        lettersInside().then((letters) =>
+            writeFile(new URL(LETTERS_STYLESHEET, folder), letters),
+        ),
+    ]);
 }
 
 if (import.meta.main) {

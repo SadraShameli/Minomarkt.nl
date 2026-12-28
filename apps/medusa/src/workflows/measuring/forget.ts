@@ -5,6 +5,7 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { insightsClient } from 'algoliasearch';
 import { z } from 'zod';
 
+import { mapTogether } from '~/lib/do-each';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { readKey, readSettings } from '~/modules/system/settings/read';
@@ -54,18 +55,22 @@ async function forgetTokens(
     insights: Insights,
     tokens: readonly string[],
 ): Promise<ForgottenMeasuring> {
-    for (const userToken of tokens) {
-        try {
-            await insights.deleteUserToken({ userToken });
-        } catch (error) {
-            const fault = AlgoliaFault.safeParse(error);
-            const status = fault.success ? fault.data.status : null;
-            if (status !== NOT_KNOWN) {
-                return { isForgotten: false, status };
+    const answers = await mapTogether(
+        tokens,
+        async (userToken): Promise<ForgottenMeasuring> => {
+            try {
+                await insights.deleteUserToken({ userToken });
+                return FORGOTTEN;
+            } catch (error) {
+                const fault = AlgoliaFault.safeParse(error);
+                const status = fault.success ? fault.data.status : null;
+                return status === NOT_KNOWN
+                    ? FORGOTTEN
+                    : { isForgotten: false, status };
             }
-        }
-    }
-    return FORGOTTEN;
+        },
+    );
+    return answers.find(({ isForgotten }) => !isForgotten) ?? FORGOTTEN;
 }
 
 export async function forgetMeasuring(

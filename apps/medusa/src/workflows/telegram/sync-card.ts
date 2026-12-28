@@ -267,11 +267,10 @@ export async function syncCards(
                 mark,
             ),
     );
-    let failed = 0;
-    for (const chat of behind) {
-        failed += (await syncInChat(scope, chat, orderId)) ? 0 : 1;
-    }
-    return failed;
+    const synced = await Promise.all(
+        behind.map((chat) => syncInChat(scope, chat, orderId)),
+    );
+    return synced.filter((isInTime) => !isInTime).length;
 }
 
 export async function syncCard(

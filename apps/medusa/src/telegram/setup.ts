@@ -13,7 +13,7 @@ import { type Api, GrammyError, HttpError } from 'grammy';
 import type { BotCommand, BotCommandScope } from 'grammy/types';
 
 import { readEnvironment } from '~/environment';
-import { doEach } from '~/lib/do-each';
+import { allInOrder, doEachTogether, mapTogether } from '~/lib/do-each';
 import { SmallLock, underSmallLock } from '~/lib/locks';
 import { readSendFault, SendFaultName } from '~/lib/sending';
 import { hasRole } from '~/modules/staff/access/require-staff';
@@ -189,18 +189,20 @@ async function giveCommands(
         type: 'chat_member',
         user_id: Number(userId),
     });
-    for (const owner of owners) {
-        await worksForChat(() =>
-            api.setMyCommands(commandsFor(Role.Owner), {
-                scope: ofMember(owner),
-            }),
-        );
-    }
-    for (const other of others) {
-        await worksForChat(() =>
-            api.deleteMyCommands({ scope: ofMember(other) }),
-        );
-    }
+    await Promise.all([
+        ...owners.map((owner) =>
+            worksForChat(() =>
+                api.setMyCommands(commandsFor(Role.Owner), {
+                    scope: ofMember(owner),
+                }),
+            ),
+        ),
+        ...others.map((other) =>
+            worksForChat(() =>
+                api.deleteMyCommands({ scope: ofMember(other) }),
+            ),
+        ),
+    ]);
     return true;
 }
 
@@ -309,26 +311,29 @@ async function setUpChats(
         telegramOf(scope).listTelegramChats({ bot }, { take: null }),
         readPeople(scope),
     ]);
-    await api.setMyCommands(commandsFor(Role.Staff));
-    await api.setChatMenuButton({ menu_button: { type: 'commands' } });
-    const { id: botNumber } = await api.getMe();
-    const reports: ChatReport[] = [];
-    for (const chat of chats) {
-        const { label } = chat;
-        if (!(await giveCommands(api, chat, people))) {
-            reports.push({
-                label,
-                newTopics: 0,
-                state: ChatState.Unreachable,
-            });
-        } else if (chat.on && isGroup(chat) && work === SetupWork.Connection) {
-            reports.push({
-                label,
-                ...(await makeTopics(scope, api, chat, botNumber)),
-            });
-        }
-    }
-    return reports;
+    const [{ id: botNumber }] = await allInOrder([
+        api.getMe(),
+        api.setMyCommands(commandsFor(Role.Staff)),
+        api.setChatMenuButton({ menu_button: { type: 'commands' } }),
+    ]);
+    const reports = await mapTogether(
+        chats,
+        async (chat): Promise<ChatReport[]> => {
+            const { label } = chat;
+            if (!(await giveCommands(api, chat, people))) {
+                return [{ label, newTopics: 0, state: ChatState.Unreachable }];
+            }
+            return chat.on && isGroup(chat) && work === SetupWork.Connection
+                ? [
+                      {
+                          label,
+                          ...(await makeTopics(scope, api, chat, botNumber)),
+                      },
+                  ]
+                : [];
+        },
+    );
+    return reports.flat();
 }
 
 async function connect(api: Api, bot: BotSettings): Promise<SetupFault | null> {
@@ -399,9 +404,10 @@ async function reconnectWaiting(bot: BotSettings): Promise<boolean> {
 
 export async function reconnectWaitingBots(): Promise<number> {
     let reconnected = 0;
-    await doEach(await readBots(), async (bot) => {
+    await doEachTogether(await readBots(), async (bot) => {
         try {
-            reconnected += (await reconnectWaiting(bot)) ? 1 : 0;
+            const isReconnected = await reconnectWaiting(bot);
+            reconnected += isReconnected ? 1 : 0;
         } catch (error) {
             if (faultOf(error) !== SetupFault.HeldBack) {
                 throw error;
