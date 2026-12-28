@@ -10,7 +10,7 @@ import { messagesIn } from '@minomarkt/web/src/lib/i18n/messages/index';
 import { z } from 'zod';
 
 import { inDatabase } from '../access/own-staff.ts';
-import { inventEmail, said } from '../account/account-page.ts';
+import { forgetMailTotal, inventEmail, said } from '../account/account-page.ts';
 import { handOver } from '../customers/invented.ts';
 import { onSite } from '../findability/look.ts';
 import { expect, test } from '../fixtures/shop.ts';
@@ -58,6 +58,7 @@ for (const locale of [Locale.Turkish, Locale.Arabic, Locale.Ukrainian]) {
             (await store.menu(locale)).dishes.find(({ id }) => id === dish.id)
                 ?.name ?? dish.name;
         const email = inventEmail();
+        await forgetMailTotal();
 
         await putInCart(page, Locale.Dutch, dish);
         await page.goto('/winkelmandje/');

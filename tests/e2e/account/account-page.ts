@@ -40,7 +40,7 @@ const MAIL_LIMITS = [
     LimitName.NewAddressMailTotal,
 ];
 
-async function forgetMailTotal(): Promise<void> {
+export async function forgetMailTotal(): Promise<void> {
     const redis = new Bun.RedisClient(readSetting('REDIS_URL'));
     try {
         const keys = await Promise.all(

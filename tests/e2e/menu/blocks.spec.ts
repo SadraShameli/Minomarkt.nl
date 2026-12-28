@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 import { expect, test } from '../content/content-test.ts';
 import type { ContentAdmin } from '../pages/content.ts';
-import { ONE_PROJECT, packagePage } from './shop-data.ts';
+import { ONE_PROJECT } from './shop-data.ts';
 
 const StoredPage = z.object({
     googleText: z.unknown().optional(),
@@ -190,15 +190,11 @@ test('the packages page shows the four fields of the owner', async ({
         const opening = page.locator('[data-slot=panels] > section').first();
         const photo = opening.locator('img').first();
         const shownPhoto = await photo.getAttribute('src');
-        await page.goto(packagePage(pack));
-        await expect(photo).toHaveAttribute('src', /./);
-        const own = await photo.getAttribute('src');
-        const fileIn = (address: string | null) =>
-            new URL(
-                address ?? '',
-                'https://site.example.test',
-            ).searchParams.get('url');
-        expect(fileIn(shownPhoto)).toBe(fileIn(own));
+        const fileIn = (address: string | null) => {
+            const file = new URL(address ?? '', 'https://site.example.test');
+            return new URL(file.searchParams.get('url') ?? file, file).pathname;
+        };
+        expect(fileIn(shownPhoto)).toBe(fileIn(pack.photo?.address ?? null));
 
         await save({
             googleText: '',
