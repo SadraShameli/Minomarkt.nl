@@ -25,7 +25,7 @@ export function FormWithPhone({
             className={cn(
                 'relative',
                 phone !== '' &&
-                    'has-[form]:[&_[data-slot=card]]:pb-[70px] desktop:has-[form]:[&_[data-slot=card]]:pb-[92px]',
+                    '[&_[data-slot=card]:has(form)]:pb-[70px] desktop:[&_[data-slot=card]:has(form)]:pb-[92px]',
                 className,
             )}
             effect={EntranceEffect.Form}
