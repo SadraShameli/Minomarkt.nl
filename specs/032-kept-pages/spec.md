@@ -150,7 +150,7 @@ Measured on 28 December on the compiled site, on a busy Mac: first byte, the mid
 | Cart, filled                        | 191 ms    | 161 ms    | 416 to 389 kB   |
 | Checkout                            | 10 ms     | 10 ms     | 305 to 313 kB   |
 
-- The cart in the query, on a busy Mac, 60 rounds in turns: the first byte of the cart is the same (0.2 to 2.3 ms apart), that of the checkout about 9 ms later. On an imitated slow phone a filled cart gets 11 kB more scripts and the checkout 40 kB. To be measured again on a quiet computer.
+- The cart in the query, 28 December, load 16 on the Mac, `320d597c8` and this in turns. First byte of the checkout, 40 rounds: 62.0 and 59.3 ms, 0.5 ms earlier per round; processor time 14.5 and 16.0 ms. Filled cart, 30 rounds: 68.3 and 67.9 ms, 2.6 ms later per round; processor time 19.7 and 18.0 ms. On an imitated slow phone the largest paint of the checkout is 2,176 and 2,160 ms. Scripts of the checkout 389 to 406 kB, of which TanStack Query is 12; those of a filled cart 490 to 474 kB. The first touch loads 5.5 kB more, which works out a press.
 - TanStack Query is about 13 kB on every page. The cart, the articles and the lists of dishes lost more or as much elsewhere.
 - A page per visit takes 1 to 1.6 ms longer on the server since the browser remembers kept pages (the middle of 40). A list is kept, so this only counts for a list with a typed word.
 
