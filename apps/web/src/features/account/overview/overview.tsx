@@ -24,8 +24,8 @@ import { HandOver } from '~/lib/query/hand-over';
 import { queryKeys } from '~/lib/query/query-keys';
 import { cn } from '~/lib/utils';
 
-import { ClaimOrders } from './claim-orders';
 import { FirstOrder } from './next-pickup';
+import { ClaimOrders } from './on-demand';
 import { OverviewPanels } from './overview-panels';
 import { LiveFirstOrder, LiveOverview } from './own-overview';
 import type { ShownOverview } from './shown-overview';

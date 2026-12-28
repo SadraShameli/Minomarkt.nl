@@ -20,8 +20,8 @@ interface OwnChange<Input, Answer> {
     readonly ask: (input: Input) => Promise<Answer | Refusal>;
     readonly moment?: AccountMoment;
     readonly name: string;
-    readonly onAnswer?: () => void;
     readonly onDone: (answer: Answer, input: Input) => void;
+    readonly onRenewed?: () => void;
     readonly onRefused?: (refusal: Refusal) => boolean;
     readonly onSettled?: () => void;
     readonly onSignedOut?: () => void;
@@ -33,9 +33,9 @@ export function useOwnChange<Input, Answer extends object>({
     ask,
     moment,
     name,
-    onAnswer,
     onDone,
     onRefused,
+    onRenewed,
     onSettled,
     onSignedOut,
     owner,
@@ -85,9 +85,9 @@ export function useOwnChange<Input, Answer extends object>({
         },
         onSettled: () => onSettled?.(),
         onSuccess: async (answer, input) => {
-            onAnswer?.();
-            await renew(touches);
             onDone(answer, input);
+            await renew(touches);
+            onRenewed?.();
         },
     });
 

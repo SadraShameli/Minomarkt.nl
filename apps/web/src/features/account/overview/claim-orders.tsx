@@ -38,10 +38,8 @@ export function ClaimOrders({
         ask: (attempt: ActionInput) => submitClaim(attempt, customerId),
         moment: AccountMoment.ClaimOrders,
         name: 'claim',
-        onAnswer: () => {
-            key.current = null;
-        },
         onDone: (answer) => {
+            key.current = null;
             if (answer.linkSent) {
                 setIsLinkSent(true);
                 return;

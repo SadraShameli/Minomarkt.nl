@@ -71,14 +71,11 @@ export function AddressCard({
     const removal = useAddressChange({
         ask: submitRemoval,
         name: 'remove-address',
-        onAnswer: () => {
-            if (isOnly) {
-                expectFocus();
-            }
-        },
         onDone: () => {
             showMessage({ kind: MessageType.Info, text: t('removed') });
-            if (!isOnly) {
+            if (isOnly) {
+                expectFocus();
+            } else {
                 document.getElementById(titleId)?.focus();
             }
         },

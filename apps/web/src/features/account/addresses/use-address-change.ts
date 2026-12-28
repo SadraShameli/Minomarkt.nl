@@ -14,8 +14,8 @@ import { queryKeys } from '~/lib/query/query-keys';
 interface AddressChange<Input> {
     readonly ask: (input: Input) => Promise<Received | Refusal>;
     readonly name: string;
-    readonly onAnswer?: () => void;
     readonly onDone: () => void;
+    readonly onRenewed?: () => void;
     readonly onSignedOut?: () => void;
     readonly owner: Id;
 }

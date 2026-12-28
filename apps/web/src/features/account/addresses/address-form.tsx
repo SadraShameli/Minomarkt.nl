@@ -125,6 +125,8 @@ export function AddressForm({ address, hasSearch, owner }: AddressFormProps) {
                 kind: MessageType.Success,
                 text: t('addresses.saved'),
             });
+        },
+        onRenewed: () => {
             expectFocus();
             openAddresses();
         },

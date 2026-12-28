@@ -1,11 +1,11 @@
-import type { ComponentProps, ComponentType, ReactNode } from 'react';
+import type { ComponentProps, ComponentType } from 'react';
 
 import type { Button } from '~/components/ui/button';
 import { OrderAgainButton } from '~/features/order-again';
 
+import { CancelOrder, ChangeOrder } from './on-demand';
 import type { AskedOrder } from './order-address';
 import { OrderButtonLink } from './order-links';
-import { CancelOrder, ChangeOrder } from './order-question';
 import { OrderAction } from './order-kinds';
 import {
     OrderTile,
@@ -21,8 +21,8 @@ type ButtonLook = Pick<
     'className' | 'size' | 'variant'
 >;
 
-interface DoneHereProps extends ButtonLook {
-    readonly children: ReactNode;
+interface DoneHereProps
+    extends ButtonLook, Pick<ComponentProps<typeof Button>, 'children'> {
     readonly order: AskedOrder;
 }
 
