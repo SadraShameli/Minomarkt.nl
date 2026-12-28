@@ -3,6 +3,7 @@ import type { Locator, Page } from '@playwright/test';
 
 import { inDatabase } from '../access/own-staff.ts';
 import { expect } from '../fixtures/shop.ts';
+import { expectNothingSideways } from '../fixtures/sideways.ts';
 
 export const OrderTitle = {
     Cancelled: 'Bestelling geannuleerd',
@@ -88,10 +89,7 @@ export class OrderPage {
     }
 
     public async fitsOnScreen(): Promise<void> {
-        const tooWide = await this.page.evaluate(
-            () => document.documentElement.scrollWidth - window.innerWidth,
-        );
-        expect(tooWide).toBeLessThanOrEqual(0);
+        await expectNothingSideways(this.page);
     }
 
     public async namesEverything(): Promise<void> {
