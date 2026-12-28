@@ -1,1 +1,6 @@
-export { answerFor, localPathOf, readWelcomePage } from './answer-for';
+export {
+    answerFor,
+    isSameWithAnyQuery,
+    localPathOf,
+    readWelcomePage,
+} from './answer-for';

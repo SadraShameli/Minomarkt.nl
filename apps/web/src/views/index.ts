@@ -34,7 +34,7 @@ export const VIEWS: Readonly<Record<OpenViewName, ComponentType<ViewProps>>> = {
         async () => (await import('./plain/plain-view')).PlainView,
     ),
     [ViewName.Screen]: dynamic(
-        async () => (await import('./render-blocks')).ScreenView,
+        async () => (await import('./screen/screen-view')).ScreenView,
     ),
     [ViewName.Store]: dynamic(
         async () => (await import('./store/store-view')).StoreView,

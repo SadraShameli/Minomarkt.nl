@@ -18,14 +18,14 @@ function holdsAddress(path: string, search: string): boolean {
     return search !== '' || path === MISSING_PAGE;
 }
 
-function mayBeKept(path: string): boolean {
-    if (path === routes.home) {
-        return true;
-    }
+export function isKeptItem(path: string): boolean {
     const [, first = '', item = ''] = path.split('/', 3);
-    return (
-        !isShopAddress(first) || (item !== '' && KEPT_ITEMS.has(`/${first}`))
-    );
+    return item !== '' && KEPT_ITEMS.has(`/${first}`);
+}
+
+function mayBeKept(path: string): boolean {
+    const [, first = ''] = path.split('/', 2);
+    return path === routes.home || !isShopAddress(first) || isKeptItem(path);
 }
 
 function isPerVisit(headers: Headers, path: string, search: string): boolean {

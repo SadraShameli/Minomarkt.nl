@@ -20,7 +20,11 @@ import {
 } from '@minomarkt/shared/values/locale';
 import { NextRequest, NextResponse } from 'next/server';
 
-import { answerFor, localPathOf } from '~/features/addresses';
+import {
+    answerFor,
+    isSameWithAnyQuery,
+    localPathOf,
+} from '~/features/addresses';
 import {
     isFile,
     isPlaceWithoutLanguage,
@@ -153,8 +157,10 @@ function showInside(
     path: string,
     init: ResponseInit = {},
 ): NextResponse {
-    const headers = headersOfPage(given, path, plain.nextUrl.search);
+    const search = isSameWithAnyQuery(path) ? '' : plain.nextUrl.search;
+    const headers = headersOfPage(given, path, search);
     const target = new URL(plain.url);
+    target.search = search;
     if (hasLanguage(path)) {
         target.pathname = insideLocalePath(path, locale);
     } else if (path === plain.nextUrl.pathname) {

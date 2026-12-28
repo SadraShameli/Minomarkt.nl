@@ -34,4 +34,5 @@ export interface AddressBook {
     readonly live: ReadonlySet<string>;
     readonly local: ReadonlyMap<string, LocalPaths>;
     readonly welcome: WelcomePage | null;
+    readonly withAnyQuery: ReadonlySet<string>;
 }

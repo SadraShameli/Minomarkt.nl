@@ -12,8 +12,15 @@ import { config, proxy } from '~/proxy';
 
 const SITE = 'https://shop.example.test';
 
-const { answerFor, localPathOf, MEDUSA_URL, readWelcomePage, SITE_KEY } =
-    vi.hoisted(() => ({
+const {
+    answerFor,
+    isSameWithAnyQuery,
+    localPathOf,
+    MEDUSA_URL,
+    readWelcomePage,
+    SITE_KEY,
+} = vi.hoisted(() => ({
+        isSameWithAnyQuery: vi.fn<(path: string) => boolean>(),
         localPathOf: vi.fn<(path: string, locale: string) => string>(),
         readWelcomePage: vi.fn(),
         answerFor:
@@ -30,6 +37,7 @@ const { answerFor, localPathOf, MEDUSA_URL, readWelcomePage, SITE_KEY } =
 
 vi.mock('~/environment', () => ({ environment: { MEDUSA_URL, SITE_KEY } }));
 vi.mock('~/features/addresses', () => ({
+    isSameWithAnyQuery,
     answerFor,
     localPathOf,
     readWelcomePage,
@@ -65,6 +73,7 @@ function namesPassedOn(response: Response): readonly string[] {
 
 beforeEach(() => {
     answerFor.mockReset().mockResolvedValue(null);
+    isSameWithAnyQuery.mockReset().mockReturnValue(false);
     localPathOf.mockReset().mockImplementation((path) => path);
     readWelcomePage.mockReset().mockReturnValue({
         address: '/welkom/',
@@ -213,6 +222,27 @@ describe('a page made for one visit', () => {
         expect(passedOn(response, 'user-agent')).toBe(
             isPerVisit ? `${BROWSER} MinoPerVisit` : BROWSER,
         );
+    });
+});
+
+describe('a page that is the same with every query', () => {
+    it.each([
+        ['/menu/?kenmerk=pittig&gclid=a', '/nl/menu/'],
+        ['/en/menu/?label=x', '/en/menu/'],
+    ])('is shown from memory for %s', async (path, page) => {
+        isSameWithAnyQuery.mockImplementation((asked) => asked === '/menu/');
+        const response = await ask(path);
+        expect(getRewrittenUrl(response)).toBe(`${SITE}${page}`);
+        expect(response.headers.has('location')).toBe(false);
+        expect(passedOn(response, 'user-agent') ?? '').not.toContain(
+            'MinoPerVisit',
+        );
+    });
+
+    it('is not any other page', async () => {
+        const response = await ask('/producten/?pagina=2');
+        expect(getRewrittenUrl(response)).toBe(`${SITE}/nl/producten/?pagina=2`);
+        expect(passedOn(response, 'user-agent')).toContain('MinoPerVisit');
     });
 });
 

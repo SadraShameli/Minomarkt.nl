@@ -6,6 +6,7 @@ import { cache } from 'react';
 import * as z from 'zod';
 
 import { LinkKind } from '~/content/fields/link';
+import { readsQuery } from '~/content/utilities/query-blocks';
 import { mapPaths, type PagePaths } from '~/lib/page-paths';
 import { addressOf } from '~/server/content-address';
 
@@ -31,6 +32,7 @@ const PageRow = z.object({
     id: Key,
     meta: SearchTexts,
     needsPassword: z.boolean(),
+    readsQuery: z.boolean(),
     title: z.string(),
     updatedAt: z.string(),
 });
@@ -41,6 +43,7 @@ export interface PageSummary {
     readonly isOutOfGoogle: boolean;
     readonly needsPassword: boolean;
     readonly paths?: PagePaths;
+    readonly readsQuery?: boolean;
     readonly title: string;
     readonly titleLanguages: readonly Locale[];
     readonly updatedAt: string;
@@ -48,13 +51,15 @@ export interface PageSummary {
 
 export const readPages = cache(async (): Promise<PageSummary[]> => {
     const [rows, factsOf] = await Promise.all([
-        readKept('pages', [], async (payload, words) => {
+        readKept('pages with readers', [], async (payload, words) => {
             const pages = await findAll(payload, words, {
                 collection: 'pages',
                 select: {
                     address: true,
+                    blocks: true,
                     meta: { outOfGoogle: true },
                     password: true,
+                    text: true,
                     title: true,
                     updatedAt: true,
                 },
@@ -64,9 +69,10 @@ export const readPages = cache(async (): Promise<PageSummary[]> => {
             return z
                 .array(PageWithPassword)
                 .parse(pages)
-                .map(({ password, ...page }) => ({
+                .map(({ blocks, password, text, ...page }) => ({
                     ...page,
                     needsPassword: password !== null,
+                    readsQuery: readsQuery(blocks, text),
                 }));
         }),
         readNameFacts('pages'),

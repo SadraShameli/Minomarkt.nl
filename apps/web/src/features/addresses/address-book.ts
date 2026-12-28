@@ -27,6 +27,7 @@ export const StoredAddressBook = z.object({
         })
         .nullable()
         .default(null),
+    withAnyQuery: z.array(z.string()).default([]),
 });
 
 export type StoredAddressBook = z.infer<typeof StoredAddressBook>;
@@ -59,6 +60,7 @@ export function keepAddressBook(
                 live: new Set(stored.live),
                 local: new Map(stored.local),
                 welcome: stored.welcome,
+                withAnyQuery: new Set(stored.withAnyQuery),
             };
             takenAt = Date.now();
         } catch (error) {

@@ -48,7 +48,7 @@ function record(address: string) {
 
 beforeEach(() => {
     readers.readArticles.mockResolvedValue([
-        { address: '/kennisbank/lahmacun/' },
+        { address: '/kennisbank/lahmacun/', readsQuery: false },
     ]);
     readers.readMenu.mockResolvedValue(MENU);
     readers.readPageLinks.mockResolvedValue({
@@ -59,7 +59,7 @@ beforeEach(() => {
         welcome: { enabled: true },
     });
     readers.readPages.mockResolvedValue([
-        { address: '/' },
+        { address: '/', readsQuery: false },
         { address: '/contact/' },
     ]);
 });
@@ -88,6 +88,23 @@ describe('all addresses of the site', () => {
                 address: '/hallo/',
                 days: { cartDays: 3, cartDaysAccount: 9 },
             },
+            withAnyQuery: ['/', '/kennisbank/lahmacun/'],
+        });
+    });
+
+    it('leave out of the kept ones what reads a query or needs a word', async () => {
+        readers.readArticles.mockResolvedValue([]);
+        readers.readPages.mockResolvedValue([
+            { address: '/producten/', readsQuery: true },
+            { address: '/besloten/', needsPassword: true, readsQuery: false },
+            {
+                address: '/team/',
+                paths: { nl: '/team/', pl: '/zespol/' },
+                readsQuery: false,
+            },
+        ]);
+        expect(await read()).toMatchObject({
+            withAnyQuery: ['/team/', '/zespol/'],
         });
     });
 

@@ -10,7 +10,10 @@ import {
 import * as z from 'zod';
 
 import { requestIn } from '~/content/utilities/request-in';
-import { PageBlock } from '~/content/utilities/screen-blocks';
+import {
+    PageBlock,
+    SCREEN_BLOCKS,
+} from '~/content/utilities/screen-blocks';
 import { isShopAddress } from '~/features/addresses/fixed-addresses';
 import { folders, routes } from '~/lib/routes';
 
@@ -27,7 +30,7 @@ const PLAIN_LETTERS: Readonly<Record<string, string>> = {
     ß: 'ss',
 };
 
-const SCREEN_BLOCKS: Readonly<Record<string, string>> = {
+const FIXED_SCREENS: Readonly<Record<string, string>> = {
     [routes.account.index]: 'account-dashboard',
     [routes.cart]: 'cart',
     [routes.checkout.index]: 'checkout',
@@ -88,7 +91,24 @@ function findRefusalByWords(address: string, dutch: string): string | null {
         : `"${address}" is al een adres van de pagina "${known}". Kies een ander adres.`;
 }
 
+function findRefusalOfScreens(address: string, blocks: unknown): string | null {
+    const other = Object.entries(FIXED_SCREENS).find(
+        ([path, slug]) => path !== `/${address}/` && hasBlock(blocks, slug),
+    );
+    if (other !== undefined) {
+        return `Op deze pagina staat een blok dat alleen op "${other[0]}" werkt. Haal het hier weg.`;
+    }
+    const screens = SCREEN_BLOCKS.filter((slug) => hasBlock(blocks, slug));
+    return screens.length > 1
+        ? 'Op deze pagina staan twee blokken die elk de hele pagina vullen. Laat er een staan.'
+        : null;
+}
+
 export function findRefusal(address: string, blocks: unknown): string | null {
+    const refusalOfScreens = findRefusalOfScreens(address, blocks);
+    if (refusalOfScreens !== null) {
+        return refusalOfScreens;
+    }
     if (address === routes.home) {
         return hasBlock(blocks, PageBlock.Home)
             ? null
@@ -101,7 +121,7 @@ export function findRefusal(address: string, blocks: unknown): string | null {
     if (!isShopAddress(first)) {
         return findRefusalByWords(address, address);
     }
-    const screen = SCREEN_BLOCKS[`/${address}/`];
+    const screen = FIXED_SCREENS[`/${address}/`];
     if (screen !== undefined && hasBlock(blocks, screen)) {
         return null;
     }

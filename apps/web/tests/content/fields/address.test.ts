@@ -253,3 +253,24 @@ describe('the field of an article', () => {
         ).resolves.toBe('cart');
     });
 });
+
+describe('a block that fills a whole page', () => {
+    const on = (...slugs: string[]) =>
+        slugs.map((blockType) => ({ blockType }));
+
+    it.each([
+        ['winkelmandje', 'cart'],
+        ['account', 'account-dashboard'],
+        ['afrekenen', 'checkout'],
+    ])('may stand on /%s/ and nowhere else', (address, slug) => {
+        expect(findRefusal(address, on(slug))).toBeNull();
+        expect(findRefusal('over-ons', on(slug))).toContain(`/${address}/`);
+    });
+
+    it('stands alone', () => {
+        expect(findRefusal('eten', on('product-overview'))).toBeNull();
+        expect(
+            findRefusal('eten', on('product-overview', 'welcome-offer')),
+        ).toContain('twee blokken');
+    });
+});

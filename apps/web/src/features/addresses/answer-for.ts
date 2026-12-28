@@ -11,7 +11,7 @@ import { isReading } from '~/lib/requests';
 import { PREVIEW_COOKIE } from '~/server/preview-cookie';
 
 import { keepAddressBook } from './address-book';
-import { headersOfPage } from './kept-pages';
+import { headersOfPage, isKeptItem } from './kept-pages';
 import { isForOthers, pathInLanguage, resolveAddress } from './resolve';
 import { AddressAnswerKind, type WelcomePage } from './types';
 
@@ -57,6 +57,12 @@ export function readWelcomePage(): WelcomePage | null {
 export function localPathOf(path: string, locale: Locale): string {
     const known = keeper.read();
     return known === null ? path : pathInLanguage(path, locale, known);
+}
+
+export function isSameWithAnyQuery(path: string): boolean {
+    return (
+        isKeptItem(path) || keeper.read()?.withAnyQuery.has(path) === true
+    );
 }
 
 async function findAnswer(

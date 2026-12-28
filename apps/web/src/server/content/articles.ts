@@ -7,6 +7,7 @@ import * as z from 'zod';
 
 import { LinkKind } from '~/content/fields/link';
 import type { PhotoView } from '~/content/utilities/photo-from-media';
+import { readsQuery } from '~/content/utilities/query-blocks';
 import { mapPaths, type PagePaths } from '~/lib/page-paths';
 import { addressOf } from '~/server/content-address';
 import {
@@ -42,6 +43,7 @@ export const ListedArticle = z.object({
     id: Key,
     meta: SearchTexts,
     photo: z.unknown().optional(),
+    readsQuery: z.boolean(),
     summary: z.string(),
     title: z.string(),
     topic: z.unknown().optional(),
@@ -63,6 +65,7 @@ export interface ArticleSummary {
     readonly isOutOfGoogle: boolean;
     readonly paths?: PagePaths;
     readonly photo: PhotoView | null;
+    readonly readsQuery?: boolean;
     readonly summary: string;
     readonly title: string;
     readonly titleLanguages: readonly Locale[];
@@ -101,7 +104,7 @@ export function countWords(summary: string, text: unknown) {
 
 export const readArticles = cache(async (): Promise<ArticleSummary[]> => {
     const [rows, factsOf] = await Promise.all([
-        readKept('articles with words', [], async (payload, chosen) => {
+        readKept('articles with words and readers', [], async (payload, chosen) => {
             const articles = await findAll(payload, chosen, {
                 collection: 'articles',
                 sort: NEWEST_FIRST,
@@ -113,6 +116,7 @@ export const readArticles = cache(async (): Promise<ArticleSummary[]> => {
                 .map(({ summary, text, ...article }) => ({
                     ...article,
                     ...countWords(summary, text),
+                    readsQuery: readsQuery(text),
                 }));
         }),
         readNameFacts('articles'),
