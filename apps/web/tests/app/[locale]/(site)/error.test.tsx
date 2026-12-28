@@ -5,6 +5,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import SiteFault from '~/app/[locale]/(site)/error';
 import { ChosenPages } from '~/components/frame/chosen-pages';
 import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
+import { noteLeaving, watchLeaving } from '~/lib/use-leaving';
 
 vi.mock('~/components/drawings/moving-drawing', () => ({
     MovingDrawing: ({ children }: { readonly children: ReactNode }) => children,
@@ -52,4 +53,21 @@ it('leaves a fault of the server to the server, and shows its number', async () 
     expect(report).not.toHaveBeenCalled();
     await expect(screen.findByText('4521')).resolves.toBeDefined();
     expect(screen.getByText(/^Foutnummer:/)).toBeDefined();
+});
+
+it('shows and tells nothing while the browser goes to another page', () => {
+    const report = vi.fn();
+    vi.stubGlobal('reportError', report);
+    watchLeaving();
+    noteLeaving();
+    render(
+        <SiteFault
+            error={new TypeError('Load failed')}
+            reset={vi.fn()}
+            retry={vi.fn()}
+        />,
+    );
+    expect(report).not.toHaveBeenCalled();
+    expect(screen.queryByRole('alert')).toBeNull();
+    window.dispatchEvent(new Event('pageshow'));
 });

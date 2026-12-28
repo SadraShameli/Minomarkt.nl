@@ -12,6 +12,7 @@ import { LETTERS } from '~/fonts/fonts';
 import { OtherLetters } from '~/fonts/other-letters';
 import { errorNumber } from '~/lib/error-number';
 import { pageFaults } from '~/lib/i18n/page-faults';
+import { useLeaving } from '~/lib/use-leaving';
 import { useRetry } from '~/lib/use-retry';
 
 export default function GlobalError({ error, retry }: ErrorInfo) {
@@ -19,12 +20,13 @@ export default function GlobalError({ error, retry }: ErrorInfo) {
     const { locale, title } = faults;
     const number = errorNumber(error);
     const { isRetrying, isWaiting, tryAgain } = useRetry(retry);
+    const isLeaving = useLeaving();
 
     useEffect(() => {
-        if (number === null) {
+        if (number === null && !isLeaving) {
             reportError(error);
         }
-    }, [error, number]);
+    }, [error, isLeaving, number]);
 
     return (
         <html className={LETTERS} dir={directionOf(locale)} lang={locale}>
@@ -33,29 +35,34 @@ export default function GlobalError({ error, retry }: ErrorInfo) {
             </head>
             <body>
                 <title>{title}</title>
-                <main className="mx-auto flex min-h-dvh max-w-prose flex-col items-center justify-center gap-space-20-24 px-space-16-20 text-center">
-                    <h1 className="text-27-32 font-extrabold desktop:text-40-48">
-                        {faults.general}
-                    </h1>
-                    <div>
-                        <Button
-                            aria-busy={isRetrying}
-                            aria-disabled={isRetrying}
-                            onClick={tryAgain}
-                        >
-                            {faults.retry}
-                        </Button>
-                        <p
-                            className="text-16-18 font-medium text-primary-700 not-empty:mt-3"
-                            role="status"
-                        >
-                            {isWaiting && faults.noInternet}
-                        </p>
-                    </div>
-                    {number !== null && (
-                        <ErrorNumber label={faults.number} number={number} />
-                    )}
-                </main>
+                {!isLeaving && (
+                    <main className="mx-auto flex min-h-dvh max-w-prose flex-col items-center justify-center gap-space-20-24 px-space-16-20 text-center">
+                        <h1 className="text-27-32 font-extrabold desktop:text-40-48">
+                            {faults.general}
+                        </h1>
+                        <div>
+                            <Button
+                                aria-busy={isRetrying}
+                                aria-disabled={isRetrying}
+                                onClick={tryAgain}
+                            >
+                                {faults.retry}
+                            </Button>
+                            <p
+                                className="text-16-18 font-medium text-primary-700 not-empty:mt-3"
+                                role="status"
+                            >
+                                {isWaiting && faults.noInternet}
+                            </p>
+                        </div>
+                        {number !== null && (
+                            <ErrorNumber
+                                label={faults.number}
+                                number={number}
+                            />
+                        )}
+                    </main>
+                )}
             </body>
         </html>
     );

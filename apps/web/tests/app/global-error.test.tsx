@@ -3,6 +3,7 @@ import { use, useState } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import GlobalError from '~/app/global-error';
+import { noteLeaving, watchLeaving } from '~/lib/use-leaving';
 
 vi.mock('next-intl', async (load) => ({
     ...(await load<object>()),
@@ -95,4 +96,21 @@ it('stays without a connection and says so', () => {
         'Er is geen internet. Probeer het zo nog eens.',
     );
     expect(retry).not.toHaveBeenCalled();
+});
+
+it('is no fault when the browser is going to another page', () => {
+    const tell = vi.fn();
+    vi.stubGlobal('reportError', tell);
+    watchLeaving();
+    noteLeaving();
+    render(
+        <GlobalError
+            error={new TypeError('Load failed')}
+            reset={vi.fn()}
+            retry={vi.fn()}
+        />,
+    );
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(tell).not.toHaveBeenCalled();
+    window.dispatchEvent(new Event('pageshow'));
 });

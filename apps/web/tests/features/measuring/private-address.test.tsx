@@ -62,8 +62,9 @@ describe('private addresses', () => {
     });
 
     it('opens a private page with a full load', () => {
-        const assign = vi.fn();
-        vi.stubGlobal('window', { location: { assign } });
+        const assign = vi
+            .spyOn(window.location, 'assign')
+            .mockReturnValue(undefined);
         openPrivatePage('/account/link/');
         expect(assign).toHaveBeenCalledExactlyOnceWith('/account/link/');
     });
