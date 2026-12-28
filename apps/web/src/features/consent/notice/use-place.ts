@@ -35,7 +35,7 @@ const MOVES = [
     'transitionend',
 ] as const;
 const FOCUS_MOVES = ['focusin', 'focusout', 'scroll'] as const;
-const FOCUSED = ':focus-visible:not([tabindex="-1"])';
+const FOCUSED = ':focus:not([tabindex="-1"])';
 const BESIDE_QUERY = '(min-width: 1001px)';
 const TURN_MS = 250;
 const PATIENCE_MS = 3000;
@@ -214,11 +214,18 @@ export function usePlace(
             }
             change({ isShown: true });
         });
+        const isUnderFocus = (): boolean =>
+            notice.current !== null && isOnFocus(notice.current);
+        const returning = whenAtRest(() => {
+            if (current.isBehindFocus && !isUnderFocus()) {
+                change({ isBehindFocus: false });
+            }
+        });
         const seeing = onNextFrame(() => {
-            const isBehindFocus =
-                notice.current !== null && isOnFocus(notice.current);
-            if (isBehindFocus !== current.isBehindFocus) {
-                change({ isBehindFocus });
+            if (!isUnderFocus()) {
+                returning.plan();
+            } else if (!current.isBehindFocus) {
+                change({ isBehindFocus: true });
             }
         });
         const stopSeeing = followPage({
@@ -229,6 +236,7 @@ export function usePlace(
             stopFollowing();
             stopSeeing();
             seeing.cancel();
+            returning.cancel();
             window.clearTimeout(turn);
         };
     }, [notice, opensAtOnce]);

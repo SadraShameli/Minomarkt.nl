@@ -240,7 +240,7 @@ export function ConsentNotice({
                     : '[:root:has([data-sonner-toast])_&]:invisible',
                 !isShown && 'invisible',
                 isBehindFocus &&
-                    'pointer-events-none not-focus-within:opacity-0',
+                    'not-focus-within:pointer-events-none not-focus-within:opacity-0',
                 isLeaving && 'translate-y-1.5 opacity-0',
             )}
             data-consent-notice=""
