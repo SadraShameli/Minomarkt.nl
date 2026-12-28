@@ -38,6 +38,7 @@ import { WishKind } from './wish-kind';
 
 export interface ProvisionalFacts {
     readonly depositMode: DepositMode | null;
+    readonly mayGetWelcome: boolean;
     readonly mayHoldMore: boolean;
     readonly realId: (id: Id) => Id;
     readonly seenOf: (press: DishAmountPress | WishPress) => SeenItem | null;
@@ -566,6 +567,7 @@ function amountsAfter(before: CartView, after: CartView, facts: ProvisionalFacts
         packages.length > 0 ||
         amounts.total.pointsCents > 0 ||
         before.welcome.remembered ||
+        facts.mayGetWelcome ||
         facts.mayHoldMore
         ? null
         : wholeAmounts(after, before.amounts, facts);
@@ -634,7 +636,7 @@ export function provisionalCart(
     const before = kept ?? EMPTY_CART;
     let after = before;
     let unseenPieces = 0;
-    let knowsGoods = true;
+    let knowsGoods = !facts.mayHoldMore;
     let isWhole = true;
     for (const press of presses) {
         const pending = wishOf(press, after, facts);

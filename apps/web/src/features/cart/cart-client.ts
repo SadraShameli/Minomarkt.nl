@@ -843,9 +843,8 @@ export class CartClient {
             hasFailed: this.hasFailed,
             isReading: this.hasToRead && known?.fetchStatus === 'fetching',
             isUnknown: this.hasToRead,
-            mayHoldMore:
-                (!isGuest && !known?.data?.kept) ||
-                readCookie(cookie, VISIT_COOKIE) !== null,
+            mayGetWelcome: readCookie(cookie, VISIT_COOKIE) !== null,
+            mayHoldMore: !isGuest && !known?.data?.kept,
             presses: this.pressed,
             read: known?.data,
             realId: this.realId,

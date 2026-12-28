@@ -80,6 +80,7 @@ function cartOf(
 
 const FACTS: ProvisionalFacts = {
     depositMode: DepositMode.Included,
+    mayGetWelcome: false,
     mayHoldMore: false,
     realId: (id) => id,
     seenOf: ({ seen }) => seen,
@@ -320,6 +321,27 @@ describe('the provisional cart', () => {
         );
         expect(after.cart?.lines).toHaveLength(1);
         expect(after).toMatchObject({ knowsGoods: false, knowsTotal: false });
+    });
+
+    it('is sure of nothing while an older cart may still come', () => {
+        const wish: CartWish = {
+            kind: WishKind.AddDish,
+            order: { choices: [], dishId: 'soep', pieces: 1 },
+        };
+        const added = (facts: Partial<ProvisionalFacts>) =>
+            provisionalCart(
+                null,
+                pending(wish, { dish: sampleSeenDish('soep') }),
+                { ...FACTS, ...facts },
+            );
+        expect(added({ mayHoldMore: true })).toMatchObject({
+            knowsGoods: false,
+            knowsTotal: false,
+        });
+        expect(added({ mayGetWelcome: true })).toMatchObject({
+            knowsGoods: true,
+            knowsTotal: false,
+        });
     });
 
     it('does not guess how a deposit is counted', () => {
