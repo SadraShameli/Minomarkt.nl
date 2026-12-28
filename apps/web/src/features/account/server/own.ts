@@ -20,7 +20,6 @@ import {
     readAccount,
     readAddresses,
     readCustomer,
-    readOwnAllergens,
     readOwnOrders,
     readOwnPoints,
     readSavedDishes,
@@ -68,8 +67,6 @@ export async function refusalForOther(
         ? own
         : null;
 }
-
-export const readAllergensOnce = cache(() => readOwnAllergens());
 
 export function startOwnLists() {
     return {

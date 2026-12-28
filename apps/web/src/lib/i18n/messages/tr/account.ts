@@ -43,22 +43,13 @@ export const account: Translated<typeof source> = {
         why: 'Daha hızlı ödeme için birden fazla adres kaydet.',
     },
     allergens: {
-        consent:
-            'Evet, alerjenlerimin kaydedilmesini kabul ediyorum. Bunlar sağlık verileridir. Bu bilgileri yalnızca yemeklerde ve siparişlerinde bu alerjenler varsa seni uyarmak için kullanırız.',
-        consentMissing: 'Önce onay ver, yoksa alerjenlerini kaydedemeyiz.',
-        kept: 'Alerjenlerin kayıtlı kalacak.',
-        no: 'Hayır, silin',
-        question:
-            'Daha önce şu alerjenlerden kaçınmak istediğini kaydettin: {names}. Bu alerjenleri içeren yemeklerde seni uyarıyoruz. Bunlar sağlık verileri olduğu için onayını istiyoruz. Onayını istediğin zaman tercihlerinden geri çekebilirsin.',
-        questionTitle: 'Alerjenlerini kaydedebilir miyiz?',
         removed: 'Alerjenlerin silindi. Artık seni uyarmayacağız.',
         save: 'Alerjenleri kaydet',
         saved: 'Alerjenlerin kaydedildi.',
         signedOut: 'Oturumun kapanmış. Yeniden giriş yapıp bir daha dene.',
-        text: 'Önerilerde ve siparişlerde senin için kaçınmamızı istediğin alerjenleri seç.',
+        text: 'Önerilerde ve siparişlerde senin için kaçınmamızı istediğin alerjenleri seç. Kaydettiğinde, bu amaçla saklamamıza izin vermiş olursun.',
         title: 'Alerjiler',
         withdraw: 'Onayı geri çek',
-        yes: 'Evet, kalsın',
     },
     claim: {
         add: 'Hesabıma ekle',
@@ -206,7 +197,6 @@ export const account: Translated<typeof source> = {
     overview: {
         again: 'Bunu tekrar sipariş et',
         greeting: 'Merhaba, {name}',
-        greetingWaiting: 'Merhaba, <name></name>',
         missingPage: 'Böyle bir sayfa yok. İşte hesabının özeti.',
         ordered: 'Sipariş tarihi: {date}',
         pickup: 'Teslim alma: {day}',
@@ -309,7 +299,6 @@ export const account: Translated<typeof source> = {
         toGo: '{count, plural, one {İndirime {count} puan kaldı.} other {İndirime {count} puan kaldı.}}',
         toGoReward:
             '{count, plural, one {{reward} indirime {count} puan kaldı.} other {{reward} indirime {count} puan kaldı.}}',
-        toGoWaiting: '<reward></reward> indirime <points></points> puan kaldı.',
         unit: '{count, plural, one {puan} other {puan}}',
         worth: 'Değeri {worth}',
     },

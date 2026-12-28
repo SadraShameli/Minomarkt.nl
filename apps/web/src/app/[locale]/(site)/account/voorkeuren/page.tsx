@@ -14,8 +14,7 @@ import {
     SignedIn,
 } from '~/features/account/frame/signed-in';
 import { PreferencesPage } from '~/features/account/preferences/preferences-page';
-import { readAllergensOnce } from '~/features/account/server/own';
-import { readMenu } from '~/server/shop';
+import { readMenu, readOwnAllergens } from '~/server/shop';
 
 export async function generateMetadata(): Promise<Metadata> {
     const t = await getTranslations('account.frame');
@@ -25,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
 const ADDRESS = accountAddress(AccountSection.Preferences);
 
 async function OwnPreferences({ account, settings }: KnownCustomer) {
-    const [menu, own] = await Promise.all([readMenu(), readAllergensOnce()]);
+    const [menu, own] = await Promise.all([readMenu(), readOwnAllergens()]);
     if (isProblem(menu) || isProblem(own)) {
         return <AccountOutOfReach address={ADDRESS} />;
     }

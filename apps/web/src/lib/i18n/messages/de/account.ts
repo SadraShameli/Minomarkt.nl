@@ -43,24 +43,14 @@ export const account: Translated<typeof source> = {
         why: 'Speichere mehrere Adressen, um schneller zu bestellen.',
     },
     allergens: {
-        consent:
-            'Ja, speichert meine Allergene. Das sind Gesundheitsdaten. Wir nutzen sie nur, um dich bei Gerichten und Bestellungen zu warnen.',
-        consentMissing:
-            'Stimm bitte erst zu, sonst dürfen wir deine Allergene nicht speichern.',
-        kept: 'Deine Allergene bleiben gespeichert.',
-        no: 'Nein, löschen',
-        question:
-            'Du hast angegeben, dass du folgende Allergene meiden möchtest: {names}. Wir warnen dich bei Gerichten, die sie enthalten. Das sind Gesundheitsdaten, deshalb bitten wir dich um deine Zustimmung. Du kannst sie jederzeit in deinen Einstellungen widerrufen.',
-        questionTitle: 'Dürfen wir deine Allergene speichern?',
         removed: 'Deine Allergene sind gelöscht. Wir warnen dich nicht mehr.',
         save: 'Allergene speichern',
         saved: 'Deine Allergene sind gespeichert.',
         signedOut:
             'Du bist nicht mehr angemeldet. Melde dich wieder an und versuch es noch einmal.',
-        text: 'Wähle aus, welche Allergene wir für dich bei Empfehlungen und Bestellungen vermeiden sollen.',
+        text: 'Wähle aus, welche Allergene wir für dich bei Empfehlungen und Bestellungen vermeiden sollen. Wenn du sie speicherst, dürfen wir sie dafür aufbewahren.',
         title: 'Allergien',
         withdraw: 'Zustimmung widerrufen',
-        yes: 'Ja, behalten',
     },
     claim: {
         add: 'Zu meinem Konto hinzufügen',
@@ -210,7 +200,6 @@ export const account: Translated<typeof source> = {
     overview: {
         again: 'Bestell das noch einmal',
         greeting: 'Hallo, {name}',
-        greetingWaiting: 'Hallo, <name></name>',
         missingPage: 'Diese Seite gibt es nicht. Hier ist deine Übersicht.',
         ordered: 'Bestellt am {date}',
         pickup: 'Abholung: {day}',
@@ -313,8 +302,6 @@ export const account: Translated<typeof source> = {
         toGo: '{count, plural, one {Noch {count} Punkt bis zum Rabatt.} other {Noch {count} Punkte bis zum Rabatt.}}',
         toGoReward:
             '{count, plural, one {Noch {count} Punkt bis {reward} Rabatt.} other {Noch {count} Punkte bis {reward} Rabatt.}}',
-        toGoWaiting:
-            'Noch <points></points> Punkte bis <reward></reward> Rabatt.',
         unit: '{count, plural, one {Punkt} other {Punkte}}',
         worth: 'Wert {worth}',
     },

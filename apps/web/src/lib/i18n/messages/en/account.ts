@@ -43,24 +43,14 @@ export const account: Translated<typeof source> = {
         why: 'Save several addresses to check out faster.',
     },
     allergens: {
-        consent:
-            'Yes, save my allergens. This is health information. We only use it to warn you about dishes and orders.',
-        consentMissing:
-            'Please give your consent first. Without it we may not save your allergens.',
-        kept: 'We’ll keep your allergens.',
-        no: 'No, delete them',
-        question:
-            'You previously told us which allergens you want to avoid: {names}. We warn you about dishes containing any of them. This is health information, so we ask for your consent. You can withdraw it at any time in your preferences.',
-        questionTitle: 'May we keep your allergens?',
         removed: 'Your allergens have been deleted. We won’t warn you anymore.',
         save: 'Save allergens',
         saved: 'Your allergens have been saved.',
         signedOut:
             'You’re no longer signed in. Sign in again and give it another try.',
-        text: 'Choose the allergens you want to avoid in our suggestions and in your orders.',
+        text: 'Choose the allergens you want to avoid in our suggestions and in your orders. By saving them, you allow us to keep them for this.',
         title: 'Allergies',
         withdraw: 'Withdraw consent',
-        yes: 'Yes, keep them',
     },
     claim: {
         add: 'Add to my account',
@@ -207,7 +197,6 @@ export const account: Translated<typeof source> = {
     overview: {
         again: 'Order this again',
         greeting: 'Hi, {name}',
-        greetingWaiting: 'Hi, <name></name>',
         missingPage: 'This page doesn’t exist. Here’s your overview.',
         ordered: 'Ordered on {date}',
         pickup: 'Pickup: {day}',
@@ -310,8 +299,6 @@ export const account: Translated<typeof source> = {
         toGo: '{count, plural, one {{count} point to go until your discount.} other {{count} points to go until your discount.}}',
         toGoReward:
             '{count, plural, one {{count} point to go until {reward} off.} other {{count} points to go until {reward} off.}}',
-        toGoWaiting:
-            '<points></points> points to go until <reward></reward> off.',
         unit: '{count, plural, one {point} other {points}}',
         worth: 'Worth {worth}',
     },

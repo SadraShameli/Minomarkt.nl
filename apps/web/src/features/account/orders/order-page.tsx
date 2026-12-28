@@ -66,7 +66,7 @@ const POINTS_LINES: ReadonlySet<OrderExtra> = new Set([
 
 const ORDERS = accountAddress(AccountSection.Orders);
 
-export function BackLink() {
+function BackLink() {
     const t = useTranslations('account.frame.titles');
 
     return (

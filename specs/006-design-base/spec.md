@@ -131,7 +131,7 @@ The current `card-pile`, `moving-row`, `toast`, `header-bar` focus code, `popove
 
 **A button that waits keeps its size and its colour.** `Button` turns a small spinner over its hidden words as long as it is `aria-disabled` or `aria-busy`; its name stays for a screen reader, which hears "Even geduld" after 700 ms from the same place as for a link. The waiting parts of the cart (`components/page/waiting.tsx`) speak there too, so it is said once, however many parts wait. Buttons that share one state give `aria-busy={false}` to the one that was not pressed: it only gets paler. In the dashboard `widgets/waiting-voice.tsx` says it, once for the whole page as long as something is read for the first time; a part that waits is only `aria-busy`.
 
-**A grey shape waits 100 ms** (`shows-late-shape`, for `Skeleton` and `Unknown`), so an answer that comes at once shows no flash of grey. The first press on "Bestellen" before the window's own code is there fades the page as a link does.
+**A grey shape waits 100 ms** (`shows-late-shape`, for `Skeleton`), so an answer that comes at once shows no flash of grey. No page has a `loading` file, the account neither (C96): the server has an account page in about 0.1 seconds, and a waiting page first made the header jump to twice its height. The first press on "Bestellen" before the window's own code is there fades the page as a link does.
 
 **A window gives the focus back only when nobody took it elsewhere** (`lib/focus-elsewhere.ts`): Base UI asks a `finalFocus` function after the closing movement, and then always moves the focus.
 

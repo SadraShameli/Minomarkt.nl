@@ -8,48 +8,42 @@ import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { OrderPageLink } from '~/components/page/order-page-link';
 import { PageTitle } from '~/components/page/page-title';
-import { Unknown } from '~/features/account/frame/unknown';
 
 import { pointsGoal, worthCents } from './goal';
 import { earningText, goalText } from './rules';
 
 interface PointsOpeningProps {
-    readonly balance: number | null;
+    readonly balance: number;
     readonly settings: PointsForSite;
 }
 
 export function PointsOpening({ balance, settings }: PointsOpeningProps) {
     const locale = useLocale();
     const t = useTranslations('account');
-    const known = balance ?? 0;
-    const unit = t('points.unit', { count: known });
-    const worth = worthCents(known, settings);
-    const goal = goalText(t, known, settings, locale);
-    const { reached, slices, target } = pointsGoal(known, settings);
+    const unit = t('points.unit', { count: balance });
+    const worth = worthCents(balance, settings);
+    const goal = goalText(t, balance, settings, locale);
+    const { reached, slices, target } = pointsGoal(balance, settings);
 
     return (
         <div className="grid grid-cols-[minmax(0,1fr)_min(154px,46vw)] items-center gap-x-2 gap-y-[calc(9px+var(--account-room)*0.04)] desktop:grid-cols-[minmax(0,1fr)_auto] desktop:gap-x-[72px] desktop:gap-y-0">
             <div className="@container [--title-inset:0px] desktop:self-end">
                 <PageTitle
                     className="min-[1320px]:whitespace-nowrap"
-                    title={`${known} ${unit}`}
+                    title={`${balance} ${unit}`}
                 >
                     <span className="block">
-                        {balance === null ? (
-                            <Unknown className="w-[1.4em]" />
-                        ) : (
-                            <CountUp>{String(balance)}</CountUp>
-                        )}
+                        <CountUp>{String(balance)}</CountUp>
                     </span>{' '}
                     {unit}
                 </PageTitle>
-                {(worth > 0 || known < 0) && (
+                {(worth > 0 || balance < 0) && (
                     <Enter
                         className="mt-[11px] text-[16px] desktop:mt-[calc(6px+var(--account-room)*0.054)] desktop:text-[22px]"
                         effect={EntranceEffect.Rise}
                         render={<p />}
                     >
-                        {known < 0
+                        {balance < 0
                             ? t('points.negative')
                             : t('points.worth', {
                                   worth: amountText(worth, { locale }),
@@ -64,16 +58,7 @@ export function PointsOpening({ balance, settings }: PointsOpeningProps) {
                         effect={EntranceEffect.Rise}
                         render={<p />}
                     >
-                        {balance === null
-                            ? t.rich('points.toGoWaiting', {
-                                  points: () => (
-                                      <Unknown className="w-[1.4em]" />
-                                  ),
-                                  reward: () => (
-                                      <Unknown className="w-[2.4em]" />
-                                  ),
-                              })
-                            : goal}
+                        {goal}
                     </Enter>
                 )}
                 <Enter
@@ -95,7 +80,7 @@ export function PointsOpening({ balance, settings }: PointsOpeningProps) {
             <Enter
                 className="w-[min(100%,130px+var(--account-room)*0.45)] [grid-area:1/2] desktop:-my-8 desktop:w-[min(42vw,560px,340px+var(--account-room)*0.74)] desktop:[grid-area:1/2/3/3]"
                 effect={EntranceEffect.Rise}
-                {...(balance !== null && target > 0
+                {...(target > 0
                     ? {
                           'aria-label': t('points.progress'),
                           'aria-valuemax': target,

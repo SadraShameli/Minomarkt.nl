@@ -73,7 +73,7 @@ This file says what the part does, every state and every text. It points to the 
 4. **Given** the default address is removed, **When** others are left, **Then** none is the default until the customer chooses, and the checkout uses the first.
 5. **Given** a preferred time of 18:00, **When** the checkout opens, **Then** the first day that has 18:00 free is selected (P13).
 6. **Given** the newsletter is switched off while Brevo gives no answer, **When** it is saved, **Then** it is off in the shop, and staff get the alert to do it at Brevo.
-7. **Given** a customer whose allergens are kept without consent, **When** they open any page of the account, **Then** they read which allergens are kept and are asked whether that may stay. Until they answer, the shop keeps warning.
+7. **Given** a customer whose allergens are kept without consent, **When** they open the account, **Then** nothing is asked. The shop keeps warning, and the next time they save the list, that is their consent (C96).
 8. **Given** that question, **When** they answer "Nee, verwijder ze", **Then** the list is deleted at once and no dish warns any more. With "Ja, bewaar ze" it stays, with the time and the text of the consent, and the question never comes back.
 
 ### 7. Points and saved dishes (P2)
@@ -154,19 +154,6 @@ Title: "Hallo, `<weergavenaam>`".
 Then: guest orders to add ("We vonden eerdere bestellingen met jouw e-mailadres die nog niet aan je account zijn gekoppeld.", "Voeg toe aan mijn account"); tiles for points, saved dishes, addresses, preferences and details; the last 3 orders with "Bekijk alle bestellingen". An address that is not confirmed gives instead: "Bevestig je e-mailadres om eerdere bestellingen toe te voegen." with "Stuur de link" (new).
 
 After adding: "3 eerdere bestellingen zijn aan je account toegevoegd. Je hebt 24 Mino Punten ontvangen. Nog 12 Mino Punten worden bijgeschreven na afhalen." Each sentence only when its number is not 0, with its own form for 1.
-
-### Question about moved allergens (new)
-
-A card above every account page, for a list that moved without consent.
-
-| Part                               | Text                                                                                                                                                                                                                                   |
-| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Title                              | "Mogen we je allergenen bewaren?"                                                                                                                                                                                                      |
-| Text                               | "Je hebt eerder opgeslagen dat je dit wilt vermijden: `<allergenen>`. We waarschuwen je bij gerechten waar dit in zit. Dit zijn gezondheidsgegevens, daarom vragen we je toestemming. Je kunt die altijd intrekken bij je voorkeuren." |
-| Buttons, equally large             | "Ja, bewaar ze", "Nee, verwijder ze"                                                                                                                                                                                                   |
-| After yes                          | "Je allergenen blijven bewaard."                                                                                                                                                                                                       |
-| After no                           | "Je allergenen zijn verwijderd. We waarschuwen je niet meer."                                                                                                                                                                          |
-| Refused or no answer from the shop | The card stays, with "Er ging iets mis. Probeer het opnieuw."                                                                                                                                                                          |
 
 ### Orders and one order
 

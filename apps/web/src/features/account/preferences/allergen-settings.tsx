@@ -22,12 +22,6 @@ import { LeaveQuestion } from '~/components/leave-question';
 import { MessageType, showMessage } from '~/components/messages';
 import { Button } from '~/components/ui/button';
 import { Checkbox } from '~/components/ui/checkbox';
-import {
-    Field,
-    FieldContent,
-    FieldError,
-    FieldLabel,
-} from '~/components/ui/field';
 import { Label } from '~/components/ui/label';
 import { toggleVariants } from '~/components/ui/toggle';
 import {
@@ -62,21 +56,17 @@ export function AllergenSettings({
     const refusalText = useAllergenFault();
     const id = useId();
     const { keepAllergens } = useVisitor();
-    const consentBox = useRef<HTMLButtonElement>(null);
     const title = useRef<HTMLHeadingElement>(null);
     const [consent, setConsent] = useState(own.consent);
     const [savedIds, setSavedIds] = useState<readonly Id[]>(() =>
         own.allergens.map((allergen) => allergen.id),
     );
     const [chosenIds, setChosenIds] = useState(savedIds);
-    const [hasAgreed, setHasAgreed] = useState(false);
-    const [isConsentMissing, setIsConsentMissing] = useState(false);
     const [isAgreeing, setIsAgreeing] = useState(false);
     const [isSending, startSending] = useTransition();
     const isChanged =
         chosenIds.length !== savedIds.length ||
         chosenIds.some((chosenId) => !savedIds.includes(chosenId));
-    const hasConsent = consent === AllergenConsent.Given;
     const mayWithdraw = consent !== AllergenConsent.None;
 
     function send(wish: SaveAllergensInput): void {
@@ -100,7 +90,6 @@ export function AllergenSettings({
             const ids = answer.allergens.map((allergen) => allergen.id);
             setSavedIds(ids);
             setChosenIds(ids);
-            setHasAgreed(false);
             keepAllergens(answer.allergens);
             showMessage({
                 kind: MessageType.Success,
@@ -117,15 +106,10 @@ export function AllergenSettings({
         if (isSending) {
             return;
         }
-        if (!hasConsent && !hasAgreed) {
-            setIsConsentMissing(true);
-            consentBox.current?.focus();
-            return;
-        }
         send({
             allergenIds: [...chosenIds],
             consent: true,
-            consentText: t('consent'),
+            consentText: t('text'),
         });
     }
 
@@ -159,24 +143,6 @@ export function AllergenSettings({
                 noValidate
                 onSubmit={save}
             >
-                {!hasConsent && (
-                    <Field invalid={isConsentMissing} orientation="horizontal">
-                        <Checkbox
-                            checked={hasAgreed}
-                            onCheckedChange={(isChecked) => {
-                                setHasAgreed(isChecked);
-                                setIsConsentMissing(false);
-                            }}
-                            ref={consentBox}
-                        />
-                        <FieldContent>
-                            <FieldLabel>{t('consent')}</FieldLabel>
-                            {isConsentMissing && (
-                                <FieldError>{t('consentMissing')}</FieldError>
-                            )}
-                        </FieldContent>
-                    </Field>
-                )}
                 <div
                     aria-describedby={`${id}-text`}
                     aria-labelledby={`${id}-title`}

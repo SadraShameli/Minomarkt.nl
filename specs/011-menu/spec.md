@@ -37,21 +37,20 @@ This file says what the part does and which states it has. It points to the over
 
 ### Story 2: Avoid allergens (P1)
 
-1. **Given** a signed-in customer, **When** they choose allergens to avoid, **Then** the shop first asks for clear consent and saves only after a yes, with the time and the text of that consent.
+1. **Given** a signed-in customer, **When** they choose allergens to avoid and save them, **Then** that is their consent (C96). The text above the choices says so, and the shop keeps the time and that text.
 2. **Given** saved allergens, **When** a dish contains one, **Then** its card says "Allergie", its page and window say "Bevat gluten" with "Je wilt dit vermijden", and ordering is refused with "Dit product bevat allergenen die je wilt vermijden: gluten."
 3. **Given** saved allergens, **When** a choice contains one, **Then** that choice is off with "Bevat melk" next to it. A required group takes the first other answer.
 4. **Given** withdrawn consent, **When** it is saved, **Then** the list is deleted at once and all warnings disappear.
-5. **Given** a list without consent, **When** the customer looks at dishes, **Then** it warns and refuses as in 2 and 3, until the customer answers the question in the account (P14). "No" deletes it.
+5. **Given** a list without consent, **When** the customer looks at dishes, **Then** it warns and refuses as in 2 and 3, until the customer saves the list again or withdraws.
 6. **Given** a dish without known allergens, **When** it is shown anywhere, **Then** nothing is said about allergens (C72).
 7. **Given** an order at the counter, **When** staff open it, **Then** they can read the allergens of each dish with its choices.
 
 Texts of the consent, all new:
 
-| Part                   | Text                                                                                                                                   |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Box, not ticked        | "Ja, bewaar mijn allergenen. Dit zijn gezondheidsgegevens. We gebruiken ze alleen om je te waarschuwen bij gerechten en bestellingen." |
-| Saving without the box | "Geef eerst toestemming, anders mogen we je allergenen niet bewaren."                                                                  |
-| Withdrawing            | Button "Toestemming intrekken"; after it "Je allergenen zijn verwijderd. We waarschuwen je niet meer."                                 |
+| Part              | Text                                                                                                                                       |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Above the choices | "Selecteer welke allergenen we voor jou moeten vermijden bij aanbevelingen en bestellingen. Als je opslaat, mogen we ze hiervoor bewaren." |
+| Withdrawing       | Button "Toestemming intrekken"; after it "Je allergenen zijn verwijderd. We waarschuwen je niet meer."                                     |
 
 ### Story 3: Find a dish on the order page (P1)
 

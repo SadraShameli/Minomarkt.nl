@@ -72,39 +72,26 @@ afterEach(() => {
     vi.resetAllMocks();
 });
 
-it('asks for consent first and sends nothing without it', async () => {
-    show({ allergens: [], consent: AllergenConsent.None });
-    expect(isChecked(account.allergens.consent)).toBe(false);
-    fireEvent.click(screen.getByText('Melk'));
-    await press('Allergenen opslaan');
-    expect(submitAllergens).not.toHaveBeenCalled();
-    expect(screen.getByText(/Geef eerst toestemming/)).toBeDefined();
-    expect(isChecked('Melk')).toBe(true);
-});
-
-it('saves after a yes, with the text that was shown', async () => {
+it('saves at once, with the text that was shown', async () => {
     submitAllergens.mockResolvedValue({
         allergens: [MILK],
         consent: AllergenConsent.Given,
     });
     show({ allergens: [], consent: AllergenConsent.None });
-    fireEvent.click(
-        screen.getByRole('checkbox', { name: account.allergens.consent }),
-    );
     fireEvent.click(screen.getByText('Melk'));
     await press('Allergenen opslaan');
     expect(submitAllergens).toHaveBeenCalledExactlyOnceWith(
         {
             allergenIds: ['milk'],
             consent: true,
-            consentText: account.allergens.consent,
+            consentText: account.allergens.text,
         },
         'cus_1',
     );
     expect(keepAllergens).toHaveBeenCalledWith([MILK]);
     expect(
-        screen.queryByRole('checkbox', { name: account.allergens.consent }),
-    ).toBeNull();
+        screen.getByRole('button', { name: 'Toestemming intrekken' }),
+    ).toBeDefined();
 });
 
 it('withdraws at once and says so', async () => {
