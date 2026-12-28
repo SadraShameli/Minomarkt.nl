@@ -1,4 +1,4 @@
-import { QueryClient } from '@tanstack/react-query';
+import { notifyManager, QueryClient } from '@tanstack/react-query';
 
 const FRESH_FOR_MS = 5 * 60_000;
 const MOST_RETRIES = 1;
@@ -29,6 +29,9 @@ export function currentQueryClient(): QueryClient {
     if (typeof window === 'undefined') {
         return createQueryClient();
     }
-    ofBrowser ??= createQueryClient();
+    if (ofBrowser === undefined) {
+        notifyManager.setScheduler(queueMicrotask);
+        ofBrowser = createQueryClient();
+    }
     return ofBrowser;
 }
