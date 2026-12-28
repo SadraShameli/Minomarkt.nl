@@ -15,7 +15,11 @@ import {
 } from '@minomarkt/shared/values/locale';
 import { z } from 'zod';
 
-import { readCatalogue } from '~/workflows/menu/read-catalogue';
+import {
+    type CatalogueReader,
+    openCatalogue,
+    readCatalogue,
+} from '~/workflows/menu/read-catalogue';
 
 import { type ListDocument, menuDocuments } from './dish-document';
 import { PAGE_PREFIX, readPageDocuments } from './page-documents';
@@ -268,11 +272,26 @@ function touchedIds(menu: Menu, event: unknown): Set<string> {
     return new Set([...dishes, ...packageIds, ...packages]);
 }
 
+const openedFor = new WeakMap<object, Promise<CatalogueReader>>();
+
+function openOncePerEvent(
+    scope: MedusaContainer,
+    event: object,
+): Promise<CatalogueReader> {
+    const opened = openedFor.get(event) ?? openCatalogue(scope);
+    openedFor.set(event, opened);
+    return opened;
+}
+
 export async function followDishes(
     scope: MedusaContainer,
-    { data }: Pick<Event, 'data'>,
+    event: Pick<Event, 'data'>,
     language: Locale = DEFAULT_LOCALE,
 ): Promise<ListChange[]> {
-    const menu = await readCatalogue(scope, null, language);
-    return namedChanges(menuDocuments(menu, language), touchedIds(menu, data));
+    const readIn = await openOncePerEvent(scope, event);
+    const menu = await readIn(language);
+    return namedChanges(
+        menuDocuments(menu, language),
+        touchedIds(menu, event.data),
+    );
 }

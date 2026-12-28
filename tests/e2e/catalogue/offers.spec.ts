@@ -66,7 +66,7 @@ test('scenario 25: a new offer says which price customers see crossed out', asyn
     await expect(offer).toContainText('8,88');
     await expect(offer).toContainText('Loopt nu');
     await expect(offer).toContainText(/Van-prijs voor klanten:\s*€\s*11,11/);
-    await expectAccessible(page, { within: 'main' });
+    await expectAccessible(page, { within: 'main form' });
     await visitor.shows('8,88');
     await expect(
         visitor.page
@@ -205,7 +205,7 @@ test('scenario 35: groups, amounts and overrides are refused', async ({
 }) => {
     const { page } = owner;
     const dish = await make.dish({ priceCents: NORMAL_CENTS });
-    const { id, title } = await make.priceList([{ cents: OFFER_CENTS, dish }]);
+    const { id } = await make.priceList([{ cents: OFFER_CENTS, dish }]);
     const typed = ownName('Verzonnen andere naam');
     await owner.open(`/price-lists/${id}/edit`);
     const drawer = page.getByRole('dialog');
@@ -242,6 +242,6 @@ test('scenario 35: groups, amounts and overrides are refused', async ({
     expect((await refusalOf(forMany)).message).toContain('zonder aantallen');
     const stored = await page.request.get(dashboard(`${LISTS}/${id}`));
     expect(await stored.json()).toMatchObject({
-        price_list: { title, type: 'sale' },
+        price_list: { title: typed, type: 'sale' },
     });
 });

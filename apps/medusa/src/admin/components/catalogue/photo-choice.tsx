@@ -9,6 +9,7 @@ import { readFromShop } from '~/admin/components/access/read-shop';
 import { NotRead } from '~/admin/components/not-read';
 import { labelIdOf } from '~/admin/components/settings/field-frame';
 import { hasFailed } from '~/admin/lib/fresh';
+import { hideSearchIcon } from '~/admin/lib/search-icon';
 import type { ChosenPhoto } from '~/workflows/catalogue/schemas';
 
 import { useSiteAddress } from './catalogue-client';
@@ -46,7 +47,7 @@ function PhotoPicker({ onChoose, onSite }: PhotoPickerProps) {
     });
     const { data } = found;
     return (
-        <div className="flex flex-col gap-y-4">
+        <div className="flex flex-col gap-y-4" ref={hideSearchIcon}>
             <Input
                 aria-label={t('photos.search')}
                 onChange={({ target }) => {

@@ -38,6 +38,7 @@ import {
 import { FoundAnswer } from '~/admin/lib/orders/answers';
 import { ORDER_ADDRESSES } from '~/admin/lib/orders/api';
 import { ORDER_KEYS } from '~/admin/lib/orders/use-order';
+import { hideSearchIcon } from '~/admin/lib/search-icon';
 import {
     type Selection,
     Tick,
@@ -93,7 +94,12 @@ function TypedField({ name, onChange, value }: FieldProps) {
     }
 
     return (
-        <form className="flex flex-col gap-y-1" onSubmit={search} role="search">
+        <form
+            className="flex flex-col gap-y-1"
+            onSubmit={search}
+            ref={hideSearchIcon}
+            role="search"
+        >
             <Label htmlFor={id} size="small">
                 {t(`search.${name}`)}
             </Label>

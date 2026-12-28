@@ -4,6 +4,7 @@ import { makeDish } from '@minomarkt/medusa/tests/workflows/menu/examples';
 import { captureError } from '@minomarkt/observability/logger';
 import type { Menu } from '@minomarkt/shared/shapes/catalogue';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
+import { Locale } from '@minomarkt/shared/values/locale';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -19,7 +20,8 @@ import { SearchList } from '~/workflows/search/search-lists';
 
 import { makeCategory, makeMenu, makePackage } from './examples';
 
-const { readCatalogue, readPageDocuments } = vi.hoisted(() => ({
+const { openCatalogue, readCatalogue, readPageDocuments } = vi.hoisted(() => ({
+    openCatalogue: vi.fn(),
     readCatalogue: vi.fn(),
     readPageDocuments: vi.fn(),
 }));
@@ -29,6 +31,7 @@ vi.mock('@minomarkt/observability/logger', () => ({
 }));
 
 vi.mock('~/workflows/menu/read-catalogue', () => ({
+    openCatalogue,
     readCatalogue,
 }));
 
@@ -124,6 +127,7 @@ function follow(content: object) {
 beforeEach(() => {
     vi.mocked(captureError).mockClear();
     readCatalogue.mockReset().mockResolvedValue(makeShop());
+    openCatalogue.mockReset().mockResolvedValue(readCatalogue);
     readPageDocuments.mockReset().mockResolvedValue([makePage('1')]);
     search
         .mockReset()
@@ -142,6 +146,17 @@ describe('following a change', () => {
     it('sends every dish of a changed category', async () => {
         const changes = await follow({ categoryIds: ['wraps'] });
         expect(sentIds(changes)).toEqual(['dish_a', 'pack_c']);
+    });
+
+    it('reads the menu once for all lists that follow one change', async () => {
+        const event = {
+            data: { categoryIds: [], dishIds: ['dish_a'], packageIds: [] },
+        };
+        await followDishes(scope, event, Locale.Dutch);
+        await followDishes(scope, event, Locale.English);
+        expect(openCatalogue).toHaveBeenCalledTimes(1);
+        await followDishes(scope, { ...event }, Locale.Dutch);
+        expect(openCatalogue).toHaveBeenCalledTimes(2);
     });
 
     it('takes out a dish that is hidden or gone', async () => {

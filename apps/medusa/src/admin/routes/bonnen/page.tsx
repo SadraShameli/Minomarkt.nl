@@ -77,7 +77,7 @@ export default function PrintingPage() {
                 </div>
             </Container>
             {isOld && (
-                <Alert variant="warning">
+                <Alert role="alert" variant="warning">
                     {board && (
                         <Text size="small">
                             {t('board.old', {
@@ -113,7 +113,11 @@ export default function PrintingPage() {
                     >
                         <Tabs.List className="flex-wrap px-6 pt-4">
                             {Object.values(JobFilter).map((one) => (
-                                <Tabs.Trigger key={one} value={one}>
+                                <Tabs.Trigger
+                                    aria-controls={undefined}
+                                    key={one}
+                                    value={one}
+                                >
                                     {t(`filters.${one}`)}
                                 </Tabs.Trigger>
                             ))}

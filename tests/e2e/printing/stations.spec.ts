@@ -1,3 +1,4 @@
+import { forgetSharedLimits } from '../requests/requests.ts';
 import { expect, test } from './printing.ts';
 
 test('the owner pairs a station, sees its key once and withdraws it (scenarios 13 and 14)', async ({
@@ -8,6 +9,7 @@ test('the owner pairs a station, sees its key once and withdraws it (scenarios 1
     const pair = ownerPage.getByRole('button', {
         name: 'Printer koppelen',
     });
+    await forgetSharedLimits();
     await pair.click();
     const drawer = ownerPage.getByRole('dialog');
     await drawer.getByLabel('Naam van deze printer').fill(name);
@@ -34,6 +36,7 @@ test('the owner pairs a station, sees its key once and withdraws it (scenarios 1
 
     const station = ownerPage.getByRole('listitem').filter({ hasText: name });
     await expect(station).toContainText('Printer niet verbonden');
+    await forgetSharedLimits();
     await station.getByRole('button', { name: 'Koppeling intrekken' }).click();
     await ownerPage
         .getByRole('alertdialog')

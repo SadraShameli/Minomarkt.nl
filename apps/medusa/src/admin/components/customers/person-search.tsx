@@ -11,6 +11,7 @@ import {
     findPeople,
     type FoundPerson,
 } from '~/admin/lib/customers/api';
+import { hideSearchIcon } from '~/admin/lib/search-icon';
 
 import { Line } from './block';
 
@@ -99,7 +100,10 @@ export function PersonSearch({ onChoose, onSearch, words }: PersonSearchProps) {
                 onSubmit={search}
                 role="search"
             >
-                <div className="flex flex-1 flex-col gap-y-2">
+                <div
+                    className="flex flex-1 flex-col gap-y-2"
+                    ref={hideSearchIcon}
+                >
                     <Label htmlFor={id} size="small">
                         {t('people.field')}
                     </Label>

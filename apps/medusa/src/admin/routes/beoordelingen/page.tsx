@@ -82,7 +82,11 @@ export default function ReviewsPage() {
             >
                 <Tabs.List className="flex-wrap px-6 py-4">
                     {TABS.map((one) => (
-                        <Tabs.Trigger key={one} value={one}>
+                        <Tabs.Trigger
+                            aria-controls={undefined}
+                            key={one}
+                            value={one}
+                        >
                             {t(`reviews.states.${one}`)}
                             {data && ` (${data.numbers[one]})`}
                         </Tabs.Trigger>

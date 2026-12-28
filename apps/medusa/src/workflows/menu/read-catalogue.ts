@@ -646,21 +646,31 @@ export function assembleCatalogue(stored: StoredCatalogue, now: Date): Menu {
     };
 }
 
-export async function readCatalogue(
+export type CatalogueReader = (language: Locale) => Promise<Menu>;
+
+export async function openCatalogue(
     scope: MedusaContainer,
     draftId: string | null = null,
-    language: Locale = DEFAULT_LOCALE,
-): Promise<Menu> {
+): Promise<CatalogueReader> {
     const now = new Date();
     const [addresses, stored] = await Promise.all([
         readEveryAddress(scope),
         readStoredCatalogue(scope, draftId, now),
     ]);
-    return {
+    return async (language) => ({
         ...assembleCatalogue(
             await storedInLanguage(scope, language, stored),
             now,
         ),
         addresses,
-    };
+    });
+}
+
+export async function readCatalogue(
+    scope: MedusaContainer,
+    draftId: string | null = null,
+    language: Locale = DEFAULT_LOCALE,
+): Promise<Menu> {
+    const readIn = await openCatalogue(scope, draftId);
+    return readIn(language);
 }

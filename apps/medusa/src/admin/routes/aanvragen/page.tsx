@@ -60,7 +60,11 @@ export default function RequestsPage() {
             >
                 <Tabs.List className="flex-wrap px-6 pb-4">
                     {Object.values(RequestView).map((one) => (
-                        <Tabs.Trigger key={one} value={one}>
+                        <Tabs.Trigger
+                            aria-controls={undefined}
+                            key={one}
+                            value={one}
+                        >
                             {t(`views.${one}`)}
                             {data && ` (${data.numbers[one]})`}
                         </Tabs.Trigger>

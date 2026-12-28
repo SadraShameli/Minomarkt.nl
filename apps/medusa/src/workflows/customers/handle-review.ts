@@ -27,6 +27,7 @@ import type { ReviewsService } from '~/modules/reviews/service';
 import { actorOf } from '~/modules/staff/access/log';
 import { logFault, type StaffAct } from '~/modules/staff/access/log-fault';
 import { logAction } from '~/workflows/access/log-action';
+import { GIVES_WAY } from '~/workflows/catalogue/subjects';
 
 import { readStaffNames } from './read/staff-names';
 
@@ -134,7 +135,11 @@ const approveReview = createWorkflow(
     'approve-review',
     (input: WorkflowData<ApproveReviewInput>) => {
         const changed = decideStep(input);
-        emitEventStep({ eventName: ShopEvent.DishChanged, data: changed });
+        emitEventStep({
+            eventName: ShopEvent.DishChanged,
+            data: changed,
+            options: GIVES_WAY,
+        });
         logAction(
             transform({ input }, ({ input: given }) => ({
                 action: StaffAction.ReviewHandle,
@@ -207,7 +212,11 @@ const answerReview = createWorkflow(
     'answer-review',
     (input: WorkflowData<AnswerReviewInput>) => {
         const changed = answerStep(input);
-        emitEventStep({ eventName: ShopEvent.DishChanged, data: changed });
+        emitEventStep({
+            eventName: ShopEvent.DishChanged,
+            data: changed,
+            options: GIVES_WAY,
+        });
         logAction(
             transform({ input }, ({ input: given }) => ({
                 action: StaffAction.ReviewHandle,

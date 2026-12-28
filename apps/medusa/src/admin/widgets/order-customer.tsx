@@ -27,13 +27,13 @@ function Reachable({
         <div>
             <div className="flex items-center gap-x-2">
                 <Text size="small">{value}</Text>
-                <Copy content={value} />
+                <Copy className="p-1.5" content={value} />
                 <a className="txt-small underline" href={`${href}:${value}`}>
                     {text}
                 </a>
             </div>
             <Link
-                className="txt-small text-ui-fg-interactive"
+                className="txt-small text-ui-fg-interactive inline-block py-0.5"
                 to={`/orders?${new URLSearchParams({ words: value })}`}
             >
                 {t('order.others', { what: others })}

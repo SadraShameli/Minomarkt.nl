@@ -3,6 +3,7 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import {
     ContainerRegistrationKeys,
     createMedusaContainer,
+    EventPriority,
     Modules,
 } from '@medusajs/framework/utils';
 import {
@@ -251,15 +252,18 @@ describe('writing prices', () => {
             }),
         ]);
         expect(emit).toHaveBeenCalledTimes(1);
-        expect(emit).toHaveBeenCalledWith({
-            name: ShopEvent.DishChanged,
-            data: {
-                dishIds: ['prod_1'],
-                packageIds: ['prod_2'],
-                categoryIds: [],
+        expect(emit).toHaveBeenCalledWith(
+            {
+                name: ShopEvent.DishChanged,
+                data: {
+                    dishIds: ['prod_1'],
+                    packageIds: ['prod_2'],
+                    categoryIds: [],
+                },
+                metadata: { eventGroupId: 'group_1' },
             },
-            metadata: { eventGroupId: 'group_1' },
-        });
+            { priority: EventPriority.LOWEST },
+        );
     });
 
     it('leaves no trace of a price when a later step fails', async () => {
