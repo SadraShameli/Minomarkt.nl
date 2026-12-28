@@ -62,7 +62,6 @@ function makeClient() {
             nbHits: 31,
         })),
         setSettings: vi.fn(async () => ({ taskID: 1 })),
-        waitForAppTask: vi.fn(async () => ({ status: 'published' })),
         waitForTask: vi.fn(async () => ({ status: 'published' })),
     };
 }
@@ -133,7 +132,7 @@ afterEach(() => {
 });
 
 describe('making a list', () => {
-    it('sets settings and synonyms, and waits for both', async () => {
+    it('sets settings and synonyms, without waiting for a busy Algolia', async () => {
         await expect(
             makeProvider().upsertIndex({ index: makeDefinition() }),
         ).resolves.toEqual({ index: LIST, status: 'succeeded' });
@@ -146,10 +145,7 @@ describe('making a list', () => {
             synonymHit: ALGOLIA_OPTIONS.synonyms,
             replaceExistingSynonyms: true,
         });
-        expect(client.waitForTask.mock.calls).toEqual([
-            [{ indexName: LIST, taskID: 1 }],
-            [{ indexName: LIST, taskID: 2 }],
-        ]);
+        expect(client.waitForTask).not.toHaveBeenCalled();
     });
 
     it('leaves the dictionary alone in the mode test', async () => {
@@ -224,7 +220,6 @@ describe('the dictionary of compound words', () => {
         expect(ids).not.toContain('addEntry mino-kipshoarma');
         expect(ids?.every((id) => id.includes(' mino-'))).toBe(true);
         expect(params).not.toHaveProperty('clearExistingDictionaryEntries');
-        expect(client.waitForAppTask).toHaveBeenCalledWith({ taskID: 9 });
     });
 });
 

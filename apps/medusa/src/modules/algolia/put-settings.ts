@@ -32,19 +32,16 @@ export async function putSettings(
     if (compounds.length > 0 && mayLeave(OutsideService.Algolia)) {
         await writeCompounds(client, compounds);
     }
-    const settingsTask = await client.setSettings({
+    await client.setSettings({
         indexName,
         indexSettings: options.settings,
     });
-    await client.waitForTask({ indexName, taskID: settingsTask.taskID });
-    if (synonyms.length === 0) {
-        return options;
+    if (synonyms.length > 0) {
+        await client.saveSynonyms({
+            indexName,
+            synonymHit: synonyms,
+            replaceExistingSynonyms: true,
+        });
     }
-    const synonymsTask = await client.saveSynonyms({
-        indexName,
-        synonymHit: synonyms,
-        replaceExistingSynonyms: true,
-    });
-    await client.waitForTask({ indexName, taskID: synonymsTask.taskID });
     return options;
 }
