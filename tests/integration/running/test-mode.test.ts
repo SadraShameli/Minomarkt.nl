@@ -118,6 +118,8 @@ const LIVE_KEYS = {
 
 const ALGOLIA_APP = 'INVENTED';
 const LIVE_LIST = 'minomarkt_live_site_v1';
+const CALL_ABOUT_TEST_LISTS =
+    /^invented[\w-]*\.algolia(?:net\.com|\.net)\/1\/indexes(?:\?|\/minomarkt_test_\w+\/)/;
 
 const Host = {
     Bird: 'eu1.platform.bird.com',
@@ -308,6 +310,12 @@ async function googleFaultOf(
 
 async function expectNobody(): Promise<void> {
     expect(await outside.takeHosts()).toEqual([]);
+}
+
+async function takeOutsideTestLists(): Promise<string[]> {
+    return (await outside.takeAddresses()).filter(
+        (address) => !CALL_ABOUT_TEST_LISTS.test(address),
+    );
 }
 
 async function expectOnly(host: string): Promise<void> {
@@ -513,8 +521,8 @@ describe('a test shop with a copy of the live settings', () => {
         );
     });
 
-    it('starts its programs without a call to the outside', async () => {
-        await expectNobody();
+    it('starts its programs and touches only test lists', async () => {
+        expect(await takeOutsideTestLists()).toEqual([]);
     });
 
     it('has a case for every service', () => {
@@ -536,7 +544,7 @@ describe('a test shop with a copy of the live settings', () => {
     );
 
     it(
-        'reaches nobody with any of its jobs',
+        'touches only test lists with its jobs',
         async () => {
             const jobs = await loadJobs();
             expect(
@@ -549,9 +557,9 @@ describe('a test shop with a copy of the live settings', () => {
             for (const job of jobs) {
                 await job.runByHand(shop.scope);
                 expect({
-                    hosts: await outside.takeHosts(),
+                    addresses: await takeOutsideTestLists(),
                     job: job.config.name,
-                }).toEqual({ hosts: [], job: job.config.name });
+                }).toEqual({ addresses: [], job: job.config.name });
             }
         },
         JOBS_TIME,

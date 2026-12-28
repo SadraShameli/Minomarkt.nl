@@ -1,4 +1,6 @@
-import { Modules, ProductStatus } from '@medusajs/framework/utils';
+import { ProductStatus } from '@medusajs/framework/utils';
+import { PACKAGES_MODULE } from '@minomarkt/medusa/src/modules/packages/index';
+import type { PackagesService } from '@minomarkt/medusa/src/modules/packages/service';
 import { readDishList } from '@minomarkt/medusa/src/workflows/catalogue/read/read-dishes';
 import { readTermList } from '@minomarkt/medusa/src/workflows/catalogue/read/read-terms';
 import {
@@ -80,11 +82,15 @@ it('refuses a list that misses a dish made in between', async () => {
 it('leaves the order as it was when a later step fails', async () => {
     const before = await listedIds();
     const fault = vi
-        .spyOn(shop.scope.resolve(Modules.EVENT_BUS), 'emit')
+        .spyOn(
+            shop.scope.resolve<PackagesService>(PACKAGES_MODULE),
+            'listPackageItems',
+        )
         .mockRejectedValueOnce(new Error('Invented fault'));
     await expect(save(before.toReversed())).rejects.toMatchObject({
         message: 'Invented fault',
     });
+    expect(fault).toHaveBeenCalledOnce();
     fault.mockRestore();
     expect(await listedIds()).toEqual(before);
 });

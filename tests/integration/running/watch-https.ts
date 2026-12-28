@@ -2,17 +2,17 @@ import https, { type RequestOptions } from 'node:https';
 
 type Place = RequestOptions | URL | string;
 
-function hostOf(place: Place): string {
-    if (typeof place === 'string') {
-        return new URL(place).hostname;
+function addressOf(place: Place): string {
+    if (typeof place === 'string' || place instanceof URL) {
+        const { hostname, pathname } = new URL(place);
+        return `${hostname}${pathname}`;
     }
-    return place instanceof URL
-        ? place.hostname
-        : (place.hostname ?? place.host ?? 'unknown');
+    const { host, hostname = host ?? 'unknown', path = '/' } = place;
+    return `${hostname}${path}`;
 }
 
 https.request = (place: Place) => {
-    const host = hostOf(place);
-    void fetch(new URL(`/${host}`, process.env.HTTPS_PROXY));
-    throw new Error(`The test keeps a call to ${host} inside`);
+    const address = addressOf(place);
+    void fetch(new URL(`/${address}`, process.env.HTTPS_PROXY));
+    throw new Error(`The test keeps a call to ${address} inside`);
 };

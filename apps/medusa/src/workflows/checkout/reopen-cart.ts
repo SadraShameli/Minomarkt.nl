@@ -1,3 +1,5 @@
+import { isDeepStrictEqual } from 'node:util';
+
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import {
@@ -102,6 +104,15 @@ interface Reopening {
     readonly orderId: string;
 }
 
+interface Emptying extends Reopening {
+    readonly refilled: Refilled;
+}
+
+interface Refilled {
+    readonly before: CartNotes;
+    readonly written: Partial<CartNotes>;
+}
+
 export interface RefillPlan {
     readonly change: CartChange;
     readonly copies: readonly LineToCopy[];
@@ -191,9 +202,11 @@ const planRefill = createStep(
             ({ key }) => key === refillKey(orderId),
         );
         const { change, copies } = refilling(cart, old);
-        return new StepResponse<RefillPlan>({
+        return new StepResponse<RefillPlan & Refilled>({
+            before: cart.notes,
             change,
             copies: isDone ? [] : copies,
+            written: isDone ? {} : change.notes,
         });
     },
 );
@@ -201,7 +214,7 @@ const planRefill = createStep(
 const refillCart = createWorkflow(
     'refill-cart',
     (input: WorkflowData<Reopening>) => {
-        const cartId = withCartLock(input.cartId, () => {
+        const refilled = withCartLock(input.cartId, () => {
             const plan = planRefill(input);
             copyLinesStep(
                 transform({ input, plan }, (data) => ({
@@ -209,22 +222,50 @@ const refillCart = createWorkflow(
                     lines: data.plan.copies,
                 })),
             );
-            return answerOnce(
+            answerOnce(
                 transform({ input }, (data) => ({
                     cartId: data.input.cartId,
                     key: refillKey(data.input.orderId),
                 })),
                 () => transform({ plan }, (data) => data.plan.change),
             );
+            return transform({ plan }, ({ plan: { before, written } }) => ({
+                before,
+                written,
+            }));
         });
-        return new WorkflowResponse({ cartId });
+        return new WorkflowResponse(refilled);
     },
 );
+
+function notesBefore(
+    now: CartNotes,
+    { before, written }: Refilled,
+): Partial<CartNotes> {
+    const isUntouched = (name: keyof CartNotes): boolean =>
+        Object.hasOwn(written, name) &&
+        isDeepStrictEqual(now[name], written[name]);
+    return {
+        ...(isUntouched('language') && { language: before.language }),
+        ...(isUntouched('measuring') && { measuring: before.measuring }),
+        ...(isUntouched('note') && { note: before.note }),
+        ...(isUntouched('pickup') && {
+            pickup: before.pickup,
+            pickupConfirmed: before.pickupConfirmed,
+        }),
+        ...(isUntouched('way') &&
+            isUntouched('method') && {
+                method: before.method,
+                way: before.way,
+            }),
+    };
+}
 
 export function withoutRefill(
     cart: ShopCart,
     old: Pick<ShopCart, 'lines'>,
     orderId: string,
+    refilled: Refilled,
 ): CartChange {
     const { handledActions } = cart.notes;
     const others = handledActions.filter(
@@ -241,7 +282,10 @@ export function withoutRefill(
     });
     return changeOf(cart.id, {
         answer: cart.id,
-        notes: { handledActions: others },
+        notes: {
+            ...notesBefore(cart.notes, refilled),
+            handledActions: others,
+        },
         refresh: REFRESH,
         removedIds: left
             .filter(({ pieces }) => pieces <= 0)
@@ -257,18 +301,21 @@ export function withoutRefill(
 
 const planEmptying = createStep(
     'plan-emptying-refill',
-    async ({ cartId, oldCartId, orderId }: Reopening, { container }) => {
+    async (
+        { cartId, oldCartId, orderId, refilled }: Emptying,
+        { container },
+    ) => {
         const [cart, old] = await Promise.all([
             readOpenCart(container, cartId),
             readCart(container, oldCartId),
         ]);
-        return new StepResponse(withoutRefill(cart, old, orderId));
+        return new StepResponse(withoutRefill(cart, old, orderId, refilled));
     },
 );
 
 const emptyRefill = createWorkflow(
     'empty-refill',
-    (input: WorkflowData<Reopening>) => {
+    (input: WorkflowData<Emptying>) => {
         const cartId = withCartLock(input.cartId, () =>
             answerOnce(
                 transform({ input }, (data) => ({
@@ -314,11 +361,15 @@ async function moveDishes(
     scope: MedusaContainer,
     reopening: Reopening,
 ): Promise<void> {
-    await refillCart(scope).run({ input: reopening });
+    const { result: refilled } = await refillCart(scope).run({
+        input: reopening,
+    });
     try {
         await closeOldOrder(scope, reopening);
     } catch (error) {
-        await emptyRefill(scope).run({ input: reopening }).catch(captureError);
+        await emptyRefill(scope)
+            .run({ input: { ...reopening, refilled } })
+            .catch(captureError);
         throw error;
     }
 }

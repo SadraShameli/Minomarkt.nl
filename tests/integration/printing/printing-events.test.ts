@@ -174,6 +174,7 @@ describe('an event of an order, twice', () => {
         const cash = await payments.createCashPayments({
             amount_cents: SOUP_CENTS,
             order_id: orderId,
+            payment_id: `pay_${orderId}`,
             received_at: now,
         });
         const refund = await payments.createRefundRecords({
