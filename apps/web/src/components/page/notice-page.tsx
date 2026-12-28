@@ -46,7 +46,7 @@ const TRAIL = [
 ].join(' ');
 
 const HEADING =
-    'text-[clamp(32px,8.9vw,47px)] leading-[0.88] font-extrabold tracking-[-0.03em] text-balance large-text:text-[min(32px,14vw)] desktop:text-[clamp(40px,5vw,72px)]';
+    'text-[clamp(32px,8.9vw,47px)] leading-[0.88] font-extrabold tracking-[-0.03em] text-balance large-text:text-[min(32px,13.5vw)] desktop:text-[clamp(40px,5vw,72px)]';
 
 const LINK = [
     'group/notice-link flex h-full min-h-19 items-center gap-4 rounded-[23px] bg-primary-100 px-4 py-[11px] transition-colors hover:bg-primary-200',

@@ -11,7 +11,7 @@ const WAITING =
 const RESTING = 'cursor-default opacity-45';
 
 const buttonVariants = cva(
-    "group/button inline-flex shrink-0 items-center justify-center rounded-pill font-bold whitespace-nowrap transition-[background-color,color] select-none disabled:cursor-default disabled:opacity-45 large-text:h-auto large-text:py-1.5 large-text:text-center large-text:leading-[1.15] large-text:whitespace-normal [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-[0.95em]",
+    "group/button inline-flex shrink-0 items-center justify-center rounded-pill font-bold whitespace-nowrap transition-[background-color,color] select-none disabled:cursor-default disabled:opacity-45 large-text:h-auto large-text:shrink large-text:py-1.5 large-text:text-center large-text:leading-[1.15] large-text:whitespace-normal [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-[0.95em]",
     {
         variants: {
             variant: {

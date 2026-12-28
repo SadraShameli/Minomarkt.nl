@@ -131,7 +131,7 @@ export function DishReviews({
             <div>
                 <Enter effect="title">
                     <h2
-                        className="mb-4 text-[clamp(32px,8.9vw,47px)] leading-[0.88] font-extrabold tracking-[-0.03em] desktop:mb-6 desktop:text-[clamp(40px,5vw,72px)] large-text:text-[min(32px,14vw)]"
+                        className="mb-4 text-[clamp(32px,8.9vw,47px)] leading-[0.88] font-extrabold tracking-[-0.03em] desktop:mb-6 desktop:text-[clamp(40px,5vw,72px)] large-text:text-[min(32px,13.5vw)]"
                         id="reviews-title"
                     >
                         {t('title')}
