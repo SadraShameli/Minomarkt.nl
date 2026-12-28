@@ -37,6 +37,7 @@ async function WatchedSession({
             mark={mark}
             signIn={{ address: signInAddress, text: frame('signIn') }}
             text={t('sessionEnded')}
+            visit={crypto.randomUUID()}
         />
     );
 }

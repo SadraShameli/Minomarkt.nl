@@ -104,7 +104,7 @@ The page holds the hours and the moment it was made; the first look of the brows
 
 ## Who it is
 
-The one question about the visitor is `GET /api/account/visitor`: the id, the saved dishes and the allergens. It fills the keys of that person, and everything of anybody else is thrown away at the same moment. The header, the hearts, the warnings, a review and the watch on a private page use it, so a page asks it once. The cart asks it twice: its guard comes later in the answer of the server, and looks for itself. A guest has no `mino_signed_in` and asks nothing.
+The one question about the visitor is `GET /api/account/visitor`: the id, the saved dishes and the allergens. It fills the keys of that person, and everything of anybody else is thrown away at the same moment. The header, the hearts, the warnings, a review and the watch on a private page use it, so a page asks it once. The watch comes with the answer of the server, often after the header has its answer. It then asks nothing itself while that answer names the customer of the page and `mino_signed_in` is that of the page. It asks when one of the two differs, and when a left page comes back. A guest has no `mino_signed_in` and asks nothing.
 
 A private page knows the value of `mino_signed_in` it was made with. When the cookie holds another one, the page hides before it asks: when the tab is seen again, after Back, and when a left page comes back. A browser that keeps a page keeps it hidden.
 

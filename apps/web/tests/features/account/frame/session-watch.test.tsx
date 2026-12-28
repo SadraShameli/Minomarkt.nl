@@ -1,10 +1,12 @@
 import { WithQuery } from '@minomarkt/web/tests/with-query';
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import type { ReactNode } from 'react';
+import { Activity, type ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SessionWatch } from '~/features/account/frame/session-watch';
 import { UNTIL_BROWSER_CLOSES, writeCookie } from '~/features/consent/choice';
+import { visitorQuery } from '~/features/menu/visitor-query';
+import { createQueryClient } from '~/lib/query/query-client';
 
 const {
     askToReload,
@@ -60,6 +62,7 @@ async function show(
                 mark="first"
                 signIn={signIn}
                 text={TEXT}
+                visit="visit-1"
             />
             {content}
         </WithQuery>,
@@ -102,7 +105,12 @@ describe('a private page', () => {
         expect(nameVisitor.mock.calls).toEqual([['cus_1']]);
         rerender(
             <WithQuery>
-                <SessionWatch customerId="cus_2" mark="first" text={TEXT} />
+                <SessionWatch
+                    customerId="cus_2"
+                    mark="first"
+                    text={TEXT}
+                    visit="visit-1"
+                />
             </WithQuery>,
         );
         expect(nameVisitor).toHaveBeenLastCalledWith('cus_2');
@@ -150,6 +158,68 @@ describe('a private page', () => {
         await show();
         expect(document.documentElement.hidden).toBe(true);
         expect(reload).toHaveBeenCalledOnce();
+    });
+});
+
+describe('a page whose header already knows who it is', () => {
+    async function open(customerId: string) {
+        const client = createQueryClient();
+        askVisitor.mockResolvedValue({ ...SAME, customerId });
+        await act(async () => client.query(visitorQuery));
+        askVisitor.mockClear();
+        const pageWith = (mode: 'hidden' | 'visible') => (
+            <WithQuery client={client}>
+                <Activity mode={mode}>
+                    <SessionWatch
+                        customerId="cus_1"
+                        mark="first"
+                        text={TEXT}
+                        visit="visit-1"
+                    />
+                </Activity>
+            </WithQuery>
+        );
+        const { rerender, unmount } = render(pageWith('visible'));
+        await answered();
+        return { pageWith, rerender, unmount };
+    }
+
+    it('asks nothing itself', async () => {
+        await open('cus_1');
+        expect(askVisitor).not.toHaveBeenCalled();
+        expect(document.documentElement.hidden).toBe(false);
+        expect(reload).not.toHaveBeenCalled();
+    });
+
+    it('asks before it closes for another customer', async () => {
+        await open('cus_2');
+        expect(askVisitor).toHaveBeenCalledOnce();
+        expect(reload).toHaveBeenCalledOnce();
+    });
+
+    it('asks when somebody signed in after the page was made', async () => {
+        signIn('second');
+        await open('cus_1');
+        expect(askVisitor).toHaveBeenCalledOnce();
+        expect(document.documentElement.hidden).toBe(false);
+    });
+
+    it('asks again when a left page comes back', async () => {
+        const { pageWith, rerender } = await open('cus_1');
+        rerender(pageWith('hidden'));
+        await answered();
+        expect(askVisitor).not.toHaveBeenCalled();
+        rerender(pageWith('visible'));
+        await answered();
+        expect(askVisitor).toHaveBeenCalledOnce();
+    });
+
+    it('asks when the kept answer of a left page is opened anew', async () => {
+        const { pageWith, rerender } = await open('cus_1');
+        rerender(<p>Elders</p>);
+        rerender(pageWith('visible'));
+        await answered();
+        expect(askVisitor).toHaveBeenCalledOnce();
     });
 });
 
