@@ -243,44 +243,63 @@ export async function readHoldsOfOrder(
     );
 }
 
-async function saveHold(
+function isEmptyHold({ givenBack, held, used }: ChoiceHold): boolean {
+    return held === 0 && used === 0 && givenBack.length === 0;
+}
+
+async function saveHolds(
     scope: MedusaContainer,
-    stored: StoredHold | undefined,
-    target: ChoiceHold,
+    stored: ReadonlyMap<string, StoredHold>,
+    targets: readonly ChoiceHold[],
 ): Promise<void> {
-    const isEmpty =
-        target.held === 0 && target.used === 0 && target.givenBack.length === 0;
-    const content = {
-        allow_backorder: true,
-        metadata: { givenBack: target.givenBack, used: target.used },
-        quantity: target.held,
-    };
-    const returned = (stored?.used ?? 0) - target.used;
+    const holds = targets.map((target) => ({
+        content: {
+            allow_backorder: true,
+            metadata: { givenBack: target.givenBack, used: target.used },
+            quantity: target.held,
+        },
+        known: stored.get(target.externalId),
+        target,
+    }));
+    const gone = holds.flatMap(({ known, target }) =>
+        known !== undefined && isEmptyHold(target) ? [known.id] : [],
+    );
+    const changed = holds.flatMap(({ content, known, target }) =>
+        known === undefined || isEmptyHold(target)
+            ? []
+            : [{ ...content, id: known.id }],
+    );
+    const added = holds.flatMap(({ content, known, target }) =>
+        known !== undefined || isEmptyHold(target)
+            ? []
+            : [
+                  {
+                      ...content,
+                      external_id: target.externalId,
+                      inventory_item_id: target.itemId,
+                      location_id: target.locationId,
+                  },
+              ],
+    );
     await withAdjustedStock(
         scope,
-        [{ ...target, pieces: returned }],
+        holds.map(({ known, target }) => ({
+            ...target,
+            pieces: (known?.used ?? 0) - target.used,
+        })),
         async (inventory, context) => {
-            if (stored !== undefined && isEmpty) {
+            if (gone.length > 0) {
                 await inventory.softDeleteReservationItems(
-                    [stored.id],
+                    gone,
                     undefined,
                     context,
                 );
-            } else if (stored !== undefined) {
-                await inventory.updateReservationItems(
-                    { ...content, id: stored.id },
-                    context,
-                );
-            } else if (!isEmpty) {
-                await inventory.createReservationItems(
-                    {
-                        ...content,
-                        external_id: target.externalId,
-                        inventory_item_id: target.itemId,
-                        location_id: target.locationId,
-                    },
-                    context,
-                );
+            }
+            if (changed.length > 0) {
+                await inventory.updateReservationItems(changed, context);
+            }
+            if (added.length > 0) {
+                await inventory.createReservationItems(added, context);
             }
         },
     );
@@ -303,26 +322,7 @@ async function restoreHolds(
     previous: readonly ChoiceHold[],
 ): Promise<void> {
     const stored = await readHolds(scope, [...new Set(previous.map(lineIdOf))]);
-    for (const hold of previous) {
-        await saveHold(scope, stored.get(hold.externalId), hold);
-    }
-}
-
-async function saveHolds(
-    scope: MedusaContainer,
-    stored: ReadonlyMap<string, StoredHold>,
-    planned: readonly HoldChange[],
-): Promise<void> {
-    const saved: ChoiceHold[] = [];
-    try {
-        for (const { current, target } of planned) {
-            await saveHold(scope, stored.get(target.externalId), target);
-            saved.push(current);
-        }
-    } catch (error) {
-        await restoreHolds(scope, saved);
-        throw error;
-    }
+    await saveHolds(scope, stored, previous);
 }
 
 async function putHoldsBack(
@@ -342,7 +342,11 @@ async function changeHolds(
         .filter(({ current, target }) => !isSameHold(current, target));
     const previous = changed.map(({ current }) => current);
     await underStockLock(scope, previous, () =>
-        saveHolds(scope, stored, changed),
+        saveHolds(
+            scope,
+            stored,
+            changed.map(({ target }) => target),
+        ),
     );
     return previous;
 }
@@ -474,7 +478,11 @@ const holdChoiceStockStep = createStep(
                     );
                 }
             }
-            await saveHolds(container, stored, planned);
+            await saveHolds(
+                container,
+                stored,
+                planned.map(({ target }) => target),
+            );
             return taken;
         });
         return new StepResponse(changes, previous);
