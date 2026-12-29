@@ -20,8 +20,10 @@ import { facts as place, factsIn, SITE } from './facts';
 const ADDRESS = '/gerecht/pizza-test/';
 
 const categories = [
-    { id: 'drinks', kind: CategoryKind.Drinks, name: 'Drinken' },
-    { id: 'pizzas', kind: CategoryKind.Pizza, name: 'Pizza’s' },
+    { id: 'drinks', kind: CategoryKind.Drinks },
+    { id: 'pizzas', kind: CategoryKind.Pizza },
+    { id: 'sweets', kind: CategoryKind.Desserts },
+    { id: 'toasties', kind: null },
 ];
 
 const dish: Dish = {
@@ -104,7 +106,12 @@ describe('a dish for search engines', () => {
             '@id': `${SITE}${ADDRESS}#product`,
             '@type': 'Product',
             brand: { '@type': 'Brand', name: 'Mino Grill & Pizza' },
-            category: 'Pizza’s',
+            category: {
+                '@type': 'CategoryCode',
+                codeValue: '499988',
+                inCodeSet:
+                    'https://www.google.com/basepages/producttype/taxonomy-with-ids.en-US.txt',
+            },
             description: 'Met kaas',
             image: [
                 `${SITE}/api/media/file/a.webp`,
@@ -165,6 +172,16 @@ describe('a dish for search engines', () => {
         const reviewed = nodeOf(unpriced, [review(1)]);
         expect(reviewed).not.toHaveProperty('offers');
         expect(reviewed?.review).toHaveLength(1);
+    });
+
+    it.each([
+        ['drinks', '413'],
+        ['sweets', '5750'],
+        ['toasties', '499988'],
+    ])('has the number of Google for %s', (id, codeValue) => {
+        expect(nodeOf({ categoryIds: [id] })?.category).toMatchObject({
+            codeValue,
+        });
     });
 
     it.each([

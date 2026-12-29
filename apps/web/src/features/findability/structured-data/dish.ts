@@ -5,7 +5,8 @@ import type {
     DishReview,
 } from '@minomarkt/shared/shapes/catalogue';
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
-import type { ProductLeaf } from 'schema-dts';
+import { CategoryKind } from '@minomarkt/shared/values/catalogue';
+import type { CategoryCode, ProductLeaf } from 'schema-dts';
 
 import { offerNode, stateOfDish } from './offer';
 import { ratingNode, reviewNodes } from './reviews';
@@ -13,12 +14,34 @@ import { fullAddress, type Site, withoutEmpty } from './shop-facts';
 
 interface ShownDish {
     readonly address: string;
-    readonly categories: readonly Pick<Category, 'id' | 'kind' | 'name'>[];
+    readonly categories: readonly Pick<Category, 'id' | 'kind'>[];
     readonly dish: Dish;
     readonly reviews: readonly DishReview[];
 }
 
 export const SHOP_BRAND = { '@type': 'Brand', name: SHOP_NAME } as const;
+
+const GOOGLE_CATEGORIES =
+    'https://www.google.com/basepages/producttype/taxonomy-with-ids.en-US.txt';
+
+const GoogleCategory = {
+    Drinks: '413',
+    Meals: '499988',
+    Pastries: '5750',
+} as const;
+
+const CATEGORY_OF_KIND: Partial<Record<CategoryKind, string>> = {
+    [CategoryKind.Desserts]: GoogleCategory.Pastries,
+    [CategoryKind.Drinks]: GoogleCategory.Drinks,
+};
+
+function googleCategory(kind: Category['kind'] | undefined): CategoryCode {
+    return {
+        '@type': 'CategoryCode',
+        codeValue: (kind && CATEGORY_OF_KIND[kind]) ?? GoogleCategory.Meals,
+        inCodeSet: GOOGLE_CATEGORIES,
+    };
+}
 
 export function categoriesOf<Known extends Pick<Category, 'id'>>(
     { categoryIds }: Pick<Dish, 'categoryIds'>,
@@ -46,7 +69,7 @@ export function dishNode(
         '@type': 'Product',
         aggregateRating: rating,
         brand: SHOP_BRAND,
-        category: ownCategories[0]?.name ?? null,
+        category: googleCategory(ownCategories[0]?.kind),
         description: dish.text || dish.description,
         image: [
             ...new Set(
