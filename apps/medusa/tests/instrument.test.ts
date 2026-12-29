@@ -1,7 +1,6 @@
 import { channel } from 'node:diagnostics_channel';
 import { createServer } from 'node:http';
 
-import { isTrustedHop } from '@minomarkt/observability/visitor-address';
 import { expect, it, vi } from 'vitest';
 
 const { startReports } = vi.hoisted(() => ({ startReports: vi.fn() }));
@@ -12,14 +11,16 @@ vi.mock('@minomarkt/observability/sentry', () => ({ startReports }));
 it('keeps a quiet connection as long as it is told', async () => {
     vi.stubEnv('KEEP_ALIVE_TIMEOUT', '95000');
     await import('@minomarkt/medusa/instrument.mjs');
-    const app = Object.assign(vi.fn(), { set: vi.fn() });
-    const server = createServer(app);
+    const seen = vi.fn();
+    const server = createServer(({ headers }) =>
+        seen(headers['x-forwarded-for']),
+    );
     channel('tracing:net.server.listen:asyncStart').publish({ server });
     expect(server.keepAliveTimeout).toBe(95_000);
-    expect(app.set).toHaveBeenCalledExactlyOnceWith(
-        'trust proxy',
-        isTrustedHop,
-    );
+    server.emit('request', {
+        headers: { 'x-forwarded-for': '198.51.100.1, 203.0.113.7, 172.64.0.9' },
+    });
+    expect(seen).toHaveBeenCalledExactlyOnceWith('203.0.113.7');
     expect(startReports).toHaveBeenCalledExactlyOnceWith(
         'medusa',
         expect.arrayContaining(['store', 'orders']),

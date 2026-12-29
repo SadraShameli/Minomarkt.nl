@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-    isTrustedHop,
-    visitorAddress,
-} from '../src/visitor-address.ts';
+import { visitorAddress } from '../src/visitor-address.ts';
 
 const VISITOR = '203.0.113.7';
 const VISITOR_6 = '2001:db8::7';
@@ -34,14 +31,5 @@ describe('the address of a visitor', () => {
 
     it.each(['', null, undefined])('knows none: %s', (forwarded) => {
         expect(visitorAddress(forwarded)).toBeNull();
-    });
-});
-
-describe('the hops that are believed', () => {
-    it('are the proxy, and Cloudflare directly before it', () => {
-        expect(isTrustedHop(VISITOR, 0)).toBe(true);
-        expect(isTrustedHop(EDGE, 1)).toBe(true);
-        expect(isTrustedHop(VISITOR, 1)).toBe(false);
-        expect(isTrustedHop(EDGE, 2)).toBe(false);
     });
 });

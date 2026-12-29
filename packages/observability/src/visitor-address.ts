@@ -48,7 +48,3 @@ export function visitorAddress(forwarded?: null | string): null | string {
     }
     return last === '' ? null : last;
 }
-
-export function isTrustedHop(address: string, hop: number): boolean {
-    return hop === 0 || (hop === 1 && isCloudflare(address));
-}
