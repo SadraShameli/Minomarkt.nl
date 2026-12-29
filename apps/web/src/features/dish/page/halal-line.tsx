@@ -10,7 +10,7 @@ export function HalalLine({ children }: { readonly children?: ReactNode }) {
 
     return (
         <>
-            <Check className="size-size-26-28 text-primary-700" />
+            <Check className="size-size-26-28 text-primary-700 in-data-[tone=dark]:text-primary-300" />
             <span>
                 <strong className="mb-0.5 block text-18-20 font-bold">
                     {t('title')}

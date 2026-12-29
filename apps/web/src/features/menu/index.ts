@@ -29,7 +29,16 @@ export {
     DishNotices,
 } from './dish-notices';
 export { DishPhoto } from './dish-photo';
-export { DishPrice, type PricedDish, PriceLook, priceNow } from './dish-price';
+export {
+    DishPrice,
+    DishDiscount,
+    DishSaving,
+    OldPrice,
+    type PricedDish,
+    PriceLook,
+    priceNow,
+    savingOf,
+} from './dish-price';
 export { DishRow } from './dish-row';
 export { MeasureResults, MeasureViewedDish } from './measure-lists';
 export {

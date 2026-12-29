@@ -48,6 +48,15 @@ const PRICE_OF_SIZE =
 const QUIET_TEXT =
     'mt-1 max-w-[58ch] text-[16px] leading-[1.35] text-(--menu-quiet) desktop:text-[17px]';
 
+function savedOf({
+    priceCents,
+    wasCents,
+}: Pick<CardDish, 'priceCents' | 'wasCents'>): number | null {
+    return priceCents === null || wasCents === null
+        ? null
+        : wasCents - priceCents;
+}
+
 function Price({ dish, isOrderable, onPress, size }: PriceProps) {
     const t = useTranslations();
     const locale = useLocale();
@@ -55,7 +64,8 @@ function Price({ dish, isOrderable, onPress, size }: PriceProps) {
     if (priceCents === null) {
         return null;
     }
-    const wasCents = size === null ? dish.wasCents : null;
+    const savedCents = savedOf(dish);
+    const wasCents = savedCents === null ? null : priceCents + savedCents;
     const words = (
         <>
             {size !== null && (
@@ -72,7 +82,11 @@ function Price({ dish, isOrderable, onPress, size }: PriceProps) {
             {amountText(priceCents, { locale })}
         </>
     );
-    const look = cn(PRICE, size !== null && PRICE_OF_SIZE);
+    const look = cn(
+        PRICE,
+        size !== null && PRICE_OF_SIZE,
+        size !== null && wasCents !== null && 'max-desktop:px-3.5',
+    );
 
     return isOrderable ? (
         <Button
@@ -105,6 +119,7 @@ export function MenuDish({ dish: shown, layout }: MenuDishProps) {
     const dish = cardDishWithNow(shown, useCardNow(shown.id));
     const t = useTranslations('menu.card');
     const common = useTranslations('common.dish');
+    const savedCents = savedOf(dish);
     const locale = useLocale();
     const { mayOrder } = useVisitor();
     const link = useRef<HTMLAnchorElement>(null);
@@ -136,7 +151,10 @@ export function MenuDish({ dish: shown, layout }: MenuDishProps) {
             <div>
                 <h3 className="flex flex-wrap items-center gap-x-space-9-10 gap-y-[3px] text-[18px] leading-[1.15] font-extrabold tracking-[-0.015em] desktop:text-[22px]">
                     <Link
-                        className="flex-[1_0_100%] after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:inset-x-[-12px] focus-visible:after:inset-y-[5px] focus-visible:after:rounded-corner-14-16 focus-visible:after:outline-3 focus-visible:after:outline-(--focus-ring,var(--color-primary-700))"
+                        className={cn(
+                            "after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:inset-x-[-12px] focus-visible:after:inset-y-[5px] focus-visible:after:rounded-corner-14-16 focus-visible:after:outline-3 focus-visible:after:outline-(--focus-ring,var(--color-primary-700))",
+                            savedCents === null && 'flex-[1_0_100%]',
+                        )}
                         href={routes.dish(dish)}
                         onNavigate={(event) => {
                             if (isOrderable) {
@@ -149,6 +167,11 @@ export function MenuDish({ dish: shown, layout }: MenuDishProps) {
                     >
                         <span className="link-line">{unbroken(dish.name)}</span>
                     </Link>
+                    {savedCents !== null && (
+                        <span className="rounded-[8px] bg-primary-700 px-1.5 py-1 text-14-15 leading-none font-extrabold tracking-normal whitespace-nowrap text-white">
+                            −{amountText(savedCents, { locale })}
+                        </span>
+                    )}
                     {dish.labels.map((label) => (
                         <span
                             className="inline-flex items-center gap-[5px] text-14-15 leading-none font-semibold tracking-normal whitespace-nowrap text-(--menu-quiet) [&_svg]:size-size-14-16"

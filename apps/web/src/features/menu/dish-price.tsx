@@ -7,6 +7,7 @@ import { DepositMode } from '@minomarkt/shared/values/order';
 import { cva } from 'class-variance-authority';
 import { useLocale, useTranslations } from 'next-intl';
 
+import { Badge } from '~/components/ui/badge';
 import type { Translator } from '~/lib/i18n/translator';
 import { cn } from '~/lib/utils';
 
@@ -49,19 +50,13 @@ const priceVariants = cva('tabular-nums', {
     },
 });
 
-const fromVariants = cva('text-14-15 font-semibold tracking-normal', {
-    variants: {
-        look: { card: 'mb-[3px] block', page: '', plain: '', window: '' },
-    },
-});
-
-const wasVariants = cva('line-through', {
+const leadVariants = cva('font-semibold tracking-normal', {
     variants: {
         look: {
-            card: 'block text-14-15 font-semibold',
-            page: 'text-22-24 font-semibold tracking-normal',
-            plain: '',
-            window: 'text-16-18 font-medium',
+            card: 'mb-[3px] block text-14-15 whitespace-nowrap',
+            page: 'flex items-baseline gap-x-2 text-14-15 [&>del]:text-22-24',
+            plain: 'text-14-15',
+            window: 'text-14-15 [&>del]:text-16-18',
         },
     },
 });
@@ -82,6 +77,102 @@ export function priceNow({
     priceCents,
 }: Pick<PricedDish, 'offer' | 'priceCents'>): Cents | null {
     return offer?.priceCents ?? priceCents;
+}
+
+interface Saving {
+    readonly percent: number;
+    readonly savingCents: Cents;
+    readonly wasCents: Cents;
+}
+
+export function savingOf(dish: PricedDish): Saving | null {
+    const nowCents = lowestPrice(dish);
+    const beforeCents = dish.offer?.wasCents ?? null;
+    if (nowCents === null || beforeCents === null) {
+        return null;
+    }
+    const wasCents = beforeCents + dish.requiredCents;
+    const savingCents = wasCents - nowCents;
+    return {
+        percent: Math.floor((savingCents * 100) / wasCents),
+        savingCents,
+        wasCents,
+    };
+}
+
+export function OldPrice({
+    cents,
+    className,
+}: {
+    readonly cents: Cents | null | undefined;
+    readonly className?: string;
+}) {
+    const t = useTranslations('common.price');
+    const locale = useLocale();
+
+    return (
+        typeof cents === 'number' && (
+            <del className={cn('font-semibold tabular-nums', className)}>
+                <span className="sr-only">{t('was')} </span>
+                {amountText(cents, { locale })}
+            </del>
+        )
+    );
+}
+
+export function DishSaving({
+    className,
+    dish,
+    pieces = 1,
+}: Pick<DishPriceProps, 'className' | 'dish' | 'pieces'>) {
+    const t = useTranslations('common.package');
+    const locale = useLocale();
+    const saving = savingOf(dish);
+
+    return (
+        saving && (
+            <Badge
+                className={cn('tabular-nums', className)}
+                size="lg"
+                variant="tint"
+            >
+                {t('saving', {
+                    amount: amountText(saving.savingCents * pieces, {
+                        locale,
+                    }),
+                })}
+            </Badge>
+        )
+    );
+}
+
+export function DishDiscount({
+    className,
+    dish,
+}: Pick<DishPriceProps, 'className' | 'dish'>) {
+    const t = useTranslations('common.package');
+    const locale = useLocale();
+    const saving = savingOf(dish);
+
+    return (
+        saving && (
+            <span
+                className={cn(
+                    'pointer-events-none rounded-[9px] bg-primary-700 px-2 py-1.5 text-[15px] leading-none font-extrabold text-white tabular-nums desktop:text-[17px]',
+                    className,
+                )}
+            >
+                <bdi aria-hidden dir="ltr">
+                    −{saving.percent}%
+                </bdi>
+                <span className="sr-only">
+                    {t('saving', {
+                        amount: amountText(saving.savingCents, { locale }),
+                    })}
+                </span>
+            </span>
+        )
+    );
 }
 
 export function depositText(
@@ -113,29 +204,28 @@ export function DishPrice({
     if (nowCents === null) {
         return null;
     }
-    const wasCents = dish.offer?.wasCents ?? null;
-    const shownWasCents =
-        wasCents === null ? null : wasCents + dish.requiredCents;
+    const saving = savingOf(dish);
     const deposit = depositText(dish.depositCents, depositMode, t, locale);
 
     return (
         <span className={cn(priceVariants({ look }), className)}>
-            {dish.priceFrom && (
+            {(dish.priceFrom || saving) && (
                 <>
-                    <span className={fromVariants({ look })}>
-                        {t('from')}
+                    <span
+                        className={leadVariants({ look })}
+                        data-slot="price-lead"
+                    >
+                        {saving ? (
+                            <OldPrice cents={saving.wasCents * pieces} />
+                        ) : (
+                            t('from')
+                        )}
                     </span>{' '}
                 </>
             )}
-            {shownWasCents !== null && (
-                <>
-                    <del className={wasVariants({ look })}>
-                        <span className="sr-only">{t('was')} </span>
-                        {amountText(shownWasCents * pieces, { locale })}
-                    </del>{' '}
-                </>
-            )}
-            <span>{amountText(nowCents * pieces, { locale })}</span>
+            <span className={cn(saving && 'text-primary-700')}>
+                {amountText(nowCents * pieces, { locale })}
+            </span>
             {showsUnit && (
                 <span className={noteVariants({ look })}>
                     {' '}

@@ -88,7 +88,7 @@ const usual: SearchSuggestionsProps = {
     label: 'Zoeken op de site',
     list: { appId: 'APP', listName: 'site_v3', searchKey: 'invented' },
     look: 'page',
-    prices: { dish_1: '€9,50' },
+    prices: { dish_1: { text: '€9,50', wasCents: 1050 } },
 };
 
 function show(values: Partial<SearchSuggestionsProps> = {}): HTMLElement {

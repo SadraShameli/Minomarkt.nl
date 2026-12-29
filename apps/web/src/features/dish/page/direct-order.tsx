@@ -23,6 +23,7 @@ import {
     CartLinkBar,
     DirectOrderField,
     DishPrice,
+    DishSaving,
     LEAST_PIECES,
     MOST_PIECES,
     OrderButton,
@@ -108,7 +109,10 @@ export function PagePrice({
     const { pieces } = useDishPieces(dish);
 
     return (
-        <p aria-live="polite">
+        <p
+            aria-live="polite"
+            className="desktop:flex desktop:flex-wrap desktop:items-center desktop:gap-x-3.5 desktop:has-[del]:basis-full desktop:has-[del]:pb-3.5"
+        >
             <DishPrice
                 className="max-desktop:*:hidden max-desktop:*:data-[slot=price-deposit]:mt-[9px] max-desktop:*:data-[slot=price-deposit]:block"
                 depositMode={depositMode}
@@ -116,6 +120,11 @@ export function PagePrice({
                 look={PriceLook.Page}
                 pieces={pieces}
                 showsUnit={dish.unit === DishUnit.Kilo}
+            />
+            <DishSaving
+                className="max-desktop:hidden"
+                dish={dish}
+                pieces={pieces}
             />
         </p>
     );
@@ -241,7 +250,7 @@ export function DishBar({ dish: shown }: { readonly dish: PageDish }) {
                 <CartLinkAbove />
                 {!isDirect && (
                     <DishPrice
-                        className="text-22-24 leading-[1.05] font-extrabold [&_del]:block [&_del]:text-14-15 [&_del]:font-semibold"
+                        className="text-22-24 leading-[1.05] font-extrabold has-[del]:*:data-[slot=price-lead]:block"
                         depositMode={DepositMode.Off}
                         dish={dish}
                     />

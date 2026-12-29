@@ -16,6 +16,7 @@ import {
     ComboboxList,
 } from '~/components/ui/combobox';
 import { Skeleton } from '~/components/ui/skeleton';
+import { OldPrice } from '~/features/menu';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
@@ -29,7 +30,13 @@ export const SuggestionLook = { Field: 'field', Panel: 'panel' } as const;
 export type SuggestionLook =
     (typeof SuggestionLook)[keyof typeof SuggestionLook];
 
-export type SuggestionPrices = Readonly<Record<string, string>>;
+interface SuggestionPrice {
+    readonly from?: string | undefined;
+    readonly text: string;
+    readonly wasCents?: number | undefined;
+}
+
+export type SuggestionPrices = Readonly<Record<string, SuggestionPrice>>;
 
 const WAITING_ROWS = ['w-40', 'w-28', 'w-48', 'w-32'];
 const ROW = '[data-slot=combobox-item]';
@@ -87,7 +94,7 @@ function SuggestionRow({
 }: {
     readonly look: SuggestionLook;
     readonly onChoose: (suggestion: Suggestion) => void;
-    readonly price: string | undefined;
+    readonly price: SuggestionPrice | undefined;
     readonly suggestion: Suggestion;
 }) {
     const { address, excerpt, name, photo } = suggestion;
@@ -145,7 +152,9 @@ function SuggestionRow({
                         looks.price,
                     )}
                 >
-                    {price}
+                    {price.from}{' '}
+                    <OldPrice cents={price.wasCents} className="text-14-15" />{' '}
+                    {price.text}
                 </b>
             )}
         </ComboboxItem>

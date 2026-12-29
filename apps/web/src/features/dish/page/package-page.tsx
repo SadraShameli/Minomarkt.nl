@@ -15,6 +15,7 @@ import { Enter } from '~/components/motion/enter';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import { type Step, StepList } from '~/components/page/step-list';
 import type { TrailLink } from '~/components/page/trail';
+import { isHalal } from '~/features/dish/ingredients';
 import {
     type PackageToOrder,
     packageToOrder,
@@ -65,6 +66,7 @@ interface PackagePageProps {
 
 interface OpeningProps {
     readonly drawn: readonly DrawnDishes[];
+    readonly hasHalal: boolean;
     readonly offered: Package;
     readonly toOrder: PackageToOrder;
     readonly trail: readonly TrailLink[];
@@ -110,7 +112,13 @@ function pickupSteps(
     ];
 }
 
-function PackageOpening({ drawn, offered, toOrder, trail }: OpeningProps) {
+function PackageOpening({
+    drawn,
+    hasHalal,
+    offered,
+    toOrder,
+    trail,
+}: OpeningProps) {
     const t = useTranslations('dish.kinds');
     const contents = useTranslations('common.package')('contents');
     const { Pop, Rise, Title } = EntranceEffect;
@@ -179,6 +187,16 @@ function PackageOpening({ drawn, offered, toOrder, trail }: OpeningProps) {
                     ))}
                 </ul>
             )}
+            {hasHalal && (
+                <Enter
+                    beat={priceBeat}
+                    className={`${HALAL_LINE} mt-3 desktop:mt-[clamp(14px,2.2svh,24px)]`}
+                    effect={Rise}
+                    render={<p />}
+                >
+                    <HalalLine />
+                </Enter>
+            )}
             <Enter beat={priceBeat} className={PRICE} effect={Rise}>
                 <PackagePrice offered={priced} />
                 <PackageSaving className="tabular-nums" offered={priced} />
@@ -226,6 +244,7 @@ export function PackagePage({
                 <Panels>
                     <PackageOpening
                         drawn={drawnDishes(packed, categories)}
+                        hasHalal={packed.some(({ dish }) => isHalal(dish))}
                         offered={offered}
                         toOrder={toOrder}
                         trail={trail}
