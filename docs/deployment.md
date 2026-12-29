@@ -61,7 +61,7 @@ Traefik asks Let's Encrypt for a certificate by itself, but only for an address 
     ```sh
     brew install lego
     export HOSTINGER_API_TOKEN=<key>
-    lego run --dns hostinger --domains <SITE_HOST>
+    lego run --dns hostinger --domains <SITE_HOST> --domains <CMS_HOST>
     ```
 
     It asks for the terms of Let's Encrypt and says where it writes the certificate (`.crt`) and its key (`.key`). `DASHBOARD_HOST` is not in the list when its address leads to this server from the start. Otherwise add it.

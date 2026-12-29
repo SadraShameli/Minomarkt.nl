@@ -162,11 +162,12 @@ export async function signInAtSite(request: APIRequestContext): Promise<void> {
         new URL('/staff/start', readSetting('SITE_ADDRESS')).href,
         { maxRedirects: 0 },
     );
-    const state = start.headers().location?.split('/').at(-1);
+    const [state, place] =
+        start.headers().location?.split('/').at(-1)?.split('~') ?? [];
     const { address } = await answerOf(
         await request.post(
             `${readSetting('DASHBOARD_ADDRESS')}/admin/shop/content-link`,
-            { data: { state } },
+            { data: { place, state } },
         ),
         linkAnswer,
     );
