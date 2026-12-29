@@ -153,7 +153,7 @@ describe('what leaves through the address of the site', () => {
                 'minimumCents',
                 'percentHundredths',
             ],
-            reviews: ['googleUrl'],
+            reviews: ['googleUrl', 'shopGoogleUrl'],
             newsletter: ['enabled'],
             messages: ['confirmsByMail', 'confirmsBySms', 'stockAlertConfirm'],
             google: [

@@ -11,6 +11,8 @@ export const LinkKind = {
     Category: ShopItemKind.Category,
     Package: ShopItemKind.Package,
     File: 'file',
+    ReviewGrill: 'review_grill',
+    ReviewShop: 'review_shop',
     OwnAddress: 'own_address',
 } as const;
 
@@ -25,6 +27,8 @@ const KINDS = [
     { label: 'Categorie', value: LinkKind.Category },
     { label: 'Pakket', value: LinkKind.Package },
     { label: 'Bestand', value: LinkKind.File },
+    { label: 'Google-review: eten en catering', value: LinkKind.ReviewGrill },
+    { label: 'Google-review: winkel en slager', value: LinkKind.ReviewShop },
     { label: 'Eigen adres', value: LinkKind.OwnAddress },
 ];
 

@@ -87,6 +87,7 @@ export interface HomeQuote extends ShownQuote {
 }
 
 export interface HomeReviews {
+    readonly googleUrl: string;
     readonly photo: PhotoView | null;
     readonly quotes: readonly HomeQuote[];
     readonly rating: GoogleRating | null;
@@ -140,7 +141,7 @@ export function stepsOf(block: ContentBlock): HomeSteps {
 
 async function reviewsOf(
     block: ContentBlock,
-): Promise<Omit<HomeReviews, 'photo'> | null> {
+): Promise<Pick<HomeReviews, 'quotes' | 'rating'> | null> {
     const part = shownPart(block.reviews);
     if (part === null) {
         return null;
@@ -194,6 +195,7 @@ export async function readHomeData(
         groups,
         reviews: reviews && {
             ...reviews,
+            googleUrl: settings?.reviews.googleUrl ?? '',
             photo: groups[0]?.dishes[0]?.photo ?? null,
         },
         shop: {

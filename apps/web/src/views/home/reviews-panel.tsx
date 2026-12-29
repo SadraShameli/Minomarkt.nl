@@ -1,9 +1,11 @@
 import { DEFAULT_LOCALE } from '@minomarkt/shared/values/locale';
+import { useTranslations } from 'next-intl';
 
 import { NamedDrawing } from '~/components/drawings/named-drawing';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { SplitWords } from '~/components/motion/split-title';
+import { ArrowLink } from '~/components/page/arrow-link';
 import { Panel, PanelTone } from '~/components/page/panels';
 import { Photo } from '~/components/photo/photo';
 import { unbroken } from '~/lib/unbroken';
@@ -20,8 +22,11 @@ const PANEL = 'overflow-clip desktop:flex desktop:flex-col';
 const GRID =
     'grid grid-cols-[minmax(0,1fr)] gap-4 desktop:flex-1 desktop:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1fr)] desktop:grid-rows-[1fr_1fr] desktop:items-center desktop:gap-x-0 desktop:gap-y-5 narrow:grid-cols-[minmax(0,1.2fr)_minmax(0,1.1fr)_minmax(0,1.2fr)] low:gap-y-3.5 upright:grid-cols-2 upright:grid-rows-[auto_auto_auto] upright:content-center upright:gap-x-7 upright:gap-y-12';
 
+const HEAD =
+    'relative -order-1 mb-1 desktop:z-1 desktop:order-0 desktop:mb-0 desktop:ps-7 desktop:[grid-area:2/3] narrow:ps-5 upright:self-end upright:ps-0 upright:[grid-area:1/2]';
+
 const TITLE =
-    'relative -order-1 mb-1 text-[45px] leading-[0.94] font-extrabold tracking-[-0.03em] text-balance desktop:z-1 desktop:order-0 desktop:mb-0 desktop:ps-7 desktop:text-[clamp(40px,4.9vw,76px)] desktop:[grid-area:2/3] narrow:ps-5 narrow:text-[42px] upright:self-end upright:ps-0 upright:text-[clamp(56px,7.6vw,76px)] upright:[grid-area:1/2]';
+    'text-[45px] leading-[0.94] font-extrabold tracking-[-0.03em] text-balance desktop:text-[clamp(40px,4.9vw,76px)] narrow:text-[42px] upright:text-[clamp(56px,7.6vw,76px)]';
 
 const PHOTO =
     'relative h-[78vw] w-full overflow-clip rounded-corner-35-40 entering:animate-[enter-iris_1200ms_var(--ease-soft)_backwards] desktop:h-[min(66svh,620px)] desktop:w-[calc(100%-48px)] desktop:justify-self-center desktop:[grid-area:1/2/3/3] narrow:aspect-4/5 narrow:h-auto narrow:w-[calc(100%-28px)] low:h-[56svh] upright:aspect-3/4 upright:h-auto upright:w-full upright:[grid-area:1/1/3/2]';
@@ -59,24 +64,40 @@ function ReviewItem({
 }
 
 export function ReviewsPanel({
-    reviews: { photo, quotes, rating },
+    reviews: { googleUrl, photo, quotes, rating },
 }: {
     readonly reviews: HomeReviews;
 }) {
+    const t = useTranslations('common.views');
+
     return (
         <Panel className={PANEL} isTall tone={PanelTone.Dark}>
             <div className={GRID}>
-                {rating && (
-                    <h2 className={TITLE}>
-                        <GoogleStars widths={rating.starWidths} />
-                        <Enter
-                            className="block"
-                            effect={EntranceEffect.Title}
-                            render={<span />}
-                        >
-                            <SplitWords>{rating.label}</SplitWords>
-                        </Enter>
-                    </h2>
+                {(rating !== null || googleUrl !== '') && (
+                    <div className={HEAD}>
+                        {rating && (
+                            <h2 className={TITLE}>
+                                <GoogleStars widths={rating.starWidths} />
+                                <Enter
+                                    className="block"
+                                    effect={EntranceEffect.Title}
+                                    render={<span />}
+                                >
+                                    <SplitWords>{rating.label}</SplitWords>
+                                </Enter>
+                            </h2>
+                        )}
+                        {googleUrl !== '' && (
+                            <ArrowLink
+                                className="desktop:mt-3"
+                                link={{
+                                    opensNewTab: true,
+                                    title: t('rateUs'),
+                                    url: googleUrl,
+                                }}
+                            />
+                        )}
+                    </div>
                 )}
                 {photo && (
                     <Enter className={PHOTO}>
