@@ -1,6 +1,15 @@
-import { expect, type Locator, type Page, test } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
+import { z } from 'zod';
+
+import { expect, test } from '../content/content-test.ts';
+import { ONE_PROJECT } from '../menu/shop-data.ts';
 
 const WIDE = { height: 800, width: 1081 };
+const MENUS = 'menus';
+const MAIN_MENU = 'main';
+const LOOK_AGAIN_MS = 1000;
+
+const Items = z.object({ items: z.array(z.unknown()) });
 
 test.use({ viewport: WIDE });
 
@@ -136,11 +145,43 @@ test('the picture follows the link', async ({ page }) => {
     await expect(pictures.first()).toBeHidden();
 });
 
-test('an item without lower items is a link', async ({ page }) => {
-    await expect(partsOf(page).menu.getByRole('link').first()).toHaveAttribute(
-        'href',
-        /^\/[^/]/,
-    );
+test.describe('a main menu with one item more', () => {
+    test.beforeEach(({}, { project }) => {
+        test.skip(
+            project.name !== ONE_PROJECT,
+            'The menu belongs to the whole shop, so one browser changes it.',
+        );
+    });
+
+    test('an item without lower items is a link', async ({ content, page }) => {
+        const { first, menu } = partsOf(page);
+        const name = `Proef${crypto.randomUUID().slice(0, 4)}`;
+        const stored = await content.find(MENUS, 'place', MAIN_MENU);
+        const { items } = Items.parse(stored);
+        const save = (wanted: readonly unknown[]) =>
+            content.change(MENUS, stored.id, {
+                _status: 'published',
+                items: wanted,
+            });
+        try {
+            await save([
+                ...items,
+                { kind: 'own_address', text: name, url: '/menu/' },
+            ]);
+            await expect(async () => {
+                await page.goto('/contact/');
+                await expect(menu.getByText(name)).toBeVisible({
+                    timeout: LOOK_AGAIN_MS,
+                });
+            }).toPass();
+            await expect(first).toHaveAttribute('aria-expanded', 'false');
+            const link = menu.getByRole('link', { exact: true, name });
+            await expect(link).toHaveAttribute('href', '/menu/');
+            await expect(link).not.toHaveAttribute('aria-expanded');
+        } finally {
+            await save(items);
+        }
+    });
 });
 
 test('the script turns the link into a button, without a jump', async ({
