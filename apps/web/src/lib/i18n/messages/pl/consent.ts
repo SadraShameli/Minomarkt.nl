@@ -9,8 +9,14 @@ export const consent: Translated<typeof source> = {
     chosen: 'Statystyki {statistics, select, true {włączone} other {wyłączone}}, marketing {marketing, select, true {włączony} other {wyłączony}}. Możesz to tu zawsze zmienić.',
     chosenTitle: 'Twój wybór',
     close: 'Zamknij',
-    explanation:
-        'Dopóki nie odmówisz, korzystamy z Google Analytics i zapisujemy, z jakiej strony trafiasz do nas przed zamówieniem. Inne statystyki i marketing ruszają dopiero po Twojej zgodzie, z wyjątkiem pomiaru Cloudflare bez plików cookie. Zawsze możesz to zmienić.',
+    explanation: {
+        afterYes:
+            'Inne statystyki i marketing ruszają dopiero po Twojej zgodzie.',
+        anyTime:
+            'Cloudflare mierzy od razu, ale bez plików cookie. Zawsze możesz to zmienić.',
+        untilRefused:
+            'Dopóki nie odmówisz, korzystamy z Google Analytics i zapisujemy, z jakiej strony trafiasz do nas przed zamówieniem.',
+    },
     kinds: {
         functional: {
             text: 'Potrzebne do działania strony, na przykład koszyka.',

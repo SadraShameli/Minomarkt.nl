@@ -4,6 +4,14 @@ import type { Locale } from '@minomarkt/shared/values/locale';
 
 import { nameList } from '~/lib/name-list';
 
+const HALAL = 'halal';
+
+export function isHalal({ terms }: Pick<Dish, 'terms'>): boolean {
+    return terms.some(
+        ({ address, kind }) => kind === TermKind.Diet && address === HALAL,
+    );
+}
+
 export function ingredientsOf(
     {
         descriptionIsIngredients,

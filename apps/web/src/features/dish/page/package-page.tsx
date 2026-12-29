@@ -6,7 +6,6 @@ import {
 } from '@minomarkt/shared/shapes/catalogue';
 import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
 import { ListName } from '@minomarkt/shared/values/measuring';
-import { Check } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 
 import { NamedDrawing } from '~/components/drawings/named-drawing';
@@ -36,6 +35,7 @@ import {
 import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
 
+import { HALAL_LINE, HalalLine } from './halal-line';
 import {
     type DrawnDishes,
     drawnDishes,
@@ -284,17 +284,11 @@ export function PackagePage({
                             })}
                         />
                         <Enter
-                            className="mt-[23px] grid grid-cols-[var(--spacing-size-28-32)_minmax(0,1fr)] gap-x-space-12-14 text-16-17 leading-[1.35] desktop:mt-12"
+                            className={`${HALAL_LINE} mt-[23px] desktop:mt-12`}
                             effect={EntranceEffect.Rise}
                             render={<p />}
                         >
-                            <Check className="size-size-26-28 text-primary-700" />
-                            <span>
-                                <strong className="mb-0.5 block text-18-20 font-bold">
-                                    {t('pickup.halal.title')}
-                                </strong>
-                                {t('pickup.halal.text')}
-                            </span>
+                            <HalalLine />
                         </Enter>
                     </Panel>
                     {beside.length > 0 && (

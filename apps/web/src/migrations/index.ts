@@ -9,6 +9,7 @@ import * as migration_20261227_135500_no_redirects from './20261227_135500_no_re
 import * as migration_20261227_140600_menu_design_words from './20261227_140600_menu_design_words';
 import * as migration_20261229_174806_review_links from './20261229_174806_review_links';
 import * as migration_20261229_175000_store_pages from './20261229_175000_store_pages';
+import * as migration_20261229_175100_fact_links from './20261229_175100_fact_links';
 import * as migration_20261229_180000_privacy_cloudflare from './20261229_180000_privacy_cloudflare';
 import * as migration_20261230_090000_privacy_measuring from './20261230_090000_privacy_measuring';
 import * as migration_20261230_140000_cookie_measuring from './20261230_140000_cookie_measuring';
@@ -68,6 +69,11 @@ export const migrations = [
     up: migration_20261229_175000_store_pages.up,
     down: migration_20261229_175000_store_pages.down,
     name: '20261229_175000_store_pages',
+  },
+  {
+    up: migration_20261229_175100_fact_links.up,
+    down: migration_20261229_175100_fact_links.down,
+    name: '20261229_175100_fact_links',
   },
   {
     up: migration_20261229_180000_privacy_cloudflare.up,

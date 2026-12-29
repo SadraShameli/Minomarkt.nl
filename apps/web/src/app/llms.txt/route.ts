@@ -2,6 +2,7 @@ import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { connection } from 'next/server';
 
 import { readFactLanguage } from '~/blocks/ordering-facts/read-fact-language';
+import { STORE_PAGES } from '~/content/utilities/page-link-list';
 import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
 import { environment } from '~/environment';
 import { aiText } from '~/features/findability/ai-text';
@@ -40,6 +41,12 @@ export async function GET(): Promise<Response> {
             ) ?? USUAL_ADDRESSES.order,
         settings,
         siteAddress: environment.SITE_ADDRESS,
+        storePages: STORE_PAGES.flatMap((link) => {
+            const page = links[link];
+            return page?.address && isShown(page.address)
+                ? [{ address: page.address, name: page.name }]
+                : [];
+        }),
     });
     return new Response(text, {
         headers: {

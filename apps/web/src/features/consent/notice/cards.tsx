@@ -80,13 +80,17 @@ function explanationOf(
     t: Translator<'consent'>,
     card: CardName,
     present: Choice | null,
-): string {
+): string[] {
     if (card !== START) {
-        return t(`kinds.${card}.text`);
+        return [t(`kinds.${card}.text`)];
     }
     return present === null
-        ? t('explanation')
-        : t('chosen', choiceWords(present));
+        ? [
+              t('explanation.untilRefused'),
+              t('explanation.afterYes'),
+              t('explanation.anyTime'),
+          ]
+        : [t('chosen', choiceWords(present))];
 }
 
 function guarded(run: () => void): () => void {
@@ -320,10 +324,14 @@ export function ConsentNotice({
                                     )}
                                 </CardHeader>
                                 <CardDescription
-                                    className="mt-2 mb-4 desktop:mt-3 desktop:mb-5.5 short:mt-1.5 short:mb-2.75"
+                                    className="mt-2 mb-4 grid gap-2 desktop:mt-3 desktop:mb-5.5 short:mt-1.5 short:mb-2.75"
                                     id={`${id}-${name}-text`}
                                 >
-                                    {explanationOf(t, name, present)}
+                                    {explanationOf(t, name, present).map(
+                                        (text) => (
+                                            <p key={text}>{text}</p>
+                                        ),
+                                    )}
                                 </CardDescription>
                                 <CardContent className="mt-auto">
                                     {name === START && (

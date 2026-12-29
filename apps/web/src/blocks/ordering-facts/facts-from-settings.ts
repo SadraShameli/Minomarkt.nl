@@ -51,11 +51,12 @@ function whereToCollect(settings: FactSettings): string {
         .join(', ');
 }
 
-function pickupHours(
-    { hours: { groups } }: FactSettings,
+type HoursGroup = FactSettings['hours']['groups'][number];
+
+function weekText(
+    group: HoursGroup | undefined,
     { locale, t }: InLanguage,
 ): string {
-    const group = groups.find(({ isPickup }) => isPickup) ?? groups[0];
     const open = Object.values(Weekday).flatMap((weekday) => {
         const hours = group?.days.find(({ day }) => day === weekday);
         return hours && !hours.closed && hours.opens && hours.closes
@@ -78,6 +79,29 @@ function pickupHours(
             t('day', { closes, day: weekdayName(weekday, locale), opens }),
         ),
         locale,
+    );
+}
+
+function pickupHours(
+    { hours: { groups } }: FactSettings,
+    language: InLanguage,
+): string {
+    return weekText(
+        groups.find(({ isPickup }) => isPickup) ?? groups[0],
+        language,
+    );
+}
+
+export function storeHours(
+    { hours: { groups } }: FactSettings,
+    language: InLanguage,
+): string {
+    return startWithCapital(
+        weekText(
+            groups.find(({ isPickup }) => !isPickup),
+            language,
+        ),
+        language.locale,
     );
 }
 

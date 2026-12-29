@@ -1,4 +1,4 @@
-import { DishAvailability } from '@minomarkt/shared/values/catalogue';
+import { DishAvailability, TermKind } from '@minomarkt/shared/values/catalogue';
 import { DepositMode } from '@minomarkt/shared/values/order';
 import {
     sampleChoice,
@@ -116,6 +116,26 @@ describe('the opening of a dish', () => {
         for (const amount of screen.getAllByRole('spinbutton')) {
             expect((amount as HTMLInputElement).value).toBe('2');
         }
+    });
+
+    it('says that the meat is halal only for the halal diet', () => {
+        const term = (address: string, kind: TermKind) => ({
+            address,
+            id: address,
+            kind,
+            name: address,
+            position: 0,
+            text: '',
+        });
+        show(sampleDish('Pizza', { terms: [term('halal', TermKind.Diet)] }));
+        expect(pageText()).toContain('Al ons vlees is halal');
+        cleanup();
+        show(
+            sampleDish('Pizza', {
+                terms: [term('halal', TermKind.Ingredient)],
+            }),
+        );
+        expect(pageText()).not.toContain('halal en wordt');
     });
 
     it('orders the chosen amount at once', async () => {

@@ -9,8 +9,14 @@ export const consent: Translated<typeof source> = {
     chosen: 'İstatistik {statistics, select, true {açık} other {kapalı}}, pazarlama {marketing, select, true {açık} other {kapalı}}. Buradan her zaman değiştirebilirsin.',
     chosenTitle: 'Seçimin',
     close: 'Kapat',
-    explanation:
-        'Sen reddedene kadar Google Analytics çalışır ve siparişlerin hangi siteden geldiğini kaydederiz. Cloudflare’in çerezsiz ölçümü dışındaki diğer istatistikler ve pazarlama ancak onay verirsen başlar. Her zaman değiştirebilirsin.',
+    explanation: {
+        afterYes:
+            'Diğer istatistikler ve pazarlama ancak onay verirsen başlar.',
+        anyTime:
+            'Cloudflare hemen ölçer, ama çerezsiz. Her zaman değiştirebilirsin.',
+        untilRefused:
+            'Sen reddedene kadar Google Analytics çalışır ve siparişlerin hangi siteden geldiğini kaydederiz.',
+    },
     kinds: {
         functional: {
             text: 'Sitenin çalışması için gerekli, örneğin sepetin.',

@@ -69,6 +69,18 @@ beforeEach(() => {
 });
 
 describe('the first card', () => {
+    it('says what runs in short paragraphs, none the largest text', () => {
+        show();
+        const texts = [...openCard().querySelectorAll('p')].map(
+            ({ textContent }) => textContent,
+        );
+        expect(texts).toEqual([
+            'Google Analytics en de herkomst van bestellingen lopen tot je weigert.',
+            'Andere statistieken en marketing starten pas na je ja.',
+            'Cloudflare meet wel meteen, zonder cookies. Wijzigen kan altijd.',
+        ]);
+    });
+
     it('refuses and accepts in one click, with the same look', () => {
         show();
         const refuse = screen.getByText('Weiger');

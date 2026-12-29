@@ -2,6 +2,7 @@ import { useRender } from '@base-ui/react/use-render';
 import type { ReactElement } from 'react';
 
 import { NamedDrawing } from '~/components/drawings/named-drawing';
+import { Link } from '~/lib/i18n/navigation';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
@@ -17,13 +18,22 @@ const DRAWING =
     '-mt-[calc(var(--fact-size)*0.36)] h-(--fact-size) max-desktop:mt-0 max-desktop:h-[46px] max-desktop:w-11 max-desktop:flex-none max-[349px]:h-[42px] max-[349px]:w-[38px] [&_svg]:h-full [&_svg]:w-auto max-desktop:[&_svg]:w-full';
 
 function FactItem({
-    fact: { description, drawing, label },
+    fact: { description, drawing, label, link },
     item,
 }: {
     readonly fact: Fact;
     readonly item: ReactElement;
 }) {
     const word = unbroken(label);
+    const words =
+        description === '' ? (
+            word
+        ) : (
+            <>
+                <span aria-hidden>{word}</span>
+                <span className="sr-only">{description}</span>
+            </>
+        );
 
     return useRender({
         defaultTagName: 'li',
@@ -33,17 +43,19 @@ function FactItem({
                     {drawing && (
                         <NamedDrawing className={DRAWING} name={drawing} />
                     )}
-                    {description === '' ? (
-                        <span>{word}</span>
+                    {link ? (
+                        <Link
+                            className="outline-none after:absolute after:inset-0 after:rounded-corner-19-22 focus-visible:after:outline-3 focus-visible:after:outline-offset-2"
+                            href={link.address}
+                        >
+                            <span className="link-line-always">{words}</span>
+                        </Link>
                     ) : (
-                        <>
-                            <span aria-hidden>{word}</span>
-                            <span className="sr-only">{description}</span>
-                        </>
+                        <span>{words}</span>
                     )}
                 </>
             ),
-            className: ITEM,
+            className: cn(ITEM, link && 'relative'),
             ...(drawing && { 'data-drawing-area': '' }),
         },
         render: item,
