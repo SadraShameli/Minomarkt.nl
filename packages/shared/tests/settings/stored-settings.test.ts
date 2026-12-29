@@ -33,6 +33,10 @@ const FIRST_SAVED = {
             },
         ],
     },
+    [SettingGroup.Keys]: {
+        googleMapsPlaceId: 'invented-place',
+        googleMapsPlaceName: 'Verzonnen grill',
+    },
     [SettingGroup.Messages]: { chatAlerts: { order_due: false }, kinds: {} },
     [SettingGroup.Ordering]: { payMethods: ['ideal'], waysToPay: ['online'] },
     [SettingGroup.Points]: { earnRate: 2 },
