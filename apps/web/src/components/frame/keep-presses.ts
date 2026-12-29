@@ -246,6 +246,14 @@ export function keepPresses({
         touched = null;
     };
 
+    const followCapture = ({ target }: PointerEvent): void => {
+        const isOwn =
+            target instanceof Node && touched?.control.contains(target);
+        if (!isOwn) {
+            forgetTouch();
+        }
+    };
+
     const missedBy = (event: MouseEvent): Element | null => {
         const { detail, isTrusted, target, timeStamp } = event;
         if (!touched || !isTrusted || detail === 0) {
@@ -628,7 +636,8 @@ export function keepPresses({
     });
     window.addEventListener('pointerup', lift, { capture: true });
     window.addEventListener('mousedown', keepFocus, { capture: true });
-    for (const end of ['contextmenu', 'gotpointercapture', 'pointercancel']) {
+    window.addEventListener('gotpointercapture', followCapture);
+    for (const end of ['contextmenu', 'pointercancel']) {
         window.addEventListener(end, forgetTouch);
     }
     window.addEventListener('click', keep, { capture: true });

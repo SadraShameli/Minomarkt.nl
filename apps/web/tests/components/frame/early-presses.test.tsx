@@ -312,7 +312,27 @@ describe('a page that moves under a press', () => {
         expect(done).not.toHaveBeenCalled();
     });
 
-    it.each(['contextmenu', 'gotpointercapture', 'pointercancel'])(
+    it('keeps a finger that the browser binds to the touched part itself', () => {
+        const [one, two] = twoLinks();
+        makeReady();
+        touch(one);
+        point('gotpointercapture', one);
+        expect(press(two, spot).defaultPrevented).toBe(true);
+        expect(done).toHaveBeenCalledExactlyOnceWith('one');
+    });
+
+    it('leaves the rest to a row that took the finger over', () => {
+        const row = part('<div id="row"></div>');
+        const [one, two] = twoLinks();
+        row.append(one);
+        makeReady();
+        touch(one);
+        point('gotpointercapture', row);
+        press(two, spot);
+        expect(done).toHaveBeenCalledExactlyOnceWith('two');
+    });
+
+    it.each(['contextmenu', 'pointercancel'])(
         'leaves the rest to who took the press over: %s',
         (type) => {
             const [one, two] = twoLinks();
