@@ -2,6 +2,7 @@ import {
     BotKey,
     botKeyName,
     ChatService,
+    TelegramSettings,
 } from '@minomarkt/shared/settings/telegram';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import type { Page } from '@playwright/test';
@@ -21,12 +22,14 @@ export async function withPretendBot(
     work: () => Promise<void>,
 ): Promise<void> {
     const before = await readStoredGroup(SettingGroup.Telegram);
+    const { bots } = TelegramSettings.parse(before.setting?.content ?? {});
     try {
         await saveGroup(
             owner,
             SettingGroup.Telegram,
             {
                 bots: [
+                    ...bots.map((bot) => ({ ...bot, enabled: false })),
                     {
                         enabled: true,
                         id: BOT,

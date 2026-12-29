@@ -10,16 +10,6 @@
     }
 }
 
-@utility fades-inside {
-    [data-page-leaving]
-        &
-        section:not(section section)
-        > :not([data-entered='waiting']) {
-        opacity: 0.5;
-        transition: opacity 180ms 100ms;
-    }
-}
-
 @utility link-line {
     background: linear-gradient(currentcolor, currentcolor)
         calc(50% - 50% * var(--forward)) 100% / 0 var(--line-thickness, 2px)

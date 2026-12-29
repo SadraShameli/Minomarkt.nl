@@ -18,7 +18,7 @@ export async function SiteFrame({ children }: { children: ReactNode }) {
             <SkipLink />
             <SiteHeader {...header} />
             <OrderBar {...bar} />
-            <div className="fades-inside" id={CONTENT_ID} tabIndex={-1}>
+            <div id={CONTENT_ID} tabIndex={-1}>
                 {children}
             </div>
             <PageFooter />

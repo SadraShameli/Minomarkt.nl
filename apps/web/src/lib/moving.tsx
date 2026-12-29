@@ -30,29 +30,6 @@ export function MovingProvider({ children }: { readonly children: ReactNode }) {
     const isWaiting = isMoving || waiting > 0;
 
     useEffect(() => {
-        if (!isMoving) {
-            return undefined;
-        }
-        const { dataset } = document.documentElement;
-        dataset.pageLeaving = '';
-        return () => {
-            delete dataset.pageLeaving;
-        };
-    }, [isMoving]);
-
-    useEffect(() => {
-        const showAgain = ({ persisted }: PageTransitionEvent): void => {
-            if (persisted) {
-                delete document.documentElement.dataset.pageLeaving;
-            }
-        };
-        window.addEventListener('pageshow', showAgain);
-        return () => {
-            window.removeEventListener('pageshow', showAgain);
-        };
-    }, []);
-
-    useEffect(() => {
         if (!isWaiting) {
             return undefined;
         }

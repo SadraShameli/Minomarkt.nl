@@ -36,8 +36,7 @@ afterEach(() => {
     vi.useRealTimers();
 });
 
-it('marks the page that is left, and says it when it takes long', async () => {
-    const { dataset } = document.documentElement;
+it('keeps the page that is left, and says it when it takes long', async () => {
     const { promise, resolve } = Promise.withResolvers<string>();
     render(
         <MovingProvider>
@@ -45,12 +44,10 @@ it('marks the page that is left, and says it when it takes long', async () => {
         </MovingProvider>,
     );
     const status = screen.getByRole('status');
-    expect(dataset.pageLeaving).toBeUndefined();
 
     await act(async () => {
         fireEvent.click(screen.getByRole('button'));
     });
-    expect(dataset.pageLeaving).toBe('');
     expect(screen.getByRole('button')).toBeDefined();
     await pass(SAID_AFTER_MS - 1);
     expect(status.textContent).toBe('');
@@ -62,7 +59,6 @@ it('marks the page that is left, and says it when it takes long', async () => {
         await promise;
     });
     expect(screen.getByRole('heading').textContent).toBe('Contact');
-    expect(dataset.pageLeaving).toBeUndefined();
     expect(status.textContent).toBe('');
 });
 
@@ -83,7 +79,6 @@ it('says that a button takes long, and leaves the page as it is', async () => {
     expect(status.textContent).toBe('');
     await pass(1);
     expect(status.textContent).toBe('Even geduld');
-    expect(document.documentElement.dataset.pageLeaving).toBeUndefined();
 
     rerender(
         <MovingProvider>
@@ -117,17 +112,4 @@ it('goes on without the provider', () => {
     const { result } = renderHook(useMove);
     result.current(go);
     expect(go).toHaveBeenCalledOnce();
-});
-
-it('shows the page again when Back brings it from memory', () => {
-    const { dataset } = document.documentElement;
-    render(<MovingProvider>{null}</MovingProvider>);
-    dataset.pageLeaving = '';
-    fireEvent(window, new Event('pageshow'));
-    expect(dataset.pageLeaving).toBe('');
-    fireEvent(
-        window,
-        Object.assign(new Event('pageshow'), { persisted: true }),
-    );
-    expect(dataset.pageLeaving).toBeUndefined();
 });
