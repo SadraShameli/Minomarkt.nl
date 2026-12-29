@@ -1,5 +1,6 @@
 @layer components {
     .home-dishes {
+        --panel-peek: 0px;
         --dots-row: 32px;
         --dot-width: 28px;
         --dot-height: 24px;
