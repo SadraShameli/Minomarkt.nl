@@ -10,7 +10,7 @@ export const consent: Translated<typeof source> = {
     chosenTitle: 'Seçimin',
     close: 'Kapat',
     explanation:
-        'Sen reddedene kadar Google Analytics çalışır ve siparişlerin hangi siteden geldiğini kaydederiz. Diğer istatistikler ve pazarlama ancak onay verirsen başlar. Her zaman değiştirebilirsin.',
+        'Sen reddedene kadar Google Analytics çalışır ve siparişlerin hangi siteden geldiğini kaydederiz. Cloudflare’in çerezsiz ölçümü dışındaki diğer istatistikler ve pazarlama ancak onay verirsen başlar. Her zaman değiştirebilirsin.',
     kinds: {
         functional: {
             text: 'Sitenin çalışması için gerekli, örneğin sepetin.',

@@ -6,7 +6,7 @@ const BOLD = 1;
 const WRITTEN_DATE = /\d{1,2}\.? \p{L}+ \d{4}/u;
 const NO_DATE = 'No date was found at the top';
 
-export const PrivacyOutcome = {
+export const PageOutcome = {
     Added: 'added',
     Present: 'present',
     NoSection: 'no-section',
@@ -32,15 +32,37 @@ export const Document = z.looseObject({
 });
 export type Document = z.infer<typeof Document>;
 
-export type PrivacyChange =
+const Branch = z.record(z.string(), z.unknown());
+
+type Change = (node: Record<string, unknown>) => Record<string, unknown>;
+
+export function everyNode(value: unknown, change: Change): unknown {
+    if (Array.isArray(value)) {
+        return value.map((child) => everyNode(child, change));
+    }
+    const node = Branch.safeParse(value);
+    if (!node.success) {
+        return value;
+    }
+    return change(
+        Object.fromEntries(
+            Object.entries(node.data).map(([key, child]) => [
+                key,
+                everyNode(child, change),
+            ]),
+        ),
+    );
+}
+
+export type PageChange =
     | {
           readonly document: Document;
-          readonly outcome: typeof PrivacyOutcome.Added;
+          readonly outcome: typeof PageOutcome.Added;
           readonly warnings: readonly string[];
       }
     | {
           readonly outcome:
-              typeof PrivacyOutcome.NoSection | typeof PrivacyOutcome.Present;
+              typeof PageOutcome.NoSection | typeof PageOutcome.Present;
       };
 
 export function wordsOf({ children = [], text = '' }: TextNode): string {
@@ -76,20 +98,20 @@ export function datedToday(
     locale: Locale,
     now: Date,
     warnings: readonly string[] = [],
-): PrivacyChange {
+): PageChange {
     const { root } = document;
     const [first, ...rest] = root.children;
     if (first === undefined || !WRITTEN_DATE.test(wordsOf(first))) {
         return {
             document,
-            outcome: PrivacyOutcome.Added,
+            outcome: PageOutcome.Added,
             warnings: [...warnings, NO_DATE],
         };
     }
     const children = [dated(first, dateText(now, locale)), ...rest];
     return {
         document: { ...document, root: { ...root, children } },
-        outcome: PrivacyOutcome.Added,
+        outcome: PageOutcome.Added,
         warnings,
     };
 }
