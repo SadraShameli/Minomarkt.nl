@@ -166,7 +166,10 @@ export const SiteSettings = z.object({
             endsOn: Day.nullable(),
         }),
     ]),
-    reviews: z.object({ googleUrl: z.string() }),
+    reviews: z.object({
+        googleUrl: z.string(),
+        shopGoogleUrl: z.string().default(''),
+    }),
     newsletter: z.object({ enabled: z.boolean() }),
     messages: ConfirmationWays.extend({ stockAlertConfirm: z.boolean() }),
     google: z.object({

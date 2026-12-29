@@ -31,6 +31,7 @@ export function ReviewsGroup() {
         <SettingsForm group={SettingGroup.Reviews}>
             <Block name="reviews.requests">
                 <TextField name="googleUrl" type="url" />
+                <TextField name="shopGoogleUrl" type="url" />
                 <NumberField name="delayHours" />
                 <NumberField name="pauseDays" />
             </Block>

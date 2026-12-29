@@ -497,12 +497,18 @@ export const fields = {
         },
         googleUrl: {
             fault: 'Begin de link met https://.',
-            label: 'Google-reviewlink',
+            hint: 'Voor eten en catering. Staat ook in de mails.',
+            label: 'Google-reviewlink van Mino Grill & Pizza',
         },
         pauseDays: {
             fault: 'Vul 0 of meer in.',
             hint: 'Bij 0 is er geen pauze.',
             label: 'Dagen tussen twee verzoeken',
+        },
+        shopGoogleUrl: {
+            fault: 'Begin de link met https://.',
+            hint: 'Voor de supermarkt en de slager.',
+            label: 'Google-reviewlink van Mino Markt',
         },
     },
     running: { jobsStopped: { label: 'Alle taken stoppen' } },

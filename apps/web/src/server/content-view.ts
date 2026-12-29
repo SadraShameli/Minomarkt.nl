@@ -26,7 +26,7 @@ import { routes } from '~/lib/routes';
 import { readCartDays } from './cart-days';
 import { photoOf, recordFrom, type RecordView } from './content-parts';
 import { readServicesOn } from './services-on';
-import { readMenu } from './shop';
+import { readMenu, readSettings } from './shop';
 
 export type ContentValues = Readonly<Record<string, unknown>>;
 
@@ -134,6 +134,20 @@ async function shopAddress(
     return item === undefined ? null : routes[kind](item);
 }
 
+const REVIEW_LINK_OF = {
+    [LinkKind.ReviewGrill]: 'googleUrl',
+    [LinkKind.ReviewShop]: 'shopGoogleUrl',
+} as const;
+
+async function reviewAddress(
+    kind: keyof typeof REVIEW_LINK_OF,
+): Promise<string | null> {
+    const settings = await readSettings();
+    return isProblem(settings)
+        ? null
+        : settings.reviews[REVIEW_LINK_OF[kind]] || null;
+}
+
 const readLocalPaths = cache(async (): Promise<ReadonlyMap<string, string>> => {
     const locale = await getLocale();
     if (locale === DEFAULT_LOCALE) {
@@ -182,6 +196,10 @@ async function targetOf(
                 address: id === null ? null : await shopAddress(link.kind, id),
                 id,
             };
+        }
+        case LinkKind.ReviewGrill:
+        case LinkKind.ReviewShop: {
+            return { address: await reviewAddress(link.kind), id: null };
         }
         case LinkKind.OwnAddress: {
             return { address: await typedAddress(link.url), id: null };

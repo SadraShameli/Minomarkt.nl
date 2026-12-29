@@ -31,5 +31,8 @@ export const EXAMPLE_SETTINGS: SiteSettings = {
         tagManagerId: '',
     },
     points: { ...facts.settings.points, enabled: true },
-    reviews: { googleUrl: 'https://reviews.example.test/' },
+    reviews: {
+        googleUrl: 'https://reviews.example.test/',
+        shopGoogleUrl: 'https://reviews.example.test/shop',
+    },
 };

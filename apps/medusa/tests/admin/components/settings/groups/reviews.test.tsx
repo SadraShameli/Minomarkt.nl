@@ -15,6 +15,7 @@ describe('requests for a review', () => {
         ['delayHours', '168'],
         ['pauseDays', '-1'],
         ['googleUrl', 'http://reviews.example.test'],
+        ['shopGoogleUrl', 'http://reviews.example.test'],
     ])('refuse %s of %s', async (field, value) => {
         await showGroup(SettingGroup.Reviews);
         fill(`fields.reviews.${field}.label`, value);

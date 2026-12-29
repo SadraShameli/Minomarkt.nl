@@ -18,6 +18,7 @@ vi.mock('~/server/shop', () => ({
     readSettings: async () => ({
         company: { address: { city: '', locality: '', street: '' } },
         ordering: { depositMode: 'off' },
+        reviews: { googleUrl: 'https://reviews.example.test/' },
     }),
     readStatus: async () => ({}),
 }));
@@ -77,7 +78,11 @@ describe('the parts of the home page', () => {
         expect(await readHomeData(homeWithout(), 'Home')).toMatchObject({
             articles: { items: [{ id: '1' }], title: 'Lees verder' },
             catering: { link: null, text: 'Wij koken.' },
-            reviews: { quotes: [], rating: { label: '4,8 op Google' } },
+            reviews: {
+                googleUrl: 'https://reviews.example.test/',
+                quotes: [],
+                rating: { label: '4,8 op Google' },
+            },
             shop: { text: 'Kom langs.' },
             title: 'Welkom',
         });
