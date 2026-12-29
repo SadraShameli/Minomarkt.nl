@@ -9,10 +9,13 @@ import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import {
     DishAllergens,
+    DishDiscount,
     DishLabels,
     DishNotices,
     DishPhoto,
+    OldPrice,
     PHOTO_SIZES,
+    savingOf,
     useDishNow,
     usePackageNow,
 } from '~/features/menu';
@@ -39,6 +42,7 @@ export function DishInContents({
     );
     const address = routes.dish(dish);
     const cents = lowestPrice(dish);
+    const saving = savingOf(dish);
 
     return (
         <Enter
@@ -48,7 +52,7 @@ export function DishInContents({
         >
             <Link
                 aria-hidden
-                className="block size-[82px] max-desktop:row-span-2 max-desktop:self-start desktop:size-[142px]"
+                className="relative block size-[82px] max-desktop:row-span-2 max-desktop:self-start desktop:size-[142px]"
                 href={address}
                 tabIndex={-1}
             >
@@ -59,6 +63,10 @@ export function DishInContents({
                     )}
                     photo={dish.photo}
                     sizes={PHOTO_SIZES.packagePageDish}
+                />
+                <DishDiscount
+                    className="absolute start-1.5 top-1.5 max-desktop:rounded-[7px] max-desktop:px-1.5 max-desktop:py-1 max-desktop:text-[13px] desktop:start-2.5 desktop:top-2.5"
+                    dish={dish}
                 />
             </Link>
             <div className="min-w-0">
@@ -82,8 +90,17 @@ export function DishInContents({
                 </div>
             </div>
             <p className="flex flex-wrap items-baseline gap-x-[5px] text-[16px] leading-tight font-semibold max-desktop:col-start-2 desktop:flex-col desktop:items-end">
+                <OldPrice
+                    cents={saving?.wasCents}
+                    className="desktop:text-[18px]"
+                />
                 {cents !== null && (
-                    <span className="text-[18px] font-extrabold desktop:text-[26px]">
+                    <span
+                        className={cn(
+                            'text-[18px] font-extrabold desktop:text-[26px]',
+                            saving && 'text-primary-700',
+                        )}
+                    >
                         {amountText(cents, { locale })}
                     </span>
                 )}

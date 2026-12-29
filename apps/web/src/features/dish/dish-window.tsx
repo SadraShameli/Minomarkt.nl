@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { ArrowLink } from '~/components/page/arrow-link';
 import {
     DishAllergens,
+    DishDiscount,
     DishLabels,
     DishNotices,
     DishPhoto,
@@ -57,6 +58,10 @@ export function DishWindow({
                         className="size-full rounded-corner-31-36"
                         photo={dish.photo}
                         sizes={PHOTO_SIZES.dishWindow}
+                    />
+                    <DishDiscount
+                        className="absolute start-4 top-4"
+                        dish={dish}
                     />
                     <SaveDish dish={dish} />
                 </div>

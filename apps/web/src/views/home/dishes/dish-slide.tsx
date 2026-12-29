@@ -8,6 +8,7 @@ import { Photo } from '~/components/photo/photo';
 import { dishItem, measureOpenedCard, watchCard } from '~/features/measuring';
 import {
     canBeOrdered,
+    DishDiscount,
     DishPrice,
     OrderButton,
     PreorderBadge,
@@ -38,7 +39,7 @@ const LINE =
     '-mx-[0.1em] -mt-[0.06em] -mb-[0.16em] block overflow-clip px-[0.1em] pt-[0.06em] pb-[0.16em] whitespace-nowrap rtl:-mt-[0.26em] rtl:-mb-[0.32em] rtl:pt-[0.26em] rtl:pb-[0.32em] [@media(min-width:601px)_and_(max-width:900px)_and_(max-aspect-ratio:799/1000)]:m-0 [@media(min-width:601px)_and_(max-width:900px)_and_(max-aspect-ratio:799/1000)]:inline [@media(min-width:601px)_and_(max-width:900px)_and_(max-aspect-ratio:799/1000)]:p-0 [@media(min-width:540px)_and_(max-height:500px)]:m-0 [@media(min-width:540px)_and_(max-height:500px)]:inline [@media(min-width:540px)_and_(max-height:500px)]:p-0';
 
 const PRICE =
-    'relative text-[length:var(--price-size)] leading-(--price-line) font-extrabold tracking-[-0.03em] whitespace-nowrap [&_[data-slot=price-deposit]]:mt-[calc(-1*var(--spacing-space-11-13))] [&_[data-slot=price-deposit]]:text-[14px] [&_[data-slot=price-deposit]]:leading-5 [&_[data-slot=price-deposit]]:tracking-normal [&_del]:absolute [&_del]:bottom-[-7px] [&_del]:start-0.5 [&_del]:text-15-16 [&_del]:leading-5 [&_del]:tracking-normal [&_del]:text-primary-900 [@media(min-width:901px)_and_(min-height:501px)]:[&_del]:bottom-[-14px]';
+    'relative text-[length:var(--price-size)] leading-(--price-line) font-extrabold tracking-[-0.03em] whitespace-nowrap [&_[data-slot=price-deposit]]:mt-[calc(-1*var(--spacing-space-11-13))] [&_[data-slot=price-deposit]]:text-[14px] [&_[data-slot=price-deposit]]:leading-5 [&_[data-slot=price-deposit]]:tracking-normal has-[del]:flex has-[del]:items-baseline has-[del]:gap-x-2 has-[del]:*:data-[slot=price-lead]:contents [&_del]:order-last [&_del]:text-[17px] [&_del]:tracking-normal [&_del]:text-primary-900';
 
 const BUTTON =
     'pointer-events-auto max-[349px]:px-4 [@media(min-width:540px)_and_(max-height:500px)]:mt-px [@media(min-width:540px)_and_(max-height:500px)]:h-11 [@media(min-width:901px)_and_(max-width:1000px)_and_(min-height:501px)]:px-5';
@@ -146,6 +147,10 @@ export function DishSlide({
                 )}
             </div>
             <div className={PHOTO} data-dish-photo="" ref={photo}>
+                <DishDiscount
+                    className="absolute start-4 top-4 z-1 text-[17px] desktop:start-5 desktop:top-5 desktop:rounded-[12px] desktop:px-3 desktop:py-2 desktop:text-[21px]"
+                    dish={dish}
+                />
                 <Photo
                     boxShape={1}
                     isEarly={isEarly}

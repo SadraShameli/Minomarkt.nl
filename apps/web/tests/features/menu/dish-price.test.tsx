@@ -6,7 +6,9 @@ import { describe, expect, it } from 'vitest';
 
 import {
     depositText,
+    DishDiscount,
     DishPrice,
+    DishSaving,
     type PricedDish,
 } from '~/features/menu/dish-price';
 
@@ -41,6 +43,35 @@ function textOf(
         .replaceAll(/\s+/g, ' ')
         .trim();
 }
+
+describe('the badge of an offer', () => {
+    const offer = { endsAt: null, priceCents: 765, wasCents: 850 };
+
+    it('names the saving, for every piece', () => {
+        const { container } = render(
+            <DishSaving dish={{ ...DISH, offer }} pieces={2} />,
+        );
+        expect(container.textContent).toBe('Je bespaart €1,70');
+    });
+
+    it('is a short percentage on a photo, never rounded up', () => {
+        const { container } = render(
+            <DishDiscount dish={{ ...DISH, offer, requiredCents: 100 }} />,
+        );
+        expect(container.textContent).toBe('−8%Je bespaart €0,85');
+    });
+
+    it('is not there without an old price that may be shown', () => {
+        const hidden = { ...DISH, offer: { ...offer, wasCents: null } };
+        const { container } = render(
+            <>
+                <DishSaving dish={hidden} />
+                <DishDiscount dish={DISH} />
+            </>,
+        );
+        expect(container.textContent).toBe('');
+    });
+});
 
 describe('DishPrice', () => {
     it('writes cents as euros', () => {

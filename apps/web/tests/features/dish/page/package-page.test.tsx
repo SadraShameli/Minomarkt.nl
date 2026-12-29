@@ -139,6 +139,25 @@ it('shows the known allergens of every dish', () => {
     expect(dishOf(/Pizza/)).not.toContain('Uitverkocht');
 });
 
+it('shows the old price of a dish on offer, and that the meat is halal', () => {
+    const halal = {
+        address: 'halal',
+        id: 'halal',
+        kind: TermKind.Diet,
+        name: 'Halal',
+        position: 0,
+        text: '',
+    };
+    const offer = { endsAt: null, priceCents: 900, wasCents: 1000 };
+    show([{ ...PIZZA, offer, terms: [halal] }, COLA]);
+    const row = screen
+        .getByRole('heading', { level: 3, name: /Pizza/ })
+        .closest('li');
+    expect(row && textOf(row)).toContain('€10,00');
+    expect(row && textOf(row)).toContain('Je bespaart €1,00');
+    expect(screen.getAllByText('100% halal')).toHaveLength(2);
+});
+
 it('adds up the package as the shop does', () => {
     show();
     const receipt = textOf(

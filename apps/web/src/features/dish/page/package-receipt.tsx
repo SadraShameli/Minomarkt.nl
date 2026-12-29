@@ -9,7 +9,13 @@ import type { ReactNode } from 'react';
 
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
-import { type pricedPackage, useDishNow, usePackageNow } from '~/features/menu';
+import {
+    OldPrice,
+    type pricedPackage,
+    savingOf,
+    useDishNow,
+    usePackageNow,
+} from '~/features/menu';
 import { cn } from '~/lib/utils';
 
 import type { PackedDish } from './package-contents';
@@ -48,11 +54,24 @@ function PackedLine({ dish: shown, pieces }: Omit<PackedDish<DishCard>, 'id'>) {
     const locale = useLocale();
     const dish = useDishNow(shown);
     const cents = lowestPrice(dish);
+    const wasCents = savingOf(dish)?.wasCents;
 
     return (
         <ReceiptLine
             amount={
-                cents === null ? null : amountText(cents * pieces, { locale })
+                cents === null ? null : (
+                    <>
+                        {wasCents !== undefined && (
+                            <>
+                                <OldPrice
+                                    cents={wasCents * pieces}
+                                    className="font-medium"
+                                />{' '}
+                            </>
+                        )}
+                        {amountText(cents * pieces, { locale })}
+                    </>
+                )
             }
             label={`${pieces}× ${dish.name}`}
         />

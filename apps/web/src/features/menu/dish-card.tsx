@@ -25,7 +25,7 @@ import {
 import { DishCount } from './dish-count';
 import { LabelPlace, PhotoLabels } from './dish-labels';
 import { DishPhoto } from './dish-photo';
-import { DishPrice, PriceLook } from './dish-price';
+import { DishDiscount, DishPrice, PriceLook } from './dish-price';
 import { useDishNow } from './menu-now';
 import { useOrderActions } from './order-actions';
 import { OrderButton } from './order-button';
@@ -178,6 +178,7 @@ export function DishCard({
                     labels={dish.labels}
                     place={place}
                 />
+                <DishDiscount className="absolute start-2 top-2" dish={dish} />
                 <SaveDish className={look.heart} dish={dish} />
             </div>
             <div className={cn('@container', look.body)}>

@@ -23,7 +23,7 @@ function dishOf(
     { line, pieces, totalCents }: OrderedDish,
     position: number,
 ): SummaryDish {
-    return { ...line, pieces, position, totalCents };
+    return { ...line, pieces, position, totalCents, wasPieceCents: null };
 }
 
 function packageOf(

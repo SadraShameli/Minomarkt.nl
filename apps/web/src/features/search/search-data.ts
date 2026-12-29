@@ -24,6 +24,7 @@ import {
     inCategories,
     listedDishes,
     type PricedDish,
+    savingOf,
     ShownDish,
 } from '~/features/menu';
 import type { Translator } from '~/lib/i18n/translator';
@@ -92,13 +93,18 @@ export const readFavourites = cache(async (): Promise<ShownDish[]> => {
         .map((dish) => ShownDish.parse(dish));
 });
 
-function priceText(dish: PricedDish, { locale, t }: InLanguage): string | null {
+function priceOf(
+    dish: PricedDish,
+    { locale, t }: InLanguage,
+): SuggestionPrices[string] | null {
     const cents = lowestPrice(dish);
-    if (cents === null) {
-        return null;
-    }
-    const amount = amountText(cents, { locale });
-    return dish.priceFrom ? `${t('price.from')} ${amount}` : amount;
+    return cents === null
+        ? null
+        : {
+              from: dish.priceFrom ? t('price.from') : undefined,
+              text: amountText(cents, { locale }),
+              wasCents: savingOf(dish)?.wasCents,
+          };
 }
 
 function pricesOf(
@@ -106,15 +112,20 @@ function pricesOf(
     language: InLanguage,
 ): SuggestionPrices {
     return Object.fromEntries([
-        ...dishes.flatMap((dish): [string, string][] => {
-            const price = priceText(dish, language);
+        ...dishes.flatMap((dish): [string, SuggestionPrices[string]][] => {
+            const price = priceOf(dish, language);
             return price === null ? [] : [[dish.id, price]];
         }),
-        ...packages.flatMap((offered): [string, string][] => {
+        ...packages.flatMap((offered): [string, SuggestionPrices[string]][] => {
             const price = lowestPackagePrice(offered);
             return price === null
                 ? []
-                : [[offered.id, amountText(price.nowCents, language)]];
+                : [
+                      [
+                          offered.id,
+                          { text: amountText(price.nowCents, language) },
+                      ],
+                  ];
         }),
     ]);
 }

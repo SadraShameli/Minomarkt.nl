@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { EmptyPlate } from '~/components/drawings/empty-plate';
 import { Photo } from '~/components/photo/photo';
 import { Badge } from '~/components/ui/badge';
+import { OldPrice } from '~/features/menu';
 import { DishChoices } from '~/features/order';
 import { cn } from '~/lib/utils';
 
@@ -23,6 +24,7 @@ export interface SummaryDish extends Pick<
     | 'position'
     | 'totalCents'
     | 'unit'
+    | 'wasPieceCents'
 > {
     readonly choices: OrderedChoices;
 }
@@ -37,7 +39,16 @@ export interface SummaryPackage extends Pick<
 function Dish({
     className,
     isInPackage = false,
-    line: { choices, name, photo, pieceCents, pieces, totalCents, unit },
+    line: {
+        choices,
+        name,
+        photo,
+        pieceCents,
+        pieces,
+        totalCents,
+        unit,
+        wasPieceCents,
+    },
 }: {
     readonly className?: string | undefined;
     readonly isInPackage?: boolean;
@@ -70,6 +81,7 @@ function Dish({
             <span className={TOTAL}>{amountText(totalCents, { locale })}</span>
             {!isInPackage && (
                 <p className="col-span-2 col-start-2 mt-0.5">
+                    <OldPrice cents={wasPieceCents ?? undefined} />{' '}
                     {amountText(pieceCents, { locale })} {t(`unit.${unit}`)}
                 </p>
             )}

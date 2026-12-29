@@ -9,6 +9,7 @@ import { Enter } from '~/components/motion/enter';
 import { ToggleGroup, ToggleGroupItem } from '~/components/ui/toggle-group';
 import {
     canBeOrdered,
+    DishDiscount,
     DishPhoto,
     PHOTO_SIZES,
     SaveDish,
@@ -100,6 +101,10 @@ export function DishPhotos({ dish: shown, isLong }: DishPhotosProps) {
                 effect={EntranceEffect.Drawing}
                 ref={frame}
             >
+                <DishDiscount
+                    className="absolute start-3 top-3 z-1 desktop:start-5 desktop:top-5 desktop:rounded-[13px] desktop:px-3 desktop:py-2 desktop:text-[22px]"
+                    dish={dish}
+                />
                 {first === undefined ? (
                     <DishPhoto
                         className={cn(isUnavailable(dish) && 'opacity-50')}
