@@ -6,7 +6,6 @@ const siteKey = 'invented-key-of-32-letters-or-more';
 
 const complete = {
     CHROMIUM_PATH: '/usr/bin/chromium',
-    RENDER_HOST: '0.0.0.0',
     RENDER_PORT: '4000',
     SITE_KEY: siteKey,
     SITE_URL: 'http://site.example.test:3000',
@@ -16,17 +15,10 @@ describe('readEnvironment', () => {
     it('reads every setting', () => {
         expect(readEnvironment(complete)).toEqual({
             chromiumPath: '/usr/bin/chromium',
-            host: '0.0.0.0',
             port: 4000,
             siteKey,
             siteUrl: new URL('http://site.example.test:3000'),
         });
-    });
-
-    it('answers only this computer unless a place says otherwise', () => {
-        expect(
-            readEnvironment({ ...complete, RENDER_HOST: undefined }).host,
-        ).toBe('127.0.0.1');
     });
 
     it.each([undefined, ''])(

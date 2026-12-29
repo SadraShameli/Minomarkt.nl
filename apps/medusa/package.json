@@ -6,10 +6,10 @@
     "scripts": {
         "build": "NODE_ENV=production medusa build && cp tsconfig.server.json .medusa/server/tsconfig.json",
         "cli": "medusa exec ./src/cli/index.[jt]s --",
-        "dev": "medusa develop --host 127.0.0.1 --port ${MEDUSA_PORT:-9000}",
-        "dev:worker": "WORKER_MODE=worker medusa develop --host 127.0.0.1 --port ${MEDUSA_WORKER_PORT:-9001} --no-types",
+        "dev": "medusa develop --port ${MEDUSA_PORT:-9000}",
+        "dev:worker": "WORKER_MODE=worker medusa develop --port ${MEDUSA_WORKER_PORT:-9001} --no-types",
         "migrate": "medusa db:migrate --execute-safe-links --execute-safe-search",
-        "start": "cd .medusa/server && bun --bun --preload ./instrument.mjs ../../node_modules/.bin/medusa start --host 127.0.0.1 --port ${MEDUSA_PORT:-9000}",
+        "start": "cd .medusa/server && bun --bun --preload ./instrument.mjs ../../node_modules/.bin/medusa start --port ${MEDUSA_PORT:-9000}",
         "start:worker": "WORKER_MODE=worker MEDUSA_PORT=${MEDUSA_WORKER_PORT:-9001} bun run start",
         "typecheck": "bun check --no-script --no-pretty && bun check --no-script --no-pretty --project tests"
     },

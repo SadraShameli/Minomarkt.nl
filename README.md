@@ -21,9 +21,9 @@ bun run dev
 | http://localhost:4100     | The pretend Mollie                                                                                               |
 | http://localhost:4200     | The pretend Telegram                                                                                             |
 
-Every program answers only this computer. `bun run email:preview` starts the preview through `packages/emails/tests/stubs/email-preview.ts`: by itself react-email sends each opened mail to react.email for a spam check, and that file stops it. No message leaves this computer: each one is kept in `.local/messages`. `make reset` empties the shop, also the moved data, and asks first.
+A phone on the same Wi-Fi opens the site at the address of this computer, such as `http://192.168.1.10:3300`. `bun run email:preview` starts the preview through `packages/emails/tests/stubs/email-preview.ts`: by itself react-email sends each opened mail to react.email for a spam check, and that file stops it. No message leaves this computer: each one is kept in `.local/messages`. `make reset` empties the shop, also the moved data, and asks first.
 
-**On a phone, and paying with test money.** Mollie refuses `localhost`, and a phone cannot open it. Tailscale gives this computer an https address that only the owner's own devices can open. Once: `tailscale serve --bg --https=443 http://localhost:3300` and `tailscale serve --bg --https=8444 http://127.0.0.1:3700`. Then in `.env` that address as `SITE_ADDRESS` (`https://<name>.ts.net`), `PREVIEW_HOST=<name>.ts.net:8444`, `SHOP_MODE=test`, the four pretend addresses empty, and a test key of Mollie in the dashboard under "Instellingen".
+**Paying with test money.** Mollie refuses `localhost`, and the cart and signing in on a phone need https as well. Put an https address that leads to this computer in `.env` as `SITE_ADDRESS`, with `SHOP_MODE=test` and the four pretend addresses empty, and a test key of Mollie in the dashboard under "Instellingen".
 
 **The shop as it goes live.** `make preview` builds the images of [docker-compose.production.yml](docker-compose.production.yml) and starts them in the steps of a deploy, with a copy of the local databases. [docker-compose.preview.yml](docker-compose.preview.yml) and [preview.env](docker/preview.env) hold all that differs. Docker needs 8 GB of memory for the build.
 
