@@ -21,11 +21,11 @@ import {
     orderAndPayLater,
     press,
     searchInHeader,
+    showOpener,
     YEAR_SECONDS,
 } from './visit.ts';
 
 const COOKIE_PAGE = '/cookiebeleid/';
-const PLAIN_PAGE = '/over-ons/';
 const PRIVACY_PAGE = '/privacybeleid/';
 const LONGEST_PATIENCE_MS = 4000;
 const CHOICE_COOKIE = 'mino_cookies';
@@ -189,9 +189,8 @@ test.describe('the notice', () => {
         page,
     }) => {
         await chooseBefore(context, { marketing: false, statistics: true });
-        await page.goto(PLAIN_PAGE);
-        const opener = page.locator('[data-consent-open]').first();
-        await opener.scrollIntoViewIfNeeded();
+        await page.goto(PRIVACY_PAGE);
+        const opener = await showOpener(page);
         await opener.press('Enter');
         const card = cardOf(page);
         await expect(card).toContainText('Je keuze');
@@ -291,10 +290,10 @@ test.describe('what is loaded', () => {
         services,
     }) => {
         await page.clock.install();
-        await page.goto(PLAIN_PAGE);
+        await page.goto(PRIVACY_PAGE);
         await press(cardOf(page), 'Accepteren');
         await expect.poll(() => services.recordings).toBeGreaterThan(1);
-        await page.locator('[data-consent-open]').first().press('Enter');
+        await (await showOpener(page)).press('Enter');
         const told = page.waitForRequest('**/api/measuring/refusal');
         await press(cardOf(page), 'Weiger');
         expect((await told).postDataJSON()).toEqual({
@@ -333,7 +332,7 @@ test.describe('what is loaded', () => {
         await expect(page).toHaveURL(PRIVACY_PAGE);
         await letTimePass(page, services);
         expect(services.hits).toEqual([]);
-        await page.locator('[data-consent-open]').first().press('Enter');
+        await (await showOpener(page)).press('Enter');
         await press(cardOf(page), 'Accepteren');
         await expect
             .poll(() => services.detailsOf('page_view'))

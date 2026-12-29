@@ -131,6 +131,14 @@ export async function cookieNames(context: BrowserContext): Promise<string[]> {
     return cookies.map(({ name }) => name);
 }
 
+export async function showOpener(page: Page): Promise<Locator> {
+    const opener = page.locator(`[${OPENER}]`).first();
+    await page.evaluate(() => window.scrollTo({ top: window.innerHeight }));
+    await expect(opener).toBeVisible();
+    await opener.scrollIntoViewIfNeeded();
+    return opener;
+}
+
 export async function addDish(
     page: Page,
     dish: Dish,

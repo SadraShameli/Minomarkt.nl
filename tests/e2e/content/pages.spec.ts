@@ -56,7 +56,9 @@ test('a planned page goes live by itself', async ({ content, newVisitor }) => {
     await content.open(`/collections/pages/${made.id}`);
     const { page } = content;
     await page.locator('#action-save-popup button').click();
-    await page.getByText('Publicatie plannen').click();
+    await page
+        .getByRole('button', { name: 'Publicatie plannen' })
+        .press('Enter');
     const panel = page
         .locator('.drawer')
         .filter({ has: page.locator('#scheduled-publish-save') });
