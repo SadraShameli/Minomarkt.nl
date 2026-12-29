@@ -141,7 +141,7 @@ export class FoundPages {
         path: string,
         shape: Shape,
     ): Promise<z.output<Shape>> {
-        const address = new URL(`/api${path}`, readSetting('SITE_ADDRESS'));
+        const address = new URL(`/api${path}`, readSetting('CMS_ADDRESS'));
         address.search = new URLSearchParams({
             depth: '0',
             pagination: 'false',

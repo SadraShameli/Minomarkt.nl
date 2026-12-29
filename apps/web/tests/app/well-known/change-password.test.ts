@@ -11,7 +11,11 @@ vi.mock('next/server', async (load) => ({
     connection: () => Promise.resolve(),
 }));
 vi.mock('~/environment', () => ({
-    environment: { SITE_ADDRESS: SITE, SITE_KEY: 'example-key' },
+    environment: {
+        CMS_ADDRESS: 'https://cms.example.test',
+        SITE_ADDRESS: SITE,
+        SITE_KEY: 'example-key',
+    },
 }));
 
 describe('the address for password programs', () => {

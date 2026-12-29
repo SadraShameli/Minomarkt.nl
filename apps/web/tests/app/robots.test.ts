@@ -60,7 +60,6 @@ describe('the robots file', () => {
                     '/uk/checkout/',
                     '/uk/account/',
                     '/uk/search/',
-                    '/admin',
                     '/api/',
                     '/voorbeeld/',
                 ],

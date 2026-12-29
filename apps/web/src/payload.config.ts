@@ -122,7 +122,7 @@ const built = buildConfig({
         users,
     ],
     cors: [],
-    csrf: [environment.SITE_ADDRESS],
+    csrf: [environment.CMS_ADDRESS],
     db: dropEmptyRefusal(
         postgresAdapter({
             migrationDir: path.join(source, 'migrations'),
@@ -155,6 +155,7 @@ const built = buildConfig({
     jobs: { autoRun: [{ cron: '* * * * *' }] },
     onInit: reportLostConnections,
     plugins: [refresh, seo],
+    routes: { admin: '/' },
     secret: environment.PAYLOAD_SECRET,
     sharp,
     telemetry: false,

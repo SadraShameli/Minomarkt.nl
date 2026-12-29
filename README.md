@@ -17,11 +17,14 @@ bun run dev
 | Address                   | Is                                                                                                               |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | http://localhost:3300     | The site                                                                                                         |
+| http://cms.localhost:3300 | Payload, the page editor                                                                                         |
 | http://localhost:9000/app | The dashboard. The first owner: `bun run cli staff owner --email <address> --name <name> --confirm` gives a link |
 | http://localhost:4100     | The pretend Mollie                                                                                               |
 | http://localhost:4200     | The pretend Telegram                                                                                             |
 
 A phone on the same Wi-Fi opens the site at the address of this computer, such as `http://192.168.1.10:3300`. `bun run email:preview` starts the preview through `packages/emails/tests/stubs/email-preview.ts`: by itself react-email sends each opened mail to react.email for a spam check, and that file stops it. No message leaves this computer: each one is kept in `.local/messages`. `make reset` empties the shop, also the moved data, and asks first.
+
+**A `.env` from before 29 December 2026** also needs `CMS_ADDRESS=http://cms.localhost:3300`, or the site does not start. Chrome finds that name by itself.
 
 **Paying with test money.** Mollie refuses `localhost`, and the cart and signing in on a phone need https as well. Put an https address that leads to this computer in `.env` as `SITE_ADDRESS`, with `SHOP_MODE=test` and the four pretend addresses empty, and a test key of Mollie in the dashboard under "Instellingen".
 

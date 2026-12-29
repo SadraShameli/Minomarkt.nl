@@ -13,6 +13,14 @@ export const environment = createEnv({
     createFinalSchema: (shape) =>
         z
             .object(shape)
+            .refine((read) => {
+                const editor = URL.parse(read.CMS_ADDRESS)?.host;
+                return ![read.SITE_ADDRESS, read.DASHBOARD_ADDRESS].some(
+                    (address) =>
+                        editor !== undefined &&
+                        URL.parse(address)?.host === editor,
+                );
+            }, 'CMS_ADDRESS needs a host of its own.')
             .refine(
                 (read) =>
                     (read.TURNSTILE_SITE_KEY === undefined) ===
@@ -22,6 +30,7 @@ export const environment = createEnv({
     emptyStringAsUndefined: true,
     experimental__runtimeEnv: {},
     server: {
+        CMS_ADDRESS: webAddress,
         DASHBOARD_ADDRESS: webAddress,
         MEDUSA_PUBLISHABLE_KEY: z.string().min(1),
         MEDUSA_URL: webAddress,

@@ -10,13 +10,13 @@ const STATE = 's'.repeat(43);
 
 it.each([
     ['/menu-tv/?keuze=creme:grill', '/menu-tv/?keuze=creme:grill'],
-    [null, '/admin'],
-    ['https://evil.example.test/', '/admin'],
-    ['//evil.example.test/', '/admin'],
-    [String.raw`/\evil.example.test/`, '/admin'],
-    ['/\t/evil.example.test/', '/admin'],
-    ['/.//evil.example.test/', '/admin'],
-    [`/?${'=,'.repeat(501)}`, '/admin'],
+    [null, '/'],
+    ['https://evil.example.test/', '/'],
+    ['//evil.example.test/', '/'],
+    [String.raw`/\evil.example.test/`, '/'],
+    ['/\t/evil.example.test/', '/'],
+    ['/.//evil.example.test/', '/'],
+    [`/?${'=,'.repeat(501)}`, '/'],
 ])('goes back from %j to %s', (asked, path) => {
     expect(readReturnPath(asked)).toBe(path);
 });
@@ -26,6 +26,6 @@ it('keeps the state and the page together', () => {
         path: '/menu-tv/',
         state: STATE,
     });
-    expect(readState(STATE)).toEqual({ path: '/admin', state: STATE });
+    expect(readState(STATE)).toEqual({ path: '/', state: STATE });
     expect(readState(undefined).state).toBeUndefined();
 });

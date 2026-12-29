@@ -26,7 +26,8 @@ RUN head=$(cat .git/HEAD 2>/dev/null || true) \
 RUN bun run make-files
 RUN key=only-while-the-image-is-being-built \
     && address=http://build.example.test \
-    && COOKIE_SECRET=$key \
+    && CMS_ADDRESS=$address \
+    COOKIE_SECRET=$key \
     DASHBOARD_ADDRESS=$address \
     JWT_SECRET=$key \
     MEDUSA_DATABASE_URL=postgresql://build@localhost/build \

@@ -4,5 +4,5 @@ import { OpenContent } from '~/admin/components/access/open-content';
 
 export default function ContentSignInPage() {
     const { state } = useParams();
-    return <OpenContent state={state} />;
+    return <OpenContent asked={state} />;
 }

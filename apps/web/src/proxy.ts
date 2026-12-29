@@ -13,6 +13,7 @@ import {
     readMode,
     ShopMode,
 } from '@minomarkt/shared/mode';
+import { ContentPlace } from '@minomarkt/shared/values/content-place';
 import {
     DEFAULT_LOCALE,
     type Locale,
@@ -21,6 +22,7 @@ import {
 import { NextRequest, NextResponse } from 'next/server';
 
 import { STAFF_SESSION } from '~/content/sign-in/cookies';
+import { placeOf } from '~/content/sign-in/place';
 import { answerFor, insideAddress, localPathOf } from '~/features/addresses';
 import {
     isFile,
@@ -79,6 +81,27 @@ const ONLY_ON_THE_SITE = /^\/api(?=\/)/;
 const STOP_MESSAGES = 'mino_review_optout';
 
 const ONLY_HTTPS = 'upgrade-insecure-requests';
+
+const PREVIEW_PAGE = /^\/voorbeeld\/[^/]+\/[^/]+\/[^/]+\/?$/;
+
+const SHOP_API: ReadonlySet<string> = new Set([
+    'account',
+    'afmelden',
+    'cart',
+    'human-check',
+    'mail-events',
+    'measuring',
+    'menu',
+    'orders',
+    'print',
+    'requests',
+    'search',
+    'webhooks',
+]);
+
+const ROBOTS = '/robots.txt';
+const COLOUR_HINT = 'Sec-CH-Prefers-Color-Scheme';
+const NO_CRAWLING = 'User-agent: *\nDisallow: /\n';
 
 export const config = {
     matcher: '/((?!_next/static/|_next/image|api/media(?:/|$)|monitoring$).*)',
@@ -286,6 +309,39 @@ function readAsked(request: NextRequest): Asked {
     return { headers, locale, named, path, plain };
 }
 
+function isShopApi(path: string): boolean {
+    const [, folder = ''] = path.split('/', 3).slice(1);
+    return isUnder(path, folders.api) && SHOP_API.has(folder);
+}
+
+function showEditor(request: NextRequest, headers: Headers): NextResponse {
+    const target = new URL(request.url);
+    const { pathname } = request.nextUrl;
+    target.pathname = `${folders.admin}${pathname === routes.home ? '' : pathname}`;
+    const response = NextResponse.rewrite(target, { request: { headers } });
+    for (const name of ['Accept-CH', 'Critical-CH', 'Vary']) {
+        response.headers.set(name, COLOUR_HINT);
+    }
+    return response;
+}
+
+function answerEditor(request: NextRequest, asked: Asked): NextResponse {
+    const { headers, path } = asked;
+    if (path === ROBOTS) {
+        return new NextResponse(NO_CRAWLING);
+    }
+    if (path === MISSING_PAGE || isShopApi(path)) {
+        return new NextResponse(null, { status: 404 });
+    }
+    const isAsAsked =
+        isUnder(path, folders.api) ||
+        isUnder(path, folders.staff) ||
+        PREVIEW_PAGE.test(path);
+    return isAsAsked
+        ? NextResponse.next({ request: { headers } })
+        : showEditor(request, headers);
+}
+
 async function answer(
     request: NextRequest,
     asked: Asked,
@@ -294,6 +350,8 @@ async function answer(
     if (
         path === MISSING_PAGE ||
         isInsidePath(path) ||
+        isUnder(path, folders.admin) ||
+        PREVIEW_PAGE.test(path) ||
         (named !== null &&
             (!hasLanguage(path) || !isInOneLanguage(request.nextUrl.pathname)))
     ) {
@@ -340,16 +398,21 @@ function keepLanguage({ named, plain }: Asked, response: NextResponse): void {
 
 export async function proxy(request: NextRequest): Promise<NextResponse> {
     const asked = readAsked(request);
-    const response = await answer(request, asked);
-    keepLanguage(asked, response);
-    keepWelcomeVisit(asked.plain, response);
-    if (hasLanguage(asked.path) && !response.headers.has(POLICY_HEADER)) {
-        response.headers.set(POLICY_HEADER, SITE_POLICY);
+    const isEditor = placeOf(request.headers) === ContentPlace.Editor;
+    const response = isEditor
+        ? answerEditor(request, asked)
+        : await answer(request, asked);
+    if (!isEditor) {
+        keepLanguage(asked, response);
+        keepWelcomeVisit(asked.plain, response);
+        if (hasLanguage(asked.path) && !response.headers.has(POLICY_HEADER)) {
+            response.headers.set(POLICY_HEADER, SITE_POLICY);
+        }
     }
     if (isPrivateAddress(request.url)) {
         response.headers.set('Referrer-Policy', 'strict-origin');
     }
-    if (!mayLeave(OutsideService.SearchEngines)) {
+    if (isEditor || !mayLeave(OutsideService.SearchEngines)) {
         response.headers.set('X-Robots-Tag', 'noindex');
     }
     if (readMode() !== ShopMode.Local && cameOverHttps(request)) {

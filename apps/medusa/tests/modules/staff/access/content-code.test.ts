@@ -1,5 +1,6 @@
 import type { AuthContext, MedusaRequest } from '@medusajs/framework/http';
 import { MedusaError, Modules } from '@medusajs/framework/utils';
+import { ContentPlace } from '@minomarkt/shared/values/content-place';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -63,8 +64,22 @@ function requestOf(sessionID = SESSION): MedusaRequest {
     } as unknown as MedusaRequest;
 }
 
+const PLACE = ContentPlace.Editor;
+
+function makeCode(request: MedusaRequest = requestOf()): Promise<string> {
+    return makeContentCode(request, { place: PLACE, state: STATE });
+}
+
 function exchange(code: string, state = STATE): Promise<string> {
-    return exchangeContentCode(requestOf('of-the-site'), { code, state });
+    return exchangeContentCode(requestOf('of-the-site'), {
+        code,
+        place: PLACE,
+        state,
+    });
+}
+
+function personOf(handle: string) {
+    return readContentPerson(requestOf('x'), { handle, place: PLACE });
 }
 
 beforeEach(() => {
@@ -87,17 +102,15 @@ afterEach(() => {
 
 describe('a code for the content admin', () => {
     it('gives a handle that names the person', async () => {
-        const handle = await exchange(
-            await makeContentCode(requestOf(), STATE),
-        );
+        const handle = await exchange(await makeCode());
         expect(handle).toMatch(/^[\w-]{43}$/);
-        expect(await readContentPerson(requestOf('x'), handle)).toEqual({
+        expect(await personOf(handle)).toEqual({
             userId: 'user_owner',
         });
     });
 
     it('works once, also for ten tries at the same moment', async () => {
-        const code = await makeContentCode(requestOf(), STATE);
+        const code = await makeCode();
         const tries = await Promise.allSettled(
             Array.from({ length: 10 }, () => exchange(code)),
         );
@@ -107,13 +120,13 @@ describe('a code for the content admin', () => {
     });
 
     it('works for 60 seconds', async () => {
-        const code = await makeContentCode(requestOf(), STATE);
+        const code = await makeCode();
         vi.advanceTimersByTime(60_000);
         await expect(exchange(code)).rejects.toMatchObject(UNAUTHORIZED);
     });
 
     it('works only with its own state, and is used up by a wrong one', async () => {
-        const code = await makeContentCode(requestOf(), STATE);
+        const code = await makeCode();
         for (const state of ['t'.repeat(43), STATE]) {
             await expect(exchange(code, state)).rejects.toMatchObject(
                 UNAUTHORIZED,
@@ -122,27 +135,46 @@ describe('a code for the content admin', () => {
     });
 
     it('is not made without a session', async () => {
+        await expect(makeCode(requestOf('of-nobody'))).rejects.toMatchObject(
+            UNAUTHORIZED,
+        );
+    });
+
+    it('works only at the host it was asked for', async () => {
+        const code = await makeCode();
         await expect(
-            makeContentCode(requestOf('of-nobody'), STATE),
+            exchangeContentCode(requestOf('of-the-site'), {
+                code,
+                place: ContentPlace.Shop,
+                state: STATE,
+            }),
         ).rejects.toMatchObject(UNAUTHORIZED);
     });
 
     it('is not kept as it is', async () => {
-        const code = await makeContentCode(requestOf(), STATE);
+        const code = await makeCode();
         expect(JSON.stringify([...kept])).not.toContain(code);
     });
 });
 
 describe('a handle', () => {
     async function makeHandle(): Promise<string> {
-        return exchange(await makeContentCode(requestOf(), STATE));
+        return exchange(await makeCode());
     }
 
     async function refused(handle: string): Promise<void> {
-        await expect(
-            readContentPerson(requestOf('x'), handle),
-        ).rejects.toMatchObject(UNAUTHORIZED);
+        await expect(personOf(handle)).rejects.toMatchObject(UNAUTHORIZED);
     }
+
+    it('opens nothing at the other host', async () => {
+        const handle = await makeHandle();
+        await expect(
+            readContentPerson(requestOf('x'), {
+                handle,
+                place: ContentPlace.Shop,
+            }),
+        ).rejects.toMatchObject(UNAUTHORIZED);
+    });
 
     it('stops when the person signs out at Medusa', async () => {
         const handle = await makeHandle();

@@ -26,7 +26,7 @@ export default async function PreviewPage({
     }
     return (
         <main>
-            <LivePreview serverUrl={environment.SITE_ADDRESS} />
+            <LivePreview serverUrl={environment.CMS_ADDRESS} />
             {'article' in draft ? (
                 <ArticleView
                     article={draft.article}
