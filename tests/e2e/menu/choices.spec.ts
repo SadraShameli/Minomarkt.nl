@@ -170,6 +170,7 @@ test('more than 8 choices fold, and a chosen one stays in view', async ({
     await group.getByRole('button', { name: 'Toon minder opties' }).click();
     await expect(shown).toHaveCount(9);
     await expect(steps.choice('Extra beleg', 'Beleg 12')).toBeVisible();
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
 });
 
 test('allergens warn after a yes and are gone after withdrawing', async ({
