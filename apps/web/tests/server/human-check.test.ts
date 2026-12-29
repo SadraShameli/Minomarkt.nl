@@ -87,6 +87,25 @@ describe('the check of a human', () => {
     });
 
     it.each([
+        ['an empty token', ''],
+        ['a token too long', 'a'.repeat(2049)],
+    ])('refuses %s and asks nobody', async (_case, token) => {
+        await expect(check(token)).resolves.toBe(HumanState.Refused);
+        expect(ask).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        ['a bad request', Response.json({
+            'error-codes': ['bad-request'],
+            success: false,
+        }, { status: 400 })],
+        ['a refusal without JSON', new Response('<html>', { status: 400 })],
+    ])('refuses, never lets through: %s', async (_case, said) => {
+        ask.mockResolvedValue(said);
+        await expect(check()).resolves.toBe(HumanState.Refused);
+    });
+
+    it.each([
         ['no answer', () => ask.mockRejectedValue(new TypeError('no'))],
         ['no JSON', () => ask.mockResolvedValue(new Response('<html>'))],
         [

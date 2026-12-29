@@ -15,8 +15,8 @@ import { readVisitorAddress } from './visitor-address';
 
 const VERIFY = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 const LONGEST_WAIT_MS = 5000;
+const LONGEST_TOKEN = 2048;
 const NOT_THE_VISITOR = new Set([
-    'bad-request',
     'internal-error',
     'invalid-input-secret',
     'missing-input-secret',
@@ -30,6 +30,8 @@ export const HumanState = {
 } as const;
 
 export type HumanState = (typeof HumanState)[keyof typeof HumanState];
+
+const Token = z.string().min(1).max(LONGEST_TOKEN);
 
 const Verified = z.object({
     action: z.string().optional(),
@@ -53,6 +55,11 @@ export function humanCheckSiteKey(): string | null {
         : (environment.TURNSTILE_SITE_KEY ?? null);
 }
 
+const REFUSAL: z.infer<typeof Verified> = {
+    'error-codes': [],
+    success: false,
+};
+
 async function verify(secret: string, token: string) {
     const address = await readVisitorAddress();
     const answer = await fetch(VERIFY, {
@@ -64,7 +71,14 @@ async function verify(secret: string, token: string) {
         method: 'POST',
         signal: AbortSignal.timeout(LONGEST_WAIT_MS),
     });
-    const verified = Verified.parse(await answer.json());
+    const said = Verified.safeParse(await answer.json().catch(() => null));
+    if (!said.success) {
+        if (answer.status >= 400 && answer.status < 500) {
+            return REFUSAL;
+        }
+        throw new Error(`Turnstile answered ${answer.status}`);
+    }
+    const verified = said.data;
     const faults = verified['error-codes'].filter((code) =>
         NOT_THE_VISITOR.has(code),
     );
@@ -75,18 +89,19 @@ async function verify(secret: string, token: string) {
 }
 
 export async function checkHuman(
-    token: string | null,
+    token: unknown,
     action: HumanAction,
 ): Promise<HumanState> {
     const secret = secretKey();
     if (secret === null) {
         return HumanState.NotAsked;
     }
-    if (!token) {
+    const given = Token.safeParse(token);
+    if (!given.success) {
         return HumanState.Refused;
     }
     try {
-        const verified = await verify(secret, token);
+        const verified = await verify(secret, given.data);
         const isTrial =
             verified.metadata?.result_with_testing_key === true &&
             readMode() !== ShopMode.Live;

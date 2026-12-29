@@ -43,15 +43,24 @@ export interface HumanCheckHandle {
 
 interface Slot {
     readonly give: (token: string | null) => void;
+    isGiven: boolean;
     readonly token: Promise<string | null>;
 }
 
 function emptySlot(): Slot {
-    let give: Slot['give'] = () => undefined;
-    const token = new Promise<string | null>((resolve) => {
-        give = resolve;
+    let resolve: Slot['give'] = () => undefined;
+    const token = new Promise<string | null>((done) => {
+        resolve = done;
     });
-    return { give, token };
+    const slot: Slot = {
+        give: (given) => {
+            slot.isGiven = true;
+            resolve(given);
+        },
+        isGiven: false,
+        token,
+    };
+    return slot;
 }
 
 async function readSiteKey(): Promise<string | null> {
@@ -136,7 +145,12 @@ export function HumanCheck({
                 appearance: 'interaction-only',
                 'after-interactive-callback': () => setIsAsking(false),
                 'before-interactive-callback': () => setIsAsking(true),
-                callback: (token: string) => present().give(token),
+                callback: (token: string) => {
+                    if (slot.current?.isGiven) {
+                        slot.current = null;
+                    }
+                    present().give(token);
+                },
                 'error-callback': () => present().give(null),
                 'expired-callback': () => {
                     slot.current = null;
