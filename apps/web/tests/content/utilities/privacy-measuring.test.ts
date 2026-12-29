@@ -2,9 +2,9 @@ import { LOCALES } from '@minomarkt/shared/values/locale';
 import { describe, expect, it } from 'vitest';
 
 import { MEASURING_WORDS } from '~/content/utilities/measuring-words';
+import { PageOutcome } from '~/content/utilities/page-text';
 import { addCloudflare } from '~/content/utilities/privacy-cloudflare';
 import { addMeasuring } from '~/content/utilities/privacy-measuring';
-import { PrivacyOutcome } from '~/content/utilities/privacy-text';
 
 const NOW = new Date('2027-01-09T12:00:00Z');
 
@@ -42,7 +42,7 @@ const WAIT = MEASURING_WORDS.nl.before;
 
 function added(stored: unknown) {
     const change = addMeasuring(stored, 'nl', NOW);
-    if (change.outcome !== PrivacyOutcome.Added) {
+    if (change.outcome !== PageOutcome.Added) {
         throw new Error(change.outcome);
     }
     return change;
@@ -69,13 +69,13 @@ describe('the words about measuring by Cloudflare', () => {
     it('are added once', () => {
         const { document } = added(page(WAIT, CLOUDFLARE));
         expect(addMeasuring(document, 'nl', NOW)).toEqual({
-            outcome: PrivacyOutcome.Present,
+            outcome: PageOutcome.Present,
         });
     });
 
     it('are not added without the paragraph about Cloudflare', () => {
         expect(addMeasuring(page(WAIT, BACKUPS), 'nl', NOW)).toEqual({
-            outcome: PrivacyOutcome.NoSection,
+            outcome: PageOutcome.NoSection,
         });
     });
 
@@ -89,7 +89,7 @@ describe('the words about measuring by Cloudflare', () => {
             locale,
             NOW,
         );
-        if (before.outcome !== PrivacyOutcome.Added) {
+        if (before.outcome !== PageOutcome.Added) {
             throw new Error(before.outcome);
         }
         const change = JSON.stringify(

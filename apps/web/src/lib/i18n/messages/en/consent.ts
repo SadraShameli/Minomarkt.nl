@@ -10,7 +10,7 @@ export const consent: Translated<typeof source> = {
     chosenTitle: 'Your choice',
     close: 'Close',
     explanation:
-        'We use Google Analytics and track which sites orders come from until you decline. Other statistics and marketing only start after you say yes. You can change this at any time.',
+        'We use Google Analytics and track which sites orders come from until you decline. Other statistics and marketing only start after you say yes, except Cloudflare’s measurement without cookies. You can change this at any time.',
     kinds: {
         functional: {
             text: 'Needed for features such as your cart to work.',

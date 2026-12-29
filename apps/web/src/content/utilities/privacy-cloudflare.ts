@@ -4,12 +4,12 @@ import { CLOUDFLARE_WORDS } from './cloudflare-words';
 import {
     datedToday,
     Document,
+    type PageChange,
+    PageOutcome,
     plainText,
-    type PrivacyChange,
-    PrivacyOutcome,
     type TextNode,
     wordsOf,
-} from './privacy-text';
+} from './page-text';
 
 const POLICY = 'https://www.cloudflare.com/privacypolicy/';
 const TURNSTILE_POLICY = 'https://www.cloudflare.com/turnstile-privacy-policy/';
@@ -65,14 +65,14 @@ export function addCloudflare(
     stored: unknown,
     locale: Locale,
     now: Date,
-): PrivacyChange {
+): PageChange {
     const parsed = Document.safeParse(stored);
     if (!parsed.success) {
-        return { outcome: PrivacyOutcome.NoSection };
+        return { outcome: PageOutcome.NoSection };
     }
     const { root } = parsed.data;
     if (hasItemOf(root.children, COMPANY)) {
-        return { outcome: PrivacyOutcome.Present };
+        return { outcome: PageOutcome.Present };
     }
     const at = root.children.findIndex(
         ({ children, type }) =>
@@ -80,7 +80,7 @@ export function addCloudflare(
     );
     const list = root.children[at];
     if (list?.children === undefined) {
-        return { outcome: PrivacyOutcome.NoSection };
+        return { outcome: PageOutcome.NoSection };
     }
     const items = list.children.toSpliced(
         list.children.findIndex(namesItem(NEXT_TO)),

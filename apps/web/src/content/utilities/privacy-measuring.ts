@@ -5,12 +5,13 @@ import { MEASURING_WORDS } from './measuring-words';
 import {
     datedToday,
     Document,
+    everyNode,
+    type PageChange,
+    PageOutcome,
     plainText,
-    type PrivacyChange,
-    PrivacyOutcome,
     TextNode,
     wordsOf,
-} from './privacy-text';
+} from './page-text';
 
 const PARAGRAPH = 'Cloudflare';
 const NOT_CORRECTED =
@@ -20,33 +21,11 @@ const Item = z.looseObject({
     children: z.array(TextNode),
     type: z.literal('listitem'),
 });
-const Branch = z.record(z.string(), z.unknown());
-
-type Change = (node: Record<string, unknown>) => Record<string, unknown>;
-
-function everyNode(value: unknown, change: Change): unknown {
-    if (Array.isArray(value)) {
-        return value.map((child) => everyNode(child, change));
-    }
-    const node = Branch.safeParse(value);
-    if (!node.success) {
-        return value;
-    }
-    return change(
-        Object.fromEntries(
-            Object.entries(node.data).map(([key, child]) => [
-                key,
-                everyNode(child, change),
-            ]),
-        ),
-    );
-}
-
 export function addMeasuring(
     stored: unknown,
     locale: Locale,
     now: Date,
-): PrivacyChange {
+): PageChange {
     const { added, after, before } = MEASURING_WORDS[locale];
     let hasParagraph = false;
     let isPresent = false;
@@ -73,10 +52,10 @@ export function addMeasuring(
     });
     const parsed = Document.safeParse(edited);
     if (!parsed.success || !hasParagraph) {
-        return { outcome: PrivacyOutcome.NoSection };
+        return { outcome: PageOutcome.NoSection };
     }
     if (isPresent) {
-        return { outcome: PrivacyOutcome.Present };
+        return { outcome: PageOutcome.Present };
     }
     return datedToday(
         parsed.data,
