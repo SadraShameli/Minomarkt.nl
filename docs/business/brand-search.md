@@ -36,6 +36,7 @@ Shop searches (same period, Search Console API):
 
 ## Decisions
 
+- Since 29 December 2026 the public name is **Mino Grill & Pizza**, as on the Google profile and Instagram (owner). **Mino Grill & Toast**, the name from 29 October on, stays as schema `alternateName`: people still search for it. Thuisbezorgd still had the old name that day, so the note on the menu cards says "Mino Grill", which finds the shop there either way. The points below are from before.
 - Since 29 okt 2026 the public name is **Mino Grill & Toast** (site name, titles, schema `name`,
   emails, footer), the name the grill already had on Thuisbezorgd. **Mino Markt & Grill** and the other
   searched names stay as schema `alternateName`. The shop itself is still called **Mino Markt**.

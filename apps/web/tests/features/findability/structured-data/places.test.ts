@@ -13,6 +13,7 @@ import { storeNode } from '~/features/findability/structured-data/store';
 import { facts, factsIn, SITE, withSettings } from './facts';
 
 const NAMES = [
+    'Mino Grill & Toast',
     'Mino Markt & Grill',
     'Mino Markt',
     'Minomarkt',
@@ -70,7 +71,7 @@ describe('the shop in every language', () => {
             logo: `${SITE}/api/media/file/logo.svg`,
         });
         expect(node.description).toMatch(
-            /^Mino Grill & Toast in Voorbeeldstad: Halal-Pizzen/,
+            /^Mino Grill & Pizza in Voorbeeldstad: Halal-Pizzen/,
         );
     });
 });
@@ -88,7 +89,7 @@ describe('the organization', () => {
                 telephone: '+31200001234',
             },
             description:
-                'Mino Grill & Toast in winkelcentrum Voorbeeld, Voorbeeldstad: halal pizza’s, burgers en kapsalons om af te halen, en een Turkse en Perzische supermarkt en toko met een halal slager.',
+                'Mino Grill & Pizza in winkelcentrum Voorbeeld, Voorbeeldstad: halal pizza’s, burgers en kapsalons om af te halen, en een Turkse en Perzische supermarkt en toko met een halal slager.',
             identifier: {
                 '@type': 'PropertyValue',
                 propertyID: 'KvK',
@@ -103,13 +104,13 @@ describe('the organization', () => {
                 url: `${SITE}/api/media/file/logo.svg`,
                 width: '1280',
             },
-            name: 'Mino Grill & Toast',
+            name: 'Mino Grill & Pizza',
             sameAs: PROFILES,
             subOrganization: [
                 {
                     '@id': `${SITE}/#restaurant`,
                     '@type': 'Restaurant',
-                    name: 'Mino Grill & Toast',
+                    name: 'Mino Grill & Pizza',
                     url: `${SITE}/`,
                 },
                 {
@@ -155,7 +156,7 @@ describe('the site', () => {
                 url: `${SITE}/api/media/file/icoon.png`,
                 width: '512',
             },
-            name: 'Mino Grill & Toast',
+            name: 'Mino Grill & Pizza',
             url: `${SITE}/`,
         });
     });

@@ -4,7 +4,7 @@ COMPOSE := bun run --silent compose
 PREVIEW := docker compose --project-name minomarkt-preview --env-file .env --env-file docker/preview.env --file docker/docker-compose.production.yml --file docker/docker-compose.preview.yml
 
 help:
-	@echo "Mino Grill & Toast Docker & Development Commands"
+	@echo "Mino Grill & Pizza Docker & Development Commands"
 	@echo ""
 	@echo "Setup:"
 	@echo "  make install           - First-time setup: .env, deps, databases, tables"

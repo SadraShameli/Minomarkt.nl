@@ -13,7 +13,7 @@ it('names the shop, with the icon of the content', async () => {
     });
     expect(await manifest()).toMatchObject({
         icons: [{ sizes: 'any', src: '/api/media/file/icoon.webp' }],
-        name: 'Mino Grill & Toast',
+        name: 'Mino Grill & Pizza',
         start_url: '/',
     });
 });

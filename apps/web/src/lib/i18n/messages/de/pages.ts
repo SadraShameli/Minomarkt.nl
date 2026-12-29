@@ -195,7 +195,7 @@ export const pages: Translated<typeof source> = {
                 use: 'Zeichnet manchmal auf, wie eine Seite funktioniert, damit wir Fehler finden. Alle Texte und Eingaben sind ausgeblendet. Startet erst nach deiner Einwilligung. Fehlermeldungen und Messungen der Geschwindigkeit können auch ohne Einwilligung an Sentry gehen. Was darin steht, liest du in unserer Datenschutzerklärung.',
             },
             shop: {
-                name: 'Mino Grill & Toast',
+                name: 'Mino Grill & Pizza',
                 use: 'Warenkorb, Bestellung, Anmeldung in deinem Konto und deine Cookie-Auswahl.',
             },
             staff: {

@@ -24,6 +24,7 @@ export const COUNTRY = 'NL';
 const REGION = 'Noord-Holland';
 
 const OTHER_NAMES = [
+    'Mino Grill & Toast',
     'Mino Markt & Grill',
     STORE_NAME,
     'Minomarkt',

@@ -186,7 +186,7 @@ export const pages: Translated<typeof source> = {
                 use: 'Hataları bulabilmemiz için bazen bir sayfanın nasıl çalıştığını kaydeder. Tüm metinler ve yazdığın her şey gizlenir. Yalnızca iznin olursa başlar. Hata bildirimleri ve hız ölçümleri izin olmadan da Sentry’ye gidebilir. İçinde ne olduğunu gizlilik politikamızda okuyabilirsin.',
             },
             shop: {
-                name: 'Mino Grill & Toast',
+                name: 'Mino Grill & Pizza',
                 use: 'Sepet, sipariş, hesabına giriş ve çerez tercihin.',
             },
             staff: {

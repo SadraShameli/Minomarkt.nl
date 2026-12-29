@@ -1,4 +1,4 @@
-# Mino Grill & Toast
+# Mino Grill & Pizza
 
 The web shop of one restaurant in Alkmaar: the site (`apps/web`, Next.js with Payload), the shop server and staff dashboard (`apps/medusa`, Medusa) and the shared `packages/`. It runs on the owner's own server with Dokploy, set up as sadra.nl.
 

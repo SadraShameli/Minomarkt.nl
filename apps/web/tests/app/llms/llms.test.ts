@@ -103,7 +103,7 @@ describe('the text for AI services', () => {
             'inkelcentrum Voorbeeld, Voorbeeldstraat 1, 1234 AB Voorbeeldstad';
         expect(await response.text()).toBe(
             [
-                '# Mino Grill & Toast',
+                '# Mino Grill & Pizza',
                 '',
                 '> Halal grill en winkel voor Turkse en Perzische boodschappen in winkelcentrum Voorbeeld, Voorbeeldstad. Pizza’s, döner, kapsalons, schotels en salades om online te bestellen en af te halen.',
                 '',
@@ -115,7 +115,7 @@ describe('the text for AI services', () => {
                 '- Bestellen: Je kiest bij het afrekenen een afhaalmoment in blokken van 15 minuten, op zijn vroegst 30 minuten na je bestelling en tot 7 dagen vooruit.',
                 '- Betalen: Met iDEAL of Wero, met kaart, of contant bij het ophalen',
                 '- Parkeren: Parkeren is gratis bij winkelcentrum Voorbeeld.',
-                `- Bezorgen: Mino Grill & Toast bezorgt niet zelf. Je bestelt online en haalt je eten op in w${place}. Liever laten bezorgen? Kijk dan op Thuisbezorgd of jouw adres in het bezorggebied ligt.`,
+                `- Bezorgen: Mino Grill & Pizza bezorgt niet zelf. Je bestelt online en haalt je eten op in w${place}. Liever laten bezorgen? Kijk dan op Thuisbezorgd of jouw adres in het bezorggebied ligt.`,
                 '',
                 '## Menu',
                 '',

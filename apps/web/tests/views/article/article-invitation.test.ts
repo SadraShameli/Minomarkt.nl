@@ -46,7 +46,7 @@ describe('the invitation below an article', () => {
         expect(orderInvitation('/producten/', place, t)).toEqual({
             action: { title: 'Bestel online', url: '/producten/' },
             isOrder: true,
-            text: 'Bestel online bij Mino Grill & Toast en haal je eten warm op in De Voorbeeld, Voorbeeldstad.',
+            text: 'Bestel online bij Mino Grill & Pizza en haal je eten warm op in De Voorbeeld, Voorbeeldstad.',
             title: 'Zin gekregen?',
         });
         expect(

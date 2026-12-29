@@ -112,7 +112,7 @@ describe('the menu for search engines', () => {
                 },
             ],
             inLanguage: 'nl-NL',
-            name: 'Menu van Mino Grill & Toast',
+            name: 'Menu van Mino Grill & Pizza',
         });
     });
 
@@ -126,7 +126,7 @@ describe('the menu for search engines', () => {
         expect(node).toMatchObject({
             '@id': `${SITE}/#menu`,
             inLanguage: 'fa-IR',
-            name: 'منوی Mino Grill & Toast',
+            name: 'منوی Mino Grill & Pizza',
         });
     });
 

@@ -11,7 +11,7 @@ export const menuStarts: Translated<typeof source> = {
     coverIntro:
         'Pizza, döner, kapsalon ve tabaklar. %100 helal et ve tavukla her gün taze hazırlanır.',
     coverTitle: 'Izgaradan taze taze.',
-    deliveryNote: 'Mino Grill & Toast diye ara',
+    deliveryNote: 'Mino Grill diye ara',
     donerBox: 'Döner box',
     everyDay: 'Her gün',
     everyDayAccent: 'taze.',

@@ -81,7 +81,7 @@ describe('the news feed', () => {
         expect(text).toContain(`${SITE}/kennisbank/deeg/`);
         expect(text).toContain('Tue, 05 Jan 2027 09:00:00 GMT');
         expect(text).toContain('<![CDATA[Zo maken wij deeg.]]>');
-        expect(text).toContain('<author>Mino Grill &amp; Toast</author>');
+        expect(text).toContain('<author>Mino Grill &amp; Pizza</author>');
         expect(text).toContain(`url="${SITE}/api/media/file/deeg.jpg"`);
         expect(text).toContain('type="image/jpeg"');
     });

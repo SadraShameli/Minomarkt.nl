@@ -11,7 +11,7 @@ export const menuStarts: Translated<typeof source> = {
     coverIntro:
         'پیتزا، دونر، کاپسالون و بشقاب‌های گریل. هر روز تازه با گوشت و مرغ 100% حلال آماده می‌شود.',
     coverTitle: 'تازه از روی گریل.',
-    deliveryNote: 'نام Mino Grill & Toast را جست‌وجو کنید',
+    deliveryNote: 'نام Mino Grill را جست‌وجو کنید',
     donerBox: 'دونر باکس',
     everyDay: 'هر روز',
     everyDayAccent: 'تازه.',

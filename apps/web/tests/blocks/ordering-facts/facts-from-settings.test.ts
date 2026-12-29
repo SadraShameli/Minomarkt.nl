@@ -133,7 +133,7 @@ describe('the practical facts', () => {
                 restaurant: { ...restaurant, deliveryUrl: '' },
             }),
         ).toBe(
-            'Mino Grill & Toast bezorgt niet zelf. Je bestelt online en haalt je eten op in winkelcentrum Voorbeeld, Voorbeeldstraat 1, 1234 AB Voorbeeldstad.',
+            'Mino Grill & Pizza bezorgt niet zelf. Je bestelt online en haalt je eten op in winkelcentrum Voorbeeld, Voorbeeldstraat 1, 1234 AB Voorbeeldstad.',
         );
     });
 
