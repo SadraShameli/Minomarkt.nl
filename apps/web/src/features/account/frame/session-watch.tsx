@@ -25,6 +25,7 @@ const KEPT_FIELD = `${TYPED_FIELD}, form iframe`;
 interface SessionWatchProps {
     readonly customerId: Id;
     readonly mark: string | null;
+    readonly otherText?: string;
     readonly signIn?: ScreenMessage['link'] | undefined;
     readonly text: string;
     readonly visit: string;
@@ -37,6 +38,7 @@ function hidePage(isHidden: boolean): void {
 export function SessionWatch({
     customerId,
     mark,
+    otherText,
     signIn,
     text,
     visit,
@@ -74,7 +76,7 @@ export function SessionWatch({
         }
     }
 
-    function close(): void {
+    function close(reason = text): void {
         if (filledIn().length === 0) {
             isClosing.current = true;
             hidePage(true);
@@ -85,10 +87,10 @@ export function SessionWatch({
             }
         } else if (signIn) {
             replaceMessages(MessageSource.Session, [
-                { kind: MessageType.Error, link: signIn, text },
+                { kind: MessageType.Error, link: signIn, text: reason },
             ]);
         } else {
-            askToReload(text, () => keepTyped(filledIn()));
+            askToReload(reason, () => keepTyped(filledIn()));
         }
     }
 
@@ -107,7 +109,7 @@ export function SessionWatch({
     const lookNow = useEffectEvent(look);
     const follow = useEffectEvent((id: Id | null): void => {
         if (id !== customerId) {
-            close();
+            close(id === null ? text : otherText);
             return;
         }
         knownMark.current = signedInMark();

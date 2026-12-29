@@ -4,7 +4,7 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Refusal } from '@minomarkt/shared/shapes/answers';
 import { useTranslations } from 'next-intl';
 
-import { MessageType, showMessage } from '~/components/messages';
+import { askToReload, MessageType, showMessage } from '~/components/messages';
 import {
     type AccountMoment,
     accountProblemText,
@@ -29,7 +29,7 @@ export function useRefusal(): FollowRefusal {
                 break;
             }
             case ProblemCode.ChangedMeanwhile: {
-                showFault(t('otherCustomer'));
+                askToReload(t('otherCustomer'));
                 break;
             }
             default: {

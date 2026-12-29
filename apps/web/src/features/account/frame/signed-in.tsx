@@ -38,9 +38,10 @@ export async function SignedIn({
     returnTo = AccountPlace.Dashboard,
 }: SignedInProps) {
     const session = await readSession();
-    const [account, mark, settings, t] = await Promise.all([
+    const [account, mark, problems, settings, t] = await Promise.all([
         readOwnAccount(),
         readSessionMark(),
+        getTranslations('problems.account'),
         readSettings(),
         getTranslations('signIn'),
     ]);
@@ -62,6 +63,7 @@ export async function SignedIn({
             <SessionWatch
                 customerId={account.customerId}
                 mark={mark}
+                otherText={problems('otherCustomer')}
                 text={t('sessionEnded')}
                 visit={crypto.randomUUID()}
             />
