@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 
-import { editorAddress, refusalOf, siteAddress } from '../pages/content.ts';
+import { refusalOf, siteAddress } from '../pages/content.ts';
 import { expect, ownName, test } from './content-test.ts';
 import {
     CAMERA,
@@ -22,7 +22,7 @@ async function countPhotos(page: Page, name: string): Promise<number> {
         'where[filename][contains]': name,
     });
     const answer = await page.request.get(
-        editorAddress(`/api/media/count?${query}`),
+        siteAddress(`/api/media/count?${query}`),
         { headers: { 'sec-fetch-site': 'same-origin' } },
     );
     const { totalDocs } = (await answer.json()) as { totalDocs: number };

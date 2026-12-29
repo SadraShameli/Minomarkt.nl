@@ -42,7 +42,6 @@ export function medusaSettings({
             outsideAddress !== undefined &&
             outsideSettings(outsideAddress)),
         DASHBOARD: 'off',
-        CMS_ADDRESS: NOBODY_ANSWERS,
         DASHBOARD_ADDRESS: NOBODY_ANSWERS,
         MEDUSA_DATABASE_URL: databaseAddress,
         MOLLIE_API_ENDPOINT: mode === ShopMode.Local ? NOBODY_ANSWERS : '',

@@ -326,7 +326,7 @@ The complete list. The cookie page (P26) shows it, and P26's clearing uses the s
 
 | Name                                                   | Purpose                                                                                                                                               | Period               | Part |
 | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | ---- |
-| `__Host-staff`                                         | Session of staff, one per host                                                                                                                        | 10 hours             | P06  |
+| `__Host-staff`                                         | Session in the content admin                                                                                                                          | 10 hours             | P06  |
 | `__Host-staff_state`                                   | Ties the hand-over from the dashboard to this browser                                                                                                 | 10 minutes           | P06  |
 | `__Host-mino_preview`                                  | The preview code of one dish                                                                                                                          | 1 hour               | P06  |
 | `__prerender_bypass`                                   | Next.js' own preview mode                                                                                                                             | Session              | P06  |

@@ -31,7 +31,6 @@ const SETTINGS = {
     BREVO_API_ROOT: pretend('Brevo'),
     COOKIE_SECRET: key,
     DASHBOARD: z.enum(Dashboard).default(Dashboard.On),
-    CMS_ADDRESS: webAddress,
     DASHBOARD_ADDRESS: webAddress,
     EMAIL_FROM: z.email().optional(),
     GOOGLE_API_ROOT: pretend('Google'),

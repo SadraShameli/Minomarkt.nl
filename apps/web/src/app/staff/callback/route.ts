@@ -1,11 +1,10 @@
-import type { ContentPlace } from '@minomarkt/shared/values/content-place';
 import { type NextRequest, NextResponse } from 'next/server';
 import * as z from 'zod';
 
 import { STAFF_SESSION, STAFF_STATE } from '~/content/sign-in/cookies';
 import { exchangeCode } from '~/content/sign-in/medusa-staff';
-import { addressOfPlace, placeOf } from '~/content/sign-in/place';
 import { readState } from '~/content/sign-in/return-path';
+import { environment } from '~/environment';
 import { routes } from '~/lib/routes';
 
 const Return = z.object({
@@ -33,11 +32,7 @@ async function readHandle(
     if (!given.success || given.data.state !== state) {
         return null;
     }
-    return exchangeCode(
-        given.data.code,
-        given.data.state,
-        placeOf(request.headers),
-    );
+    return exchangeCode(given.data.code, given.data.state);
 }
 
 function refuse(): NextResponse {
@@ -47,13 +42,9 @@ function refuse(): NextResponse {
     });
 }
 
-function letIn(
-    handle: string,
-    path: string,
-    place: ContentPlace,
-): NextResponse {
+function letIn(handle: string, path: string): NextResponse {
     const response = NextResponse.redirect(
-        new URL(path, addressOfPlace(place)),
+        new URL(path, environment.SITE_ADDRESS),
         303,
     );
     response.cookies.set({ ...STAFF_SESSION, value: handle });
@@ -65,10 +56,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
         request.cookies.get(STAFF_STATE.name)?.value,
     );
     const handle = await readHandle(request, state);
-    const response =
-        handle === null
-            ? refuse()
-            : letIn(handle, path, placeOf(request.headers));
+    const response = handle === null ? refuse() : letIn(handle, path);
     response.headers.set('Cache-Control', 'no-store');
     response.headers.set('Referrer-Policy', 'no-referrer');
     response.cookies.set({ ...STAFF_STATE, maxAge: 0, value: '' });

@@ -42,14 +42,7 @@ const {
     SITE_KEY: 'invented-key-of-this-test-only-1',
 }));
 
-vi.mock('~/environment', () => ({
-    environment: {
-        CMS_ADDRESS: 'https://cms.example.test',
-        MEDUSA_URL,
-        SITE_ADDRESS: 'https://shop.example.test',
-        SITE_KEY,
-    },
-}));
+vi.mock('~/environment', () => ({ environment: { MEDUSA_URL, SITE_KEY } }));
 vi.mock('~/features/addresses', () => ({
     insideAddress,
     answerFor,
@@ -126,6 +119,8 @@ describe('the slash at the end', () => {
         '/.well-known/change-password',
         '/_next/data',
         '/account/link/open',
+        '/admin',
+        '/admin/collections/pages',
         '/menu-bestanden/kaart',
         '/menu-scherm/fa/kaart',
         '/print/receipt-a4.css',
@@ -418,8 +413,8 @@ describe('which scripts may run', () => {
         );
     });
 
-    it.each(['/api/menu/dishes/pizza'])(
-        'leaves %s to the shop',
+    it.each(['/admin', '/voorbeeld/nl/pages/1/', '/api/menu/dishes/pizza'])(
+        'leaves %s to Payload and the shop',
         async (path) => {
             expect((await askPolicy(path)).policy).toBeNull();
         },
@@ -780,6 +775,7 @@ describe('the language in an address', () => {
 
     it.each([
         '/voorbeeld/',
+        '/voorbeeld/de/pages/7/',
         '/mail/gabarito-latin-ext.woff2',
         '/mail/gabarito-latin.woff2',
         '/mail/logo.png',
@@ -902,97 +898,5 @@ describe('the language a visitor gets', () => {
     ])('is kept only when needed: %s, %s', async (accepted, cookie, kept) => {
         const response = await askPage('/tr/menu/', { accepted, cookie });
         expect(response.cookies.get('mino_language')?.value).toBe(kept);
-    });
-});
-
-describe('the host of the page editor', () => {
-    const EDITOR = 'https://cms.example.test';
-
-    function askEditor(path: string, init: Question = {}) {
-        return proxy(
-            new NextRequest(`${EDITOR}${path}`, {
-                headers: {
-                    host: 'cms.example.test',
-                    'x-forwarded-proto': 'https',
-                    ...init.headers,
-                },
-                method: init.method ?? 'GET',
-            }),
-        );
-    }
-
-    it.each([
-        ['/', '/admin'],
-        ['/collections/pages', '/admin/collections/pages'],
-        ['/globals/footer?locale=en', '/admin/globals/footer?locale=en'],
-        ['/menu/', '/admin/menu/'],
-        ['/sitemap.xml', '/admin/sitemap.xml'],
-        ['/print/receipt-a4.css', '/admin/print/receipt-a4.css'],
-        ['/%2e%2e/menu/', '/admin/menu/'],
-    ])('shows %s from the folder of Payload', async (path, inside) => {
-        const response = await askEditor(path);
-        expect(getRewrittenUrl(response)).toBe(`${EDITOR}${inside}`);
-        expect(response.headers.has('location')).toBe(false);
-        expect(response.headers.get('critical-ch')).toContain('Color-Scheme');
-        expect(response.headers.get('x-robots-tag')).toBe('noindex');
-        expect(answerFor).not.toHaveBeenCalled();
-    });
-
-    it.each([
-        '/staff/start',
-        '/staff/callback?code=a&state=b',
-        '/voorbeeld/nl/pages/1/',
-        '/api/pages',
-        '/api/users/me',
-    ])('passes %s as asked', async (path) => {
-        const response = await askEditor(path);
-        expect(response.status).toBe(200);
-        expect(getRewrittenUrl(response)).toBeNull();
-    });
-
-    it.each([
-        ['GET', '/api/cart'],
-        ['GET', '/api/menu/now'],
-        ['POST', '/api/webhooks/mollie'],
-        ['POST', '/api/print/connector/claim'],
-        ['POST', '/api/mail-events'],
-    ])('has no %s %s of the shop', async (method, path) => {
-        const response = await askEditor(path, { method });
-        expect(response.status).toBe(404);
-        expect(getRewrittenUrl(response)).toBeNull();
-    });
-
-    it('lets no search engine in', async () => {
-        const response = await askEditor('/robots.txt');
-        await expect(response.text()).resolves.toContain('Disallow: /');
-    });
-
-    it('drops the headers that only the shop may set', async () => {
-        const response = await askEditor('/', {
-            headers: { 'x-site-key': SITE_KEY, 'x-visitor-ip': '192.0.2.1' },
-        });
-        expect(namesPassedOn(response)).not.toContain('x-site-key');
-        expect(namesPassedOn(response)).not.toContain('x-visitor-ip');
-    });
-
-    it('is not named by X-Forwarded-Host', async () => {
-        const response = await ask('/admin/', {
-            headers: { 'x-forwarded-host': 'cms.example.test' },
-        });
-        expect(response.status).toBe(404);
-    });
-});
-
-describe('the shop without the page editor', () => {
-    it.each([
-        '/admin',
-        '/admin/',
-        '/admin/collections/pages',
-        '/%61dmin',
-        '/voorbeeld/nl/pages/1/',
-    ])('has nothing at %s', async (path) => {
-        const response = await ask(path);
-        expect(response.status).toBe(404);
-        expect(response.headers.has('location')).toBe(false);
     });
 });

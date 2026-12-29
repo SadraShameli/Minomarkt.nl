@@ -4,7 +4,6 @@ import type { MedusaRequest } from '@medusajs/framework/http';
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
-import { ContentPlace } from '@minomarkt/shared/values/content-place';
 import * as z from 'zod';
 
 import { asError } from '~/lib/as-error';
@@ -25,11 +24,7 @@ type Kind = (typeof Kind)[keyof typeof Kind];
 
 export const ContentState = z.string().regex(/^[\w-]{43}$/);
 
-const Session = z.object({
-    place: z.enum(ContentPlace).default(ContentPlace.Shop),
-    sessionId: z.string(),
-    userId: z.string(),
-});
+const Session = z.object({ sessionId: z.string(), userId: z.string() });
 
 const KeptCode = Session.extend({ state: ContentState });
 
@@ -90,7 +85,7 @@ function readSession(
 
 async function personOf(
     request: MedusaRequest,
-    { sessionId, userId }: Pick<Session, 'sessionId' | 'userId'>,
+    { sessionId, userId }: Session,
 ): Promise<StaffPerson> {
     const session = StoredSession.safeParse(
         await readSession(request, sessionId),
@@ -103,7 +98,7 @@ async function personOf(
 
 export async function makeContentCode(
     { scope, session, sessionID }: FromBrowser,
-    { place, state }: Pick<z.infer<typeof KeptCode>, 'place' | 'state'>,
+    state: string,
 ): Promise<string> {
     const signedIn = StoredSession.safeParse(session);
     if (!signedIn.success || !sessionID) {
@@ -111,7 +106,6 @@ export async function makeContentCode(
     }
     const code = newSecret();
     const kept: z.infer<typeof KeptCode> = {
-        place,
         sessionId: sessionID,
         state,
         userId: signedIn.data.auth_context.actor_id,
@@ -122,14 +116,7 @@ export async function makeContentCode(
 
 export async function exchangeContentCode(
     request: MedusaRequest,
-    {
-        code,
-        place,
-        state,
-    }: { readonly code: string } & Pick<
-        z.infer<typeof KeptCode>,
-        'place' | 'state'
-    >,
+    { code, state }: { readonly code: string; readonly state: string },
 ): Promise<string> {
     const { scope } = request;
     const cache = scope.resolve(Modules.CACHING);
@@ -143,7 +130,7 @@ export async function exchangeContentCode(
         },
         { timeout: WAIT_SECONDS },
     );
-    if (taken?.place !== place || !isSameSecret(state, taken.state)) {
+    if (taken === null || !isSameSecret(state, taken.state)) {
         throwUnauthorized();
     }
     await personOf(request, taken);
@@ -152,7 +139,7 @@ export async function exchangeContentCode(
     await keep(
         scope,
         keyOf(Kind.Handle, handle),
-        { place, sessionId, userId },
+        { sessionId, userId },
         HANDLE_WORKS_FOR,
     );
     return handle;
@@ -160,14 +147,12 @@ export async function exchangeContentCode(
 
 export async function readContentPerson(
     request: MedusaRequest,
-    { handle, place }: { readonly handle: string } & Pick<Session, 'place'>,
+    handle: string,
 ): Promise<StaffPerson> {
     const kept = Session.safeParse(
         await request.scope
             .resolve(Modules.CACHING)
             .get({ key: keyOf(Kind.Handle, handle) }),
     );
-    return kept.data?.place === place
-        ? personOf(request, kept.data)
-        : throwUnauthorized();
+    return kept.success ? personOf(request, kept.data) : throwUnauthorized();
 }
