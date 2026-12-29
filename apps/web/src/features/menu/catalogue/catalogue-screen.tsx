@@ -291,7 +291,7 @@ export async function CatalogueScreen({
                     )}
                     {children}
                 </Panels>
-                <CartLinkBar className="max-[1000px]:hidden" />
+                <CartLinkBar className="max-[1001px]:hidden" />
             </CatalogueHere>
         </PartMessages>
     );

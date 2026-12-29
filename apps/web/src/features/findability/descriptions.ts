@@ -71,6 +71,13 @@ export function inSentence(name: string, locale: Locale): string {
         : inOrdinarySentence(name, locale);
 }
 
+export function pickupSentence(place: Place, language: InLanguage): string {
+    return language.t('descriptions.dish', {
+        shop: SHOP_NAME,
+        town: atPlace(place, language),
+    });
+}
+
 export function dishDescription(
     {
         description,
@@ -85,10 +92,7 @@ export function dishDescription(
     if (own !== '') {
         return own;
     }
-    const pickup = language.t('descriptions.dish', {
-        shop: SHOP_NAME,
-        town: atPlace(place, language),
-    });
+    const pickup = pickupSentence(place, language);
     const summary = wordsOf(text.trim() || description).join(' ');
     const room = LONGEST_DESCRIPTION - lengthOf(`${name}.  ${pickup}`);
     return [

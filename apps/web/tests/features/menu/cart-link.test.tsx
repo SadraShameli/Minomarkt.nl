@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { OrderBar } from '~/components/frame/order-bar';
 import { CartLink, CartLinkAbove } from '~/features/menu/cart-link';
+import { CartLinkBar } from '~/features/menu/cart-link-bar';
 import {
     type OrderActions,
     OrderActionsContext,
@@ -18,11 +19,17 @@ vi.mock('~/lib/i18n/navigation', async () => ({
     usePathname: () => '/contact/',
 }));
 vi.mock('~/components/frame/use-bar-room', () => ({ useBarRoom }));
+vi.mock('~/features/menu/visitor', () => ({
+    useVisitor: () => ({ mayOrder: mayOrder() }),
+}));
 vi.mock('~/components/frame/chosen-pages', () => ({
     useChosenPages: () => ({ menu: '/menu/', order: '/producten/' }),
 }));
 
-const { useBarRoom } = vi.hoisted(() => ({ useBarRoom: vi.fn(() => true) }));
+const { mayOrder, useBarRoom } = vi.hoisted(() => ({
+    mayOrder: vi.fn(() => true),
+    useBarRoom: vi.fn(() => true),
+}));
 
 function cartWith(
     count: number,
@@ -87,6 +94,15 @@ describe('the link to the cart', () => {
         expect(container.textContent).toBe('');
         show(<CartLinkAbove />, cartWith(1, 1250));
         expect(screen.getByRole('link').textContent).toContain('€12,50');
+    });
+
+    it('stands nowhere for a visitor who may not order', () => {
+        mayOrder.mockReturnValue(false);
+        const above = show(<CartLinkAbove />, cartWith(1, 1250));
+        const bar = show(<CartLinkBar />, cartWith(1, 1250));
+        expect(above.container.textContent).toBe('');
+        expect(bar.container.textContent).toBe('');
+        mayOrder.mockReturnValue(true);
     });
 });
 

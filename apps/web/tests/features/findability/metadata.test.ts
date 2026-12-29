@@ -302,6 +302,20 @@ describe('the metadata in another language', () => {
         });
     });
 
+    it('says of a tag where to pick up', () => {
+        const { description } = tagMetadata(
+            {
+                paths: { nl: '/kenmerk/pittig/' },
+                name: 'Pittig',
+                titleLanguages: OFFERED,
+            },
+            facts,
+        );
+        expect(description).toMatch(
+            /^Deze gerechten zijn pittig\. Bestel online bij Mino Grill & Pizza /,
+        );
+    });
+
     it('has the title of the dish as text of a photo without words', () => {
         const [shown] = [
             dishMetadata(
