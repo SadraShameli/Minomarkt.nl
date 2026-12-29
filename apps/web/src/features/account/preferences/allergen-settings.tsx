@@ -32,7 +32,7 @@ import { useAllergenFault } from './use-allergen-fault';
 
 const ALLERGEN = cn(
     toggleVariants(),
-    'relative mb-0 cursor-pointer has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-(--focus-ring) has-data-checked:bg-primary-950 has-data-checked:text-white has-data-checked:hover:bg-primary-950 has-data-checked:[&>svg]:block',
+    'relative mb-0 h-auto min-h-size-44-48 shrink cursor-pointer py-1.5 leading-[1.15] whitespace-normal has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-(--focus-ring) has-data-checked:bg-primary-950 has-data-checked:text-white has-data-checked:hover:bg-primary-950 has-data-checked:[&>svg]:block',
 );
 
 interface AllergenSettingsProps {

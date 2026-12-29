@@ -2,6 +2,7 @@ import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import type { Page } from '@playwright/test';
 import { z } from 'zod';
 
+import { CUSTOMER_PAGES } from './account-page.ts';
 import {
     addEarlierOrders,
     expect,
@@ -13,16 +14,6 @@ import {
 const DETAILS = '/account/bewerken/';
 const SAVED = 'Je gegevens zijn opgeslagen.';
 const SMALLEST_SCREEN = 320;
-const PAGES = [
-    '/account/',
-    '/account/adres/',
-    '/account/adres/?nieuw=1',
-    '/account/bestellingen/',
-    DETAILS,
-    '/account/loyaliteit/',
-    '/account/verlanglijst/',
-    '/account/voorkeuren/',
-] as const;
 
 const ACCOUNT_BLOCK = 'account-dashboard';
 const Words = z
@@ -184,7 +175,7 @@ test('every page fits a small screen and text twice as large', async ({
     const height = Math.round(screen.height / 2);
     for (const width of [SMALLEST_SCREEN, Math.round(screen.width / 2)]) {
         await page.setViewportSize({ height, width });
-        for (const address of [...PAGES, orderPage(order)]) {
+        for (const address of [...CUSTOMER_PAGES, orderPage(order)]) {
             await page.goto(address);
             await expect(
                 page.getByRole('main').getByRole('heading').first(),
