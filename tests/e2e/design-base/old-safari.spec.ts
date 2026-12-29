@@ -97,3 +97,15 @@ test('an iPhone on iOS 16 chooses another language', async ({ page }) => {
     await page.keyboard.press('Escape');
     await expect(english).toBeHidden();
 });
+
+test('an iPhone makes no links of its own before the page works', async ({
+    page,
+}) => {
+    for (const address of ['/', '/contact/', '/winkelmandje/', '/zoeken/']) {
+        const answer = await page.request.get(address);
+        const [head = ''] = (await answer.text()).split('</head>');
+        expect(head, address).toContain(
+            '<meta name="format-detection" content="telephone=no, date=no, address=no, email=no"/>',
+        );
+    }
+});
