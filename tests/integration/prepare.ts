@@ -35,7 +35,6 @@ function newKey(): string {
 
 function makeKeys(): ShopKeys {
     return {
-        ALTCHA_SECRET: newKey(),
         COOKIE_SECRET: newKey(),
         JWT_SECRET: newKey(),
         MFA_ENCRYPTION_KEY: newKey(),

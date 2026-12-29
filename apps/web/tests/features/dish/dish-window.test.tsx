@@ -35,6 +35,10 @@ const { addDish, reload, visitor } = vi.hoisted(() => ({
     },
 }));
 
+vi.mock(
+    '~/components/human-check/human-check',
+    () => import('@minomarkt/web/tests/stubs/human-check'),
+);
 vi.mock('next/navigation', () => ({ usePathname: () => '/menu/' }));
 vi.mock('~/components/problem-text/cart', () => ({
     cartProblemText: ({ code }: { readonly code: string }) => code,

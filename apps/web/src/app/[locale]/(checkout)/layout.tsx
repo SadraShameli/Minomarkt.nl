@@ -40,7 +40,7 @@ export default async function CheckoutLayout({
                     <main data-clarity-mask="true" id={CONTENT_ID}>
                         {children}
                     </main>
-                    <PageFooter />
+                    <PageFooter isAtCheckout />
                     <ArrivedMessages />
                     <NoOrderBar />
                 </CheckoutPartsProvider>

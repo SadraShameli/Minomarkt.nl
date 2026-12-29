@@ -12,7 +12,6 @@ const ADDRESS = 'https://shop.example.test';
 const DSN = 'https://invented@errors.example.test/1';
 
 const settings = {
-    ALTCHA_SECRET: SECRET,
     DASHBOARD_ADDRESS: ADDRESS,
     MEDUSA_PUBLISHABLE_KEY: 'pk_invented',
     MEDUSA_URL: ADDRESS,
@@ -45,7 +44,7 @@ vi.mock('~/server/stopping', () => stopping);
 
 const COMPOSE_FILE = path.join(
     WEB_FOLDER,
-    '../../docker-compose.production.yml',
+    '../../docker/docker-compose.production.yml',
 );
 const SECOND_MS = 1000;
 

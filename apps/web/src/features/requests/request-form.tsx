@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 import { type ComponentProps, type ReactNode, useId } from 'react';
 import { Controller } from 'react-hook-form';
 
+import { HumanCheck } from '~/components/human-check/human-check';
 import { LeaveQuestion } from '~/components/leave-question';
 import { PlainLink } from '~/components/page/plain-link';
 import { Alert, AlertContent } from '~/components/ui/alert';
@@ -14,10 +15,9 @@ import { Button } from '~/components/ui/button';
 import { Card } from '~/components/ui/card';
 import { FieldGroup } from '~/components/ui/field';
 
-import { HiddenFields, StartWithoutScripts } from './hidden-parts';
+import { HiddenFields } from './hidden-parts';
 import { RequestField } from './request-field';
 import { RequestThanks } from './request-thanks';
-import { SpamCheck } from './spam-check';
 import { Outcome, type RequestEntry } from './texts';
 import { useRequestForm } from './use-request-form';
 
@@ -49,7 +49,7 @@ export function RequestForm({
         isTyped,
         keepElement,
         outcome,
-        spamCheck,
+        humanCheck,
         startCheck,
         submit,
         submitAction,
@@ -110,6 +110,7 @@ export function RequestForm({
                             )}
                         />
                     ))}
+                    <HumanCheck action={form} ref={humanCheck} />
                     <Button
                         aria-disabled={isSending}
                         className="w-full desktop:w-fit"
@@ -137,8 +138,6 @@ export function RequestForm({
                 </FieldGroup>
             </form>
             <LeaveQuestion isTyped={isTyped} />
-            <SpamCheck ref={spamCheck} />
-            <StartWithoutScripts />
         </RequestCard>
     );
 }

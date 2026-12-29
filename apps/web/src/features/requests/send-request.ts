@@ -9,6 +9,7 @@ import { FormKind } from '@minomarkt/shared/values/requests';
 import { headers } from 'next/headers';
 import * as z from 'zod';
 
+import { checkHuman, HumanState } from '~/server/human-check';
 import { sendRequest, signUpForNewsletter } from '~/server/shop';
 
 import { FORM_FIELD, type FormState, TRAP_FIELD } from './form-names';
@@ -51,13 +52,18 @@ export async function submitRequest(sent: SentForm): Promise<RequestAnswer> {
             values: { fields: faults },
         };
     }
+    const { proof, ...filled } = parsed.data;
     const input = RequestInput.safeParse({
-        ...parsed.data,
+        ...filled,
+        isProven: false,
         page: await readPage(),
     });
     if (!input.success) {
         return refuse('form');
     }
+    const state = await checkHuman(proof, filled.form);
+    input.data.isProven =
+        state === HumanState.NotAsked || state === HumanState.Passed;
     return input.data.form === FormKind.Newsletter
         ? signUpForNewsletter(input.data)
         : sendRequest(input.data);

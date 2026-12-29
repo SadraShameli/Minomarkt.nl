@@ -1,12 +1,17 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { useTranslations } from 'next-intl';
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { FormEmailField } from '~/components/form-fields';
+import {
+    HumanCheck,
+    type HumanCheckHandle,
+} from '~/components/human-check/human-check';
 import { wholeEmailWord } from '~/components/page/title-measure';
 import { Alert } from '~/components/ui/alert';
 import { Button } from '~/components/ui/button';
@@ -21,6 +26,7 @@ import {
     AUTH_LINK,
 } from '~/features/account/sign-in/auth-look';
 import { answerInTime } from '~/lib/answer-in-time';
+import { HumanAction } from '~/lib/human-action';
 import { Link } from '~/lib/i18n/navigation';
 
 import { submitPasswordLink } from './actions';
@@ -49,6 +55,7 @@ export function AskPassword({ onSent, reason }: AskPasswordProps) {
     const faults = useTranslations('faults');
     const problems = useTranslations('problems.account');
     const t = useTranslations('signIn');
+    const humanCheck = useRef<HumanCheckHandle>(null);
     const schema = useMemo(
         () => askPasswordEntry({ common, signIn: t }),
         [common, t],
@@ -61,7 +68,10 @@ export function AskPassword({ onSent, reason }: AskPasswordProps) {
     const { errors, isSubmitting } = formState;
 
     const ask = async (entry: AskPasswordEntry): Promise<void> => {
-        const answer = await answerInTime(() => submitPasswordLink(entry));
+        const token = (await humanCheck.current?.takeToken()) ?? null;
+        const answer = await answerInTime(() =>
+            submitPasswordLink(entry, token),
+        );
         if (typeof answer === 'string') {
             setError('email', { message: answer }, { shouldFocus: true });
         } else if (isProblem(answer)) {
@@ -69,8 +79,10 @@ export function AskPassword({ onSent, reason }: AskPasswordProps) {
                 'email',
                 {
                     message:
-                        askFault({ common }, problems, answer) ??
-                        faults('general'),
+                        answer.code === ProblemCode.NotVerified
+                            ? faults('notVerified')
+                            : (askFault({ common }, problems, answer) ??
+                              faults('general')),
                 },
                 { shouldFocus: true },
             );
@@ -94,6 +106,7 @@ export function AskPassword({ onSent, reason }: AskPasswordProps) {
                 className={AUTH_FORM}
                 method="post"
                 noValidate
+                onFocus={() => humanCheck.current?.start()}
                 onSubmit={(event) => {
                     if (isSubmitting) {
                         event.preventDefault();
@@ -107,6 +120,10 @@ export function AskPassword({ onSent, reason }: AskPasswordProps) {
                     autoComplete="username"
                     error={errors.email?.message}
                     label={wholeEmailWord(common('email'))}
+                />
+                <HumanCheck
+                    action={HumanAction.PasswordLink}
+                    ref={humanCheck}
                 />
                 <Button
                     aria-disabled={isSubmitting}

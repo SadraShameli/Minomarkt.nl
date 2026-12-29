@@ -32,12 +32,7 @@ import {
 } from '~/workflows/messages/queue-message';
 import { raiseAlert } from '~/workflows/messages/raise-alert';
 
-import {
-    giveBackProof,
-    type JudgedRequest,
-    judgeRequest,
-    type Verdict,
-} from './judge';
+import { type JudgedRequest, judgeRequest, type Verdict } from './judge';
 import { type CountedLimit, giveBackMails, planMails } from './mails';
 import { findRepeat, senderKeyOf, type SentRequest } from './repeat';
 import { requestMailKey, RequestNote, skippedNote } from './request-views';
@@ -247,15 +242,7 @@ async function saveRequest(
 
 const judgeRequestStep = createStep(
     'judge-request',
-    async (judged: JudgedRequest) => {
-        const verdict = await judgeRequest(judged);
-        return new StepResponse(verdict, verdict.usedProof);
-    },
-    async (usedProof) => {
-        if (usedProof) {
-            await giveBackProof(usedProof);
-        }
-    },
+    async (judged: JudgedRequest) => new StepResponse(judgeRequest(judged)),
 );
 
 const saveRequestStep = createStep(

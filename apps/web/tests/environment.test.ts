@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const SECRET = 'invented-secret-of-this-test-only';
 
 const settings = {
-    ALTCHA_SECRET: SECRET,
     DASHBOARD_ADDRESS: 'https://staff.example.test',
     MEDUSA_PUBLISHABLE_KEY: 'pk_invented',
     MEDUSA_URL: 'http://medusa.example.test:9000',
@@ -62,6 +61,20 @@ describe('environment', () => {
     ])('refuses a wrong %s', async (name, value) => {
         vi.stubEnv(name, value);
         await expect(loadEnvironment()).rejects.toThrow();
+    });
+
+    it.each(['TURNSTILE_SECRET_KEY', 'TURNSTILE_SITE_KEY'])(
+        'stops with only %s',
+        async (name) => {
+            vi.stubEnv(name, 'invented');
+            await expect(loadEnvironment()).rejects.toThrow();
+        },
+    );
+
+    it('takes both keys of the captcha', async () => {
+        vi.stubEnv('TURNSTILE_SECRET_KEY', 'invented');
+        vi.stubEnv('TURNSTILE_SITE_KEY', 'invented');
+        await expect(loadEnvironment()).resolves.toBeDefined();
     });
 
     it('needs no settings while the image is built', async () => {

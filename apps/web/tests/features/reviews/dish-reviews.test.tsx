@@ -5,6 +5,10 @@ import { expect, it, vi } from 'vitest';
 
 import { DishReviews } from '~/features/reviews/dish-reviews';
 
+vi.mock(
+    '~/components/human-check/human-check',
+    () => import('@minomarkt/web/tests/stubs/human-check'),
+);
 vi.mock('~/features/reviews/review-place', () => ({
     ReviewPlace: () => null,
 }));

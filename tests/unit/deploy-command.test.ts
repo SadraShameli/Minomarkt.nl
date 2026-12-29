@@ -6,7 +6,8 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
 const FOLDER = path.join(import.meta.dirname, '../../docker');
-const FILES = '-f docker-compose.production.yml -f docker-compose.dokploy.yml';
+const FILES =
+    '-f docker/docker-compose.production.yml -f docker/docker-compose.dokploy.yml';
 const SERVICES = [
     'database',
     'medusa',
@@ -59,7 +60,7 @@ const Compose = z.object({
     volumes: Declared.optional(),
 });
 
-const NAMED = /--env-file docker\/deploy-command-\w+\.env --env-file \.env /u;
+const NAMED = /--env-file docker\/deploy-command-\w+\.env /u;
 
 describe('the command of a deploy', () => {
     let names: string[] = [];
@@ -68,8 +69,8 @@ describe('the command of a deploy', () => {
     beforeAll(async () => {
         const files = await readdir(FOLDER);
         names = files.filter((file) => file.startsWith('deploy-command-'));
-        const text = await readFile(path.join(FOLDER, names[0] ?? ''), 'utf8');
-        command = /^# (compose -p .+)$/mu.exec(text)?.[1] ?? '';
+        const text = await readFile(path.join(FOLDER, 'README.md'), 'utf8');
+        command = /^(compose -p .+)$/mu.exec(text)?.[1] ?? '';
     });
 
     it('stops at its first step when it is an old one', () => {
@@ -79,7 +80,7 @@ describe('the command of a deploy', () => {
         const name = `deploy-command-${digest.slice(0, 12)}.env`;
         expect(names).toEqual([name]);
         expect(command.split(' && ')[0]).toContain(
-            `--env-file docker/${name} `,
+            `--env-file docker/${name} --env-file docker/.env `,
         );
     });
 
@@ -88,19 +89,20 @@ describe('the command of a deploy', () => {
         expect(command).not.toMatch(/[;|`$(){}\\]/u);
         expect(later).toHaveLength(3);
         for (const step of later) {
-            expect(step).toMatch(/^docker compose -p <app> -f /u);
+            expect(step).toMatch(/^docker compose -p <app> --env-file /u);
         }
     });
 
-    it('reads both files at every step', () => {
+    it('reads the settings and both files at every step', () => {
         for (const step of command.split(' && ')) {
+            expect(step).toContain(' --env-file docker/.env ');
             expect(step).toContain(` ${FILES} `);
         }
     });
 
     it('leaves the file of Dokploy unable to start anything alone', async () => {
         const stub = await readFile(
-            path.join(FOLDER, '../docker-compose.dokploy.yml'),
+            path.join(FOLDER, 'docker-compose.dokploy.yml'),
             'utf8',
         );
         expect(stub).toContain('labels: []');
@@ -115,7 +117,7 @@ describe('the names on the server', () => {
         production = Compose.parse(
             Bun.YAML.parse(
                 await readFile(
-                    path.join(FOLDER, '../docker-compose.production.yml'),
+                    path.join(FOLDER, 'docker-compose.production.yml'),
                     'utf8',
                 ),
             ),

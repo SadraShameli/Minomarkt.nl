@@ -11,7 +11,6 @@ export const LimitName = {
     CheckoutSubmit: 'checkout_submit',
     ProductReview: 'product_review',
     SiteForm: 'site_form',
-    FormStart: 'form_start',
     FormMailTotal: 'form_mail_total',
     DoubtfulFormMail: 'doubtful_form_mail',
     DoubtfulNewsletterEntry: 'doubtful_newsletter_entry',
@@ -164,14 +163,6 @@ export const LIMITS: Readonly<Record<LimitName, Limit>> = {
         seconds: 15 * MINUTE,
         subject: LimitSubject.VisitorAndForm,
         text: LimitText.Form,
-        withoutCounter: WithoutCounter.LetThrough,
-    },
-    [LimitName.FormStart]: {
-        counts: LimitCounts.Every,
-        number: 120,
-        seconds: 10 * MINUTE,
-        subject: LimitSubject.Visitor,
-        text: LimitText.General,
         withoutCounter: WithoutCounter.LetThrough,
     },
     [LimitName.FormMailTotal]: {

@@ -154,6 +154,7 @@ export const ShopProblem = z.discriminatedUnion('code', [
     problem(ProblemCode.LinkExpired, {}),
     problem(ProblemCode.LinkUnknown, {}),
     problem(ProblemCode.SignInFailed, {}),
+    problem(ProblemCode.NotVerified, {}),
     problem(ProblemCode.WrongPassword, {}),
     problem(ProblemCode.PasswordTooShort, { minimum: count }),
     problem(ProblemCode.AddressInUse, {}),

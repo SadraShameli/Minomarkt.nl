@@ -22,6 +22,10 @@ import { POINTS } from './points/points-settings';
 
 const { submitSignInLink } = vi.hoisted(() => ({ submitSignInLink: vi.fn() }));
 
+vi.mock(
+    '~/components/human-check/human-check',
+    () => import('@minomarkt/web/tests/stubs/human-check'),
+);
 vi.mock('~/features/account/sign-in/actions', () => ({
     submitPassword: vi.fn(),
     submitSignInLink,

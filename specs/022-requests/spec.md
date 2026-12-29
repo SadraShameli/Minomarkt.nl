@@ -23,10 +23,12 @@ The newsletter itself is written and sent in Brevo. That does not change.
 ### 2. Spam
 
 1. **Given** the hidden trap field is filled in, **When** the form arrives, **Then** the request goes to spam, nobody gets a message, and the sender reads the normal thanks.
-2. **Given** a form without a valid proof from the spam check, **When** it arrives, **Then** it is kept under "Te controleren". The shop gets a mail that says so, the sender gets no receipt. The sender reads the normal thanks; for the newsletter the text of a signup that waits.
-3. **Given** the same proof is sent a second time, **When** it arrives, **Then** it does not count as a proof.
-4. **Given** a browser without scripts, a form opened at least 3 seconds ago and a text without a link, **When** it is sent, **Then** it goes to the inbox. With a link in it, it goes to "Te controleren".
+2. **Given** a form that Cloudflare Turnstile did not prove (no token, a refused one, or Cloudflare out of reach), **When** it arrives, **Then** it is kept under "Te controleren". The shop gets a mail that says so, the sender gets no receipt. The sender reads the normal thanks; for the newsletter the text of a signup that waits.
+3. **Given** the same token is sent a second time, **When** it arrives, **Then** it does not count as a proof.
+4. **Given** Turnstile is on and a browser without scripts, **When** a form is sent, **Then** it is kept under "Te controleren", because it has no token. Without the keys of Turnstile every form with an empty trap goes to the inbox.
 5. **Given** more than 5 sent forms of one kind in 15 minutes from one visitor, **When** the next one is sent, **Then** it is refused with "Te veel aanvragen. Probeer het later opnieuw.", and everything typed stays.
+
+**The captcha** (C103). Cloudflare Turnstile in managed mode, shown only when Cloudflare wants a click, stands on: signing up and in with a link or a password, asking for a new password, the newsletter, the catering and contact forms, reviews and the stock alert. Never on the checkout, the payment, the cart or a screen of staff; the newsletter in the footer of the checkout is a link to the form on the home page. The site asks `siteverify` and compares the host of `SITE_ADDRESS` and the action of the form. When Cloudflare is out of reach, the four forms above are kept as doubtful; signing in, a new password, a review and a stock alert go on, under their limits. A missing or refused token is refused there. `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`: both or neither, without them nothing is asked.
 
 ### 3. A repeated request
 
@@ -83,7 +85,7 @@ The newsletter itself is written and sent in Brevo. That does not change.
 | Own code                                     | Reason                                                                                                                     |
 | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | Boxes, assignee, read mark, repeated request | Medusa has no form requests; Payload's form builder does not check on the server and has no roles or log                   |
-| Judge that joins trap, proof and start       | ALTCHA gives yes or no. That a failed check means "doubtful" and not "lost" is this shop's rule                            |
+| Judge that joins trap and proof              | Turnstile gives yes or no. That a failed check means "doubtful" and not "lost" is this shop's rule                        |
 | States of a signup                           | Brevo sends the mail and knows who confirmed, but not who still waits after a fault, or on a day when the limit is reached |
 | `RequestForm` and the start box              | shadcn Field parts together, with the three lists of fields                                                                |
 | `NewsletterForm`                             | Stands on every page: react-hook-form and the checks load when somebody points at it or gives it the focus                 |

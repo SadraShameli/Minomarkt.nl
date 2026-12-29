@@ -7,6 +7,7 @@ import {
     writePolicy,
 } from './checkout-policy';
 
+const TURNSTILE = 'https://challenges.cloudflare.com';
 const GOOGLE = 'https://*.google.com';
 const MAP_SCRIPTS = [
     'https://*.googleapis.com',
@@ -27,8 +28,9 @@ export const SITE_POLICY = writePolicy([
         ...AD_SCRIPTS,
         GOOGLE,
         ...MAP_SCRIPTS,
+        TURNSTILE,
     ],
     ['script-src-attr', "'none'"],
-    ['frame-src', "'self'", TAG_MANAGER, AD_FRAME, GOOGLE],
+    ['frame-src', "'self'", TAG_MANAGER, AD_FRAME, GOOGLE, TURNSTILE],
     ...ONLY_OWN_CODE,
 ]);

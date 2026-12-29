@@ -1,6 +1,7 @@
 .PHONY: help install up down restart reset pgadmin logs status dev preview preview-stop build start clean
 
-PREVIEW := docker compose --project-name minomarkt-preview --env-file .env --env-file docker/preview.env --file docker-compose.production.yml --file docker-compose.preview.yml
+COMPOSE := bun run --silent compose
+PREVIEW := docker compose --project-name minomarkt-preview --env-file .env --env-file docker/preview.env --file docker/docker-compose.production.yml --file docker/docker-compose.preview.yml
 
 help:
 	@echo "Mino Grill & Toast Docker & Development Commands"
@@ -29,41 +30,41 @@ help:
 	@echo "  make install && make dev"
 
 install:
-	test -f .env || perl -pe 's/=(pk_)?only.for.this.computer.*/"=" . ($$1 || "") . `openssl rand -hex 32`/e; s/\n+/\n/' .env.example > .env; bun install && docker compose up -d --wait && bun run make-files && bun run db:migrate
+	test -f .env || perl -pe 's/=(pk_)?only.for.this.computer.*/"=" . ($$1 || "") . `openssl rand -hex 32`/e; s/\n+/\n/' .env.example > .env; bun install && $(COMPOSE) up -d --wait && bun run make-files && bun run db:migrate
 
 up:
 	bun run dev
 
 down:
-	docker compose --profile tools down
+	$(COMPOSE) --profile tools down
 
 restart:
-	docker compose --profile tools down && docker compose up -d --wait
+	$(COMPOSE) --profile tools down && $(COMPOSE) up -d --wait
 
 reset:
 	@printf 'This deletes the local databases and Redis, also the moved data. Type yes to go on: '; \
 	read answer; test "$$answer" = yes || { echo 'Nothing was deleted.'; exit 1; }
-	docker compose --profile tools down -v && docker compose up -d --wait && bun run db:migrate
+	$(COMPOSE) --profile tools down -v && $(COMPOSE) up -d --wait && bun run db:migrate
 
 pgadmin:
-	docker compose --profile tools up -d pgadmin
+	$(COMPOSE) --profile tools up -d pgadmin
 
 logs:
-	docker compose logs -f database
+	$(COMPOSE) logs -f database
 
 status:
-	docker compose ps
+	$(COMPOSE) ps
 
 dev:
 	bun run dev
 
 preview:
-	docker compose up -d --wait
+	$(COMPOSE) up -d --wait
 	$(PREVIEW) build
 	$(PREVIEW) down --volumes --remove-orphans
 	$(PREVIEW) up -d --wait --wait-timeout 300 database redis
 	for name in medusa payload; do \
-		docker compose exec -T database pg_dump --username=minomarkt --format=custom $$name \
+		$(COMPOSE) exec -T database pg_dump --username=minomarkt --format=custom $$name \
 			| $(PREVIEW) exec -T database pg_restore --username=minomarkt --dbname=$$name --no-owner --no-acl --single-transaction --exit-on-error \
 			|| exit 1; \
 	done

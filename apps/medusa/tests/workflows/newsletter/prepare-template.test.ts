@@ -33,7 +33,7 @@ vi.mock('~/workflows/messages/shop-details', () => ({
             postcode: '1234 AB',
             street: 'Voorbeeldstraat 1',
         },
-        dashboardUrl: 'https://beheer.example.test/app',
+        dashboardUrl: 'https://admin.example.test/app',
         email: 'winkel@example.test',
         kvk: '12345678',
         logoUrl: null,

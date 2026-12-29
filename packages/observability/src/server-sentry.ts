@@ -16,6 +16,7 @@ import type { Instrumentation } from 'next';
 import { CHOICES } from './choices.ts';
 import { tellOnce } from './repeats.ts';
 import { reportOptions, TUNNEL, withAbsoluteFilename } from './scrub.ts';
+import { visitorAddress } from './visitor-address.ts';
 
 export const reportRequestError: Instrumentation.onRequestError = (
     error,
@@ -65,6 +66,7 @@ export function startServerReports(dsn: string): void {
                 rewriteFramesIntegration({ iteratee: withAbsoluteFilename }),
             ],
             program: 'web',
+            readAddress: visitorAddress,
         }),
     );
 }

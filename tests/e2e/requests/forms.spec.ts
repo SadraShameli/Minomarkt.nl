@@ -1,4 +1,4 @@
-import { randomInt } from 'node:crypto';
+
 
 import {
     MessageChannel,
@@ -8,7 +8,6 @@ import type { Page } from '@playwright/test';
 import { z } from 'zod';
 
 import { expectAccessible } from '../fixtures/accessibility.ts';
-import { keepInside } from '../fixtures/borders.ts';
 import { forgetSharedLimits } from '../fixtures/limits.ts';
 import { openReady } from '../fixtures/ready.ts';
 import { expect, test } from '../fixtures/shop.ts';
@@ -21,7 +20,6 @@ import {
     inventName,
     openList,
     sendContact,
-    startedEarlier,
 } from './requests.ts';
 
 const SEND_CATERING = 'Aanvraag versturen';
@@ -209,21 +207,6 @@ test('2.1 a filled trap gives the normal thanks, and lands in spam', async ({
     await expect(ownerPage.getByText(name)).toBeVisible();
 });
 
-test('2.2 and 3.2 a request without a proof is checked, until a valid one comes', async ({
-    newVisitor,
-    ownerPage,
-    page,
-}) => {
-    const content = { email: inventEmail(), name: inventName() };
-    await page.route('**/api/requests/challenge', (route) => route.abort());
-    await sendContact(page, content);
-    await openList(ownerPage, { view: 'doubtful', q: content.name });
-    await expect(ownerPage.getByText(content.name)).toBeVisible();
-    await sendContact(await newVisitor(), content);
-    await openList(ownerPage, { q: content.name });
-    await expect(ownerPage.getByText(content.name)).toHaveCount(1);
-});
-
 test('3.3 a valid request after spam is a new one', async ({
     newVisitor,
     ownerPage,
@@ -306,53 +289,6 @@ test.describe('without scripts', () => {
         ).toBeVisible();
         await expect(form.getByLabel('Bericht')).toHaveValue('Blijft staan');
     });
-});
-
-test('2.4 without scripts a plain text goes to the inbox, one with a link is checked', async ({
-    browser,
-    ownerPage,
-}) => {
-    const context = await browser.newContext({ javaScriptEnabled: false });
-    const visitor = `10.22.${randomInt(1, 255)}.${randomInt(1, 255)}`;
-    const refused = await keepInside(context, visitor);
-    const page = await context.newPage();
-    const plain = inventName();
-    const linked = inventName();
-    for (const [name, message] of [
-        [plain, 'Zijn jullie open?'],
-        [linked, 'Kijk op www.example.test'],
-    ] as const) {
-        await fillContact(page, { message, name }, openPlain);
-        await startedEarlier(visitor);
-        await formWith(page, 'Versturen')
-            .getByRole('button', { name: 'Versturen' })
-            .click();
-        await expect(page.getByText('Bedankt!')).toBeInViewport();
-    }
-    await context.close();
-    expect(refused).toEqual([]);
-    await openList(ownerPage, { q: plain });
-    await expect(ownerPage.getByText(plain)).toBeVisible();
-    await openList(ownerPage, { view: 'doubtful', q: linked });
-    await expect(ownerPage.getByText(linked)).toBeVisible();
-});
-
-test('2.3 a proof counts once', async ({ newVisitor, ownerPage, page }) => {
-    const challenge = '**/api/requests/challenge';
-    const first = { email: inventEmail(), name: inventName() };
-    const second = { email: inventEmail(), name: inventName() };
-    const given = page.waitForResponse(challenge);
-    await sendContact(page, first);
-    const body = await (await given).text();
-    const visitor = await newVisitor();
-    await visitor.route(challenge, (route) =>
-        route.fulfill({ body, contentType: 'application/json' }),
-    );
-    await sendContact(visitor, second);
-    await openList(ownerPage, { q: first.name });
-    await expect(ownerPage.getByText(first.name)).toBeVisible();
-    await openList(ownerPage, { view: 'doubtful', q: second.name });
-    await expect(ownerPage.getByText(second.name)).toBeVisible();
 });
 
 test('2.5 the sixth form in 15 minutes is refused', async ({ page }) => {

@@ -5,7 +5,7 @@ import { type PropsWithChildren, type Ref, useImperativeHandle } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { RequestForm } from '~/features/requests/request-form';
-import type { SpamCheckHandle } from '~/features/requests/spam-check';
+import type { HumanCheckHandle } from '~/components/human-check/human-check';
 
 const mocks = vi.hoisted(() => ({
     measureFormError: vi.fn(),
@@ -15,7 +15,7 @@ const mocks = vi.hoisted(() => ({
     start: vi.fn(),
     submitRequest: vi.fn(),
     submitWithoutScripts: vi.fn(),
-    takeProof: vi.fn(),
+    takeToken: vi.fn(),
 }));
 
 vi.mock('~/components/messages', () => ({
@@ -38,11 +38,11 @@ vi.mock('~/features/requests/send-request', () => ({
     submitRequest: mocks.submitRequest,
     submitWithoutScripts: mocks.submitWithoutScripts,
 }));
-vi.mock('~/features/requests/spam-check', () => ({
-    SpamCheck: ({ ref }: { ref: Ref<SpamCheckHandle> }) => {
+vi.mock('~/components/human-check/human-check', () => ({
+    HumanCheck: ({ ref }: { ref: Ref<HumanCheckHandle> }) => {
         useImperativeHandle(ref, () => ({
             start: mocks.start,
-            takeProof: mocks.takeProof,
+            takeToken: mocks.takeToken,
         }));
         return null;
     },
@@ -75,7 +75,7 @@ function send(): void {
 }
 
 beforeEach(() => {
-    mocks.takeProof.mockResolvedValue('proof');
+    mocks.takeToken.mockResolvedValue('proof');
     mocks.submitRequest.mockResolvedValue({ received: true });
 });
 
@@ -124,8 +124,8 @@ describe('RequestForm', () => {
         expect(mocks.submitRequest).toHaveBeenCalledOnce();
     });
 
-    it('goes without a proof that never came', async () => {
-        mocks.takeProof.mockResolvedValue(null);
+    it('goes without a token that never came', async () => {
+        mocks.takeToken.mockResolvedValue(null);
         showForm();
         fillAll();
         send();

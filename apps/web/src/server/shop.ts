@@ -118,7 +118,6 @@ import {
     type SignInLinkInput,
 } from '@minomarkt/shared/shapes/sign-in';
 import { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
-import { SpamChallenge } from '@minomarkt/shared/shapes/spam-check';
 import type { FormKind } from '@minomarkt/shared/values/requests';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { io } from 'next/cache';
@@ -925,17 +924,6 @@ export function readPrivacyFile(input: CodeInput, kind: OwnDataKind) {
 
 export function confirmMailbox(input: CodeInput) {
     return tell(`${OWN}/mailbox/confirm`, input, Received);
-}
-
-export function readChallenge() {
-    return askForVisitor(
-        { address: `${OWN}/requests/challenge` },
-        SpamChallenge,
-    );
-}
-
-export function noteRequestStart() {
-    return tell(`${OWN}/requests/start`, {}, Received);
 }
 
 export function sendRequest(

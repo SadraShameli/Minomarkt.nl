@@ -5,8 +5,8 @@ import {
     cleanReport,
     cleanSpan,
     limitOf,
-    visitorAddress,
 } from './scrub.ts';
+import { visitorAddress } from './visitor-address.ts';
 
 type ErrorReport = Parameters<typeof cleanReport>[0];
 type SpanReport = Parameters<typeof cleanSpan>[0];

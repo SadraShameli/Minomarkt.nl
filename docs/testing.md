@@ -9,7 +9,7 @@
 | `bun run test:e2e`                    | Builds the shop, then runs the browser on that build. For a part of the last build: `bun run playwright test tests/e2e/<name>`                                                                                                           |
 | `bun run test:load tests/load/<name>` | 50 people at once, with k6. First `cart.js` and `checkout.ts`, then `bun tests/load/fill-stock.ts`, `ordering.js`, `bun tests/load/check-after.ts` and `bun tests/load/fill-stock.ts away`                                               |
 
-The last four need `docker compose up -d --wait` and a `.env`; the browser and load tests also a local shop with the data of the move: [spec.md](../specs/030-data-move/spec.md). The integration and money tests make their own databases beside it and remove them. Once: `bun run playwright install chromium`.
+The last four need `bun run compose up -d --wait` and a `.env`; the browser and load tests also a local shop with the data of the move: [spec.md](../specs/030-data-move/spec.md). The integration and money tests make their own databases beside it and remove them. Once: `bun run playwright install chromium`.
 
 Every test file belongs to exactly one of these commands: `tests/unit/test-scripts.test.ts`.
 
@@ -47,7 +47,7 @@ The pretend services stand in `tests/fakes/`. `bun run fakes` starts Mollie, Tel
 - A receipt from the real printer, with the name and the amounts, also after the computer was restarted. On a `tcp:` printer also one with a note in Arabic.
 - The six menu designs on the screens in the shop, and one print of each.
 - One page of every kind in Google's test for rich results.
-- On the server: `www.` and the second domain, four certificates, and 404 for `/store`, `/static` and `/internal` at the staff address.
+- On the server: 404 for `/store`, `/static`, `/internal` and `/` at the staff address. `www.` and the second domain are Cloudflare's to send on.
 - On the server: an address with double slashes, such as `//contact//`, goes to the right page in one step.
 - On the server: a build that fails keeps the old version, and a copy of Dokploy can be put back.
 - Read the lines marked "look" in [inventory-check.md](../specs/030-data-move/inventory-check.md) and try each one.

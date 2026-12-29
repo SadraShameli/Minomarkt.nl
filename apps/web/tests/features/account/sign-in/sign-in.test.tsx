@@ -27,6 +27,10 @@ const { submitPassword, submitSignInLink } = vi.hoisted(() => ({
     submitSignInLink: vi.fn(),
 }));
 
+vi.mock(
+    '~/components/human-check/human-check',
+    () => import('@minomarkt/web/tests/stubs/human-check'),
+);
 vi.mock('~/features/account/sign-in/actions', () => ({
     submitPassword,
     submitSignInLink,
@@ -88,10 +92,10 @@ describe('asking a link', () => {
         fill(/E\u2011mailadres/, ` ${EMAIL} `);
         press('Ga verder');
         await screen.findByRole('heading', { name: /Kijk in je e\u2011mail/ });
-        expect(submitSignInLink).toHaveBeenCalledExactlyOnceWith({
-            email: EMAIL,
-            returnTo: AccountPlace.Dashboard,
-        });
+        expect(submitSignInLink).toHaveBeenCalledExactlyOnceWith(
+            { email: EMAIL, returnTo: AccountPlace.Dashboard },
+            'token',
+        );
         press('Terug naar inloggen');
         expect(
             screen.getByRole('heading', { name: 'Mijn account' }),
@@ -123,11 +127,14 @@ describe('signing in with a password', () => {
         await waitFor(() =>
             expect(assign).toHaveBeenCalledWith('/account/bestellingen/'),
         );
-        expect(submitPassword).toHaveBeenCalledExactlyOnceWith({
-            email: EMAIL,
-            password: 'een lang wachtwoord',
-            staySignedIn: false,
-        });
+        expect(submitPassword).toHaveBeenCalledExactlyOnceWith(
+            {
+                email: EMAIL,
+                password: 'een lang wachtwoord',
+                staySignedIn: false,
+            },
+            'token',
+        );
     });
 
     it('keeps what was typed after a refusal', async () => {

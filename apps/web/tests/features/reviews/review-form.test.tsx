@@ -23,6 +23,10 @@ const { measureReviewSubmit, reload, showMessage, submitReview, visitor } =
         visitor: { customerId: null as null | string },
     }));
 
+vi.mock(
+    '~/components/human-check/human-check',
+    () => import('@minomarkt/web/tests/stubs/human-check'),
+);
 vi.mock('motion/react', () => ({ useInView: () => true }));
 vi.mock('~/components/drawings/review-done', () => ({
     ReviewDone: () => null,
@@ -130,6 +134,7 @@ describe('ReviewForm', () => {
                 trap: '',
             },
             null,
+            'token',
         );
         expect(measureReviewSubmit).toHaveBeenCalledTimes(1);
     });

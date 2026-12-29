@@ -1,30 +1,17 @@
-import { LimitName } from '@minomarkt/shared/limits';
 import type { Page } from '@playwright/test';
 
 import {
     forgetSharedLimits,
-    limitKeyOf,
     withLocalRedis,
 } from '../fixtures/limits.ts';
 import { openReady } from '../fixtures/ready.ts';
 import { expect } from '../fixtures/shop.ts';
-
-const FILLING_IN_MS = 3500;
 
 const INVITATIONS = 'limit:newsletter_invite_total:';
 const INVITATIONS_PER_DAY = 100;
 const TURN = 'browser-tests:newsletter';
 const TURN_SECONDS = 120;
 const LOOK_AGAIN_MS = 500;
-
-export function startedEarlier(visitor: string): Promise<void> {
-    const key = `request-start:${limitKeyOf(LimitName.FormStart, visitor)}`;
-    return withLocalRedis(async (redis) => {
-        await expect.poll(() => redis.exists(key)).toBe(true);
-        const startedAt = Number(await redis.get(key));
-        await redis.set(key, String(startedAt - FILLING_IN_MS), 'KEEPTTL');
-    });
-}
 
 export function inNewsletterTurn(work: () => Promise<void>): Promise<void> {
     return withLocalRedis(async (redis) => {

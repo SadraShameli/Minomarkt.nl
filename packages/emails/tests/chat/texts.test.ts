@@ -26,6 +26,7 @@ const problems: {
     },
     [ProblemCode.InvalidPhone]: {},
     [ProblemCode.InvalidEmail]: {},
+    [ProblemCode.NotVerified]: {},
     [ProblemCode.PickupNotConfirmed]: {},
     [ProblemCode.TimeMissing]: {},
     [ProblemCode.TimeInvalid]: {},

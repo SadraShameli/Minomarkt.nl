@@ -38,7 +38,6 @@
         "@tanstack/react-query": "catalog:",
         "@vis.gl/react-google-maps": "1.10.2",
         "algoliasearch": "catalog:",
-        "altcha": "3.9.2",
         "class-variance-authority": "0.7.1",
         "clsx": "2.1.1",
         "date-fns": "catalog:",

@@ -11,7 +11,7 @@ import {
 import { describe, expect, it } from 'vitest';
 
 const LATE_OR_ON_THE_SERVER =
-    /^(?:@payloadcms\/(?!live-preview-react$)|algoliasearch|altcha|libphonenumber-js|payload$|react-day-picker|react-instantsearch|sharp|svgo|vanilla-cookieconsent|zod$)/;
+    /^(?:@payloadcms\/(?!live-preview-react$)|algoliasearch|libphonenumber-js|payload$|react-day-picker|react-instantsearch|sharp|svgo|vanilla-cookieconsent|zod$)/;
 
 const EVERY_PAGE_STARTS = [
     'app/global-error.tsx',

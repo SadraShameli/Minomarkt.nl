@@ -13,6 +13,10 @@ import { StockAlert } from '~/features/dish/stock-alert';
 
 const { submitStockAlert } = vi.hoisted(() => ({ submitStockAlert: vi.fn() }));
 
+vi.mock(
+    '~/components/human-check/human-check',
+    () => import('@minomarkt/web/tests/stubs/human-check'),
+);
 vi.mock('~/features/dish/stock-alert-action', () => ({ submitStockAlert }));
 
 function showForm(
@@ -67,10 +71,10 @@ it('sends dish and address and says where to look', async () => {
     showForm();
     send('gast@example.test');
     await screen.findByRole('status');
-    expect(submitStockAlert).toHaveBeenCalledExactlyOnceWith({
-        dishId: 'dish',
-        email: 'gast@example.test',
-    });
+    expect(submitStockAlert).toHaveBeenCalledExactlyOnceWith(
+        { dishId: 'dish', email: 'gast@example.test' },
+        'token',
+    );
 });
 
 it('keeps the address when the shop refuses', async () => {

@@ -10,10 +10,18 @@ export function isBuilding(): boolean {
 }
 
 export const environment = createEnv({
+    createFinalSchema: (shape) =>
+        z
+            .object(shape)
+            .refine(
+                (read) =>
+                    (read.TURNSTILE_SITE_KEY === undefined) ===
+                    (read.TURNSTILE_SECRET_KEY === undefined),
+                'Set TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY both, or neither.',
+            ),
     emptyStringAsUndefined: true,
     experimental__runtimeEnv: {},
     server: {
-        ALTCHA_SECRET: z.string().min(32),
         DASHBOARD_ADDRESS: webAddress,
         MEDUSA_PUBLISHABLE_KEY: z.string().min(1),
         MEDUSA_URL: webAddress,
@@ -26,6 +34,8 @@ export const environment = createEnv({
         SITE_ADDRESS: webAddress,
         SITE_KEY: z.string().min(32),
         SITE_URL: webAddress,
+        TURNSTILE_SECRET_KEY: z.string().min(1).optional(),
+        TURNSTILE_SITE_KEY: z.string().min(1).optional(),
     },
     skipValidation: isBuilding(),
 });

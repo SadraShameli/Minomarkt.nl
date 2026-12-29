@@ -9,7 +9,6 @@ const NOBODY_ANSWERS = `http://${LOCALHOST}:9`;
 
 export type ShopKeys = Readonly<
     Record<
-        | 'ALTCHA_SECRET'
         | 'COOKIE_SECRET'
         | 'JWT_SECRET'
         | 'MFA_ENCRYPTION_KEY'

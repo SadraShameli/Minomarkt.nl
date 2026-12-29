@@ -14,7 +14,7 @@ const CATERING = {
 };
 
 function body(form: string, answers: object, more: object = {}) {
-    return { answers, form, page: '/', proof: null, trap: '', ...more };
+    return { answers, form, page: '/', isProven: true, trap: '', ...more };
 }
 
 function check(sent: unknown, forms = Object.values(FormKind)) {

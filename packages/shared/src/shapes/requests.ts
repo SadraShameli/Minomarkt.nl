@@ -41,7 +41,7 @@ export type NewsletterAnswers = z.infer<typeof NewsletterAnswers>;
 const sent = {
     page: z.string().max(2000),
     trap: z.string().max(1000),
-    proof: z.string().max(10_000).nullable(),
+    isProven: z.boolean(),
 };
 
 export const RequestInput = z.discriminatedUnion('form', [

@@ -98,6 +98,8 @@ export const PROBLEM_TEXTS: ProblemTexts = {
     [ProblemCode.LinkExpired]: () => 'Deze link is verlopen.',
     [ProblemCode.LinkUnknown]: () => 'Deze link werkt niet.',
     [ProblemCode.SignInFailed]: () => 'Inloggen is niet gelukt.',
+    [ProblemCode.NotVerified]: () =>
+        'De controle of je geen robot bent is niet gelukt.',
     [ProblemCode.WrongPassword]: () => 'Het wachtwoord klopt niet.',
     [ProblemCode.PasswordTooShort]: ({ minimum }) =>
         `Het wachtwoord heeft minstens ${minimum} tekens nodig.`,
