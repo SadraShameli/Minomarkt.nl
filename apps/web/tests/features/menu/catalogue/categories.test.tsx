@@ -62,10 +62,11 @@ vi.mock('~/features/menu/cart-link', () => ({ CartLinkAbove: () => null }));
 
 const DISHES = listedDishes(MENU);
 const ROWS = categoryRows(MENU, DISHES, WORDS.t).map(
-    ({ categories, count, name }) => ({
+    ({ categories, count, name, opens }) => ({
         categories,
         count,
         name,
+        opens,
         picture: null,
     }),
 );

@@ -202,6 +202,7 @@ export async function CatalogueScreen({
                         categories: row.categories,
                         count: row.count,
                         name: row.name,
+                        opens: row.opens,
                         picture: (
                             <NamedDrawing
                                 className="size-[38px] [&>svg]:size-full"
@@ -226,6 +227,7 @@ export async function CatalogueScreen({
                                 categories: row.categories,
                                 count: row.count,
                                 name: row.name,
+                                opens: row.opens,
                                 picture: (
                                     <span className="relative size-[calc(var(--side-row)-14px)] overflow-clip rounded-[9px]">
                                         {row.photo && (
