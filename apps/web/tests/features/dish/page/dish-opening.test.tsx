@@ -64,7 +64,6 @@ const actions: OrderActions = {
     isBusy: () => false,
     piecesPerDish: () => new Map(),
     setAmount: vi.fn(),
-    totalOf: () => ({ cents: null, isWaiting: false }),
 };
 
 const COLA = sampleDish('Cola', { depositCents: 15, priceCents: 250 });

@@ -28,7 +28,7 @@ This part shows data and never fetches it. Its parts get typed values from the p
 2. **Given** a form, a field, a button that the bar would cover, or the footer in view, **When** the bar would be in the way, **Then** it goes away and cannot be reached with the keyboard.
 3. **Given** the owner has no Thuisbezorgd link, **When** the bar shows, **Then** it has one button.
 4. **Given** a page opens, scrolls or changes, **When** the bar comes or goes, **Then** it fades in or out, never at once.
-5. **Given** a filled cart, **When** any page with an order bar is open, **Then** the bar holds one link in place of the two: "Winkelmandje bekijken" with the number of pieces and, once the cart was read, its total. It stays while the visitor scrolls, and goes for a form and the footer.
+5. **Given** a filled cart, **When** any page with an order bar is open, **Then** the bar holds one link in place of the two: "Winkelmandje bekijken" with the number of pieces, without a price. A message and this link are both to be seen and never cover each other. It stays while the visitor scrolls, and goes for a form and the footer.
 6. **Given** a filled cart, **When** the page has a bar of its own for a dish, a package or the categories, **Then** the same link stands above that bar on a phone, and alone in the bar on a computer.
 
 ### 4. Messages

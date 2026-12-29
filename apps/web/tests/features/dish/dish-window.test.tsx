@@ -84,7 +84,6 @@ const actions: OrderActions = {
     isBusy: () => false,
     piecesPerDish: () => new Map(),
     setAmount: vi.fn(),
-    totalOf: () => ({ cents: null, isWaiting: false }),
 };
 
 function show(onDone = vi.fn(), onRefused = vi.fn()) {

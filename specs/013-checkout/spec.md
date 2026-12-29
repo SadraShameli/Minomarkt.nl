@@ -30,7 +30,7 @@ This file says what the part does, every state and every text. It points to the 
 4. **Given** one place left, **When** two customers order it at the same moment, **Then** one gets it, and the other keeps everything, reads why at the time and chooses another.
 5. **Given** a preorder dish, **When** the checkout opens, **Then** only its day is offered, with the reason. With two preorder days in the cart nothing can be ordered, with the reason.
 6. **Given** no time is left, **When** the checkout opens, **Then** the customer reads it with a link to contact, and the button does not send.
-7. **Given** the checkout stays open for an hour, **When** the customer comes back to it, **Then** the times are new, and a time that is gone is named.
+7. **Given** the checkout stays open for an hour, **When** the customer comes back to it, **Then** the times are new, and a time that is gone is named. A time of an earlier visit that is gone is left out without a word: the checkout starts with the first free time.
 8. **Given** the checkout filled in the first free time by itself, **When** that time is over, **Then** it takes the next free one: silently when the page opens, with a calm line when the page was open. **Given** the customer chose the time or pressed the order button with it, **Then** the shop never changes it and asks for another one.
 
 ### 3. Paying (P1)

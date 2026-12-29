@@ -1,6 +1,6 @@
 'use client';
 
-import type { Cents, Id } from '@minomarkt/shared/shapes/basics';
+import type { Id } from '@minomarkt/shared/shapes/basics';
 import type {
     CartLine,
     CartView,
@@ -74,11 +74,6 @@ export type PackageChange = Pick<
 
 export type OrderAnswer = CartView | ShopProblem;
 
-interface CartTotal {
-    readonly cents: Cents | null;
-    readonly isWaiting: boolean;
-}
-
 export interface OrderActions {
     readonly addDish: (
         order: DishOrder,
@@ -103,7 +98,6 @@ export interface OrderActions {
     ) => Promise<OrderAnswer>;
     readonly amountOf: (dishId: Id) => number;
     readonly countOf: () => number;
-    readonly totalOf: () => CartTotal;
     readonly piecesPerDish: () => ReadonlyMap<Id, number>;
     readonly isBusy: (dishOrPackageId: Id) => boolean;
 }

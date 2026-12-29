@@ -23,7 +23,7 @@ import { CheckoutForm } from '~/features/checkout/checkout-form';
 import type { WaysThatAreOn } from '~/features/order';
 
 import { EXAMPLE_CART } from './example-cart';
-import { EXAMPLE_PICKUP, TODAY } from './example-pickup';
+import { EXAMPLE_PICKUP, TODAY, TOMORROW } from './example-pickup';
 
 const {
     lostCoupons,
@@ -276,6 +276,54 @@ describe('CheckoutForm', () => {
         expect(cash.getAttribute('aria-checked')).toBe('false');
     });
 
+    describe('with a time of an earlier visit that is gone', () => {
+        const GONE = { day: '2027-01-12', end: '14:00', start: '13:45' };
+        const FREE = { day: TOMORROW, end: '18:45', start: '18:30' };
+
+        async function expectSaved(details: object): Promise<void> {
+            const saved: unknown = expect.objectContaining(details);
+            await waitFor(() =>
+                expect(saveDetails).toHaveBeenLastCalledWith(
+                    expect.objectContaining({ details: saved }),
+                ),
+            );
+            expect(screen.queryByText(/niet meer beschikbaar/)).toBeNull();
+        }
+
+        it('starts with the first free time, without a word', async () => {
+            openCheckout({
+                cart: { ...CART, pickup: GONE, pickupByShop: false },
+            });
+            await expectSaved({
+                pickup: EXAMPLE_PICKUP.start,
+                pickupByShop: true,
+            });
+        });
+
+        it('does so for a time that only the browser kept', async () => {
+            window.sessionStorage.setItem(
+                'mino-checkout-draft',
+                JSON.stringify({ pickup: GONE, pickupByShop: false }),
+            );
+            openCheckout();
+            await expectSaved({
+                pickup: EXAMPLE_PICKUP.start,
+                pickupByShop: true,
+            });
+        });
+
+        it('keeps the time of the cart that is still free', async () => {
+            window.sessionStorage.setItem(
+                'mino-checkout-draft',
+                JSON.stringify({ pickup: GONE, pickupByShop: false }),
+            );
+            openCheckout({
+                cart: { ...CART, pickup: FREE, pickupByShop: false },
+            });
+            await expectSaved({ pickup: FREE, pickupByShop: false });
+        });
+    });
+
     it.each([
         ['the cart when it is empty', null, '/winkelmandje/'],
         ['the open order', '/afrekenen/invented/', '/afrekenen/invented/'],
@@ -426,10 +474,10 @@ describe('the time in the checkout', () => {
         expect(screen.queryByText(/niet meer beschikbaar/)).toBeNull();
     });
 
-    it('is named when the customer chose one that is over', () => {
+    it('is the next one too when the customer chose it before', () => {
         openCheckout({ cart: { ...CART, pickup: OVER } });
-        expect(timeField().value).toBe('');
-        expect(screen.getByText(/18:00–18:15 is niet meer/)).toBeTruthy();
+        expect(timeField().value).toBe('18:15');
+        expect(screen.queryByText(/niet meer beschikbaar/)).toBeNull();
     });
 
     it('is saved as filled in by the shop', async () => {

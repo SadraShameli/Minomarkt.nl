@@ -31,11 +31,7 @@ const { mayOrder, useBarRoom } = vi.hoisted(() => ({
     useBarRoom: vi.fn(() => true),
 }));
 
-function cartWith(
-    count: number,
-    cents: number | null = null,
-    isWaiting = false,
-): OrderActions {
+function cartWith(count: number): OrderActions {
     return {
         addDish: vi.fn(),
         addDishWithoutScripts: vi.fn(),
@@ -47,7 +43,6 @@ function cartWith(
         isBusy: () => false,
         piecesPerDish: () => new Map(),
         setAmount: vi.fn(),
-        totalOf: () => ({ cents, isWaiting }),
     };
 }
 
@@ -75,31 +70,26 @@ function linkTexts(): (null | string)[] {
 }
 
 describe('the link to the cart', () => {
-    it('has the number of pieces and the total', () => {
-        show(<CartLink />, cartWith(3, 3200));
+    it('has the number of pieces and no price', () => {
+        show(<CartLink />, cartWith(3));
         const link = screen.getByRole('link');
         expect(link.getAttribute('href')).toBe('/winkelmandje/');
         expect(link.textContent).toContain('Winkelmandje bekijken');
         expect(link.textContent).toContain('3 producten');
-        expect(link.textContent).toContain('€32,00');
-    });
-
-    it('names no total before the cart was read', () => {
-        show(<CartLink />, cartWith(3));
-        expect(screen.getByRole('link').textContent).not.toContain('€');
+        expect(link.textContent).not.toContain('€');
     });
 
     it('stands above a bar only with something in the cart', () => {
         const { container } = show(<CartLinkAbove />, cartWith(0));
         expect(container.textContent).toBe('');
-        show(<CartLinkAbove />, cartWith(1, 1250));
-        expect(screen.getByRole('link').textContent).toContain('€12,50');
+        show(<CartLinkAbove />, cartWith(1));
+        expect(screen.getByRole('link').textContent).toContain('1 product');
     });
 
     it('stands nowhere for a visitor who may not order', () => {
         mayOrder.mockReturnValue(false);
-        const above = show(<CartLinkAbove />, cartWith(1, 1250));
-        const bar = show(<CartLinkBar />, cartWith(1, 1250));
+        const above = show(<CartLinkAbove />, cartWith(1));
+        const bar = show(<CartLinkBar />, cartWith(1));
         expect(above.container.textContent).toBe('');
         expect(bar.container.textContent).toBe('');
         mayOrder.mockReturnValue(true);
@@ -115,14 +105,14 @@ describe('the order bar', () => {
     });
 
     it('holds only the cart when it is filled, and stays', () => {
-        show(bar(), cartWith(2, 2500));
+        show(bar(), cartWith(2));
         expect(linkTexts()).toHaveLength(1);
         expect(linkTexts()[0]).toContain('Winkelmandje bekijken');
         expect(useBarRoom).toHaveBeenLastCalledWith(expect.anything(), true);
     });
 
     it('does not lead to a cart while ordering is off', () => {
-        show(bar(false), cartWith(2, 2500));
+        show(bar(false), cartWith(2));
         expect(linkTexts()).toEqual(['Thuisbezorgd']);
     });
 });
