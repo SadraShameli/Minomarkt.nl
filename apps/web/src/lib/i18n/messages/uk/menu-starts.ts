@@ -11,7 +11,7 @@ export const menuStarts: Translated<typeof source> = {
     coverIntro:
         'Піца, донер, капсалон і тарілки гриль. Щодня готуємо свіжі страви зі 100% халяльного м’яса й курки.',
     coverTitle: 'Свіже з гриля.',
-    deliveryNote: 'Шукайте Mino Grill',
+    deliveryNote: 'Шукайте Mino Grill & Pizza',
     donerBox: 'Донер-бокс',
     everyDay: 'Щодня',
     everyDayAccent: 'свіже.',

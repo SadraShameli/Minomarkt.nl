@@ -7,7 +7,7 @@ export const menuStarts = {
     coverIntro:
         'Pizza, döner, kapsalon en schotels. Elke dag vers bereid met 100% halal vlees en kip.',
     coverTitle: 'Vers van de grill.',
-    deliveryNote: 'Zoek op Mino Grill',
+    deliveryNote: 'Zoek op Mino Grill & Pizza',
     donerBox: 'Dönerbox',
     everyDay: 'Elke dag',
     everyDayAccent: 'vers.',
