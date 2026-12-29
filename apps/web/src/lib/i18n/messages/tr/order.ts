@@ -6,6 +6,7 @@ export const order: Translated<typeof source> = {
     actions: {
         again: 'Tekrar sipariş ver',
         cancel: 'Siparişi iptal et',
+        cashOrOther: 'Nakit veya başka yöntemle öde',
         change: 'Siparişi değiştir',
         contact: 'İletişim',
         continuePaying: 'Ödemeye devam et',
@@ -116,6 +117,8 @@ export const order: Translated<typeof source> = {
     press: {
         bankChecks:
             'Ödemen hâlâ kontrol ediliyor. Biraz bekle veya önce iptal et.',
+        changed:
+            'Önceki siparişin iptal edildi. Sipariş vermek için ödeme adımını yeniden tamamla.',
     },
     questions: {
         cancel: {
@@ -165,6 +168,7 @@ export const order: Translated<typeof source> = {
         gonePoints:
             'Ödeme yapılamıyor: puanların artık kullanılamıyor. Tekrar sipariş ver.',
         held: 'Teslim alma saatini şu saate kadar tutuyoruz: {time}.',
+        justPaid: 'Az önce mi ödedin? Biraz bekle.',
         moneyBack: 'Bu siparişin tutarı iade edildi.',
         moneyOnItsWay:
             'Bu sipariş hazırlanmayacak. {amount} iade alacaksın. Para genelde birkaç iş günü içinde hesabında olur.',
@@ -172,6 +176,7 @@ export const order: Translated<typeof source> = {
             'Onay mesajı gelmeyecek. Bu sayfa kanıtın, o yüzden bağlantıyı sakla.',
         notPickedUp:
             'Bu siparişi teslim almadın. Soruların varsa bizi ara: {phone}.',
+        notReceived: 'Ödemen bize henüz ulaşmadı.',
         notStarted:
             'Ödeme başlatılamadı. Tekrar dene veya başka bir ödeme yöntemi seç. Yine olmazsa bize ulaş.',
         open: 'Ödemen gelir gelmez siparişini bu sayfada onaylarız.',
@@ -182,6 +187,9 @@ export const order: Translated<typeof source> = {
         paidWhenFull:
             'Ödemen geldi ama teslim alma saatin bu arada doldu. Başka bir saat için seni arayacağız. Paranı geri mi istersin? Bizi ara: {phone}.',
         payAtPickup: 'Siparişini teslim alırken {amount} ödersin.',
+        payCash: 'Teslim alırken nakit ödeyebilirsin.',
+        payOn: 'Ödemeye şimdi devam edebilirsin.',
+        payOnOrCash: 'Ödemeye devam et veya teslim alırken nakit ödemeyi seç.',
         pickedUp: 'Afiyet olsun!',
         preparing: 'Siparişini hazırlıyoruz.',
         ready: 'Güzel haber: siparişin hazır, gelip alabilirsin. Seni bekliyoruz!',
@@ -202,6 +210,7 @@ export const order: Translated<typeof source> = {
         notConfirmed: 'Ödeme onaylanmadı',
         notPaid: 'Ödenmedi',
         notPickedUp: 'Teslim alınmadı',
+        open: 'Henüz ödenmedi',
         paymentReceived: 'Ödeme alındı',
         pickedUp: 'Teslim alındı',
         placed: 'Siparişin alındı!',

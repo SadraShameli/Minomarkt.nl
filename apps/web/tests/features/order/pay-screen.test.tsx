@@ -108,7 +108,7 @@ describe('the pay page', () => {
         ).toBeDefined();
     });
 
-    it('puts the order before the ways to pay, and nothing after the button', () => {
+    it('puts the ways to pay before the order, and nothing after the button', () => {
         const { container } = render(screenOf(OrderRow.PaymentFailed), {
             wrapper: WithQuery,
         });
@@ -117,7 +117,7 @@ describe('the pay page', () => {
         });
         const form = screen.getByRole('form', { name: 'Betaling afronden' });
         expect(
-            summary.compareDocumentPosition(form) &
+            form.compareDocumentPosition(summary) &
                 Node.DOCUMENT_POSITION_FOLLOWING,
         ).not.toBe(0);
         expect([...container.querySelectorAll('button')].at(-1)).toBe(

@@ -6,6 +6,7 @@ export const order: Translated<typeof source> = {
     actions: {
         again: 'Noch mal bestellen',
         cancel: 'Bestellung stornieren',
+        cashOrOther: 'Bar oder anders zahlen',
         change: 'Bestellung ändern',
         contact: 'Kontakt',
         continuePaying: 'Weiter zur Zahlung',
@@ -121,6 +122,8 @@ export const order: Translated<typeof source> = {
     press: {
         bankChecks:
             'Deine Zahlung wird noch geprüft. Warte kurz oder storniere zuerst.',
+        changed:
+            'Deine vorige Bestellung wurde storniert. Geh noch mal zur Kasse, um zu bestellen.',
     },
     questions: {
         cancel: {
@@ -171,6 +174,7 @@ export const order: Translated<typeof source> = {
         gonePoints:
             'Bezahlen geht nicht: Deine Punkte sind nicht mehr verfügbar. Bestell bitte noch mal.',
         held: 'Wir halten deine Abholzeit bis {time} frei.',
+        justPaid: 'Gerade bezahlt? Dann warte kurz.',
         moneyBack: 'Der Betrag dieser Bestellung wurde erstattet.',
         moneyOnItsWay:
             'Diese Bestellung wird nicht zubereitet. Du bekommst {amount} zurück. Das Geld ist meist in ein paar Werktagen auf deinem Konto.',
@@ -178,6 +182,7 @@ export const order: Translated<typeof source> = {
             'Du bekommst keine Bestätigung. Diese Seite ist dein Nachweis, also speicher den Link.',
         notPickedUp:
             'Du hast diese Bestellung nicht abgeholt. Ruf uns an, wenn du Fragen hast: {phone}.',
+        notReceived: 'Deine Zahlung ist noch nicht bei uns angekommen.',
         notStarted:
             'Die Zahlung konnte nicht gestartet werden. Versuch es noch mal oder wähl eine andere Zahlungsart. Klappt es weiterhin nicht, melde dich bei uns.',
         open: 'Sobald deine Zahlung da ist, bestätigen wir deine Bestellung auf dieser Seite.',
@@ -188,6 +193,10 @@ export const order: Translated<typeof source> = {
         paidWhenFull:
             'Deine Zahlung ist da, aber deine Abholzeit war inzwischen ausgebucht. Wir rufen dich an und finden eine andere. Möchtest du lieber dein Geld zurück? Ruf uns an: {phone}.',
         payAtPickup: 'Du zahlst {amount}, wenn du deine Bestellung abholst.',
+        payCash: 'Du kannst bar bei der Abholung zahlen.',
+        payOn: 'Du kannst die Zahlung jetzt fortsetzen.',
+        payOnOrCash:
+            'Zahle jetzt weiter oder wähle Barzahlung bei der Abholung.',
         pickedUp: 'Guten Appetit!',
         preparing: 'Wir bereiten deine Bestellung gerade zu.',
         ready: 'Gute Nachricht: Deine Bestellung ist abholbereit. Wir freuen uns auf dich!',
@@ -208,6 +217,7 @@ export const order: Translated<typeof source> = {
         notConfirmed: 'Zahlung nicht bestätigt',
         notPaid: 'Nicht bezahlt',
         notPickedUp: 'Nicht abgeholt',
+        open: 'Noch nicht bezahlt',
         paymentReceived: 'Zahlung erhalten',
         pickedUp: 'Abgeholt',
         placed: 'Bestellung aufgegeben!',

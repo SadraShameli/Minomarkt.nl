@@ -6,6 +6,7 @@ export const order: Translated<typeof source> = {
     actions: {
         again: 'Zamów ponownie',
         cancel: 'Anuluj zamówienie',
+        cashOrOther: 'Zapłać gotówką lub inaczej',
         change: 'Zmień zamówienie',
         contact: 'Kontakt',
         continuePaying: 'Wróć do płatności',
@@ -116,6 +117,8 @@ export const order: Translated<typeof source> = {
     press: {
         bankChecks:
             'Płatność jest jeszcze sprawdzana. Poczekaj chwilę albo najpierw anuluj.',
+        changed:
+            'Poprzednie zamówienie zostało anulowane. Aby zamówić, przejdź ponownie do kasy.',
     },
     questions: {
         cancel: {
@@ -165,6 +168,7 @@ export const order: Translated<typeof source> = {
         gonePoints:
             'Nie można zapłacić: Twoje punkty nie są już dostępne. Zamów ponownie.',
         held: 'Trzymamy Twój termin odbioru do {time}.',
+        justPaid: 'Płatność zrobiona przed chwilą? Poczekaj moment.',
         moneyBack: 'Kwota za to zamówienie została zwrócona.',
         moneyOnItsWay:
             'Nie przygotujemy tego zamówienia. Zwrócimy Ci {amount}. Pieniądze są zwykle na koncie w ciągu kilku dni roboczych.',
@@ -172,6 +176,7 @@ export const order: Translated<typeof source> = {
             'Nie dostaniesz potwierdzenia. Ta strona jest Twoim dowodem, więc zachowaj link.',
         notPickedUp:
             'To zamówienie nie zostało odebrane. Masz pytania? Zadzwoń: {phone}.',
+        notReceived: 'Nie mamy jeszcze Twojej płatności.',
         notStarted:
             'Nie udało się rozpocząć płatności. Spróbuj ponownie albo wybierz inną metodę. Jeśli to nie pomoże, skontaktuj się z nami.',
         open: 'Gdy tylko dotrze płatność, potwierdzimy zamówienie na tej stronie.',
@@ -182,6 +187,9 @@ export const order: Translated<typeof source> = {
         paidWhenFull:
             'Płatność dotarła, ale w międzyczasie zabrakło miejsc na wybraną godzinę odbioru. Zadzwonimy, żeby ustalić inny. Wolisz zwrot pieniędzy? Zadzwoń: {phone}.',
         payAtPickup: 'Zapłacisz {amount} przy odbiorze zamówienia.',
+        payCash: 'Możesz zapłacić gotówką przy odbiorze.',
+        payOn: 'Możesz teraz dokończyć płatność.',
+        payOnOrCash: 'Dokończ płatność albo wybierz gotówkę przy odbiorze.',
         pickedUp: 'Smacznego!',
         preparing: 'Przygotowujemy Twoje zamówienie.',
         ready: 'Dobra wiadomość: Twoje zamówienie jest gotowe do odbioru. Czekamy na Ciebie!',
@@ -203,6 +211,7 @@ export const order: Translated<typeof source> = {
         notConfirmed: 'Płatność niepotwierdzona',
         notPaid: 'Niezapłacone',
         notPickedUp: 'Nieodebrane',
+        open: 'Jeszcze nieopłacone',
         paymentReceived: 'Płatność przyjęta',
         pickedUp: 'Odebrane',
         placed: 'Zamówienie złożone!',

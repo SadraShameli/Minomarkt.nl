@@ -330,12 +330,17 @@ export class MollieStore {
         this.save();
     }
 
+    isCancelable({ method, status }: Payment): boolean {
+        return (
+            status === PaymentStatus.Open &&
+            method !== PaymentMethod.Card &&
+            method !== PaymentMethod.Ideal
+        );
+    }
+
     cancelPayment(id: string): Payment {
         const payment = find(this.state.payments, id);
-        if (
-            payment.status !== PaymentStatus.Open ||
-            payment.method === PaymentMethod.Card
-        ) {
+        if (!this.isCancelable(payment)) {
             throw unprocessable('The payment cannot be cancelled');
         }
         this.finish(payment, PaymentStatus.Canceled);

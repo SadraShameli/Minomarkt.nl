@@ -2,10 +2,13 @@ import {
     cancelOrderWorkflow,
     refundPaymentWorkflow,
 } from '@medusajs/medusa/core-flows';
+import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
+import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
 import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
 import type { PickupService } from '@minomarkt/medusa/src/modules/pickup/service';
 import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
 import type { PointsService } from '@minomarkt/medusa/src/modules/points/service';
+import { reopenCart } from '@minomarkt/medusa/src/workflows/checkout/reopen-cart';
 import { correctStep } from '@minomarkt/medusa/src/workflows/orders/correct-step';
 import { handOver } from '@minomarkt/medusa/src/workflows/orders/hand-over';
 import { notPickedUp } from '@minomarkt/medusa/src/workflows/orders/not-picked-up';
@@ -23,12 +26,16 @@ import {
 } from '@minomarkt/medusa/src/workflows/stock/stock-levels';
 import { addMinutes, dayOf } from '@minomarkt/shared/dates';
 import { ProblemCode } from '@minomarkt/shared/problems';
+import { ReopenedCart } from '@minomarkt/shared/shapes/cart';
+import { DEFAULT_LOCALE } from '@minomarkt/shared/values/locale';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import {
     BookingState,
     CancelCause,
     OrderState,
+    PaymentOutcome,
     PaymentState,
+    PayMethod,
     PointsState,
     WayToPay,
 } from '@minomarkt/shared/values/order';
@@ -354,6 +361,98 @@ describe('money check 8: paying in the shop', () => {
         expect(order.toCollectCents).toBe(0);
         await waitForAlert(shop, orderId, AlertKind.PaidOnlineAfterAll);
         expect(await readRefunds(shop, orderId)).toEqual([]);
+    });
+});
+
+describe('an old payment link that is paid after all', () => {
+    async function leavePaymentOpen() {
+        const { orderId } = await shop.order({ dishes: [{ dishId: dish.id }] });
+        checked.push(orderId);
+        const payment = await shop.newestPayment(orderId);
+        expect(payment).toMatchObject({
+            method: PayMethod.Ideal,
+            state: PaymentState.Open,
+        });
+        return {
+            mollieId: payment.mollie_id,
+            orderId,
+            payAddress: payment.pay_address ?? '',
+        };
+    }
+
+    async function payOldLink({
+        mollieId,
+        orderId,
+        payAddress,
+    }: Awaited<ReturnType<typeof leavePaymentOpen>>): Promise<void> {
+        const [old] = await readPayments(shop, orderId);
+        expect(old?.state).toBe(PaymentState.Replaced);
+        await shop.mollie.answer(payAddress, PaymentChoice.Paid);
+        await shop.sendMessage(mollieId, 2);
+        await waitFor(
+            'The payment that goes back',
+            () => readRefunds(shop, orderId),
+            (found) => found.some((refund) => refund.accepted_at !== null),
+        );
+        await waitForAlert(shop, orderId, AlertKind.PaymentSentBack);
+        const refunds = await readRefunds(shop, orderId);
+        expect(refunds.map(({ amount_cents }) => amount_cents)).toEqual([
+            DISH_CENTS,
+        ]);
+        const [paid] = await readPayments(shop, orderId);
+        expect(paid?.outcome).toBe(PaymentOutcome.PaidBack);
+    }
+
+    it('goes back when the order was paid in the shop already', async () => {
+        const old = await leavePaymentOpen();
+        const { orderId } = old;
+        await changeWayOfPaying(shop.scope, {
+            actor: { kind: ActorKind.Guest },
+            channel: Channel.Site,
+            key: crypto.randomUUID(),
+            orderId,
+            way: WayToPay.Cash,
+        });
+        await startPreparing(shop.scope).run({ input: step(orderId) });
+        await makeReady(shop.scope).run({ input: step(orderId) });
+        await handOver(shop.scope, step(orderId));
+        await payOldLink(old);
+        expect(await shop.readState(orderId)).toBe(OrderState.PickedUp);
+        expect(await shop.checkMoney(orderId)).toMatchObject({
+            openCents: 0,
+            paidCents: DISH_CENTS,
+        });
+    });
+
+    it('goes back when the customer changed the order', async () => {
+        const old = await leavePaymentOpen();
+        const [record] = await shop.scope
+            .resolve<OrdersService>(ORDERS_MODULE)
+            .listOrderRecords({ order_id: old.orderId });
+        const reopened = await reopenCart(shop.scope, {
+            actor: { kind: ActorKind.Guest },
+            asked: {
+                customerId: null,
+                key: record?.access_key ?? '',
+                number: String(record?.visible_number),
+            },
+            input: {
+                cancelsOrder: true,
+                cartId: null,
+                key: crypto.randomUUID(),
+            },
+            language: DEFAULT_LOCALE,
+        });
+        const { cartId } = ReopenedCart.parse(reopened);
+        const { orderId: newId } = await shop.place(
+            await shop.readOrderInput(cartId, WayToPay.Cash),
+        );
+        checked.push(newId);
+        await payOldLink(old);
+        expect(await shop.readState(old.orderId)).toBe(OrderState.Cancelled);
+        expect(await shop.readState(newId)).toBe(OrderState.Received);
+        expect((await shop.checkMoney(newId)).openCents).toBe(DISH_CENTS);
+        expect(await readRefunds(shop, newId)).toEqual([]);
     });
 });
 

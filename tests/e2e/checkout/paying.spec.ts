@@ -65,7 +65,7 @@ test('a stopped payment is changed to paying in the shop', async ({
     await checkout.submit.click();
     await mollie.answer(PaymentChoice.Canceled);
     await checkout.received();
-    await order.link('Andere betaalmethode').click();
+    await order.link('Contant of anders betalen').click();
     await order.ways.getByRole('radio', { name: Way.Cash }).click();
     await expect(order.payButton).toHaveText('Bestelling bevestigen');
     await order.payButton.click();
@@ -118,7 +118,7 @@ test.describe('a second tab while the first one is paying', () => {
             .getByRole('alertdialog')
             .getByRole('button', { name: 'Verder met betalen' })
             .click();
-        await new OrderPage(second).says(OrderTitle.Waiting);
+        await new OrderPage(second).says(OrderTitle.Open);
         await mollie.answer(PaymentChoice.Paid);
         await new OrderPage(page).says(OrderTitle.Placed);
     });
@@ -200,7 +200,7 @@ test('"Bestelling wijzigen" shows an order that was paid meanwhile', async ({
     const order = new OrderPage(page);
     await page.clock.install();
     await order.open(placed);
-    await order.says(OrderTitle.Waiting);
+    await order.says(OrderTitle.Open);
     await page.clock.pauseAt(Date.now() + PAUSE_MS);
     const bank = await newVisitor();
     await bank.goto(placed.payAddress ?? '');
@@ -255,7 +255,7 @@ test(
         test.setTimeout(LONG);
         const order = new OrderPage(page);
         await order.endHold(await store.order(WayToPay.Online));
-        await order.link('Andere betaalmethode').click();
+        await order.link('Contant of anders betalen').click();
         await order.payWith(Way.Cash);
         await order.says(OrderTitle.Placed);
 
@@ -294,7 +294,7 @@ test(
             'The real Mollie always answers.',
         );
         await mollie.answer(PaymentChoice.NoAnswer);
-        await order.says(OrderTitle.Waiting);
+        await order.says(OrderTitle.Open);
         await expect(order.main).toContainText(`#${placed.number}`);
         await expect(order.link('Pagina vernieuwen')).toBeVisible();
     },

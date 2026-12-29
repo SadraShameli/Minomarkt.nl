@@ -6,6 +6,7 @@ export const order: Translated<typeof source> = {
     actions: {
         again: 'Order again',
         cancel: 'Cancel order',
+        cashOrOther: 'Pay in cash or another way',
         change: 'Change order',
         contact: 'Contact',
         continuePaying: 'Continue payment',
@@ -117,6 +118,8 @@ export const order: Translated<typeof source> = {
     press: {
         bankChecks:
             'Your payment is still being checked. Wait a moment, or cancel first.',
+        changed:
+            'Your previous order has been cancelled. Check out again to place your order.',
     },
     questions: {
         cancel: {
@@ -168,6 +171,7 @@ export const order: Translated<typeof source> = {
         gonePoints:
             'You can’t pay for this order: your points are no longer available. Please order again.',
         held: 'We’re holding your pickup time until {time}.',
+        justPaid: 'Just paid? Give it a moment.',
         moneyBack: 'This order has been refunded.',
         moneyOnItsWay:
             'This order won’t be prepared. You’ll get {amount} back, usually within a few working days.',
@@ -175,6 +179,7 @@ export const order: Translated<typeof source> = {
             'You won’t receive a confirmation. This page is your proof, so keep the link.',
         notPickedUp:
             'This order wasn’t picked up. Call us on {phone} if you have any questions.',
+        notReceived: 'We haven’t received your payment yet.',
         notStarted:
             'We couldn’t start the payment. Try again or choose another payment method. Contact us if it still doesn’t work.',
         open: 'As soon as your payment arrives, we’ll confirm your order on this page.',
@@ -185,6 +190,10 @@ export const order: Translated<typeof source> = {
         paidWhenFull:
             'Your payment came in, but your pickup time had filled up in the meantime. We’ll call you to find another one. Prefer your money back? Call us on {phone}.',
         payAtPickup: 'You pay {amount} when you pick up your order.',
+        payCash: 'You can pay in cash at pickup.',
+        payOn: 'You can continue your payment now.',
+        payOnOrCash:
+            'Continue your payment, or choose to pay in cash at pickup.',
         pickedUp: 'Enjoy your meal!',
         preparing: 'We’re preparing your order.',
         ready: 'Good news: your order is ready to be picked up. See you soon!',
@@ -206,6 +215,7 @@ export const order: Translated<typeof source> = {
         notConfirmed: 'Payment not confirmed',
         notPaid: 'Not paid',
         notPickedUp: 'Not picked up',
+        open: 'Not paid yet',
         paymentReceived: 'Payment received',
         pickedUp: 'Picked up',
         placed: 'Order placed!',

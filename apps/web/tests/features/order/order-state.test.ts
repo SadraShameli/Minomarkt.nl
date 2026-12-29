@@ -54,7 +54,6 @@ const TABLE: readonly Expected[] = [
         'Zodra je betaling binnen is, sturen we een bevestiging per e-mail. Dit duurt meestal minder dan een minuut.',
         [
             'Pagina vernieuwen',
-            'Verder met betalen',
             'Andere betaalmethode',
             'Bestelling wijzigen',
             'Bestelling annuleren',
@@ -66,7 +65,7 @@ const TABLE: readonly Expected[] = [
         'Je bestelling is nog niet betaald en wordt niet klaargemaakt. We houden je afhaalmoment vast tot 17:45.',
         [
             'Opnieuw betalen',
-            'Andere betaalmethode',
+            'Contant of anders betalen',
             'Bestelling wijzigen',
             'Bestelling annuleren',
         ],
@@ -77,7 +76,7 @@ const TABLE: readonly Expected[] = [
         'Je afhaalmoment wordt niet meer vastgehouden, maar is nog vrij.',
         [
             'Opnieuw betalen',
-            'Andere betaalmethode',
+            'Contant of anders betalen',
             'Bestelling wijzigen',
             'Bestelling annuleren',
         ],
@@ -315,10 +314,51 @@ describe('waiting for a payment', () => {
         ).toBe(row);
     });
 
+    const OPEN = named('Betaling staat open');
+    const NOT_NOW = exampleOf(OrderRow.PickedUp).possible.pay;
+
+    it('says plainly that an open payment is not paid', () => {
+        const { text, title } = orderState(OPEN, around);
+        expect(title).toBe('Nog niet betaald');
+        expect(text).toBe(
+            'We hebben je betaling nog niet ontvangen. We houden je afhaalmoment vast tot 17:45. Betaal verder, of kies contant betalen bij het afhalen. Net betaald? Wacht dan even.',
+        );
+        expect(labelsOf(OPEN)).toEqual([
+            'Verder met betalen',
+            'Contant of anders betalen',
+            'Bestelling wijzigen',
+            'Bestelling annuleren',
+            'Contact',
+            'Pagina vernieuwen',
+        ]);
+    });
+
+    it('names cash only when the shop takes it', () => {
+        const possible = { ...OPEN.possible, otherWay: NOT_NOW };
+        const { text } = orderState({ ...OPEN, possible }, around);
+        expect(text).not.toContain('contant');
+        expect(text).toContain('Je kunt nu verder betalen.');
+        expect(labelsOf({ ...OPEN, possible })[1]).toBe('Andere betaalmethode');
+    });
+
+    it('names no moment and no way on that are not there', () => {
+        const view = {
+            ...OPEN,
+            heldUntil: null,
+            lastAttempt: OPEN.lastAttempt && {
+                ...OPEN.lastAttempt,
+                payAddress: null,
+            },
+        };
+        expect(orderState(view, around).text).toBe(
+            'We hebben je betaling nog niet ontvangen. Je kunt contant betalen bij het afhalen. Net betaald? Wacht dan even.',
+        );
+    });
+
     it('goes on paying only while the page of Mollie works', () => {
-        const view = exampleOf(OrderRow.PaymentOpen);
+        const view = OPEN;
         const { lastAttempt } = view;
-        expect(orderState(view, around).buttons[1]).toEqual({
+        expect(orderState(view, around).buttons[0]).toEqual({
             action: 'continue_paying',
             address: 'https://pay.example.test/checkout/example',
             label: 'Verder met betalen',

@@ -265,6 +265,11 @@ export const ORDER_EXAMPLES: readonly OrderExample[] = [
         view: waiting(PaymentState.Creating),
     },
     {
+        name: 'Bank controleert de betaling',
+        row: OrderRow.PaymentOpen,
+        view: waiting(PaymentState.Pending),
+    },
+    {
         name: 'Betaling staat open',
         row: OrderRow.PaymentOpen,
         view: waiting(PaymentState.Open),

@@ -10,6 +10,7 @@ export const OrderTitle = {
     Expired: 'Niet betaald',
     Failed: 'Betaling niet gelukt',
     Hidden: 'Bestelling niet te zien',
+    Open: 'Nog niet betaald',
     Placed: 'Bestelling geplaatst!',
     Ready: 'Klaar voor afhalen',
     Waiting: 'We wachten op je betaling',

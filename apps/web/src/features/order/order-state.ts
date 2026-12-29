@@ -202,6 +202,13 @@ function rowOfWaiting({ lastAttempt }: OrderView): OrderRow {
         : OrderRow.PaymentOpen;
 }
 
+function isNotPaidYet({ lastAttempt, state }: OrderView): boolean {
+    return (
+        state === OrderState.WaitingForPayment &&
+        lastAttempt?.state === PaymentState.Open
+    );
+}
+
 function rowOfExpired({ lastAttempt, possible }: OrderView): OrderRow {
     if (possible.pay.possible) {
         return OrderRow.ExpiredStillFree;
@@ -291,19 +298,46 @@ function confirmationText(
 const receivedText: RowText = (view, around) =>
     `${around.t('texts.received')} ${confirmationText(view, around)}`;
 
-const openPaymentText: RowText = ({ messagesBy }, { t, ways }) =>
-    t(
-        confirmationWay(messagesBy, ways) === MessageChannel.Email
+function heldText({ heldUntil }: OrderView, { t }: OrderWords): string {
+    return heldUntil === null
+        ? ''
+        : t('texts.held', { time: timeOf(new Date(heldUntil)) });
+}
+
+function waysOnText(
+    { lastAttempt, possible }: OrderView,
+    { t }: OrderWords,
+): string {
+    const paysOn = (lastAttempt?.payAddress ?? null) !== null;
+    if (possible.otherWay.possible) {
+        return t(paysOn ? 'texts.payOnOrCash' : 'texts.payCash');
+    }
+    return paysOn ? t('texts.payOn') : '';
+}
+
+function sentences(...texts: readonly string[]): string {
+    return texts.filter(Boolean).join(' ');
+}
+
+const openPaymentText: RowText = (view, around) => {
+    const { t, ways } = around;
+    if (isNotPaidYet(view)) {
+        return sentences(
+            t('texts.notReceived'),
+            heldText(view, around),
+            waysOnText(view, around),
+            t('texts.justPaid'),
+        );
+    }
+    return t(
+        confirmationWay(view.messagesBy, ways) === MessageChannel.Email
             ? 'texts.openByMail'
             : 'texts.open',
     );
-
-const failedText: RowText = ({ heldUntil }, { t }) => {
-    const unpaid = t('texts.failed');
-    return heldUntil === null
-        ? unpaid
-        : `${unpaid} ${t('texts.held', { time: timeOf(new Date(heldUntil)) })}`;
 };
+
+const failedText: RowText = (view, around) =>
+    sentences(around.t('texts.failed'), heldText(view, around));
 
 const goneText: RowText = ({ possible }, { t }) => {
     const gone = possible.pay.possible
@@ -381,6 +415,10 @@ function continueButton(
     );
 }
 
+function refreshButton(t: OrderWords['t']): OrderButton[] {
+    return buttonIf(true, OrderAction.Refresh, t('actions.refresh'));
+}
+
 function payOnlineButton(
     { possible }: OrderView,
     t: OrderWords['t'],
@@ -403,8 +441,13 @@ function buttonsOfUnpaid(
         OrderAction.Pay,
         t('actions.payAgain'),
     );
-    const otherWay = buttonIf(
+    const cashOrOther = buttonIf(
         possible.otherWay.possible,
+        OrderAction.OtherWay,
+        t('actions.cashOrOther'),
+    );
+    const otherWay = buttonIf(
+        possible.pay.possible,
         OrderAction.OtherWay,
         t('actions.otherWay'),
     );
@@ -421,21 +464,25 @@ function buttonsOfUnpaid(
     if (row === OrderRow.PaymentBeingMade) {
         return [...pay, ...change, ...cancel];
     }
+    if (isNotPaidYet(view)) {
+        return [
+            ...continueButton(view, t),
+            ...(possible.otherWay.possible ? cashOrOther : otherWay),
+            ...change,
+            ...cancel,
+        ];
+    }
     if (row === OrderRow.PaymentOpen) {
         return [
-            ...buttonIf(true, OrderAction.Refresh, t('actions.refresh')),
+            ...refreshButton(t),
             ...continueButton(view, t),
-            ...buttonIf(
-                possible.pay.possible,
-                OrderAction.OtherWay,
-                t('actions.otherWay'),
-            ),
+            ...otherWay,
             ...change,
             ...cancel,
         ];
     }
     if (row <= OrderRow.ExpiredStillFree) {
-        return [...pay, ...otherWay, ...change, ...cancel];
+        return [...pay, ...cashOrOther, ...change, ...cancel];
     }
     return buttonIf(
         possible.change.possible,
@@ -651,12 +698,14 @@ export function orderState(
     const around = { ...given, phone: isolated(given.phone, locale) };
     const row = ROW_OF[view.state](view);
     const isSure = isPlaced(row) && !isMissed(row);
+    const isOpen = isNotPaidYet(view);
     return {
         buttons: [
             ...(row < OrderRow.ReceivedPaid
                 ? buttonsOfUnpaid(row, view, t)
                 : buttonsOfPlaced(row, view, t)),
             ...buttonIf(true, OrderAction.Contact, t('actions.contact')),
+            ...(isOpen ? refreshButton(t) : []),
         ],
         drawing: isSure ? DrawingName.FilledBag : DrawingName.Clock,
         extras: [
@@ -674,7 +723,7 @@ export function orderState(
         row,
         steps: hasSteps(row) ? stepsOf(view, t) : [],
         text: TEXTS[row](view, around),
-        title: t(`titles.${TITLES[row]}`),
+        title: t(`titles.${isOpen ? 'open' : TITLES[row]}`),
         tone: isSure ? OrderTone.Dark : OrderTone.Sand,
     };
 }

@@ -6,6 +6,7 @@ export const order: Translated<typeof source> = {
     actions: {
         again: 'اطلب مرة أخرى',
         cancel: 'إلغاء الطلب',
+        cashOrOther: 'الدفع نقدًا أو بطريقة أخرى',
         change: 'تعديل الطلب',
         contact: 'اتصل بنا',
         continuePaying: 'متابعة الدفع',
@@ -113,6 +114,7 @@ export const order: Translated<typeof source> = {
     },
     press: {
         bankChecks: 'ما زلنا نتحقق من الدفع. انتظر قليلًا أو ألغِ الطلب أولًا.',
+        changed: 'تم إلغاء طلبك السابق. أكمل إتمام الطلب من جديد لإرساله.',
     },
     questions: {
         cancel: {
@@ -159,12 +161,14 @@ export const order: Translated<typeof source> = {
         goneDish: 'لا يمكن الدفع: أحد الأطباق لم يعد متوفرًا. اطلب مرة أخرى.',
         gonePoints: 'لا يمكن الدفع: نقاطك لم تعد متاحة. اطلب مرة أخرى.',
         held: 'نحتفظ بموعد الاستلام حتى {time}.',
+        justPaid: 'دفعت للتو؟ انتظر قليلًا.',
         moneyBack: 'تم رد مبلغ هذا الطلب.',
         moneyOnItsWay:
             'لن نحضّر هذا الطلب. ستسترد ⁦{amount}⁩، ويصل المبلغ إلى حسابك عادةً خلال بضعة أيام عمل.',
         notConfirmed: 'لن يصلك تأكيد. هذه الصفحة هي إثباتك، فاحتفظ بالرابط.',
         notPickedUp:
             'لم تستلم هذا الطلب. إذا كانت لديك أسئلة فاتصل بنا على ⁦{phone}⁩.',
+        notReceived: 'لم يصلنا الدفع بعد.',
         notStarted:
             'تعذر بدء الدفع. حاول مرة أخرى أو اختر طريقة دفع أخرى. وإذا استمرت المشكلة فتواصل معنا.',
         open: 'فور وصول الدفع سنؤكد طلبك في هذه الصفحة.',
@@ -175,6 +179,9 @@ export const order: Translated<typeof source> = {
         paidWhenFull:
             'وصل الدفع، لكن جميع الأماكن لموعد الاستلام حُجزت في هذه الأثناء. سنتصل بك لتحديد موعد آخر. تفضّل استرداد المبلغ؟ اتصل بنا على ⁦{phone}⁩.',
         payAtPickup: 'تدفع ⁦{amount}⁩ عند استلام طلبك.',
+        payCash: 'يمكنك الدفع نقدًا عند الاستلام.',
+        payOn: 'يمكنك متابعة الدفع الآن.',
+        payOnOrCash: 'تابع الدفع، أو اختر الدفع نقدًا عند الاستلام.',
         pickedUp: 'بالهناء والشفاء!',
         preparing: 'نحضّر طلبك الآن.',
         ready: 'خبر سار: طلبك جاهز للاستلام. نحن في انتظارك!',
@@ -195,6 +202,7 @@ export const order: Translated<typeof source> = {
         notConfirmed: 'لم يتأكد الدفع',
         notPaid: 'لم يُدفع',
         notPickedUp: 'لم يُستلم',
+        open: 'لم يُدفع بعد',
         paymentReceived: 'وصل الدفع',
         pickedUp: 'تم الاستلام',
         placed: 'تم استلام طلبك!',

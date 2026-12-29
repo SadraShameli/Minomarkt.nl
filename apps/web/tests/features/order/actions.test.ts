@@ -23,21 +23,28 @@ const PLACED = {
     payAddress: null,
 };
 
-const { cookie, doors, readSession, redirect } = vi.hoisted(() => ({
-    redirect: vi.fn(),
-    cookie: { keepCart: vi.fn(), readCartOfVisitor: vi.fn() },
-    doors: {
-        askReviewQuestion: vi.fn(),
-        cancelOrder: vi.fn(),
-        changeWayOfPaying: vi.fn(),
-        readCustomer: vi.fn(),
-        reopenCart: vi.fn(),
-        retryPayment: vi.fn(),
-    },
-    readSession: vi.fn(),
-}));
+const { cookie, doors, passMessages, readSession, redirect } = vi.hoisted(
+    () => ({
+        passMessages: vi.fn(),
+        redirect: vi.fn(),
+        cookie: { keepCart: vi.fn(), readCartOfVisitor: vi.fn() },
+        doors: {
+            askReviewQuestion: vi.fn(),
+            cancelOrder: vi.fn(),
+            changeWayOfPaying: vi.fn(),
+            readCustomer: vi.fn(),
+            reopenCart: vi.fn(),
+            retryPayment: vi.fn(),
+        },
+        readSession: vi.fn(),
+    }),
+);
 
 vi.mock('next/navigation', () => ({ redirect }));
+vi.mock('~/components/messages/pass-messages', () => ({
+    passMessages,
+    PassedFor: { NextVisit: 600 },
+}));
 vi.mock('~/server/session', () => ({ readSession }));
 vi.mock('~/server/shop', () => doors);
 vi.mock('~/features/cart/server/cart-cookie', () => cookie);
@@ -171,6 +178,15 @@ describe('changing an order', () => {
             'cart_new',
             CART,
         );
+        expect(passMessages).toHaveBeenCalledExactlyOnceWith(
+            [
+                {
+                    kind: 'info',
+                    text: 'Je vorige bestelling is geannuleerd. Reken opnieuw af om te bestellen.',
+                },
+            ],
+            600,
+        );
     });
 
     it('does nothing for another customer than that of the page', async () => {
@@ -198,6 +214,7 @@ describe('changing an order', () => {
         doors.reopenCart.mockResolvedValue({ number: '1001' });
         await expect(submitChange(press)).resolves.toEqual(lookAgain);
         expect(cookie.keepCart).not.toHaveBeenCalled();
+        expect(passMessages).not.toHaveBeenCalled();
     });
 
     it('keeps the cart when the shop refuses', async () => {
