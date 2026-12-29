@@ -4,6 +4,7 @@ import type { SearchParams } from 'nuqs/server';
 import type { SearchResults } from '~/features/search/search-results';
 import { cleanWord } from '~/lib/clean-word';
 import { Parameter } from '~/lib/parameters';
+import { plainText } from '~/lib/plain-words';
 import { routes } from '~/lib/routes';
 
 export const SearchParameter = {
@@ -88,8 +89,8 @@ export function groupsInOrder(
     word: string,
 ): ListGroup[] {
     const filled = GROUPS.filter((group) => counts[group] > 0);
-    const asked = word.trim().toLowerCase();
-    const namesPage = pageNames.some((name) => name.toLowerCase() === asked);
+    const asked = plainText(word.trim());
+    const namesPage = pageNames.some((name) => plainText(name) === asked);
     return namesPage
         ? [
               ListGroup.Pages,

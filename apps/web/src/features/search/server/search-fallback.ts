@@ -6,6 +6,7 @@ import type { Locale } from '@minomarkt/shared/values/locale';
 import { ListGroup } from '@minomarkt/shared/values/search';
 import { getLocale } from 'next-intl/server';
 
+import { plainText } from '~/lib/plain-words';
 import { readSearchPages } from '~/server/content/search-pages';
 import { searchShop } from '~/server/shop';
 
@@ -47,10 +48,10 @@ function hasWords(
     words: readonly string[],
 ): boolean {
     const fields = [title, summary, text, ...topics].map((field) =>
-        field.toLowerCase(),
+        plainText(field),
     );
     return words.every((word) =>
-        fields.some((field) => field.includes(word.toLowerCase())),
+        fields.some((field) => field.includes(plainText(word))),
     );
 }
 
@@ -92,9 +93,9 @@ export async function searchOurselves(
         searchDishes(word, kinds),
         searchPages(words, kinds),
     ]);
-    const asked = word.trim().toLowerCase();
+    const asked = plainText(word.trim());
     const isAsked = ({ title }: SearchPage): boolean =>
-        title.toLowerCase() === asked;
+        plainText(title) === asked;
     return [
         ...pages.filter(isAsked),
         ...dishes,

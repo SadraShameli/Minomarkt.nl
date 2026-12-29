@@ -42,3 +42,11 @@ it('leaves the dishes first for another word', async () => {
     const found = await searchOurselves('feesten');
     expect(found.map(({ id }) => id)).toEqual(['dish_1', 'catering', 'about']);
 });
+
+it('knows a name without its accents and capitals', async () => {
+    readSearchPages.mockResolvedValue([page('contact', 'İletişim')]);
+    for (const word of ['iletişim', 'İLETİŞİM', 'iletisim']) {
+        const found = await searchOurselves(word);
+        expect(found.map(({ id }) => id)).toEqual(['contact', 'dish_1']);
+    }
+});
