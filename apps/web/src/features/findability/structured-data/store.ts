@@ -37,7 +37,10 @@ export function storeNode(
         currenciesAccepted: CURRENCY,
         description: words?.description ?? null,
         hasMap: storeMapsAddress(facts),
-        image: photoAddress(words?.photo ?? settings.restaurant.photo, facts),
+        image:
+            words === null
+                ? null
+                : photoAddress(words.photo ?? settings.restaurant.photo, facts),
         name: STORE_NAME,
         openingHoursSpecification: weekHours(status.shopHours),
         paymentAccepted: settings.restaurant.paymentAccepted,

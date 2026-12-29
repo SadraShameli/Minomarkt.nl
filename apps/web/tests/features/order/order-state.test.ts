@@ -11,12 +11,12 @@ import {
     RefundState,
     WayToPay,
 } from '@minomarkt/shared/values/order';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { OrderExtra, OrderRow } from '~/features/order/order-kinds';
 import { type OrderAround, orderState } from '~/features/order/order-state';
 
-import { ORDER_EXAMPLES } from './order-examples';
+import { HELD_UNTIL, ORDER_EXAMPLES } from './order-examples';
 import { orderWordsIn } from './order-words-in';
 
 const PHONE = '020 000 1042';
@@ -28,6 +28,14 @@ const around: OrderAround = {
     pointsAreOn: false,
     ways: { confirmsByMail: true, confirmsBySms: false },
 };
+
+beforeEach(() => {
+    vi.useFakeTimers({ now: Date.parse(HELD_UNTIL) - 1 });
+});
+
+afterEach(() => {
+    vi.useRealTimers();
+});
 
 const BY_MAIL =
     'We hebben je bestelling ontvangen en gaan ermee aan de slag. Je ontvangt een bevestiging per e-mail.';
@@ -319,9 +327,9 @@ describe('waiting for a payment', () => {
 
     it('says plainly that an open payment is not paid', () => {
         const { text, title } = orderState(OPEN, around);
-        expect(title).toBe('Nog niet betaald');
+        expect(title).toBe('Betaling nog niet ontvangen');
         expect(text).toBe(
-            'We hebben je betaling nog niet ontvangen. We houden je afhaalmoment vast tot 17:45. Betaal verder, of kies contant betalen bij het afhalen. Net betaald? Wacht dan even.',
+            'Net betaald? Wacht dan even. We houden je afhaalmoment vast tot 17:45. Betaal verder, of kies contant betalen bij het afhalen.',
         );
         expect(labelsOf(OPEN)).toEqual([
             'Verder met betalen',
@@ -351,8 +359,15 @@ describe('waiting for a payment', () => {
             },
         };
         expect(orderState(view, around).text).toBe(
-            'We hebben je betaling nog niet ontvangen. Je kunt contant betalen bij het afhalen. Net betaald? Wacht dan even.',
+            'Net betaald? Wacht dan even. Je kunt contant betalen bij het afhalen.',
         );
+    });
+
+    it('promises no moment that is over', () => {
+        vi.setSystemTime(HELD_UNTIL);
+        for (const view of [OPEN, exampleOf(OrderRow.PaymentFailed)]) {
+            expect(orderState(view, around).text).not.toContain('17:45');
+        }
     });
 
     it('goes on paying only while the page of Mollie works', () => {

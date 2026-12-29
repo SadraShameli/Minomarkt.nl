@@ -168,7 +168,6 @@ export const order: Translated<typeof source> = {
         notConfirmed: 'لن يصلك تأكيد. هذه الصفحة هي إثباتك، فاحتفظ بالرابط.',
         notPickedUp:
             'لم تستلم هذا الطلب. إذا كانت لديك أسئلة فاتصل بنا على ⁦{phone}⁩.',
-        notReceived: 'لم يصلنا الدفع بعد.',
         notStarted:
             'تعذر بدء الدفع. حاول مرة أخرى أو اختر طريقة دفع أخرى. وإذا استمرت المشكلة فتواصل معنا.',
         open: 'فور وصول الدفع سنؤكد طلبك في هذه الصفحة.',
@@ -202,7 +201,7 @@ export const order: Translated<typeof source> = {
         notConfirmed: 'لم يتأكد الدفع',
         notPaid: 'لم يُدفع',
         notPickedUp: 'لم يُستلم',
-        open: 'لم يُدفع بعد',
+        open: 'لم يصلنا الدفع بعد',
         paymentReceived: 'وصل الدفع',
         pickedUp: 'تم الاستلام',
         placed: 'تم استلام طلبك!',

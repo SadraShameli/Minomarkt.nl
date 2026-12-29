@@ -299,7 +299,7 @@ const receivedText: RowText = (view, around) =>
     `${around.t('texts.received')} ${confirmationText(view, around)}`;
 
 function heldText({ heldUntil }: OrderView, { t }: OrderWords): string {
-    return heldUntil === null
+    return heldUntil === null || Date.parse(heldUntil) <= Date.now()
         ? ''
         : t('texts.held', { time: timeOf(new Date(heldUntil)) });
 }
@@ -323,10 +323,9 @@ const openPaymentText: RowText = (view, around) => {
     const { t, ways } = around;
     if (isNotPaidYet(view)) {
         return sentences(
-            t('texts.notReceived'),
+            t('texts.justPaid'),
             heldText(view, around),
             waysOnText(view, around),
-            t('texts.justPaid'),
         );
     }
     return t(

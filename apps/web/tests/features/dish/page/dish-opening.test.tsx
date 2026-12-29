@@ -118,7 +118,7 @@ describe('the opening of a dish', () => {
         }
     });
 
-    it('says that the meat is halal only for the halal diet', () => {
+    it('says halal only for the halal diet', () => {
         const term = (address: string, kind: TermKind) => ({
             address,
             id: address,
@@ -128,14 +128,14 @@ describe('the opening of a dish', () => {
             text: '',
         });
         show(sampleDish('Pizza', { terms: [term('halal', TermKind.Diet)] }));
-        expect(pageText()).toContain('Al ons vlees is halal');
+        expect(pageText()).toContain('100% halal');
         cleanup();
         show(
             sampleDish('Pizza', {
                 terms: [term('halal', TermKind.Ingredient)],
             }),
         );
-        expect(pageText()).not.toContain('halal en wordt');
+        expect(pageText()).not.toContain('100% halal');
     });
 
     it('orders the chosen amount at once', async () => {

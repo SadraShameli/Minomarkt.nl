@@ -182,7 +182,6 @@ export const order: Translated<typeof source> = {
             'Du bekommst keine Bestätigung. Diese Seite ist dein Nachweis, also speicher den Link.',
         notPickedUp:
             'Du hast diese Bestellung nicht abgeholt. Ruf uns an, wenn du Fragen hast: {phone}.',
-        notReceived: 'Deine Zahlung ist noch nicht bei uns angekommen.',
         notStarted:
             'Die Zahlung konnte nicht gestartet werden. Versuch es noch mal oder wähl eine andere Zahlungsart. Klappt es weiterhin nicht, melde dich bei uns.',
         open: 'Sobald deine Zahlung da ist, bestätigen wir deine Bestellung auf dieser Seite.',
@@ -217,7 +216,7 @@ export const order: Translated<typeof source> = {
         notConfirmed: 'Zahlung nicht bestätigt',
         notPaid: 'Nicht bezahlt',
         notPickedUp: 'Nicht abgeholt',
-        open: 'Noch nicht bezahlt',
+        open: 'Zahlung noch nicht erhalten',
         paymentReceived: 'Zahlung erhalten',
         pickedUp: 'Abgeholt',
         placed: 'Bestellung aufgegeben!',

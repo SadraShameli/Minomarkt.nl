@@ -176,7 +176,6 @@ export const order: Translated<typeof source> = {
             'Onay mesajı gelmeyecek. Bu sayfa kanıtın, o yüzden bağlantıyı sakla.',
         notPickedUp:
             'Bu siparişi teslim almadın. Soruların varsa bizi ara: {phone}.',
-        notReceived: 'Ödemen bize henüz ulaşmadı.',
         notStarted:
             'Ödeme başlatılamadı. Tekrar dene veya başka bir ödeme yöntemi seç. Yine olmazsa bize ulaş.',
         open: 'Ödemen gelir gelmez siparişini bu sayfada onaylarız.',
@@ -210,7 +209,7 @@ export const order: Translated<typeof source> = {
         notConfirmed: 'Ödeme onaylanmadı',
         notPaid: 'Ödenmedi',
         notPickedUp: 'Teslim alınmadı',
-        open: 'Henüz ödenmedi',
+        open: 'Ödeme henüz ulaşmadı',
         paymentReceived: 'Ödeme alındı',
         pickedUp: 'Teslim alındı',
         placed: 'Siparişin alındı!',

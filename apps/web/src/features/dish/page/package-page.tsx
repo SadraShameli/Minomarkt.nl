@@ -288,7 +288,7 @@ export function PackagePage({
                             effect={EntranceEffect.Rise}
                             render={<p />}
                         >
-                            <HalalLine />
+                            <HalalLine>{t('pickup.halal.text')}</HalalLine>
                         </Enter>
                     </Panel>
                     {beside.length > 0 && (

@@ -34,7 +34,7 @@ const WHOLE = 10_000;
 const PIECES = 2;
 
 const PLACED_AT = '2027-01-09T16:30:00.000Z';
-const HELD_UNTIL = '2027-01-09T16:45:00.000Z';
+export const HELD_UNTIL = '2027-01-09T16:45:00.000Z';
 const LATER = '2027-01-09T18:15:00.000Z';
 const PAY_ADDRESS = 'https://pay.example.test/checkout/example';
 

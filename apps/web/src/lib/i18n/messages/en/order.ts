@@ -179,7 +179,6 @@ export const order: Translated<typeof source> = {
             'You won’t receive a confirmation. This page is your proof, so keep the link.',
         notPickedUp:
             'This order wasn’t picked up. Call us on {phone} if you have any questions.',
-        notReceived: 'We haven’t received your payment yet.',
         notStarted:
             'We couldn’t start the payment. Try again or choose another payment method. Contact us if it still doesn’t work.',
         open: 'As soon as your payment arrives, we’ll confirm your order on this page.',
@@ -215,7 +214,7 @@ export const order: Translated<typeof source> = {
         notConfirmed: 'Payment not confirmed',
         notPaid: 'Not paid',
         notPickedUp: 'Not picked up',
-        open: 'Not paid yet',
+        open: 'Payment not received yet',
         paymentReceived: 'Payment received',
         pickedUp: 'Picked up',
         placed: 'Order placed!',

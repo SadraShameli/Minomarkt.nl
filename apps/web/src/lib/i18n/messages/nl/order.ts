@@ -175,7 +175,6 @@ export const order = {
             'Je krijgt hiervan geen bevestiging. Deze pagina is je bewijs, dus bewaar de link.',
         notPickedUp:
             'Je hebt deze bestelling niet opgehaald. Bel ons op {phone} als je vragen hebt.',
-        notReceived: 'We hebben je betaling nog niet ontvangen.',
         notStarted:
             'Het is niet gelukt om de betaling te starten. Probeer het opnieuw of kies een andere betaalmethode. Neem contact met ons op als het probleem blijft.',
         open: 'Zodra je betaling binnen is, bevestigen we je bestelling op deze pagina.',
@@ -211,7 +210,7 @@ export const order = {
         notConfirmed: 'Betaling niet bevestigd',
         notPaid: 'Niet betaald',
         notPickedUp: 'Niet opgehaald',
-        open: 'Nog niet betaald',
+        open: 'Betaling nog niet ontvangen',
         paymentReceived: 'Betaling ontvangen',
         pickedUp: 'Opgehaald',
         placed: 'Bestelling geplaatst!',

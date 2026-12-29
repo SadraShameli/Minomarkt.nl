@@ -176,7 +176,6 @@ export const order: Translated<typeof source> = {
             'Nie dostaniesz potwierdzenia. Ta strona jest Twoim dowodem, więc zachowaj link.',
         notPickedUp:
             'To zamówienie nie zostało odebrane. Masz pytania? Zadzwoń: {phone}.',
-        notReceived: 'Nie mamy jeszcze Twojej płatności.',
         notStarted:
             'Nie udało się rozpocząć płatności. Spróbuj ponownie albo wybierz inną metodę. Jeśli to nie pomoże, skontaktuj się z nami.',
         open: 'Gdy tylko dotrze płatność, potwierdzimy zamówienie na tej stronie.',
@@ -211,7 +210,7 @@ export const order: Translated<typeof source> = {
         notConfirmed: 'Płatność niepotwierdzona',
         notPaid: 'Niezapłacone',
         notPickedUp: 'Nieodebrane',
-        open: 'Jeszcze nieopłacone',
+        open: 'Czekamy na płatność',
         paymentReceived: 'Płatność przyjęta',
         pickedUp: 'Odebrane',
         placed: 'Zamówienie złożone!',
