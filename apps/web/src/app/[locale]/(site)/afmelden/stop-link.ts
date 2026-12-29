@@ -22,10 +22,9 @@ export const StopAddress = z
         [Parameter.Kind]: z
             .enum(['beoordeling', 'herinnering'])
             .default('beoordeling'),
-        key: z.string().optional(),
     })
     .transform((asked) => ({
-        key: asked[Parameter.Key] ?? asked.key,
+        key: asked[Parameter.Key],
         kind: KINDS[asked[Parameter.Kind]],
     }))
     .pipe(StopLink);

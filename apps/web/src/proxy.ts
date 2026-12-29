@@ -42,7 +42,7 @@ import { isInsidePath } from '~/lib/inside-paths';
 import { MISSING_PAGE } from '~/lib/missing-page';
 import { decodePath, isUnder } from '~/lib/paths';
 import { isPersonOpeningPage, isReading } from '~/lib/requests';
-import { apiRoutes, folders, routes } from '~/lib/routes';
+import { folders } from '~/lib/routes';
 import { SITE_POLICY } from '~/lib/site-policy';
 import { visitorAddress } from '~/lib/visitor-address';
 
@@ -75,8 +75,6 @@ const MACHINE_ADDRESSES: readonly MachineAddress[] = [
 ];
 
 const ONLY_ON_THE_SITE = /^\/api(?=\/)/;
-
-const STOP_MESSAGES = 'mino_review_optout';
 
 const ONLY_HTTPS = 'upgrade-insecure-requests';
 
@@ -177,24 +175,6 @@ function sendTo({ plain }: Asked, path: string, status: number): NextResponse {
     const target = new URL(plain.url);
     target.pathname = path;
     return NextResponse.redirect(target, status);
-}
-
-function pageShownAtHome({
-    headers,
-    method,
-    nextUrl: { searchParams },
-}: NextRequest): string | undefined {
-    if (!searchParams.has(STOP_MESSAGES)) {
-        return undefined;
-    }
-    const isMailProgram = method === 'POST' && !headers.has('origin');
-    return isMailProgram ? apiRoutes.stopMessages : routes.stopMessages;
-}
-
-function showAtHome(asked: Asked): NextResponse | null {
-    const page =
-        asked.path === routes.home ? pageShownAtHome(asked.plain) : undefined;
-    return page === undefined ? null : showInside(asked, page);
 }
 
 function keptLocale({ cookies }: NextRequest): Locale {
@@ -311,7 +291,6 @@ async function answer(
     }
     return (
         sendToLanguage(asked) ??
-        showAtHome(asked) ??
         (await answerFor(plain, headers, locale)) ??
         sendToSlash(request, asked) ??
         showPage(asked)

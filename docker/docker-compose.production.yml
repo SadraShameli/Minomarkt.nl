@@ -147,15 +147,6 @@ services:
             - traefik.http.middlewares.${APP_NAME}-pack.compress.includedcontenttypes=text/html,text/css,text/javascript,application/javascript,text/x-component,application/json,application/manifest+json,application/xml,application/rss+xml,text/plain,image/svg+xml
             - traefik.http.middlewares.${APP_NAME}-pack.compress.minresponsebodybytes=1
             - traefik.http.middlewares.${APP_NAME}-plain.headers.customrequestheaders.Accept-Encoding=identity
-            - traefik.http.middlewares.${APP_NAME}-www.redirectregex.regex=^https://www\.(.*)
-            - traefik.http.middlewares.${APP_NAME}-www.redirectregex.replacement=https://$${1}
-            - traefik.http.middlewares.${APP_NAME}-www.redirectregex.permanent=true
-            - traefik.http.middlewares.${APP_NAME}-second.redirectregex.regex=^https://.*
-            - traefik.http.middlewares.${APP_NAME}-second.redirectregex.replacement=https://${SITE_HOST}/
-            - traefik.http.middlewares.${APP_NAME}-second.redirectregex.permanent=false
-            - traefik.http.middlewares.${APP_NAME}-content.redirectregex.regex=^https://.*
-            - traefik.http.middlewares.${APP_NAME}-content.redirectregex.replacement=https://${SITE_HOST}/admin
-            - traefik.http.middlewares.${APP_NAME}-content.redirectregex.permanent=false
         deploy:
             resources:
                 limits:
@@ -203,14 +194,6 @@ services:
             - traefik.http.middlewares.${APP_NAME}-staff.headers.stsSeconds=63072000
             - traefik.http.middlewares.${APP_NAME}-staff.headers.stsIncludeSubdomains=true
             - traefik.http.middlewares.${APP_NAME}-staff.headers.stsPreload=true
-            - traefik.http.routers.${APP_NAME}-staff-root.rule=Host(`${DASHBOARD_HOST}`) && Path(`/`)
-            - traefik.http.routers.${APP_NAME}-staff-root.entrypoints=websecure
-            - traefik.http.routers.${APP_NAME}-staff-root.tls.certresolver=letsencrypt
-            - traefik.http.routers.${APP_NAME}-staff-root.middlewares=${APP_NAME}-staff,${APP_NAME}-staff-app
-            - traefik.http.routers.${APP_NAME}-staff-root.service=noop@internal
-            - traefik.http.middlewares.${APP_NAME}-staff-app.redirectregex.regex=^https://.*
-            - traefik.http.middlewares.${APP_NAME}-staff-app.redirectregex.replacement=https://${DASHBOARD_HOST}/app
-            - traefik.http.middlewares.${APP_NAME}-staff-app.redirectregex.permanent=false
             - traefik.http.routers.${APP_NAME}-http.rule=Host(`${DASHBOARD_HOST}`)
             - traefik.http.routers.${APP_NAME}-http.entrypoints=web
             - traefik.http.routers.${APP_NAME}-http.middlewares=${APP_NAME}-https

@@ -47,7 +47,7 @@ The pretend services stand in `tests/fakes/`. `bun run fakes` starts Mollie, Tel
 - A receipt from the real printer, with the name and the amounts, also after the computer was restarted. On a `tcp:` printer also one with a note in Arabic.
 - The six menu designs on the screens in the shop, and one print of each.
 - One page of every kind in Google's test for rich results.
-- On the server: `www.` and the second domain, four certificates, and 404 for `/store`, `/static` and `/internal` at the staff address.
+- On the server: 404 for `/store`, `/static`, `/internal` and `/` at the staff address. `www.` and the second domain are Cloudflare's to send on.
 - On the server: an address with double slashes, such as `//contact//`, goes to the right page in one step.
 - On the server: a build that fails keeps the old version, and a copy of Dokploy can be put back.
 - Read the lines marked "look" in [inventory-check.md](../specs/030-data-move/inventory-check.md) and try each one.

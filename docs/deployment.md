@@ -39,14 +39,11 @@ The shop is one Compose service in Dokploy, set up as sadra.nl. Dokploy builds t
 
 5. "Domains", one row each, all for the service `web`, container port `3000`, path `/`, with "HTTPS" on and the certificate "Let's Encrypt". "Middlewares" takes the names one by one, in this order, with the name of the app in the place of `<app>`. Each host leads to the server.
 
-    | Host                  | Middlewares                                | Does                                     |
-    | --------------------- | ------------------------------------------ | ---------------------------------------- |
-    | `<SITE_HOST>`         | `<app>-strict`, `<app>-pack`, `<app>-plain` | The shop                                 |
-    | `www.<SITE_HOST>`     | `<app>-strict`, `<app>-www`                | Sends on to the same page without `www.` |
-    | the second domain     | `<app>-strict`, `<app>-second`             | Sends on to the home page, for now       |
-    | `content.<SITE_HOST>` | `<app>-strict`, `<app>-content`            | Sends on to `/admin` of the shop         |
+    | Host          | Middlewares                                | Does     |
+    | ------------- | ------------------------------------------ | -------- |
+    | `<SITE_HOST>` | `<app>-strict`, `<app>-pack`, `<app>-plain` | The shop |
 
-    A row without its middlewares has no `Strict-Transport-Security` and no redirect. **Never add a row for `DASHBOARD_HOST`**, on any service: it would open all of that program to the internet. Its rules are labels of `medusa` in the production file, so only the paths of staff pass, and `/` alone sends on to `/app`. A change takes effect at the next "Deploy". Another `SITE_HOST` also goes in "Environment".
+    A row without its middlewares has no `Strict-Transport-Security`. No other host is the shop's: `www.` and the second domain are sent on at Cloudflare's edge, and Payload is at `<SITE_HOST>/admin`. **Never add a row for `DASHBOARD_HOST`**, on any service: it would open all of that program to the internet. Its rules are labels of `medusa` in the production file, so only the paths of staff pass, and the dashboard is at `https://<DASHBOARD_HOST>/app`. A change takes effect at the next "Deploy". Another `SITE_HOST` also goes in "Environment".
 
 6. The certificates, when the addresses do not lead to this server yet: see "Certificates before the address records change".
 7. "Deploy". An empty shop starts green. Then the data goes in, see "Restore".
@@ -63,10 +60,10 @@ Traefik asks Let's Encrypt for a certificate by itself, but only for an address 
     ```sh
     brew install lego
     export HOSTINGER_API_TOKEN=<key>
-    lego run --dns hostinger --domains <SITE_HOST> --domains www.<SITE_HOST> --domains <second domain> --domains content.<SITE_HOST>
+    lego run --dns hostinger --domains <SITE_HOST>
     ```
 
-    It asks for the terms of Let's Encrypt and says where it writes the certificate (`.crt`) and its key (`.key`). `DASHBOARD_HOST` is not in the list when its address leads to this server from the start. Otherwise add it. `content.` comes out of the list in that case too.
+    It asks for the terms of Let's Encrypt and says where it writes the certificate (`.crt`) and its key (`.key`). `DASHBOARD_HOST` is not in the list when its address leads to this server from the start. Otherwise add it.
 
 2. In Dokploy: "Certificates", "Add Certificate". The whole `.crt` goes under the certificate, the whole `.key` under the private key.
 3. Look, for each name: `curl --silent --output /dev/null --write-out '%{ssl_verify_result} %{http_code}\n' --resolve <name>:443:<address of the server> https://<name>/`. The first number must be `0`. It is the same before and after the change of the records.
