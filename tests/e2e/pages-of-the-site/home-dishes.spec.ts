@@ -205,6 +205,15 @@ test('pulling goes to the next dish and back', async ({ page }) => {
     await shows(page, 2);
 });
 
+test('two quick pulls go two dishes on', async ({ page }) => {
+    await pull(page, -1);
+    await pull(page, -1);
+    await shows(page, 3);
+    await pull(page, 1);
+    await pull(page, 1);
+    await shows(page, 1);
+});
+
 test('every text is whole, with the price close below it', async ({ page }) => {
     for (const number of (await dotsOf(page).all()).keys()) {
         await dotsOf(page).nth(number).click();
