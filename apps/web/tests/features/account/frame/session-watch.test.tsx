@@ -37,6 +37,7 @@ vi.mock('~/lib/i18n/open-address', () => ({ replaceAddress }));
 const SAME = { allergens: null, customerId: 'cus_1', savedDishIds: null };
 const GUEST = { ...SAME, customerId: null };
 const TEXT = 'Je was intussen uitgelogd.';
+const OTHER = 'Je bent intussen met een ander account ingelogd.';
 const SIGN_IN = { address: '/account/?terug=checkout', text: 'Inloggen' };
 const reload = vi.fn();
 
@@ -299,6 +300,29 @@ describe('a page with a changed form', () => {
         );
         expect(document.documentElement.hidden).toBe(false);
         expect(reload).not.toHaveBeenCalled();
+    });
+
+    it('says it when somebody else signed in, not that nobody is', async () => {
+        render(
+            <WithQuery>
+                <SessionWatch
+                    customerId="cus_1"
+                    mark="first"
+                    otherText={OTHER}
+                    text={TEXT}
+                    visit="visit-1"
+                />
+                {form}
+            </WithQuery>,
+        );
+        await answered();
+        fireEvent.input(screen.getByRole('checkbox'));
+        askVisitor.mockResolvedValue({ ...SAME, customerId: 'cus_2' });
+        await happens('focus');
+        expect(askToReload).toHaveBeenCalledExactlyOnceWith(
+            OTHER,
+            expect.any(Function),
+        );
     });
 
     it('knows that a form without a draft loses what was changed', async () => {

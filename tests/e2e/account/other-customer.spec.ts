@@ -14,6 +14,7 @@ const CHECKOUT = '**/afrekenen/';
 const DETAILS = '/account/bewerken/';
 const PREFERENCES = '/account/voorkeuren/';
 const REMINDER = 'Afhaalherinnering';
+const LOGGED_OUT = said(messagesIn(Locale.Dutch).signIn.sessionEnded);
 const REFUSED = said(messagesIn(Locale.Dutch).problems.account.otherCustomer);
 
 async function letSomebodyElseIn(
@@ -61,6 +62,9 @@ test('names typed on the page of one customer never reach another', async ({
     const { email, other } = await letSomebodyElseIn(account, messages);
     await account.button('Wijzigingen opslaan').click();
     await expect(page.getByText(REFUSED).first()).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    await expect(page.getByText(REFUSED)).toBeVisible();
+    await expect(page.getByText(LOGGED_OUT)).toHaveCount(0);
     await other.open(DETAILS);
     await expect(other.email).toHaveValue(email);
     await expect(

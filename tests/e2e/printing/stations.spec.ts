@@ -3,6 +3,7 @@ import { expect, test } from './printing.ts';
 
 test('the owner pairs a station, sees its key once and withdraws it (scenarios 13 and 14)', async ({
     ownerPage,
+    station: other,
 }) => {
     const name = `Proefprinter ${crypto.randomUUID().slice(0, 8)}`;
     await ownerPage.goto('/app/bonnen');
@@ -43,6 +44,9 @@ test('the owner pairs a station, sees its key once and withdraws it (scenarios 1
         .getByRole('button', { name: 'Koppeling intrekken' })
         .click();
     await expect(station).toBeHidden();
+    await expect(
+        ownerPage.getByRole('listitem').filter({ hasText: other.name }),
+    ).toBeVisible();
 });
 
 test('another paper clears the default station (scenario 15)', async ({

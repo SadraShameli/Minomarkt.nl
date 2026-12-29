@@ -2,6 +2,7 @@ import { Locale } from '@minomarkt/shared/values/locale';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 
 import { expectAccessible, walkWithTab } from '../fixtures/accessibility.ts';
+import { loadLateFields } from '../fixtures/ready.ts';
 import { expectNothingSideways } from '../fixtures/sideways.ts';
 import { openIn, putInCart } from '../languages/in-language.ts';
 import { chooseBefore, NOTHING } from '../measuring/visit.ts';
@@ -55,6 +56,7 @@ for (const locale of LANGUAGES) {
                 await openIn(page, locale, address);
                 await expectNothingSideways(page);
                 await expectAccessible(page);
+                await loadLateFields(page);
                 await walkWithTab(page);
             });
         }

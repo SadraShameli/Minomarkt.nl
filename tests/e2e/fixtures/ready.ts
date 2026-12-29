@@ -2,6 +2,8 @@ import { PRESSES_READY } from '@minomarkt/web/src/components/frame/keep-presses'
 import { type BrowserContext, expect, type Page } from '@playwright/test';
 
 const MARK = 'isShopReady';
+const LATE_FIELDS =
+    'footer form input[type=email], main [data-slot=search-field] input[type=search]:not([role=combobox])';
 
 export function scrollAtOnce(context: BrowserContext): Promise<unknown> {
     return context.addInitScript(() => {
@@ -34,6 +36,17 @@ export async function loadMessages(page: Page): Promise<void> {
             page.getByRole('region', { name: 'Meldingen' }),
         ).toHaveCount(1, { timeout: 500 });
     }).toPass();
+}
+
+export async function loadLateFields(page: Page): Promise<void> {
+    for (const plain of await page.locator(LATE_FIELDS).elementHandles()) {
+        await expect(async () => {
+            await plain.dispatchEvent('pointerover');
+            expect(await plain.evaluate((part) => part.isConnected)).toBe(
+                false,
+            );
+        }).toPass();
+    }
 }
 
 export async function isDrawn(page: Page): Promise<void> {
