@@ -4,6 +4,7 @@ import type { Dish } from '@minomarkt/shared/shapes/catalogue';
 import type { Locator, Page } from '@playwright/test';
 
 import { CartPage } from '../cart/cart-page.ts';
+import { standsStill } from '../fixtures/ready.ts';
 import { expect } from '../fixtures/shop.ts';
 
 export const Way = {
@@ -63,6 +64,7 @@ export class CheckoutPage {
     public async open(): Promise<void> {
         await this.page.goto('/afrekenen/');
         await expect(this.submit).toBeVisible();
+        await standsStill(this.page);
     }
 
     public async start(dish: Dish): Promise<void> {

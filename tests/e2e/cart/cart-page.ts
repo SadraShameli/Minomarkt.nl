@@ -1,6 +1,7 @@
 import type { Dish, Package } from '@minomarkt/shared/shapes/catalogue';
 import type { Locator, Page } from '@playwright/test';
 
+import { standsStill } from '../fixtures/ready.ts';
 import { expect } from '../fixtures/shop.ts';
 import { OrderSteps } from '../menu/order-steps.ts';
 import { dishPage, packagePage } from '../menu/shop-data.ts';
@@ -25,6 +26,7 @@ export class CartPage {
     public async open(): Promise<void> {
         await this.page.goto(CART);
         await expect(this.title).toBeVisible();
+        await standsStill(this.page);
     }
 
     public async addDish(

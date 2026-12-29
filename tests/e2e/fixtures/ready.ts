@@ -2,6 +2,7 @@ import { PRESSES_READY } from '@minomarkt/web/src/components/frame/keep-presses'
 import { type BrowserContext, expect, type Page } from '@playwright/test';
 
 const MARK = 'isShopReady';
+const ENTERING = 'main :is([data-entered=opening], [data-entered=entering])';
 
 export function scrollAtOnce(context: BrowserContext): Promise<unknown> {
     return context.addInitScript(() => {
@@ -34,6 +35,25 @@ export async function loadMessages(page: Page): Promise<void> {
             page.getByRole('region', { name: 'Meldingen' }),
         ).toHaveCount(1, { timeout: 500 });
     }).toPass();
+}
+
+export async function standsStill(page: Page): Promise<void> {
+    await expect
+        .poll(() =>
+            page.evaluate(
+                (entering) =>
+                    document
+                        .getAnimations()
+                        .filter(
+                            ({ effect, playState }) =>
+                                playState === 'running' &&
+                                effect instanceof KeyframeEffect &&
+                                effect.target?.closest(entering),
+                        ).length,
+                ENTERING,
+            ),
+        )
+        .toBe(0);
 }
 
 export async function isDrawn(page: Page): Promise<void> {
