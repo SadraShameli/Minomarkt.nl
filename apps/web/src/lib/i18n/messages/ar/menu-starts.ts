@@ -11,7 +11,7 @@ export const menuStarts: Translated<typeof source> = {
     coverIntro:
         'بيتزا ودونر وكابسالون وأطباق رئيسية. تُحضَّر طازجة كل يوم من لحم ودجاج حلال ⁦100%⁩.',
     coverTitle: 'طازج من الشواية.',
-    deliveryNote: 'ابحث عن Mino Grill',
+    deliveryNote: 'ابحث عن Mino Grill & Pizza',
     donerBox: 'دونر بوكس',
     everyDay: 'كل يوم',
     everyDayAccent: 'طازج.',
