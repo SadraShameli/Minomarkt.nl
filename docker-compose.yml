@@ -9,7 +9,7 @@ x-service-defaults: &service-defaults
             max-file: '3'
 
 services:
-    postgres:
+    database:
         <<: *service-defaults
         image: postgres:19.0-alpine@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8
         command:
@@ -31,7 +31,7 @@ services:
         ports:
             - 127.0.0.1:${POSTGRES_PORT:-5533}:5432
         volumes:
-            - postgres_data:/var/lib/postgresql
+            - postgres19_data:/var/lib/postgresql
         configs:
             - source: payload
               target: /docker-entrypoint-initdb.d/payload.sql
@@ -61,7 +61,7 @@ services:
         ports:
             - 127.0.0.1:${PGADMIN_PORT:-5051}:80
         depends_on:
-            - postgres
+            - database
 
     redis:
         <<: *service-defaults
@@ -97,5 +97,5 @@ configs:
         content: CREATE DATABASE payload;
 
 volumes:
-    postgres_data:
+    postgres19_data:
     redis_data:

@@ -32,5 +32,5 @@ networks:
         driver: bridge
 
 volumes:
-    database: !override
+    postgres19_data: !override
         driver: local

@@ -21,7 +21,7 @@ Real values stand only in `evening/evening-private.md` of the private folder. It
 | `OLD_BACKUPS`                 | The folder with the backups on the old server                                                                                                                                                                 |
 | `REPO`, `SHOP`                | A clean checkout of exactly `COMMIT`                                                                                                                                                                          |
 | `COMMIT`                      | The whole commit that passed all checks                                                                                                                                                                       |
-| `APP`                         | The name that Dokploy gave the Compose service of the live shop. Its images, containers, the network to Traefik and the disks begin with it: `$APP-postgres19` holds the databases, `${APP}_media` the photos |
+| `APP`                         | The name that Dokploy gave the Compose service of the live shop. Its images, containers, the network to Traefik and the disks begin with it: `${APP}_postgres19_data` holds the databases, `${APP}_media` the photos |
 | `BRANCH`                      | The branch of the new shop at GitHub, from which Dokploy builds until step 24                                                                                                                                 |
 | `GITHUB_REPO`                 | The repository at GitHub, as `owner/name`                                                                                                                                                                     |
 | `SITE`, `STAFF`, `SECOND`     | Host names of the shop, of the staff address and of the owner's second domain                                                                                                                                 |
@@ -222,7 +222,7 @@ Once, before the first deploy, with the owner's word. The names are those of `do
 ssh "$NEW" bash -e <<EOF
 docker network create --attachable $APP
 docker network connect $APP dokploy-traefik
-docker volume create $APP-postgres19
+docker volume create ${APP}_postgres19_data
 docker volume create ${APP}_media
 EOF
 ```
@@ -233,7 +233,7 @@ Then look. The first line must name `dokploy-traefik`, the other two the disks:
 
 ```bash
 ssh -n "$NEW" "docker network inspect $APP --format '{{range .Containers}}{{.Name}} {{end}}'"
-ssh -n "$NEW" "docker volume inspect $APP-postgres19 --format '{{.Name}}'"
+ssh -n "$NEW" "docker volume inspect ${APP}_postgres19_data --format '{{.Name}}'"
 ssh -n "$NEW" "docker volume inspect ${APP}_media --format '{{.Name}}'"
 ```
 

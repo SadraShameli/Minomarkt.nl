@@ -286,7 +286,7 @@ services:
             POSTGRES_USER: minomarkt
         shm_size: 128m
         volumes:
-            - database:/var/lib/postgresql
+            - postgres19_data:/var/lib/postgresql
         configs:
             - source: payload
               target: /docker-entrypoint-initdb.d/payload.sql
@@ -384,9 +384,9 @@ networks:
     outside:
 
 volumes:
-    database:
+    postgres19_data:
         external: true
-        name: ${APP_NAME}-postgres19
+        name: ${APP_NAME}_postgres19_data
     media:
         external: true
         name: ${APP_NAME}_media

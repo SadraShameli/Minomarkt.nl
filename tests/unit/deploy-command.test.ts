@@ -3,9 +3,62 @@ import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { beforeAll, describe, expect, it } from 'vitest';
+import { z } from 'zod';
 
 const FOLDER = path.join(import.meta.dirname, '../../docker');
 const FILES = '-f docker-compose.production.yml -f docker-compose.dokploy.yml';
+const SERVICES = [
+    'database',
+    'medusa',
+    'migrate',
+    'redis',
+    'render',
+    'web',
+    'worker',
+];
+const STORES = { database: 'postgres:', redis: 'redis:' } as const;
+const BUILT = /^localhost\/\$\{APP_NAME\}\/[a-z]+:current$/u;
+const TRAEFIK = /^traefik\.http\.(?:routers|services|middlewares)\.([^.=]+)/u;
+const SHORT = /^[a-z0-9_]+$/u;
+
+const Declared = z.record(
+    z.string(),
+    z
+        .object({
+            external: z.boolean().optional(),
+            name: z.string().optional(),
+        })
+        .nullable(),
+);
+
+const Compose = z.object({
+    name: z.string().optional(),
+    services: z.record(
+        z.string(),
+        z.object({
+            container_name: z.string().optional(),
+            image: z.string().optional(),
+            labels: z.array(z.string()).optional(),
+            networks: z
+                .union([
+                    z.array(z.string()),
+                    z.record(
+                        z.string(),
+                        z
+                            .object({
+                                aliases: z.array(z.string()).optional(),
+                            })
+                            .nullable(),
+                    ),
+                ])
+                .optional(),
+            volumes: z.array(z.string()).optional(),
+        }),
+    ),
+    networks: Declared.optional(),
+    volumes: Declared.optional(),
+});
+
 const NAMED = /--env-file docker\/deploy-command-\w+\.env --env-file \.env /u;
 
 describe('the command of a deploy', () => {
@@ -52,5 +105,76 @@ describe('the command of a deploy', () => {
         );
         expect(stub).toContain('labels: []');
         expect(stub).not.toMatch(/\b(?:image|build|include|extends):/u);
+    });
+});
+
+describe('the names on the server', () => {
+    let production: z.infer<typeof Compose>;
+
+    beforeAll(async () => {
+        production = Compose.parse(
+            Bun.YAML.parse(
+                await readFile(
+                    path.join(FOLDER, '../docker-compose.production.yml'),
+                    'utf8',
+                ),
+            ),
+        );
+    });
+
+    it('gives every service and image the name of the standard', () => {
+        for (const [name, service] of Object.entries(production.services)) {
+            expect(SERVICES).toContain(name);
+            expect(service.container_name).toBeUndefined();
+            const store = Object.entries(STORES).find(
+                ([key, image]) =>
+                    key === name || service.image?.startsWith(image),
+            );
+            if (store) {
+                expect(name).toBe(store[0]);
+                expect(service.image?.startsWith(store[1])).toBe(true);
+            } else {
+                expect(service.image).toMatch(BUILT);
+            }
+        }
+    });
+
+    it('gives every disk and network the name of the standard', () => {
+        const { volumes = {}, networks = {}, services } = production;
+        for (const [key, volume] of Object.entries(volumes)) {
+            expect(key).toMatch(SHORT);
+            expect(volume?.name).toBe(
+                volume?.external ? `\${APP_NAME}_${key}` : undefined,
+            );
+        }
+        for (const [key, network] of Object.entries(networks)) {
+            expect(key).toMatch(SHORT);
+            expect(network?.name).toBe(
+                network?.external ? '${APP_NAME}' : undefined,
+            );
+        }
+        for (const [name, service] of Object.entries(services)) {
+            for (const mount of service.volumes ?? []) {
+                expect(Object.keys(volumes)).toContain(mount.split(':')[0]);
+            }
+            const aliases = Object.values(
+                Array.isArray(service.networks) ? {} : (service.networks ?? {}),
+            ).flatMap((network) => network?.aliases ?? []);
+            for (const alias of aliases) {
+                expect([`\${APP_NAME}-${name}`, `minomarkt-${name}`]).toContain(
+                    alias,
+                );
+            }
+        }
+    });
+
+    it('starts every name of Traefik with that of the app', () => {
+        const names = Object.values(production.services)
+            .flatMap((service) => service.labels ?? [])
+            .flatMap((label) => TRAEFIK.exec(label)?.[1] ?? []);
+        expect(names).not.toEqual([]);
+        for (const name of names) {
+            expect(name).toMatch(/^\$\{APP_NAME\}-[a-z-]+$/u);
+        }
     });
 });

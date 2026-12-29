@@ -12,7 +12,7 @@ The shop is one Compose service in Dokploy, set up as sadra.nl. Dokploy builds t
     ```sh
     docker network create --attachable <app>
     docker network connect <app> dokploy-traefik
-    docker volume create <app>-postgres19
+    docker volume create <app>_postgres19_data
     docker volume create <app>_media
     ```
 
@@ -95,6 +95,47 @@ After each merge, look whether the deploy started: Dokploy forgets a push that c
 **A release only adds.** For a moment, and after a failed start for longer, the old programs work on the new tables. What a program no longer uses goes one release later. The migrations that were made before the first deploy do not follow this, and need not: no server ran anything older. They are `languages`, `addresses_per_language`, `no_redirects` and `menu_design_words` of Payload, and of Medusa `Migration20261227135500` (`dish`), and `Migration20261227153500`, `Migration20261227190000` and `Migration20261227191000` (`orders`).
 
 **After the shop was away for more than an hour**, a daily job may have lost its turn: it starts up to 60 minutes after its time and otherwise waits until tomorrow. "Status" shows which ones were missed. Start each in the terminal of `medusa`: `bun run cli jobs run --name <job> --person <owner> --confirm`.
+
+## Names
+
+The server holds more projects, so every name carries `<app>` and nothing can meet. `tests/unit/deploy-command.test.ts` holds the production file to this.
+
+| What                                  | Name                                                                     |
+| ------------------------------------- | ------------------------------------------------------------------------ |
+| Compose project                       | `<app>`, with `-p <app>` in the command                                  |
+| Container                             | `<app>-<service>-1`, made by Compose, never `container_name`             |
+| Service                               | `web`, `worker`, `migrate`, `database`, `redis`, or the program's name   |
+| Network to Traefik                    | `<app>`, made outside the file                                           |
+| Other networks                        | `<app>_<purpose>`, the file holds the short name                         |
+| Disk                                  | `<app>_<what>`, such as `<app>_postgres19_data` and `<app>_redis_data`   |
+| Image that is built here              | `localhost/<app>/<part>:current`                                         |
+| Traefik router, service, middleware   | `<app>-<purpose>`                                                        |
+| Alias on a network                    | `<app>-<service>`, or the project's own name in front                    |
+
+## The database disk gets its new name, once
+
+For a place that has the disk `<app>-postgres19`. The shop is closed from step 2 until the deploy is green. Do not merge before step 6.
+
+1. "Auto Deploy" off, and under "Backups" make both copies by hand.
+2. `docker stop <app>-worker-1 <app>-web-1 <app>-medusa-1 <app>-render-1 <app>-database-1`, then `docker logs --tail 5 <app>-database-1`: it says `database system is shut down`.
+3. `docker rm <app>-database-1`. **Never skip this:** the deploy starts a stopped container again with its old disk, so `migrate` would change the old one and the last step would put the untouched copy under the shop.
+4. Make the new disk and fill it at once. An empty one would let a deploy start an empty shop.
+
+    ```sh
+    docker volume create <app>_postgres19_data
+    docker run --rm --volume <app>-postgres19:/from:ro --volume <app>_postgres19_data:/to postgres:19.0-alpine cp -a /from/. /to/
+    ```
+
+5. Compare. It says `SAME`: the same files with the same owners, modes, sizes and contents.
+
+    ```sh
+    docker run --rm --volume <app>-postgres19:/from:ro --volume <app>_postgres19_data:/to:ro postgres:19.0-alpine sh -ec 'list() { cd "$1"; find . -exec stat -c "%u:%g %a %n" {} + | sort; find . -type f -exec stat -c "%s %n" {} + | sort; }; [ "$(list /from)" = "$(list /to)" ]; diff -r /from /to; echo SAME'
+    ```
+
+6. Merge, with the command of "Set up", and "Deploy". Then `docker inspect <app>-database-1 --format '{{range .Mounts}}{{.Name}}{{end}}'` says `<app>_postgres19_data`. Look as after a release, and "Auto Deploy" on.
+7. Only after that, and on the owner's word: `docker volume rm <app>-postgres19`.
+
+To go back before step 7: revert the merge, `docker rm --force <app>-database-1`, and "Deploy". Everything written since the copy is then gone.
 
 ## Restore
 

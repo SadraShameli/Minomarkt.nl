@@ -49,7 +49,7 @@ pgadmin:
 	docker compose --profile tools up -d pgadmin
 
 logs:
-	docker compose logs -f postgres
+	docker compose logs -f database
 
 status:
 	docker compose ps
@@ -63,7 +63,7 @@ preview:
 	$(PREVIEW) down --volumes --remove-orphans
 	$(PREVIEW) up -d --wait --wait-timeout 300 database redis
 	for name in medusa payload; do \
-		docker compose exec -T postgres pg_dump --username=minomarkt --format=custom $$name \
+		docker compose exec -T database pg_dump --username=minomarkt --format=custom $$name \
 			| $(PREVIEW) exec -T database pg_restore --username=minomarkt --dbname=$$name --no-owner --no-acl --single-transaction --exit-on-error \
 			|| exit 1; \
 	done
