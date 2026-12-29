@@ -27,6 +27,16 @@ A phone on the same Wi-Fi opens the site at the address of this computer, such a
 
 **The shop as it goes live.** `make preview` builds the images of [docker-compose.production.yml](docker-compose.production.yml) and starts them in the steps of a deploy, with a copy of the local databases. [docker-compose.preview.yml](docker-compose.preview.yml) and [preview.env](docker/preview.env) hold all that differs. Docker needs 8 GB of memory for the build.
 
+**A checkout from before the database was renamed** takes its data along once, before the first `make dev`. Without this the databases are empty:
+
+```sh
+docker compose --profile tools down --remove-orphans
+docker compose create database
+docker compose run --rm --no-deps --volume minomarkt_postgres_data:/from:ro --entrypoint cp database -a /from/. /var/lib/postgresql/
+```
+
+With an own `COMPOSE_PROJECT_NAME`, that name stands in the place of `minomarkt`.
+
 **A second checkout beside this one** gets a `COMPOSE_PROJECT_NAME` of its own in its `.env`, and with it databases of its own, and other numbers at the seven ports there and in the addresses of the pretend services.
 
 **A `.env` from before 27 December 2026** still names the ports 3000, 5432 and 6379. Take over the ports and the addresses with a port from [.env.example](.env.example); the keys and the local databases stay as they are.

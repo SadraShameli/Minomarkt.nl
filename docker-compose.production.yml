@@ -138,26 +138,6 @@ services:
         labels:
             - traefik.enable=${TRAEFIK_ENABLE:-true}
             - traefik.docker.network=${APP_NAME:?Dokploy sets the name of the service}
-            - traefik.http.services.${APP_NAME}.loadbalancer.server.port=3000
-            - traefik.http.routers.${APP_NAME}.rule=Host(`${SITE_HOST}`)
-            - traefik.http.routers.${APP_NAME}.entrypoints=websecure
-            - traefik.http.routers.${APP_NAME}.tls.certresolver=letsencrypt
-            - traefik.http.routers.${APP_NAME}.middlewares=${APP_NAME}-strict,${APP_NAME}-pack,${APP_NAME}-plain
-            - traefik.http.routers.${APP_NAME}.service=${APP_NAME}
-            - traefik.http.routers.${APP_NAME}-www.rule=Host(`www.${SITE_HOST}`)
-            - traefik.http.routers.${APP_NAME}-www.entrypoints=websecure
-            - traefik.http.routers.${APP_NAME}-www.tls.certresolver=letsencrypt
-            - traefik.http.routers.${APP_NAME}-www.middlewares=${APP_NAME}-strict,${APP_NAME}-www
-            - traefik.http.routers.${APP_NAME}-www.service=noop@internal
-            - traefik.http.routers.${APP_NAME}-second.rule=Host(`${SECOND_HOST:?set the second domain, without https://}`)
-            - traefik.http.routers.${APP_NAME}-second.entrypoints=websecure
-            - traefik.http.routers.${APP_NAME}-second.tls.certresolver=letsencrypt
-            - traefik.http.routers.${APP_NAME}-second.middlewares=${APP_NAME}-strict,${APP_NAME}-second
-            - traefik.http.routers.${APP_NAME}-second.service=noop@internal
-            - traefik.http.routers.${APP_NAME}-http.rule=Host(`${SITE_HOST}`) || Host(`www.${SITE_HOST}`) || Host(`${SECOND_HOST}`) || Host(`${DASHBOARD_HOST}`)
-            - traefik.http.routers.${APP_NAME}-http.entrypoints=web
-            - traefik.http.routers.${APP_NAME}-http.middlewares=${APP_NAME}-https
-            - traefik.http.routers.${APP_NAME}-http.service=noop@internal
             - traefik.http.middlewares.${APP_NAME}-strict.headers.stsSeconds=63072000
             - traefik.http.middlewares.${APP_NAME}-strict.headers.stsIncludeSubdomains=true
             - traefik.http.middlewares.${APP_NAME}-strict.headers.stsPreload=true
@@ -165,14 +145,15 @@ services:
             - traefik.http.middlewares.${APP_NAME}-pack.compress.includedcontenttypes=text/html,text/css,text/javascript,application/javascript,text/x-component,application/json,application/manifest+json,application/xml,application/rss+xml,text/plain,image/svg+xml
             - traefik.http.middlewares.${APP_NAME}-pack.compress.minresponsebodybytes=1
             - traefik.http.middlewares.${APP_NAME}-plain.headers.customrequestheaders.Accept-Encoding=identity
-            - traefik.http.middlewares.${APP_NAME}-https.redirectscheme.scheme=https
-            - traefik.http.middlewares.${APP_NAME}-https.redirectscheme.permanent=true
             - traefik.http.middlewares.${APP_NAME}-www.redirectregex.regex=^https://www\.(.*)
             - traefik.http.middlewares.${APP_NAME}-www.redirectregex.replacement=https://$${1}
             - traefik.http.middlewares.${APP_NAME}-www.redirectregex.permanent=true
             - traefik.http.middlewares.${APP_NAME}-second.redirectregex.regex=^https://.*
             - traefik.http.middlewares.${APP_NAME}-second.redirectregex.replacement=https://${SITE_HOST}/
             - traefik.http.middlewares.${APP_NAME}-second.redirectregex.permanent=false
+            - traefik.http.middlewares.${APP_NAME}-content.redirectregex.regex=^https://.*
+            - traefik.http.middlewares.${APP_NAME}-content.redirectregex.replacement=https://${SITE_HOST}/admin
+            - traefik.http.middlewares.${APP_NAME}-content.redirectregex.permanent=false
         deploy:
             resources:
                 limits:
@@ -220,6 +201,20 @@ services:
             - traefik.http.middlewares.${APP_NAME}-staff.headers.stsSeconds=63072000
             - traefik.http.middlewares.${APP_NAME}-staff.headers.stsIncludeSubdomains=true
             - traefik.http.middlewares.${APP_NAME}-staff.headers.stsPreload=true
+            - traefik.http.routers.${APP_NAME}-staff-root.rule=Host(`${DASHBOARD_HOST}`) && Path(`/`)
+            - traefik.http.routers.${APP_NAME}-staff-root.entrypoints=websecure
+            - traefik.http.routers.${APP_NAME}-staff-root.tls.certresolver=letsencrypt
+            - traefik.http.routers.${APP_NAME}-staff-root.middlewares=${APP_NAME}-staff,${APP_NAME}-staff-app
+            - traefik.http.routers.${APP_NAME}-staff-root.service=noop@internal
+            - traefik.http.middlewares.${APP_NAME}-staff-app.redirectregex.regex=^https://.*
+            - traefik.http.middlewares.${APP_NAME}-staff-app.redirectregex.replacement=https://${DASHBOARD_HOST}/app
+            - traefik.http.middlewares.${APP_NAME}-staff-app.redirectregex.permanent=false
+            - traefik.http.routers.${APP_NAME}-http.rule=Host(`${DASHBOARD_HOST}`)
+            - traefik.http.routers.${APP_NAME}-http.entrypoints=web
+            - traefik.http.routers.${APP_NAME}-http.middlewares=${APP_NAME}-https
+            - traefik.http.routers.${APP_NAME}-http.service=noop@internal
+            - traefik.http.middlewares.${APP_NAME}-https.redirectscheme.scheme=https
+            - traefik.http.middlewares.${APP_NAME}-https.redirectscheme.permanent=true
         deploy:
             resources:
                 limits:
@@ -291,7 +286,7 @@ services:
             POSTGRES_USER: minomarkt
         shm_size: 128m
         volumes:
-            - database:/var/lib/postgresql
+            - postgres19_data:/var/lib/postgresql
         configs:
             - source: payload
               target: /docker-entrypoint-initdb.d/payload.sql
@@ -389,9 +384,9 @@ networks:
     outside:
 
 volumes:
-    database:
+    postgres19_data:
         external: true
-        name: ${APP_NAME}-postgres19
+        name: ${APP_NAME}_postgres19_data
     media:
         external: true
         name: ${APP_NAME}_media
