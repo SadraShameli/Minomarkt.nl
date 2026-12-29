@@ -69,8 +69,8 @@ export async function readSearchResults(
             }),
         ),
         dishes: dishes.map((dish) => ({
-            category: menu.categories.find(({ id }) =>
-                dish.categoryIds.includes(id),
+            category: menu.categories.find(
+                ({ id }) => id === dish.categoryIds[0],
             )?.name,
             dish: ShownDish.parse(dish),
         })),

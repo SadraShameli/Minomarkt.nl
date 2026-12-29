@@ -264,7 +264,10 @@ export function CheckoutForm({
             }),
     );
     const [start] = useState(() => newestDetails(firstCart, {}));
-    const isChosenBefore = start.pickup !== null && !start.pickupByShop;
+    const isChosenBefore =
+        start.pickup !== null &&
+        !start.pickupByShop &&
+        isStillFree(firstPickup.days, start.pickup);
     const [isTimeByShop, setIsTimeByShop] = useState(!isChosenBefore);
     const [timeBefore, setTimeBefore] = useState<ChosenTime | null>(null);
     const [schema] = useState(() => checkoutEntry(words, isPhoneSoFar));
@@ -347,24 +350,27 @@ export function CheckoutForm({
                 setValue(name as EntryField, value);
             }
         }
-        const isKeptByShop =
+        const isKeptFree =
             start.pickup !== null &&
             isStillFree(firstPickup.days, start.pickup);
         const isDraftChosen =
-            draftedTime !== undefined && pickupByShop !== true;
+            draftedTime !== undefined &&
+            pickupByShop !== true &&
+            isStillFree(firstPickup.days, draftedTime);
         if (isDraftChosen) {
             setValue('pickup', draftedTime);
             setIsTimeByShop(false);
         }
+        const chosenTime = isDraftChosen ? draftedTime : start.pickup;
+        const hasOwnTime = isDraftChosen || !isTimeByShop;
+        const savedTime = hasOwnTime ? chosenTime : firstPickup.start;
         saver.choose({
             ...(!isSameCollector(collector, start) && collector),
-            ...draft,
-            ...(!isDraftChosen &&
-                isTimeByShop &&
-                firstPickup.start !== null &&
-                (draftedTime !== undefined || !isKeptByShop) && {
-                    pickup: firstPickup.start,
-                    pickupByShop: true,
+            ...typed,
+            ...(savedTime !== null &&
+                (draftedTime !== undefined || !isKeptFree) && {
+                    pickup: savedTime,
+                    pickupByShop: !hasOwnTime,
                 }),
         });
     });

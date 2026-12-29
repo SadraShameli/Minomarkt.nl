@@ -1,10 +1,8 @@
 'use client';
 
-import { amountText } from '@minomarkt/shared/amounts';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 
 import { ButtonLink } from '~/components/page/button-link';
-import { GlidingNumber, Waiting, WaitingPart } from '~/components/page/waiting';
 import { routes } from '~/lib/routes';
 import { cn } from '~/lib/utils';
 
@@ -20,10 +18,8 @@ export function useFilledCart(): boolean {
 export function CartLink({ className }: { readonly className?: string }) {
     const t = useTranslations('common.cart');
     const frame = useTranslations('frame');
-    const locale = useLocale();
-    const { countOf, totalOf } = useOrderActions();
+    const { countOf } = useOrderActions();
     const count = countOf();
-    const { cents, isWaiting } = totalOf();
 
     return (
         <ButtonLink
@@ -41,19 +37,6 @@ export function CartLink({ className }: { readonly className?: string }) {
                 <span aria-hidden>{count}</span>
                 <span className="sr-only">{frame('cartCount', { count })}</span>
             </span>
-            {cents !== null && (
-                <Waiting
-                    className="tabular-nums"
-                    isWaiting={isWaiting}
-                    render={<span />}
-                >
-                    <WaitingPart>
-                        <GlidingNumber>
-                            {amountText(cents, { locale })}
-                        </GlidingNumber>
-                    </WaitingPart>
-                </Waiting>
-            )}
         </ButtonLink>
     );
 }
