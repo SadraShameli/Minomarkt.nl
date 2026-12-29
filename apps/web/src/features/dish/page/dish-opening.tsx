@@ -7,13 +7,13 @@ import { beatsOf, EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import type { TrailLink } from '~/components/page/trail';
 import { ingredientsOf } from '~/features/dish/ingredients';
-import { StockAlert } from '~/features/dish/on-demand';
 import { DishAllergens, DishLabels, DishNotices } from '~/features/menu';
 import { RatingStars, scoreText } from '~/features/reviews';
 
 import { DishBar, DishOrder, DishPieces, PagePrice } from './direct-order';
 import { DishPhotos } from './dish-photos';
 import { pageDishOf } from './page-dish';
+import { PageStockAlert } from './page-stock-alert';
 import { PhotoOpening } from './photo-opening';
 
 interface DishOpeningProps {
@@ -160,10 +160,13 @@ export function DishOpening({
                         dish={shown}
                     />
                 </Enter>
-                {asksStockAlert && (
-                    <div className="mt-5 max-w-[30em]">
-                        <StockAlert dish={shown} isEnabled />
-                    </div>
+                {hasStockAlert && (
+                    <PageStockAlert
+                        dish={{
+                            availability: dish.availability,
+                            id: dish.id,
+                        }}
+                    />
                 )}
             </PhotoOpening>
         </DishPieces>

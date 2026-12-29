@@ -7,8 +7,6 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import type { AddPackageInput } from '@minomarkt/shared/shapes/cart';
 
-import { takeTurns } from '~/lib/do-each';
-
 import {
     addingLines,
     changeCartOnce,
@@ -25,10 +23,9 @@ const planAddedPackage = createStep(
         { cartId, items, packageId, pieces }: AddPackageInput,
         { container },
     ) => {
-        const turn = takeTurns();
         const [cart, forSale] = await Promise.all([
-            readOpenCart(container, cartId, turn),
-            readPackageForSale(container, packageId, turn),
+            readOpenCart(container, cartId),
+            readPackageForSale(container, packageId),
         ]);
         const keys = Array.from({ length: pieces }, newCopyKey);
         const lines = await requireLines(

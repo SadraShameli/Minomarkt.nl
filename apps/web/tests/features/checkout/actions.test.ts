@@ -1,5 +1,6 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { WayToPay } from '@minomarkt/shared/values/order';
+import { answerAsShop } from '@minomarkt/web/tests/server/answer-as-shop';
 import { beforeEach, expect, it, vi } from 'vitest';
 
 import { saveDetails, submitOrder } from '~/features/checkout/actions';
@@ -17,6 +18,7 @@ vi.mock('~/environment', () => ({
 }));
 vi.mock('~/features/cart/server/cart-cookie', () => ({
     readCartOfVisitor: () => Promise.resolve({ id: 'cart_1', keptUntil: 1 }),
+    readVisit: () => Promise.resolve(null),
 }));
 vi.mock('~/features/measuring', () => ({
     readOrderMeasuring: () => null,
@@ -78,7 +80,9 @@ it('sends whose page it is no further than the site', async () => {
     expect(placeOrder.mock.lastCall?.[1]).not.toHaveProperty('owner');
 });
 
-it('orders and saves nothing for another customer', async () => {
+it('says that another customer is signed in', async () => {
+    placeOrder.mockImplementation(answerAsShop('cus_1', {}));
+    setDetails.mockImplementation(answerAsShop('cus_1', {}));
     const refused = {
         kept: undefined,
         problem: { code: ProblemCode.ChangedMeanwhile },
@@ -93,6 +97,4 @@ it('orders and saves nothing for another customer', async () => {
             owner: 'cus_2',
         }),
     ).toMatchObject(refused);
-    expect(placeOrder).not.toHaveBeenCalled();
-    expect(setDetails).not.toHaveBeenCalled();
 });

@@ -10,6 +10,7 @@ import {
     JobState,
     OrderState,
     PaperLayout,
+    WayToPay,
 } from '@minomarkt/shared/values/order';
 import {
     type Behaviour,
@@ -23,7 +24,7 @@ import { takeSteps } from '../customers/invented.ts';
 import { forgetSharedLimits } from '../fixtures/limits.ts';
 import { OUTPUT_FOLDER, readSetting } from '../fixtures/settings.ts';
 import { expect, test as base } from '../fixtures/shop.ts';
-import type { Store } from '../fixtures/store.ts';
+import type { CartWish, Store } from '../fixtures/store.ts';
 
 const SHOP = fileURLToPath(new URL('../../../', import.meta.url));
 const CONNECTOR = 'apps/print-connector/src/main.ts';
@@ -134,8 +135,9 @@ export async function makeOrder(
     store: Store,
     page: Page,
     state: OrderState = OrderState.Received,
+    wish: CartWish = {},
 ): Promise<ShownOrder> {
-    const { orderId } = await store.order();
+    const { orderId } = await store.order(WayToPay.Cash, wish);
     const last = STEPS.indexOf(state);
     await takeSteps(page, orderId, STEPS.slice(0, last + 1));
     const answer = await page.request.get(`/admin/shop/orders/${orderId}`);
@@ -162,6 +164,9 @@ export async function printOrder(
     page: Page,
     { id: orderId }: ShownOrder,
 ): Promise<string> {
+    await expect
+        .poll(async () => (await readJobs(page, orderId)).length)
+        .toBeGreaterThan(0);
     await endJobs(page, orderId);
     const { id } = Made.parse(
         await post(page, `${PRINTING}/jobs`, {

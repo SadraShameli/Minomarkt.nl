@@ -21,6 +21,7 @@ import { Channel } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
+import { doEachTogether, settleTogether } from '~/lib/do-each';
 import { PACKAGES_MODULE } from '~/modules/packages/index';
 import type { PackagesService } from '~/modules/packages/service';
 import { changeCategoryMetadata } from '~/workflows/catalogue/category-metadata';
@@ -56,9 +57,9 @@ async function writePhotos(
     scope: MedusaContainer,
     categories: readonly PhotoOfCategory[],
 ): Promise<void> {
-    for (const { id, photo_address } of categories) {
-        await changeCategoryMetadata(scope, id, { photo_address });
-    }
+    await doEachTogether(categories, ({ id, photo_address }) =>
+        changeCategoryMetadata(scope, id, { photo_address }),
+    );
 }
 
 function withoutGaps(facts: Readonly<Record<string, unknown>>) {
@@ -154,29 +155,30 @@ const keepImagesStep = createStep(
     },
     async (before, { container }) => {
         const service = container.resolve(Modules.PRODUCT);
-        for (const { id, images, thumbnail } of before ?? []) {
-            await service.updateProducts(id, { images, thumbnail });
-        }
+        await doEachTogether(before ?? [], ({ id, images, thumbnail }) =>
+            service.updateProducts(id, { images, thumbnail }),
+        );
     },
 );
 
 const writeCategoriesStep = createStep(
     'write-photo-of-categories',
     async (categories: readonly PhotoOfCategory[], { container }) => {
-        const done: PhotoOfCategory[] = [];
-        try {
-            for (const { id, photo_address } of categories) {
+        const { faults, results: done } = await settleTogether(
+            categories,
+            async ({ id, photo_address }): Promise<PhotoOfCategory> => {
                 const before = await changeCategoryMetadata(container, id, {
                     photo_address,
                 });
-                done.push({
+                return {
                     id,
                     photo_address: OldAddress.parse(before?.photo_address),
-                });
-            }
-        } catch (error) {
+                };
+            },
+        );
+        if (faults.length > 0) {
             await writePhotos(container, done);
-            throw error;
+            throw new AggregateError(faults, 'Not every photo was replaced');
         }
         return new StepResponse(
             categories.map(({ id }) => id),

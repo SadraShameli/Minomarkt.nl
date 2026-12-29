@@ -1,16 +1,14 @@
 'use client';
 
-import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Account } from '@minomarkt/shared/shapes/account';
-import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { NewsletterChange } from '@minomarkt/shared/values/people';
 import { useTranslations } from 'next-intl';
 import {
     type SubmitEvent,
     useEffect,
     useEffectEvent,
-    useState,
-    useTransition,
+    useMemo,
+    useRef,
 } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 
@@ -21,7 +19,6 @@ import { wholeEmailWord } from '~/components/page/title-measure';
 import { Button } from '~/components/ui/button';
 import { PARTS, SaveRow } from '~/features/account/account-part';
 import type { AccountTexts } from '~/features/account/account-texts';
-import { showFault, useRefusal } from '~/features/account/details/use-refusal';
 import {
     keepDraft,
     takeDraft,
@@ -31,10 +28,10 @@ import {
     accountAddress,
     AccountSection,
 } from '~/features/account/frame/sections';
-import { answerInTime } from '~/lib/answer-in-time';
-import { useRouter } from '~/lib/i18n/navigation';
+import { useOwnChange } from '~/features/account/use-own-change';
+import { queryKeys } from '~/lib/query/query-keys';
 
-import { submitPreferences } from './actions';
+import { type SavedPreferences, submitPreferences } from './actions';
 import { Messages } from './messages';
 import { PickupTime } from './pickup-time';
 import {
@@ -98,9 +95,7 @@ export function PreferencesForm({
 }: PreferencesFormProps) {
     const { customerId, pickupTimes } = account;
     const t = useTranslations('account');
-    const followRefusal = useRefusal();
-    const router = useRouter();
-    const [stored, setStored] = useState(() => preferencesOf(account));
+    const stored = useMemo(() => preferencesOf(account), [account]);
     const { control, getValues, reset, setValue } = useForm<Preferences>({
         defaultValues: stored,
     });
@@ -108,7 +103,6 @@ export function PreferencesForm({
         control,
         name: ['newsletter', 'reminder', 'reviewRequest', 'pickupTime'],
     });
-    const [isSaving, startSaving] = useTransition();
     const draftOwner = {
         address: accountAddress(AccountSection.Preferences),
         customerId,
@@ -144,36 +138,35 @@ export function PreferencesForm({
         takeEarlier();
     }, []);
 
-    async function send(): Promise<void> {
-        const changes = changesBetween(stored, getValues());
-        const answer = await answerInTime(() =>
-            submitPreferences({ changes, owner: customerId }),
-        );
-        if (typeof answer === 'string') {
-            showFault(answer);
-            return;
-        }
-        if (!isProblem(answer)) {
-            setStored(answer.saved);
-            reset(answer.saved);
-            showMessage(resultMessage(t, answer.newsletterChange));
-            router.refresh();
-            return;
-        }
-        if (answer.code === ProblemCode.NotAllowed) {
-            keepChanges();
-        }
-        followRefusal(answer);
-        if (answer.code === ProblemCode.ChangedMeanwhile) {
-            router.refresh();
-        }
-    }
+    const showStored = useEffectEvent((before: Preferences) => {
+        const typed = changesBetween(before, getValues());
+        reset({ ...stored, ...typed });
+    });
+    const known = useRef(stored);
+
+    useEffect(() => {
+        showStored(known.current);
+        known.current = stored;
+    }, [stored]);
+
+    const { change, isBusy } = useOwnChange({
+        ask: submitPreferences,
+        name: 'preferences',
+        onDone: ({ newsletterChange, saved }: SavedPreferences) => {
+            reset(saved);
+            showMessage(resultMessage(t, newsletterChange));
+        },
+        onSignedOut: keepChanges,
+        owner: customerId,
+        touches: [queryKeys.account(customerId)],
+    });
 
     function save(event: SubmitEvent<HTMLFormElement>): void {
         event.preventDefault();
-        if (!isSaving) {
-            startSaving(send);
-        }
+        change({
+            changes: changesBetween(stored, getValues()),
+            owner: customerId,
+        });
     }
 
     const chosen = { newsletter, pickupTime, reminder, reviewRequest };
@@ -182,7 +175,7 @@ export function PreferencesForm({
     return (
         <>
             <form
-                aria-busy={isSaving}
+                aria-busy={isBusy}
                 className={PARTS}
                 method="post"
                 noValidate
@@ -201,11 +194,7 @@ export function PreferencesForm({
                     times={pickupTimes}
                 />
                 <SaveRow>
-                    <Button
-                        aria-disabled={isSaving}
-                        type="submit"
-                        variant="dark"
-                    >
+                    <Button aria-disabled={isBusy} type="submit" variant="dark">
                         {t('preferences.save')}
                     </Button>
                 </SaveRow>

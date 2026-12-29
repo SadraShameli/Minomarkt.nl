@@ -60,7 +60,7 @@ export const dish = {
     },
     related: 'Gerelateerde gerechten',
     reviews: {
-        about: 'Iedereen kan een beoordeling schrijven. We lezen elke beoordeling voordat deze online komt. Staat er ‘Geverifieerde koper’ bij, dan hebben we aan de bestelling gezien dat de schrijver dit gerecht heeft gekocht. Bij andere beoordelingen is dat niet gecontroleerd. De score is het gemiddelde van alle goedgekeurde beoordelingen met sterren.',
+        about: 'We lezen elke beoordeling voordat deze online komt. Bij een geverifieerde koper hebben we de bestelling gezien.',
         account: 'Je beoordeling krijgt de naam van je account.',
         agree: 'Door een beoordeling te plaatsen ga je akkoord met ons <link>privacybeleid</link>.',
         answer: 'Ons antwoord',

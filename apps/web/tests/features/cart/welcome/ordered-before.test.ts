@@ -2,15 +2,13 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { hasOrderedBefore } from '~/features/cart/welcome/ordered-before';
 
-const { readOwnOrders, readSession } = vi.hoisted(() => ({
-    readOwnOrders: vi.fn(),
+const { readOrderedBefore, readSession } = vi.hoisted(() => ({
+    readOrderedBefore: vi.fn(),
     readSession: vi.fn(),
 }));
 
 vi.mock('~/server/session', () => ({ readSession }));
-vi.mock('~/server/shop', () => ({ readOwnOrders }));
-
-const NONE = { cancelled: 0, not_picked_up: 0, open: 0, picked_up: 0 };
+vi.mock('~/server/shop', () => ({ readOrderedBefore }));
 
 beforeEach(() => {
     readSession.mockResolvedValue('token');
@@ -23,16 +21,14 @@ afterEach(() => {
 it('asks nothing for a guest', async () => {
     readSession.mockResolvedValue(null);
     expect(await hasOrderedBefore()).toBe(false);
-    expect(readOwnOrders).not.toHaveBeenCalled();
+    expect(readOrderedBefore).not.toHaveBeenCalled();
 });
 
 it.each([
-    [{ orders: [], perKind: NONE }, false],
-    [{ orders: [{ payState: 'to_pay' }], perKind: NONE }, false],
-    [{ orders: [{ payState: 'paid' }], perKind: NONE }, true],
-    [{ orders: [], perKind: { ...NONE, picked_up: 1 } }, true],
+    [{ orderedBefore: true }, true],
+    [{ orderedBefore: false }, false],
     [{ code: 'busy', values: {} }, false],
-])('finds a paid order in %o: %o', async (answer, expected) => {
-    readOwnOrders.mockResolvedValue(answer);
+])('takes %o for %o', async (answer, expected) => {
+    readOrderedBefore.mockResolvedValue(answer);
     expect(await hasOrderedBefore()).toBe(expected);
 });

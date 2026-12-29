@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
+import { PartMessages } from '~/components/part-messages';
 import { LinkKind } from '~/content/fields/link';
 import { PackagePage } from '~/features/dish/page/package-page';
 import {
@@ -23,6 +24,7 @@ import {
     StructuredData,
     websiteNode,
 } from '~/features/findability';
+import { BUILD_ONLY } from '~/lib/build-only';
 import { pathsOfItem } from '~/lib/page-paths';
 import { routes } from '~/lib/routes';
 import { readPreviewCode } from '~/server/preview';
@@ -37,6 +39,12 @@ async function readShownPackage(
         menu.packages.find((placed) => placed.address === address) ??
         notFound();
     return { menu, offered };
+}
+
+export const prefetch = 'partial';
+
+export function generateStaticParams() {
+    return [{ package: BUILD_ONLY }];
 }
 
 export async function generateMetadata({
@@ -78,16 +86,19 @@ export default async function ShownPackagePage({
 
     return (
         <main>
-            <PackagePage
-                categories={categories}
-                dishes={dishes}
-                more={packages
-                    .filter(({ id }) => id !== offered.id)
-                    .slice(0, LONGEST_ROW)}
-                offered={offered}
-                settings={shop.settings}
-                trail={trailOf(breadcrumb)}
-            />
+            <PartMessages parts={['dish']}>
+                <PackagePage
+                    categories={categories}
+                    dishes={dishes}
+                    more={packages
+                        .filter(({ id }) => id !== offered.id)
+                        .slice(0, LONGEST_ROW)}
+                    offered={offered}
+                    orderUrl={orderPage.address}
+                    settings={shop.settings}
+                    trail={trailOf(breadcrumb)}
+                />
+            </PartMessages>
             <StructuredData
                 address={address}
                 nodes={[

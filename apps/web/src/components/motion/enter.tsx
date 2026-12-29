@@ -5,6 +5,7 @@ import { useRender } from '@base-ui/react/use-render';
 import { useInView } from 'motion/react';
 import {
     createContext,
+    type ReactNode,
     type Ref,
     useContext,
     useEffect,
@@ -20,7 +21,7 @@ import {
     moveInside,
     waitOfBeat,
 } from './effects';
-import { enterInTurn, isBelowScreen, waitForOpening } from './in-view';
+import { enterInTurn, isBeyondScreen, waitForOpening } from './in-view';
 import { hasReducedMotion } from './reduced';
 import type { MotionStyle } from './timing';
 
@@ -46,9 +47,12 @@ export type Movement = Pick<Animation, 'finish'> & {
 
 type PlayInside = (moment: EntranceMoment) => readonly Movement[];
 
-export const EntranceGate = createContext(true);
-
 const InnerParts = createContext<Set<PlayInside> | null>(null);
+const HasArrived = createContext(false);
+
+export function Arrived({ children }: { readonly children: ReactNode }) {
+    return <HasArrived value>{children}</HasArrived>;
+}
 
 export function usePlayOnEnter(play: PlayInside): void {
     const innerParts = useContext(InnerParts);
@@ -93,14 +97,12 @@ export interface EnterProps extends Omit<
 > {
     readonly beat?: number | undefined;
     readonly effect?: EntranceEffect;
-    readonly isRevealed?: boolean | undefined;
     readonly ref?: Ref<HTMLElement> | undefined;
 }
 
 export function Enter({
     beat,
     effect,
-    isRevealed,
     onFocus,
     ref,
     render,
@@ -108,16 +110,16 @@ export function Enter({
 }: EnterProps) {
     const entrance: Partial<Entrance> = effect ? ENTRANCES[effect] : {};
     const { classes = '', drawingWait = 0, step = 0, time = 0 } = entrance;
+    const hasArrived = useContext(HasArrived);
     const part = useRef<HTMLElement>(null);
     const movements = useRef<readonly Movement[] | null>(null);
     const [rounds, setRounds] = useState(0);
     const [innerParts] = useState(() => new Set<PlayInside>());
-    const isOpen = useContext(EntranceGate) && isRevealed !== false;
     const isOnScreen = useInView(part);
     const isDeepEnough = useInView(part, { margin: DEEP_ENOUGH });
     const isHalfInView = useInView(part, { amount: HALF });
-    const mayStart = isOpen && (isRevealed ?? (isDeepEnough || isHalfInView));
-    const isAboutToStart = mayStart || (isOpen && isOnScreen);
+    const mayStart = isDeepEnough || isHalfInView;
+    const isAboutToStart = mayStart || isOnScreen;
 
     const follow = (
         started: readonly Movement[],
@@ -135,6 +137,7 @@ export function Enter({
                 movements.current = null;
                 if (part.current) {
                     part.current.dataset.entered = Entered.Shown;
+                    delete part.current.dataset.held;
                 }
                 setRounds((round) => round + 1);
             },
@@ -147,15 +150,16 @@ export function Enter({
             return;
         }
         const { entered } = element.dataset;
-        const isBelow = isRevealed === undefined && isBelowScreen(element);
-        if (entered === Entered.Opening && !isBelow && !hasReducedMotion()) {
+        const isBeyond = isBeyondScreen(element);
+        if (entered === Entered.Opening && !isBeyond && !hasReducedMotion()) {
             const started = styleMovementsOf(element);
             const wait = timeUntilStart(started[0]);
             waitForOpening(step === 0 ? 0 : wait + step);
             follow(started, wait, true);
         } else if (entered !== Entered.Waiting || !isAboutToStart) {
-            element.dataset.entered =
-                isBelow || !isOpen ? Entered.Waiting : Entered.Shown;
+            element.dataset.entered = isBeyond
+                ? Entered.Waiting
+                : Entered.Shown;
         }
     });
 
@@ -180,6 +184,9 @@ export function Enter({
         if (element?.dataset.entered === Entered.Waiting) {
             element.dataset.entered = Entered.Shown;
         }
+        if (element?.dataset.held !== undefined) {
+            return;
+        }
         for (const movement of movements.current ?? []) {
             movement.finish();
         }
@@ -187,7 +194,7 @@ export function Enter({
 
     useEffect(() => {
         settle();
-    }, [isOnScreen, isOpen, rounds]);
+    }, [isOnScreen, rounds]);
 
     useEffect(() => {
         const element = part.current;
@@ -218,16 +225,13 @@ export function Enter({
                 props,
             ),
             'data-enter': effect ?? '',
-            'data-entered': beat === undefined ? undefined : Entered.Opening,
+            'data-entered':
+                beat === undefined || hasArrived ? undefined : Entered.Opening,
             onFocus: showAtOnce,
         },
         ref: ref ? [part, ref] : part,
         render,
     });
 
-    return (
-        <InnerParts value={isRevealed === undefined ? innerParts : null}>
-            {element}
-        </InnerParts>
-    );
+    return <InnerParts value={innerParts}>{element}</InnerParts>;
 }

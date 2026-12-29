@@ -18,6 +18,7 @@ import {
 import { Channel } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
+import { readAhead } from '~/lib/do-each';
 import { throwProblem } from '~/lib/problem';
 import { orderPassWorks } from '~/modules/system/order-pass';
 import { comingOpening } from '~/modules/system/settings/coming-opening';
@@ -257,11 +258,12 @@ async function checkCartToOrder(
     input: OrderCartInput,
 ): Promise<CheckedCart> {
     const { cartId, channel, method, pickupConfirmed, way } = input;
+    const reading = readAhead(readCart(scope, cartId));
     const ordering = await readSettings(SettingGroup.Ordering, {
         fresh: true,
     });
     const needsPass = await needsOrderPass(scope, input, ordering);
-    const cart = await readCart(scope, cartId);
+    const cart = await reading;
     if (cart.lines.length === 0) {
         throwProblem(ProblemCode.CartEmpty, {});
     }

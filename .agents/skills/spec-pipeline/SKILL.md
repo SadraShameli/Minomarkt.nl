@@ -56,12 +56,12 @@ Work already started elsewhere (a builder on a branch) is recorded in the tasks 
 ## Half two: build it (on the owner's go)
 
 12. **Implement:** `speckit-implement`.
-    - First create the branch `nextjs-shop` from the approved docs branch, not from `release`, and check that `.claude/hooks`, `.agents`, `.specify` and `specs` are in it. Commit the empty file `.claude/building` on it. That switches on the lock against tests, lints and builds in every worktree made from it. The new `package.json` files use only script names the lock knows: `test`, `lint`, `format`, `typecheck`, `build`, `e2e`, with a suffix if needed.
+    - First create the branch `nextjs-shop` from the approved docs branch, not from `release`, and check that `.agents`, `.specify` and `specs` are in it.
     - Work happens in the repository `plan.md` names. Builders work in their own worktrees and branches.
     - The lead reviews every branch. A merge that deploys waits for the owner.
 13. **Converge and implement, round one:** `speckit-converge` on the built code, then `speckit-implement` for every task it appends.
 14. **Converge and implement, again:** the same pair, until converge finds nothing. The test round does not start while a task is open.
-15. **The one test round:** only after every line of code is written, refactored and merged. Ask the owner, then replace `.claude/building` with `.claude/final-round`, which opens the lock. Remove both files before the merge into `release`. Run the lint, format, type, unit and browser checks of the whole project in parallel, divide the failures over the builders, run only the failed parts again after their fixes, and end with one full green round.
+15. **The one test round:** only after every line of code is written, refactored and merged. Ask the owner, then run the lint, format, type, unit and browser checks of the whole project in parallel, divide the failures over the builders, run only the failed parts again after their fixes, and end with one full green round.
 16. **Report the result:** converged and green.
 
 ## Rules that still apply

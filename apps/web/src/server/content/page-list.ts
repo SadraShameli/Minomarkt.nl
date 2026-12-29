@@ -19,6 +19,11 @@ import {
 } from './read';
 import { readNameFacts } from './title-languages';
 
+const Blocks = z
+    .array(z.object({ blockType: z.string() }))
+    .nullish()
+    .transform((blocks) => blocks ?? []);
+
 export const PageWithPassword = z.looseObject({
     password: z
         .string()
@@ -31,6 +36,7 @@ const PageRow = z.object({
     id: Key,
     meta: SearchTexts,
     needsPassword: z.boolean(),
+    slugs: z.array(z.string()).optional(),
     title: z.string(),
     updatedAt: z.string(),
 });
@@ -41,6 +47,7 @@ export interface PageSummary {
     readonly isOutOfGoogle: boolean;
     readonly needsPassword: boolean;
     readonly paths?: PagePaths;
+    readonly slugs?: readonly string[] | undefined;
     readonly title: string;
     readonly titleLanguages: readonly Locale[];
     readonly updatedAt: string;
@@ -48,11 +55,12 @@ export interface PageSummary {
 
 export const readPages = cache(async (): Promise<PageSummary[]> => {
     const [rows, factsOf] = await Promise.all([
-        readKept('pages', [], async (payload, words) => {
+        readKept('pages and their blocks', [], async (payload, words) => {
             const pages = await findAll(payload, words, {
                 collection: 'pages',
                 select: {
                     address: true,
+                    blocks: true,
                     meta: { outOfGoogle: true },
                     password: true,
                     title: true,
@@ -62,11 +70,14 @@ export const readPages = cache(async (): Promise<PageSummary[]> => {
                 where: PUBLISHED,
             });
             return z
-                .array(PageWithPassword)
+                .array(PageWithPassword.extend({ blocks: Blocks }))
                 .parse(pages)
-                .map(({ password, ...page }) => ({
+                .map(({ blocks, password, ...page }) => ({
                     ...page,
                     needsPassword: password !== null,
+                    ...(password === null && {
+                        slugs: blocks.map(({ blockType }) => blockType),
+                    }),
                 }));
         }),
         readNameFacts('pages'),

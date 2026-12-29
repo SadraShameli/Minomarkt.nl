@@ -10,6 +10,7 @@ import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { BookingState, DepositMode } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
+import { allInOrder } from '~/lib/do-each';
 import { throwProblem } from '~/lib/problem';
 import { COUPONS_MODULE } from '~/modules/coupons/index';
 import type { CouponsService } from '~/modules/coupons/service';
@@ -244,17 +245,16 @@ const checkNewsletter: Check<typeof SettingGroup.Newsletter> = async ({
         return [];
     }
     const isNewKey = keys.brevoKey !== undefined;
-    const ofKey = isNewKey
-        ? await warnIfSilent(askBrevoKey(key), 'brevoKey', 'Brevo')
-        : [];
-    const ofList =
+    const [ofKey, ofList] = await allInOrder([
+        isNewKey ? warnIfSilent(askBrevoKey(key), 'brevoKey', 'Brevo') : [],
         brevoListId !== '' && (isNewKey || changed.has('brevoListId'))
-            ? await warnIfSilent(
+            ? warnIfSilent(
                   askBrevoList(key, brevoListId),
                   'brevoListId',
                   'Brevo',
               )
-            : [];
+            : [],
+    ]);
     return [...new Set([...ofKey, ...ofList])];
 };
 

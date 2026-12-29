@@ -10,6 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { OwnDataKind } from '~/lib/own-data-kind';
 import { forgetReadings } from '~/server/keep';
+import { forOwner } from '~/server/owner-of-page';
 import {
     addDish,
     askReviewQuestion,
@@ -25,8 +26,11 @@ import {
     readCurrentStatus,
     readCustomer,
     readCustomerId,
+    readCustomerWithAddresses,
     readDishReviews,
+    readItemsNow,
     readMenu,
+    readMenuNow,
     readMenuWithDraft,
     readOrder,
     readPrivacyFile,
@@ -43,6 +47,9 @@ import {
 const {
     earlier,
     incoming,
+    io,
+    isBuilding,
+    leavePageOutOfMemory,
     keepAs,
     KEY,
     nameCustomer,
@@ -52,6 +59,9 @@ const {
 } = vi.hoisted(() => ({
     earlier: [] as unknown[],
     incoming: new Map<string, string>(),
+    io: vi.fn(),
+    isBuilding: vi.fn(() => false),
+    leavePageOutOfMemory: vi.fn(),
     keepAs: vi.fn(),
     KEY: 'pk_invented',
     nameCustomer: vi.fn(),
@@ -70,11 +80,20 @@ vi.mock('~/environment', () => ({
         MEDUSA_URL: 'http://medusa.example.test:9000',
         SITE_KEY,
     },
+    isBuilding,
 }));
 vi.mock('next/headers', () => ({ headers: readHeaders }));
+vi.mock('~/lib/present-moment', () => ({ presentMoment: () => Date.now() }));
+vi.mock('~/server/outside-page', () => ({
+    outsidePage: (work: () => unknown) => work(),
+}));
 vi.mock('~/server/name-customer', () => ({ nameCustomer }));
 vi.mock('~/server/session', () => ({ readSession }));
+vi.mock('~/server/incomplete-page', () => ({
+    leavePageOutOfMemory,
+}));
 vi.mock('next/cache', () => ({
+    io,
     unstable_cache: (
         read: () => Promise<unknown>,
         _name: string[],
@@ -162,6 +181,7 @@ const EMPTY_CART = {
     openOrder: null,
     packages: [],
     pickup: null,
+    pickupByShop: false,
     points: null,
     preorder: null,
     problems: [],
@@ -201,6 +221,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+    vi.unstubAllEnvs();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
     ask.mockReset();
@@ -256,6 +277,14 @@ describe('what everybody may see', () => {
         });
     });
 
+    it('is not asked while the site is built, which has no shop', () => {
+        isBuilding.mockReturnValueOnce(true);
+        io.mockClear().mockReturnValueOnce(new Promise(() => undefined));
+        void readStatus();
+        expect(io).toHaveBeenCalledOnce();
+        expect(ask).not.toHaveBeenCalled();
+    });
+
     it('is shown at once when it is older than 60 seconds', async () => {
         earlier.push({ readAt: Date.now() - 60_000, value: STATUS });
         ask.mockReturnValue(new Promise(() => undefined));
@@ -296,20 +325,24 @@ describe('what everybody may see', () => {
         });
 
         it('is gone when the shop says so', async () => {
+            leavePageOutOfMemory.mockClear();
             ask.mockResolvedValue(new Response(null, { status: 404 }));
             await expect(readStatus()).resolves.toEqual({
                 code: ProblemCode.NotFound,
                 values: {},
             });
+            expect(leavePageOutOfMemory).not.toHaveBeenCalled();
         });
     });
 
     it('is a refusal when nothing was kept and the shop is silent', async () => {
+        leavePageOutOfMemory.mockClear();
         ask.mockRejectedValue(new TypeError('fetch failed'));
         await expect(readMenu()).resolves.toEqual({
             code: ProblemCode.Busy,
             values: {},
         });
+        expect(leavePageOutOfMemory).toHaveBeenCalledOnce();
     });
 });
 
@@ -330,6 +363,19 @@ describe('what belongs to one visitor', () => {
         expect(lastHeaders().get('authorization')).toBe(
             'Bearer token-of-customer',
         );
+    });
+
+    it('goes with whose page it is, and is reported as theirs', async () => {
+        ask.mockImplementation(() =>
+            Promise.resolve(
+                Response.json(FOUND, { headers: { 'x-page-person': 'cus_1' } }),
+            ),
+        );
+        await forOwner('cus_1', () => searchShop({ kind: null, word: 'kip' }));
+        expect(lastHeaders().get('x-page-person')).toBe('cus_1');
+        expect(nameCustomer).toHaveBeenCalledExactlyOnceWith('cus_1');
+        await searchShop({ kind: null, word: 'kip' });
+        expect(lastHeaders().has('x-page-person')).toBe(false);
     });
 
     it('sends no token for a guest', async () => {
@@ -420,10 +466,20 @@ describe('an address', () => {
             id: 'cuaddr_1',
         });
         expect(lastAddress()).toBe(
-            'http://medusa.example.test:9000/store/customers/me/addresses/cuaddr_1',
+            'http://medusa.example.test:9000/store/customers/me/addresses/cuaddr_1?fields=id',
         );
         expect(ask.mock.lastCall?.[1]).toMatchObject({ method: 'DELETE' });
     });
+});
+
+it('asks price and stock of now for each visit', async () => {
+    const now = { dishes: [], packages: [] };
+    ask.mockImplementation(() => Promise.resolve(Response.json(now)));
+    await expect(readMenuNow()).resolves.toEqual(now);
+    expect(lastAddress()).toBe(`${PLACE}/menu/now`);
+    await expect(readItemsNow(['prod_1', 'prod_2'])).resolves.toEqual(now);
+    expect(lastAddress()).toBe(`${PLACE}/menu/now?ids=prod_1%2Cprod_2`);
+    expect(keepAs).not.toHaveBeenCalled();
 });
 
 describe('the customer', () => {
@@ -439,6 +495,32 @@ describe('the customer', () => {
         ask.mockResolvedValue(Response.json({ customer }));
         await readCustomer();
         expect(nameCustomer).toHaveBeenCalledExactlyOnceWith('cus_1');
+    });
+
+    it('is asked with the id alone where only the id counts', async () => {
+        ask.mockResolvedValue(Response.json({ customer: { id: 'cus_1' } }));
+        await expect(readCustomer()).resolves.toEqual({
+            customer: { id: 'cus_1' },
+        });
+        expect(lastAddress()).toBe(
+            'http://medusa.example.test:9000/store/customers/me?fields=id',
+        );
+    });
+
+    it('is refused when Medusa leaves out a field', async () => {
+        const address = { address_1: 'Voorbeeldstraat', id: 'cuaddr_1' };
+        ask.mockResolvedValue(
+            Response.json({ customer: { addresses: [address], id: 'cus_1' } }),
+        );
+        await expect(readCustomerWithAddresses()).resolves.toMatchObject({
+            code: ProblemCode.Busy,
+        });
+        expect(captureError).toHaveBeenCalledOnce();
+        const fields = new URL(lastAddress()).searchParams.get('fields');
+        expect(fields?.split(',')).toEqual(
+            expect.arrayContaining(['id', 'first_name', 'addresses.address_1']),
+        );
+        expect(fields).not.toContain('*');
     });
 
     it('is nobody when the session has ended', async () => {

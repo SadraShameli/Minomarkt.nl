@@ -1,9 +1,8 @@
-import { tz } from '@date-fns/tz';
 import { format, type Locale as DateLocale } from 'date-fns';
 import { enUS } from 'date-fns/locale/en-US';
 
 import { DATE_WORDS } from './date-words.ts';
-import { SHOP_TIME_ZONE } from './dates.ts';
+import { shopTime } from './dates.ts';
 import { DEFAULT_LOCALE, LANGUAGES, type Locale } from './values/locale.ts';
 
 const HUNDREDTHS_IN_WHOLE = 10_000;
@@ -50,8 +49,6 @@ function namesIn(locale: Locale): DateLocale {
     };
 }
 
-const inShop = tz(SHOP_TIME_ZONE);
-
 const DUTCH_LANGUAGES = new Intl.DisplayNames(LANGUAGES.nl.tag, {
     type: 'language',
 });
@@ -62,7 +59,7 @@ function dateIn(pattern: string, hasWeekday = false) {
             DATE_ORDERS[locale] ?? {};
         const date = pattern.replace(FIRST_DAY, day);
         return format(value, hasWeekday ? withWeekday(date) : date, {
-            in: inShop,
+            in: shopTime,
             locale: namesIn(locale),
         });
     };

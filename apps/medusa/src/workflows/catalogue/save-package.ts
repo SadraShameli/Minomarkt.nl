@@ -12,6 +12,7 @@ import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { PriceRule, VersionSubject } from '@minomarkt/shared/values/catalogue';
 import { z } from 'zod';
 
+import { allInOrder, readAhead } from '~/lib/do-each';
 import { PACKAGE_TYPE } from '~/lib/hidden-products';
 import { withCatalogueLock } from '~/lib/locks';
 
@@ -135,12 +136,15 @@ const planPackageChange = createStep(
         }: { input: SavePackageInput; productId: string },
         { container },
     ) => {
-        await requireSubject(container, productId, VersionSubject.Package);
-        if (known !== null) {
-            await requireSameVersion(container, productId, version);
-        }
-        await requireDishes(container, change);
-        const before = await readPackageContent(container, productId);
+        const reading = readAhead(readPackageContent(container, productId));
+        await allInOrder([
+            requireSubject(container, productId, VersionSubject.Package),
+            known === null
+                ? null
+                : requireSameVersion(container, productId, version),
+            requireDishes(container, change),
+        ]);
+        const before = await reading;
         const plan: PackagePlan = await planPackage(
             container,
             productId,

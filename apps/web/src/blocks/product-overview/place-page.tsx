@@ -2,7 +2,6 @@ import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
-import { connection } from 'next/server';
 import type { SearchParams } from 'nuqs/server';
 
 import { environment } from '~/environment';
@@ -31,6 +30,7 @@ import {
     PlaceSort,
     placeTexts,
 } from '~/features/menu/catalogue/term-texts';
+import { NOTHING_ASKED } from '~/lib/list-question';
 import { pathsOfItem } from '~/lib/page-paths';
 import { routes } from '~/lib/routes';
 import { readPageLinks } from '~/server/content/page-links';
@@ -43,14 +43,11 @@ import type { PageContent } from '~/views/types';
 import { OrderPage } from './order-page';
 
 interface PlacePageProps {
-    readonly address: string;
-    readonly kind: PlaceKind;
-    readonly path?: string;
+    readonly path: string;
     readonly searchParams: Promise<SearchParams>;
 }
 
-async function readPlace(kind: PlaceKind, address: string) {
-    await connection();
+async function readPlace(path: string) {
     const [{ book, menu, orderPageName }, settings] = await Promise.all([
         readCatalogueBase(),
         readSettings(),
@@ -58,10 +55,7 @@ async function readPlace(kind: PlaceKind, address: string) {
     if (isProblem(settings)) {
         throw new Error(`The settings gave no answer: ${settings.code}`);
     }
-    const place: CataloguePlace | null = placeOfPath(
-        routes[kind]({ address }),
-        book,
-    );
+    const place: CataloguePlace | null = placeOfPath(path, book);
     const found = place && findPlace(place, menu);
     return {
         book,
@@ -85,12 +79,11 @@ async function readOrderPage(
 }
 
 export async function describePlace({
-    address,
-    kind,
+    path,
     searchParams,
 }: PlacePageProps): Promise<Metadata> {
     const [{ found, menu, town }, site, asked, language] = await Promise.all([
-        readPlace(kind, address),
+        readPlace(path),
         readSite(),
         searchParams,
         readInLanguage(),
@@ -147,16 +140,8 @@ export async function describePlace({
     }
 }
 
-export async function PlacePage({
-    address,
-    kind,
-    path,
-    searchParams,
-}: PlacePageProps) {
-    const { book, found, orderPageName, place, town } = await readPlace(
-        kind,
-        address,
-    );
+export async function PlacePage({ path, searchParams }: PlacePageProps) {
+    const { book, found, orderPageName, place, town } = await readPlace(path);
     if (found === null || place === null) {
         notFound();
     }
@@ -171,7 +156,7 @@ export async function PlacePage({
             <OrderPage
                 Blocks={Blocks}
                 page={page}
-                path={path ?? pathOfPlace(place, book)}
+                path={path}
                 place={place}
                 placeTexts={placeTexts(found, town, headings, shop)}
                 searchParams={searchParams}
@@ -188,17 +173,17 @@ interface PlaceRouteProps {
     readonly params: Promise<
         { readonly tag: string } | { readonly term: string }
     >;
-    readonly searchParams: Promise<SearchParams>;
 }
 
 export function placeRoute(kind: PlaceKind) {
     async function propsOf({
         params,
-        searchParams,
     }: PlaceRouteProps): Promise<PlacePageProps> {
         const asked = await params;
-        const address = 'tag' in asked ? asked.tag : asked.term;
-        return { address: decodeURIComponent(address), kind, searchParams };
+        const address = decodeURIComponent(
+            'tag' in asked ? asked.tag : asked.term,
+        );
+        return { path: routes[kind]({ address }), searchParams: NOTHING_ASKED };
     }
 
     return {

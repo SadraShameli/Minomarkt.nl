@@ -63,7 +63,7 @@ export const dish: Translated<typeof source> = {
     },
     related: 'Bunlar da hoşuna gidebilir',
     reviews: {
-        about: 'Herkes değerlendirme yazabilir. Her değerlendirmeyi yayımlamadan önce okuruz. Yanında ‘Doğrulanmış alıcı’ yazıyorsa, yazanın bu yemeği satın aldığını siparişten gördük. Diğer değerlendirmelerde bunu kontrol etmedik. Puan, onaylanan tüm yıldızlı değerlendirmelerin ortalamasıdır.',
+        about: 'Her değerlendirmeyi yayımlamadan önce okuruz. Doğrulanmış alıcının siparişini gördük.',
         account: 'Değerlendirmende hesabındaki ad görünür.',
         agree: 'Değerlendirme göndererek <link>gizlilik politikamızı</link> kabul edersin.',
         answer: 'Yanıtımız',

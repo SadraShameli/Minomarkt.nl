@@ -3,7 +3,9 @@ import {
     centsForPieces,
     type PointsRules,
 } from '@minomarkt/money';
+import { isSameOrderedDish } from '@minomarkt/shared/choices/same-dish';
 import type { Amounts } from '@minomarkt/shared/shapes/amounts';
+import type { Id } from '@minomarkt/shared/shapes/basics';
 import type {
     CartLine,
     CartPackage,
@@ -16,13 +18,31 @@ import {
     PointsRounding,
 } from '@minomarkt/shared/values/order';
 
-import type { SeenLine } from '~/features/menu';
+import type { SeenDish, SeenItem, SeenPackage } from '~/features/menu';
 
+import { newId, planDish, wholeAmount, withRealIds } from './cart-plan';
+import {
+    type CartPress,
+    type DishAmountPress,
+    PressKind,
+    type WishPress,
+} from './cart-press';
 import type { CartWish } from './cart-wishes';
+import { isSamePackage, lineOf, nextPosition, packageOf } from './new-lines';
 import { WishKind } from './wish-kind';
 
-export interface PendingWish {
-    readonly seen: SeenLine | null;
+export interface ProvisionalFacts {
+    readonly depositMode: DepositMode | null;
+    readonly mayGetWelcome: boolean;
+    readonly mayHoldMore: boolean;
+    readonly realId: (id: Id) => Id;
+    readonly seenOf: (press: DishAmountPress | WishPress) => SeenItem | null;
+    readonly starts: ReadonlyMap<Id, number | null>;
+}
+
+interface PendingWish {
+    readonly id: Id;
+    readonly seen: SeenItem | null;
     readonly wish: CartWish;
 }
 
@@ -31,7 +51,59 @@ export interface ProvisionalCart {
     readonly cart: CartView | null;
     readonly knowsGoods: boolean;
     readonly knowsTotal: boolean;
+    readonly knowsVat: boolean;
 }
+
+interface Step {
+    readonly cart: CartView;
+    readonly isPriced: boolean;
+    readonly unseenPieces: number;
+}
+
+const NO_AMOUNTS = {
+    baseCents: 0,
+    couponCents: 0,
+    grossCents: 0,
+    netCents: 0,
+    packageCents: 0,
+    pointsCents: 0,
+    vatCents: 0,
+} as const;
+
+const EMPTY_CART: CartView = {
+    amounts: {
+        coupons: [],
+        depositCents: 0,
+        goodsCents: 0,
+        lines: [],
+        packages: [],
+        pointsEarned: 0,
+        pointsSpent: 0,
+        rates: [],
+        total: NO_AMOUNTS,
+    },
+    changes: [],
+    contact: {},
+    count: 0,
+    coupons: [],
+    extras: [],
+    firstPickup: null,
+    keptUntil: '',
+    lines: [],
+    mark: '',
+    method: null,
+    note: '',
+    openOrder: null,
+    packages: [],
+    pickup: null,
+    pickupByShop: false,
+    points: null,
+    preorder: null,
+    problems: [],
+    removed: [],
+    way: null,
+    welcome: { applied: false, remembered: false },
+};
 
 const DISCOUNT_WISHES: ReadonlySet<WishKind> = new Set([
     WishKind.AddCoupon,
@@ -48,33 +120,25 @@ const NO_POINTS: PointsRules = {
     valueHundredths: 0,
 };
 
+const NOT_KNOWN_YET = 0;
+
 function isDiscount({ kind }: CartWish): boolean {
     return DISCOUNT_WISHES.has(kind);
 }
 
-function takesOff({ wish }: PendingWish): boolean {
+function takesOff(wish: CartWish): boolean {
     return (
         wish.kind === WishKind.RemoveCoupon ||
         (wish.kind === WishKind.SetPoints && wish.points === 0)
     );
 }
 
-function isPriced({ seen, wish }: PendingWish): boolean {
-    switch (wish.kind) {
-        case WishKind.ChangeLine: {
-            return wish.change.choices === undefined || seen !== null;
-        }
-        case WishKind.ChangePackage: {
-            return wish.change.items === undefined;
-        }
-        case WishKind.RemoveLine:
-        case WishKind.RemovePackage: {
-            return true;
-        }
-        default: {
-            return false;
-        }
-    }
+function sum(values: readonly number[]): number {
+    return values.reduce((total, value) => total + value, 0);
+}
+
+function countOf({ lines, packages }: CartView): number {
+    return sum([...lines, ...packages].map(({ pieces }) => pieces));
 }
 
 function withPieces<Line extends CartLine>(line: Line, pieces: number): Line {
@@ -103,156 +167,455 @@ function withCopies(copy: CartPackage, pieces: number): CartPackage {
     };
 }
 
-function changed(cart: CartView, { seen, wish }: PendingWish): CartView {
-    switch (wish.kind) {
-        case WishKind.ChangeLine: {
-            const { lineId, pieces } = wish.change;
-            return {
+function dishIn(seen: SeenItem | null): SeenDish | null {
+    return seen && 'dish' in seen ? seen.dish : null;
+}
+
+function packageIn(seen: SeenItem | null): SeenPackage | null {
+    return seen && 'offered' in seen ? seen.offered : null;
+}
+
+function unseen(cart: CartView, pieces: number): Step {
+    return { cart, isPriced: false, unseenPieces: pieces };
+}
+
+function known(cart: CartView, isPriced = true): Step {
+    return { cart, isPriced, unseenPieces: 0 };
+}
+
+function addDish(
+    cart: CartView,
+    { id, seen }: PendingWish,
+    pieces: number,
+    { depositMode }: ProvisionalFacts,
+): Step {
+    const dish = dishIn(seen);
+    const same =
+        dish &&
+        cart.lines.find((line) =>
+            isSameOrderedDish(line, {
+                choices: dish.choices,
+                dishId: dish.id,
+            }),
+        );
+    if (same) {
+        return known({
+            ...cart,
+            lines: cart.lines.map((line) =>
+                line === same ? withPieces(line, line.pieces + pieces) : line,
+            ),
+        });
+    }
+    const line =
+        dish &&
+        lineOf(dish, pieces, {
+            depositMode,
+            id,
+            position: nextPosition(cart),
+        });
+    return line
+        ? known(
+              {
+                  ...cart,
+                  lines: [...cart.lines, line],
+                  preorder: cart.preorder ?? line.preorder,
+              },
+              dish.isPriceOfNow,
+          )
+        : unseen(cart, pieces);
+}
+
+function addPackage(
+    cart: CartView,
+    { id, seen }: PendingWish,
+    pieces: number,
+    { depositMode }: ProvisionalFacts,
+): Step {
+    const offered = packageIn(seen);
+    const copy =
+        offered &&
+        packageOf(offered, pieces, {
+            depositMode,
+            id,
+            position: nextPosition(cart),
+        });
+    if (!copy) {
+        return unseen(cart, pieces);
+    }
+    const same = cart.packages.find((other) => isSamePackage(other, copy));
+    return same
+        ? known({
+              ...cart,
+              packages: cart.packages.map((other) =>
+                  other === same
+                      ? withCopies(other, other.pieces + pieces)
+                      : other,
+              ),
+          })
+        : known(
+              { ...cart, packages: [...cart.packages, copy] },
+              offered.isPriceOfNow,
+          );
+}
+
+function addAgain(
+    start: CartView,
+    { id, seen, wish }: PendingWish,
+    facts: ProvisionalFacts,
+): Step {
+    if (seen === null || !('again' in seen)) {
+        return known(start, false);
+    }
+    return seen.again.reduce<Step>((before, item, place) => {
+        const add = 'dish' in item ? addDish : addPackage;
+        const { cart, isPriced, unseenPieces } = add(
+            before.cart,
+            { id: `${id}:${place}`, seen: item, wish },
+            item.pieces,
+            facts,
+        );
+        return {
+            cart,
+            isPriced: isPriced && before.isPriced,
+            unseenPieces: unseenPieces + before.unseenPieces,
+        };
+    }, known(start));
+}
+
+function changeLine(
+    cart: CartView,
+    seen: SeenItem | null,
+    {
+        choices,
+        lineId,
+        pieces: asked,
+    }: Extract<CartWish, { kind: typeof WishKind.ChangeLine }>['change'],
+): Step {
+    const before = cart.lines.find(({ id }) => id === lineId);
+    if (before === undefined) {
+        return known(cart);
+    }
+    const look = seen && 'line' in seen ? seen.line : null;
+    const pieces = asked ?? before.pieces;
+    if (choices === undefined || look === null) {
+        return known(
+            {
                 ...cart,
                 lines: cart.lines.map((line) =>
-                    line.id === lineId
-                        ? withPieces(
-                              { ...line, ...seen },
-                              pieces ?? line.pieces,
-                          )
-                        : line,
+                    line === before ? withPieces(line, pieces) : line,
                 ),
-            };
-        }
-        case WishKind.ChangePackage: {
-            const { packageKey, pieces } = wish.change;
-            return {
+            },
+            choices === undefined,
+        );
+    }
+    const changed = { ...before, ...look };
+    const equal = cart.lines.filter(
+        (line) => line !== before && isSameOrderedDish(line, changed),
+    );
+    return known({
+        ...cart,
+        lines: cart.lines.flatMap((line) => {
+            if (equal.includes(line)) {
+                return [];
+            }
+            return line === before
+                ? [
+                      withPieces(
+                          changed,
+                          pieces + sum(equal.map((other) => other.pieces)),
+                      ),
+                  ]
+                : [line];
+        }),
+    });
+}
+
+function changePackage(
+    cart: CartView,
+    seen: SeenItem | null,
+    {
+        items,
+        packageKey,
+        pieces: asked,
+    }: Extract<CartWish, { kind: typeof WishKind.ChangePackage }>['change'],
+    { depositMode }: ProvisionalFacts,
+): Step {
+    const before = cart.packages.find(({ key }) => key === packageKey);
+    if (before === undefined) {
+        return known(cart);
+    }
+    const pieces = asked ?? before.pieces;
+    const offered = packageIn(seen);
+    const changed =
+        items && offered
+            ? packageOf(offered, pieces, {
+                  depositMode,
+                  id: before.key,
+                  position: before.position,
+              })
+            : null;
+    if (changed === null) {
+        return known(
+            {
                 ...cart,
                 packages: cart.packages.map((copy) =>
-                    copy.key === packageKey
-                        ? withCopies(copy, pieces ?? copy.pieces)
-                        : copy,
+                    copy === before ? withCopies(copy, pieces) : copy,
                 ),
-            };
+            },
+            items === undefined,
+        );
+    }
+    const equal = cart.packages.filter(
+        (copy) => copy !== before && isSamePackage(copy, changed),
+    );
+    return known(
+        {
+            ...cart,
+            packages: cart.packages.flatMap((copy) => {
+                if (equal.includes(copy)) {
+                    return [];
+                }
+                return copy === before
+                    ? [
+                          withCopies(
+                              changed,
+                              pieces + sum(equal.map((other) => other.pieces)),
+                          ),
+                      ]
+                    : [copy];
+            }),
+        },
+        offered?.isPriceOfNow,
+    );
+}
+
+function withPointsCents(cart: CartView, pointsCents: number): CartView {
+    const { amounts } = cart;
+    return {
+        ...cart,
+        amounts: { ...amounts, total: { ...amounts.total, pointsCents } },
+    };
+}
+
+function spendPoints(cart: CartView, spent: number): CartView {
+    const { points } = cart;
+    return points?.spendable === spent
+        ? {
+              ...withPointsCents(cart, points.spendableCents),
+              points: { ...points, spent },
+          }
+        : cart;
+}
+
+function step(
+    cart: CartView,
+    pending: PendingWish,
+    facts: ProvisionalFacts,
+): Step {
+    const { seen, wish } = pending;
+    switch (wish.kind) {
+        case WishKind.AddDish: {
+            return addDish(cart, pending, wish.order.pieces, facts);
+        }
+        case WishKind.AddPackage: {
+            return addPackage(cart, pending, wish.order.pieces, facts);
+        }
+        case WishKind.OrderAgain: {
+            return addAgain(cart, pending, facts);
+        }
+        case WishKind.ChangeLine: {
+            return changeLine(cart, seen, wish.change);
+        }
+        case WishKind.ChangePackage: {
+            return changePackage(cart, seen, wish.change, facts);
         }
         case WishKind.RemoveCoupon: {
             const code = wish.code.toUpperCase();
-            return {
+            return known({
                 ...cart,
                 coupons: cart.coupons.filter(
                     (coupon) => coupon.code.toUpperCase() !== code,
                 ),
-            };
-        }
-        case WishKind.SetPoints: {
-            const { amounts } = cart;
-            return wish.points > 0
-                ? cart
-                : {
-                      ...cart,
-                      amounts: {
-                          ...amounts,
-                          total: { ...amounts.total, pointsCents: 0 },
-                      },
-                  };
+            });
         }
         case WishKind.RemoveLine: {
-            return {
+            return known({
                 ...cart,
                 lines: cart.lines.filter(({ id }) => id !== wish.lineId),
-            };
+            });
         }
         case WishKind.RemovePackage: {
-            return {
+            return known({
                 ...cart,
                 packages: cart.packages.filter(
                     ({ key }) => key !== wish.packageKey,
                 ),
-            };
+            });
+        }
+        case WishKind.SetPoints: {
+            return wish.points > 0
+                ? known(spendPoints(cart, wish.points), false)
+                : known(withPointsCents(cart, 0));
         }
         default: {
-            return cart;
+            return known(cart, false);
         }
     }
 }
 
-function addedBy({ wish }: PendingWish): number {
-    return wish.kind === WishKind.AddDish || wish.kind === WishKind.AddPackage
-        ? wish.order.pieces
-        : 0;
+function wishOf(
+    press: CartPress,
+    cart: CartView,
+    { realId, seenOf, starts }: ProvisionalFacts,
+): PendingWish | null {
+    switch (press.kind) {
+        case PressKind.Amount: {
+            const id = realId(press.id);
+            const { pieces } = press;
+            return {
+                id,
+                seen: null,
+                wish: cart.packages.some(({ key }) => key === id)
+                    ? {
+                          change: { packageKey: id, pieces },
+                          kind: WishKind.ChangePackage,
+                      }
+                    : {
+                          change: { lineId: id, pieces },
+                          kind: WishKind.ChangeLine,
+                      },
+            };
+        }
+        case PressKind.DishAmount: {
+            const { amount, dishId } = press;
+            const start = starts.get(dishId) ?? NOT_KNOWN_YET;
+            const wish = planDish(dishId, wholeAmount(amount, start), cart);
+            return wish && { id: newId(dishId), seen: seenOf(press), wish };
+        }
+        case PressKind.Wish: {
+            const { key, wish } = press;
+            return {
+                id: newId(key),
+                seen: seenOf(press),
+                wish: withRealIds(wish, realId),
+            };
+        }
+    }
 }
 
-function sum(values: readonly number[]): number {
-    return values.reduce((total, value) => total + value, 0);
+function modeOf(
+    before: Amounts,
+    { depositMode }: ProvisionalFacts,
+): DepositMode | null {
+    if (depositMode !== null) {
+        return depositMode;
+    }
+    if (before.lines.some(({ part }) => part === AmountPart.Deposit)) {
+        return DepositMode.Separate;
+    }
+    return before.depositCents > 0 ? DepositMode.Included : null;
 }
 
-function countOf({ lines, packages }: CartView): number {
-    return sum([...lines, ...packages].map(({ pieces }) => pieces));
-}
-
-function wholeAmounts({ lines }: CartView, before: Amounts): Amounts | null {
+function wholeAmounts(
+    { lines }: CartView,
+    before: Amounts,
+    facts: ProvisionalFacts,
+): { readonly amounts: Amounts; readonly knowsVat: boolean } | null {
     const rates = new Map(
         before.lines
             .filter(({ part }) => part === AmountPart.Goods)
             .map(({ lineId, vatRate }) => [lineId, vatRate]),
     );
-    const hasOwnRow = before.lines.some(
-        ({ part }) => part === AmountPart.Deposit,
-    );
-    const priced = lines.flatMap((line) => {
-        const vatRate = rates.get(line.id);
-        return vatRate === undefined
-            ? []
-            : [
-                  {
-                      choices: [],
-                      depositCents: centsForPieces(
-                          line.depositCents,
-                          line.pieces,
-                          1,
-                      ),
-                      dishCents: line.pieceCents,
-                      dishId: line.dishId,
-                      lineId: line.id,
-                      packageKey: null,
-                      pieces: line.pieces,
-                      vatRate,
-                  },
-              ];
+    const depositMode = modeOf(before, facts);
+    if (
+        depositMode === null &&
+        lines.some(({ depositCents }) => depositCents > 0)
+    ) {
+        return null;
+    }
+    const knowsVat = lines.every(({ id }) => rates.has(id));
+    const amounts = calculateAmounts({
+        depositMode: depositMode ?? DepositMode.Off,
+        discountsAsAdded: [],
+        lines: lines.map((line) => ({
+            choices: [],
+            depositCents: centsForPieces(line.depositCents, line.pieces, 1),
+            dishCents: line.pieceCents,
+            dishId: line.dishId,
+            lineId: line.id,
+            packageKey: null,
+            pieces: line.pieces,
+            vatRate: rates.get(line.id) ?? NOT_KNOWN_YET,
+        })),
+        packages: [],
+        points: NO_POINTS,
     });
-    return priced.length < lines.length
-        ? null
-        : calculateAmounts({
-              depositMode: hasOwnRow
-                  ? DepositMode.Separate
-                  : DepositMode.Included,
-              discountsAsAdded: [],
-              lines: priced,
-              packages: [],
-              points: NO_POINTS,
-          });
+    return {
+        amounts: knowsVat ? amounts : { ...amounts, rates: before.rates },
+        knowsVat,
+    };
 }
 
-function amountsAfter(before: CartView, after: CartView): Amounts | null {
+function amountsAfter(
+    before: CartView,
+    after: CartView,
+    facts: ProvisionalFacts,
+) {
     const { amounts, coupons, packages } = after;
     return coupons.length > 0 ||
         packages.length > 0 ||
         amounts.total.pointsCents > 0 ||
-        before.welcome.remembered
+        before.welcome.remembered ||
+        facts.mayGetWelcome ||
+        facts.mayHoldMore
         ? null
-        : wholeAmounts(after, before.amounts);
+        : wholeAmounts(after, before.amounts, facts);
 }
 
-function goodsAfter(before: CartView, after: CartView): Amounts {
-    const { depositCents, goodsCents, total } = after.amounts;
+function withDepositRow(
+    lines: Amounts['lines'],
+    depositCents: number,
+    { depositMode }: ProvisionalFacts,
+): Amounts['lines'] {
+    const isMissing =
+        depositMode === DepositMode.Separate &&
+        depositCents > 0 &&
+        lines.every(({ part }) => part !== AmountPart.Deposit);
+    return isMissing
+        ? [
+              ...lines,
+              {
+                  ...NO_AMOUNTS,
+                  coupons: [],
+                  lineId: newId(AmountPart.Deposit),
+                  part: AmountPart.Deposit,
+                  pieces: 0,
+                  vatRate: 0,
+              },
+          ]
+        : lines;
+}
+
+function goodsAfter(
+    before: CartView,
+    after: CartView,
+    facts: ProvisionalFacts,
+): Amounts {
+    const { goodsCents, lines, total } = after.amounts;
     const difference = (read: (cart: CartView) => number): number =>
         read(after) - read(before);
     const ofLines =
         (read: (line: CartLine) => number) =>
-        ({ lines, packages }: CartView): number =>
-            sum(
-                [...lines, ...packages.flatMap((copy) => copy.lines)].map(read),
-            );
+        ({ lines: own, packages }: CartView): number =>
+            sum([...own, ...packages.flatMap((copy) => copy.lines)].map(read));
+    const depositCents =
+        after.amounts.depositCents +
+        difference(ofLines((line) => line.depositCents));
     return {
         ...after.amounts,
-        depositCents:
-            depositCents + difference(ofLines((line) => line.depositCents)),
+        depositCents,
         goodsCents: goodsCents + difference(ofLines((line) => line.totalCents)),
+        lines: withDepositRow(lines, depositCents, facts),
         total: {
             ...total,
             packageCents:
@@ -266,36 +629,44 @@ function goodsAfter(before: CartView, after: CartView): Amounts {
 
 export function provisionalCart(
     kept: CartView | null,
-    pending: readonly PendingWish[],
+    presses: readonly CartPress[],
+    facts: ProvisionalFacts,
 ): ProvisionalCart {
-    const knowsGoods = pending.every(
-        (one) => isDiscount(one.wish) || isPriced(one),
-    );
-    const added = sum(pending.map(addedBy));
-    const after = pending.reduce<CartView | null>(
-        (cart, one) => cart && changed(cart, one),
-        kept,
-    );
-    if (kept === null || after === null || (after === kept && added === 0)) {
+    const before = kept ?? EMPTY_CART;
+    let after = before;
+    let unseenPieces = 0;
+    let knowsGoods = !facts.mayHoldMore;
+    let isWhole = true;
+    for (const press of presses) {
+        const pending = wishOf(press, after, facts);
+        if (pending !== null) {
+            const done = step(after, pending, facts);
+            after = done.cart;
+            unseenPieces += done.unseenPieces;
+            knowsGoods &&= isDiscount(pending.wish) || done.isPriced;
+            isWhole &&= takesOff(pending.wish) || done.isPriced;
+        }
+    }
+    if (after === before && unseenPieces === 0) {
         return {
-            addedPieces: added,
+            addedPieces: 0,
             cart: kept,
             knowsGoods,
             knowsTotal: false,
+            knowsVat: false,
         };
     }
-    const whole = pending.every((one) => takesOff(one) || isPriced(one))
-        ? amountsAfter(kept, after)
-        : null;
-    const count = countOf(after) + added;
+    const whole = isWhole ? amountsAfter(before, after, facts) : null;
+    const count = countOf(after) + unseenPieces;
     return {
-        addedPieces: count - countOf(kept),
+        addedPieces: count - countOf(before),
         cart: {
             ...after,
-            amounts: whole ?? goodsAfter(kept, after),
+            amounts: whole?.amounts ?? goodsAfter(before, after, facts),
             count,
         },
         knowsGoods,
         knowsTotal: whole !== null,
+        knowsVat: whole?.knowsVat ?? false,
     };
 }

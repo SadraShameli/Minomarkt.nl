@@ -3,25 +3,34 @@
 import type { ComponentProps } from 'react';
 
 import { Link } from '~/lib/i18n/navigation';
+import { openHere } from '~/lib/i18n/open-here';
 
+import { loadForm } from './on-demand';
 import { expectFocus } from './opened-title';
 
-function loadForm(): void {
-    import('./address-form').catch(() => undefined);
+function prepare(): void {
+    void loadForm();
 }
 
-export function OpeningLink(
-    props: Omit<
-        ComponentProps<typeof Link>,
-        'onFocus' | 'onNavigate' | 'onPointerEnter' | 'scroll'
-    >,
-) {
+interface OpeningLinkProps extends Omit<
+    ComponentProps<typeof Link>,
+    'href' | 'onFocus' | 'onNavigate' | 'onPointerEnter' | 'scroll'
+> {
+    readonly href: string;
+}
+
+export function OpeningLink({ href, ...props }: OpeningLinkProps) {
     return (
         <Link
             {...props}
-            onFocus={loadForm}
-            onNavigate={expectFocus}
-            onPointerEnter={loadForm}
+            href={href}
+            onFocus={prepare}
+            onNavigate={(event) => {
+                event.preventDefault();
+                expectFocus();
+                openHere(href);
+            }}
+            onPointerEnter={prepare}
             scroll={false}
         />
     );

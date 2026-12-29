@@ -1,6 +1,5 @@
 import type { ComponentType } from 'react';
 
-import { SCREEN_BLOCKS } from '~/content/utilities/screen-blocks';
 import { cn } from '~/lib/utils';
 import type { ContentBlock } from '~/server/content-view';
 
@@ -9,13 +8,11 @@ import { BlockBoundary } from './block-boundary';
 import { blockViews } from './block-views';
 import { BlockNode } from './parts/block-values';
 import { SiteText } from './parts/site-text';
-import { ScreenBlock } from './screen-block';
 import {
     BlockPlace,
     type BlockProps,
     type OuterBlockProps,
     type PageBlocksProps,
-    type ViewProps,
 } from './types';
 
 const BLOCK_VIEWS: Readonly<Record<string, ComponentType<OuterBlockProps>>> =
@@ -97,24 +94,6 @@ export function PageText({
                 );
             }}
             text={page.text}
-        />
-    );
-}
-
-export function ScreenView({ page, searchParams }: ViewProps) {
-    const block = page.blocks.find(({ blockType }) =>
-        SCREEN_BLOCKS.includes(blockType),
-    );
-    if (block === undefined) {
-        throw new Error(`The page ${page.id} has no screen block.`);
-    }
-
-    return (
-        <ScreenBlock
-            block={block}
-            page={page}
-            searchParams={searchParams}
-            View={BlockView}
         />
     );
 }

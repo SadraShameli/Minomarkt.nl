@@ -32,7 +32,7 @@ function keepVisit(days: CartDays): void {
 }
 
 export function RememberOffer({ days }: { readonly days: CartDays }) {
-    const { store } = useCart();
+    const { cartClient } = useCart();
     const isAsked = useRef(false);
 
     const remember = useEffectEvent(async (): Promise<void> => {
@@ -41,10 +41,10 @@ export function RememberOffer({ days }: { readonly days: CartDays }) {
         }
         isAsked.current = true;
         keepVisit(days);
-        await store.settled();
-        const { cart } = store.read();
+        await cartClient.settled();
+        const { cart } = cartClient.read();
         if (cart && !cart.openOrder) {
-            await store.change({ kind: WishKind.RememberWelcome });
+            await cartClient.change({ kind: WishKind.RememberWelcome });
         }
     });
 

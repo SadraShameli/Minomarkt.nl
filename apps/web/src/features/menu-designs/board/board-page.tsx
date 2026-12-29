@@ -11,7 +11,7 @@ import {
     EmptyTitle,
 } from '~/components/ui/empty';
 import { Skeleton } from '~/components/ui/skeleton';
-import { useSaidWaiting } from '~/lib/moving';
+import { useSaidWaiting } from '~/lib/said-waiting';
 
 import { BoardPanel } from './board-panel';
 import type { WholeBoardProps } from './whole-board';

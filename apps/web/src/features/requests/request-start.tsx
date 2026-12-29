@@ -10,6 +10,7 @@ import { Enter } from '~/components/motion/enter';
 import { hasReducedMotion } from '~/components/motion/reduced';
 import { Button } from '~/components/ui/button';
 
+import { DateField } from './date-field';
 import { RequestField } from './request-field';
 import type { RequestEntry } from './texts';
 
@@ -86,6 +87,7 @@ export function RequestStart({ anchor, beat, title }: RequestStartProps) {
             {START_FIELDS.map((field) => (
                 <div className="max-desktop:hidden" key={field.name}>
                     <RequestField
+                        dateField={DateField}
                         error={undefined}
                         field={{ ...field, required: false }}
                         fieldRef={() => undefined}

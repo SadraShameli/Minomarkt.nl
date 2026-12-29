@@ -1,9 +1,3 @@
-import { amountText } from '@minomarkt/shared/amounts';
-import { dateText } from '@minomarkt/shared/format';
-import { isolated } from '@minomarkt/shared/isolated';
-import type { OwnPoints } from '@minomarkt/shared/shapes/account';
-import type { Cents } from '@minomarkt/shared/shapes/basics';
-import type { Locale } from '@minomarkt/shared/values/locale';
 import { PointsKind } from '@minomarkt/shared/values/order';
 import {
     ArrowLeft,
@@ -13,7 +7,6 @@ import {
     type LucideIcon,
     ShoppingCart,
 } from 'lucide-react';
-import { useLocale, useTranslations } from 'next-intl';
 
 import { BareInfo } from '~/components/icons';
 import { EntranceEffect } from '~/components/motion/effects';
@@ -28,13 +21,12 @@ import {
     TableRow,
 } from '~/components/ui/table';
 import { orderAddress } from '~/features/account/frame/sections';
-import { orderNumberText } from '~/features/account/order-number';
 import { Link } from '~/lib/i18n/navigation';
 import { cn } from '~/lib/utils';
 
-type Entry = OwnPoints['entries'][number];
+import type { ShownPoints } from './shown-points';
 
-const MINUS = '–';
+type Entry = ShownPoints['entries'][number];
 
 const ICONS: Readonly<Record<PointsKind, LucideIcon>> = {
     [PointsKind.Earned]: CircleStar,
@@ -62,41 +54,25 @@ const Width = {
 const NUMBER =
     'text-[20px] leading-[1.2] font-extrabold tracking-[-0.01em] desktop:text-[26px] desktop:leading-[1.2]';
 
-function signedPoints(points: number, locale: Locale): string {
-    if (points === 0) {
-        return '0';
-    }
-    return isolated(
-        points > 0 ? `+${points}` : `${MINUS}${Math.abs(points)}`,
-        locale,
-    );
+export interface TableTexts {
+    readonly balance: string;
+    readonly date: string;
+    readonly order: string;
+    readonly points: string;
+    readonly value: string;
+    readonly what: string;
 }
 
-function signedAmount(cents: number, locale: Locale): string {
-    return isolated(
-        `${cents < 0 ? MINUS : ''}${amountText(Math.abs(cents), { locale })}`,
-        locale,
-    );
-}
-
-interface PointsTableProps {
-    readonly balance: number;
-    readonly entries: readonly Entry[];
-    readonly hasValue: boolean;
-    readonly worthCents: Cents;
-}
+type PointsTableProps = Pick<ShownPoints, 'balance' | 'entries' | 'worth'> & {
+    readonly texts: TableTexts;
+};
 
 function PointsRow({
-    entry,
-    hasValue,
+    entry: { at, kind, order, points, title, value },
 }: {
     readonly entry: Entry;
-    readonly hasValue: boolean;
 }) {
-    const { at, kind, orderNumber, pending, points, valueCents } = entry;
-    const locale = useLocale();
-    const t = useTranslations('account');
-    const Icon = pending ? Clock : ICONS[kind];
+    const Icon = kind === null ? Clock : ICONS[kind];
 
     return (
         <TableRow className={ROW} role="row">
@@ -113,7 +89,9 @@ function PointsRow({
                         aria-hidden
                         className={cn(
                             'hidden size-11 flex-none place-items-center rounded-pill desktop:grid narrow:size-9 [&_svg]:size-size-20-22',
-                            pending ? 'bg-primary-950 text-white' : 'bg-white',
+                            kind === null
+                                ? 'bg-primary-950 text-white'
+                                : 'bg-white',
                         )}
                     >
                         <Icon
@@ -122,29 +100,25 @@ function PointsRow({
                             )}
                         />
                     </span>
-                    {t(`points.kinds.${pending ? 'pending' : kind}`)}
+                    {title}
                 </span>
             </TableHead>
             <TableCell
                 className={cn(CELL, 'max-desktop:[grid-area:2/1]')}
                 role="cell"
             >
-                {pending ? t('points.table.afterPickup') : dateText(at, locale)}
+                {at}
             </TableCell>
             <TableCell
                 className={cn(CELL, 'max-desktop:[grid-area:3/1]')}
                 role="cell"
             >
-                {orderNumber !== null && (
+                {order !== null && (
                     <Link
                         className="-my-3 inline-block py-3 font-bold focus-visible:-outline-offset-3 desktop:-my-[9px] desktop:py-[9px]"
-                        href={orderAddress(orderNumber)}
+                        href={orderAddress(order.number)}
                     >
-                        <span className="link-line">
-                            {t('orders.number', {
-                                number: orderNumberText(orderNumber, locale),
-                            })}
-                        </span>
+                        <span className="link-line">{order.text}</span>
                     </Link>
                 )}
             </TableCell>
@@ -152,7 +126,7 @@ function PointsRow({
                 className={cn(CELL, 'text-end max-desktop:[grid-area:2/2]')}
                 role="cell"
             >
-                {hasValue && signedAmount(valueCents, locale)}
+                {value}
             </TableCell>
             <TableCell
                 className={cn(
@@ -162,7 +136,7 @@ function PointsRow({
                 )}
                 role="cell"
             >
-                {signedPoints(points, locale)}
+                {points}
             </TableCell>
         </TableRow>
     );
@@ -171,19 +145,16 @@ function PointsRow({
 export function PointsTable({
     balance,
     entries,
-    hasValue,
-    worthCents,
+    texts,
+    worth,
 }: PointsTableProps) {
-    const locale = useLocale();
-    const t = useTranslations('account.points.table');
-
     return (
         <Enter
-            className="rounded-[24px] bg-primary-100 px-4 py-1 desktop:rounded-[32px] desktop:px-8 desktop:py-3"
+            className="grid min-h-(--list-lowest) grid-cols-[minmax(0,1fr)] rounded-[24px] bg-primary-100 px-4 py-1 desktop:rounded-[32px] desktop:px-8 desktop:py-3"
             effect={EntranceEffect.Table}
         >
             <Table
-                className="table-fixed text-[15px]! max-desktop:block desktop:text-16-18!"
+                className="table-fixed text-[15px]! max-desktop:block desktop:h-full desktop:text-16-18!"
                 role="table"
             >
                 <TableHeader
@@ -196,45 +167,41 @@ export function PointsTable({
                             role="columnheader"
                             scope="col"
                         >
-                            {t('what')}
+                            {texts.what}
                         </TableHead>
                         <TableHead
                             className={cn(CELL, HEAD)}
                             role="columnheader"
                             scope="col"
                         >
-                            {t('date')}
+                            {texts.date}
                         </TableHead>
                         <TableHead
                             className={cn(CELL, HEAD, Width.Order)}
                             role="columnheader"
                             scope="col"
                         >
-                            {t('order')}
+                            {texts.order}
                         </TableHead>
                         <TableHead
                             className={cn(CELL, HEAD, Width.Amount)}
                             role="columnheader"
                             scope="col"
                         >
-                            {t('value')}
+                            {texts.value}
                         </TableHead>
                         <TableHead
                             className={cn(CELL, HEAD, Width.Amount)}
                             role="columnheader"
                             scope="col"
                         >
-                            {t('points')}
+                            {texts.points}
                         </TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody className="max-desktop:block" role="rowgroup">
                     {entries.map((entry) => (
-                        <PointsRow
-                            entry={entry}
-                            hasValue={hasValue}
-                            key={entry.id}
-                        />
+                        <PointsRow entry={entry} key={entry.id} />
                     ))}
                 </TableBody>
                 <TableFooter
@@ -251,7 +218,7 @@ export function PointsTable({
                             role="rowheader"
                             scope="row"
                         >
-                            {t('balance')}
+                            {texts.balance}
                         </TableHead>
                         <TableCell
                             className={cn(
@@ -260,8 +227,7 @@ export function PointsTable({
                             )}
                             role="cell"
                         >
-                            {worthCents > 0 &&
-                                amountText(worthCents, { locale })}
+                            {worth}
                         </TableCell>
                         <TableCell
                             className={cn(
@@ -271,7 +237,7 @@ export function PointsTable({
                             )}
                             role="cell"
                         >
-                            {isolated(String(balance), locale)}
+                            {balance}
                         </TableCell>
                     </TableRow>
                 </TableFooter>

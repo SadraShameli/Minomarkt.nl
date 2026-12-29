@@ -16,6 +16,8 @@ import { FoldingItem } from './folding-item';
 import { LINE_LIST_ID } from './line-focus';
 import { PackageLine } from './package-line';
 
+const EARLY_PHOTOS = 3;
+
 function removalOf(entry: CartEntry): CartWish {
     return 'line' in entry
         ? { kind: WishKind.RemoveLine, lineId: entry.id }
@@ -27,7 +29,7 @@ export function LineList({
 }: {
     readonly cart: Pick<CartView, 'lines' | 'openOrder' | 'packages'>;
 }) {
-    const { store } = useCart();
+    const { cartClient, shownKeys } = useCart();
     const removing = useRef(new Set<Id>());
 
     async function remove(entry: CartEntry): Promise<void> {
@@ -37,7 +39,7 @@ export function LineList({
         removing.current.add(entry.id);
         const release = holdPress();
         const dishIds = 'line' in entry ? [entry.line.dishId] : [];
-        await store.change(removalOf(entry), [entry.id, ...dishIds]);
+        await cartClient.change(removalOf(entry), [entry.id, ...dishIds]);
         removing.current.delete(entry.id);
         release();
     }
@@ -54,10 +56,11 @@ export function LineList({
                 {cartEntries(cart).map((entry, place) => (
                     <FoldingItem
                         className="not-first:border-t-2 not-first:border-primary-100"
-                        key={entry.id}
+                        key={shownKeys.get(entry.id) ?? entry.id}
                     >
                         {'line' in entry ? (
                             <DishLine
+                                isEarly={place < EARLY_PHOTOS}
                                 isFirst={place === 0}
                                 line={entry.line}
                                 onRemove={() => void remove(entry)}

@@ -419,6 +419,11 @@ describe('a cart from before a change', () => {
         });
     });
 
+    it('holds a time that the customer chose, as far as is known', () => {
+        const pickup = { day: '2027-01-09', end: '17:15', start: '17:00' };
+        expect(StoredNotes.parse({ pickup }).pickupByShop).toBe(false);
+    });
+
     it('is Dutch when it is from before the languages', () => {
         expect(StoredNotes.parse({ pointsWanted: 60 }).language).toBe('nl');
     });

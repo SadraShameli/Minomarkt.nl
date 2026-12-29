@@ -33,6 +33,7 @@ import {
 import { z } from 'zod';
 
 import { pointsText } from '~/lib/count-text';
+import { mapTogether } from '~/lib/do-each';
 import { readProblem, throwProblem } from '~/lib/problem';
 import { askConfirmation } from '~/modules/staff/access/confirm';
 import { actorOf, writeLog } from '~/modules/staff/access/log';
@@ -520,20 +521,29 @@ async function askMany(
     { channel, person }: Asker,
     { orders, reason: text }: Exclude<CancelManyBody, Confirmed>,
 ): Promise<never> {
-    const facts: (CancelFacts & AskedCancel)[] = [];
-    const skipped: string[] = [];
-    for (const { orderId, seenState: seen } of orders) {
-        try {
-            const from = await requireCancellable(scope, orderId, seen);
-            facts.push({ ...(await readFacts(scope, orderId)), from, orderId });
-        } catch (error) {
-            if (readProblem(error) === null) {
-                throw error;
+    const looked = await mapTogether(
+        orders,
+        async ({
+            orderId,
+            seenState: seen,
+        }): Promise<(CancelFacts & AskedCancel) | string> => {
+            try {
+                const from = await requireCancellable(scope, orderId, seen);
+                return { ...(await readFacts(scope, orderId)), from, orderId };
+            } catch (error) {
+                if (readProblem(error) === null) {
+                    throw error;
+                }
+                const { visible_number: number } = await findRecord(
+                    scope,
+                    orderId,
+                );
+                return `#${number}`;
             }
-            const { visible_number: number } = await findRecord(scope, orderId);
-            skipped.push(`#${number}`);
-        }
-    }
+        },
+    );
+    const facts = looked.filter((one) => typeof one !== 'string');
+    const skipped = looked.filter((one) => typeof one === 'string');
     if (facts.length === 0) {
         await orRefuse(
             scope,

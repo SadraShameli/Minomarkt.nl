@@ -1,6 +1,8 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { localizedPath } from '@minomarkt/shared/locale-path';
+import type { Locale } from '@minomarkt/shared/values/locale';
+import { useLocale, useTranslations } from 'next-intl';
 import {
     type ComponentProps,
     createContext,
@@ -21,6 +23,7 @@ import {
 } from '~/components/messages';
 import { hasReducedMotion } from '~/components/motion/reduced';
 import { useRouter } from '~/lib/i18n/navigation';
+import { isShown } from '~/lib/is-shown';
 import { cn } from '~/lib/utils';
 
 export const ListStep = {
@@ -67,15 +70,35 @@ export function askedValue(
               '');
 }
 
+function addressHere(address: string, locale: Locale): string | null {
+    const { origin, pathname } = window.location;
+    const {
+        hash,
+        origin: goal,
+        pathname: path,
+        search,
+    } = new URL(address, origin);
+    const written = localizedPath(path, locale);
+    return goal === origin && decodeURI(written) === decodeURI(pathname)
+        ? `${written}${search}${hash}`
+        : null;
+}
+
 function complain(text: string): void {
     replaceMessages(MessageSource.List, [{ kind: MessageType.Error, text }]);
 }
 
+export interface AnsweredHere {
+    readonly waitsFor: string | null;
+}
+
 export interface ListProps extends ComponentProps<'div'> {
+    readonly answeredHere?: AnsweredHere;
     readonly hasFailed?: boolean;
 }
 
 export function List({
+    answeredHere,
     children,
     className,
     hasFailed = false,
@@ -83,6 +106,7 @@ export function List({
 }: ListProps) {
     const t = useTranslations('common.list');
     const faults = useTranslations('faults');
+    const locale = useLocale();
     const router = useRouter();
     const root = useRef<HTMLDivElement>(null);
     const owesStep = useRef(false);
@@ -94,12 +118,34 @@ export function List({
     const [isTyping, setTyping] = useState(false);
     const [isLate, setLate] = useState(false);
     const [good, setGood] = useState(children);
-    const isGivenUp = isMoving && isLate;
+    const waitsFor = answeredHere?.waitsFor ?? null;
+    const isBusy = isMoving || waitsFor !== null;
+    const isGivenUp = isBusy && isLate;
     if (!hasFailed && good !== children) {
         setGood(children);
     }
 
+    const writeAddress = (address: string, written: string, step: ListStep) => {
+        if (!isBusy && !hasFailed) {
+            goodAddress.current = window.location.href;
+        }
+        setLate(false);
+        startMoving(() => {
+            setAsked(address);
+            if (step === ListStep.New) {
+                window.history.pushState(null, '', written);
+            } else {
+                window.history.replaceState(null, '', written);
+            }
+        });
+    };
+
     const move = (address: string, step: ListStep) => {
+        const here = answeredHere ? addressHere(address, locale) : null;
+        if (here !== null) {
+            writeAddress(address, here, step);
+            return;
+        }
         if (!navigator.onLine) {
             complain(faults('noInternet'));
             return;
@@ -117,7 +163,7 @@ export function List({
     };
 
     const state: ListState = {
-        asked: isGivenUp ? null : asked,
+        asked: isGivenUp ? null : (asked ?? waitsFor),
         clear: (address) => {
             opensResults.current = false;
             turnsPage.current = false;
@@ -126,7 +172,7 @@ export function List({
                 ?.querySelector<HTMLElement>(FIRST_CHOICE)
                 ?.focus({ preventScroll: true });
         },
-        isWaiting: !isGivenUp && (isMoving || isTyping),
+        isWaiting: !isGivenUp && (isBusy || isTyping),
         move: (address, step) => {
             opensResults.current = false;
             turnsPage.current = false;
@@ -151,7 +197,7 @@ export function List({
                 ?.querySelector(RESULTS)
                 ?.querySelectorAll<HTMLElement>(FIRST_RESULT) ?? []),
         ]
-            .find((result) => result.checkVisibility())
+            .find(isShown)
             ?.focus({ preventScroll: true });
     };
 
@@ -163,20 +209,20 @@ export function List({
         focusFirstResult();
     };
 
-    const settle = useEffectEvent(() => {
+    const settle = useEffectEvent((address: string) => {
         const hasOpened = opensResults.current;
         const isTurned = turnsPage.current;
         opensResults.current = false;
         turnsPage.current = false;
         owesStep.current = false;
         if (hasFailed) {
-            complain(t('notLoaded'));
+            complain(navigator.onLine ? t('notLoaded') : faults('noInternet'));
             if (goodAddress.current !== null) {
                 window.history.replaceState(null, '', goodAddress.current);
             }
             return;
         }
-        goodAddress.current = window.location.href;
+        goodAddress.current = address;
         replaceMessages(MessageSource.List, []);
         if (isTurned) {
             showStart();
@@ -190,14 +236,25 @@ export function List({
         complain(t('tooLong'));
     });
 
+    const noteStart = useEffectEvent(() => {
+        if (!hasFailed) {
+            goodAddress.current = window.location.href;
+        }
+    });
+
     useEffect(() => {
-        if (!isMoving) {
-            settle();
-            return undefined;
+        noteStart();
+    }, []);
+
+    useEffect(() => {
+        if (!isBusy) {
+            const { href } = window.location;
+            const settling = window.setTimeout(() => settle(href), 0);
+            return () => window.clearTimeout(settling);
         }
         const timer = window.setTimeout(() => giveUp(), LONGEST_WAIT);
         return () => window.clearTimeout(timer);
-    }, [isMoving]);
+    }, [isBusy]);
 
     return (
         <ListContext value={state}>
@@ -219,6 +276,8 @@ export function List({
 export const WAITING_FADE =
     'transition-opacity duration-380 aria-busy:opacity-50 aria-busy:duration-180';
 
+const LOWEST = '[--list-lowest:214px] desktop:[--list-lowest:302px]';
+
 export function ListResults({
     children,
     className,
@@ -231,7 +290,7 @@ export function ListResults({
     return (
         <div
             aria-busy={isWaiting}
-            className={cn(WAITING_FADE, className)}
+            className={cn(WAITING_FADE, LOWEST, className)}
             data-slot="list-results"
         >
             {children}

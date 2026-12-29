@@ -10,14 +10,8 @@ import {
     AccountSection,
 } from '~/features/account/frame/sections';
 import { ShownDish } from '~/features/menu/shown-dish';
-import type { Translator } from '~/lib/i18n/translator';
+import { Parameter } from '~/lib/parameters';
 import { plainText, plainWords } from '~/lib/plain-words';
-
-export const SavedParameter = {
-    Kind: 'soort',
-    Page: 'pagina',
-    Search: 'zoek',
-} as const;
 
 export interface SavedQuestion {
     readonly kind: string;
@@ -43,9 +37,9 @@ const Word = z.string().trim().catch('');
 
 export function askedSaved(params: SearchParams): SavedQuestion {
     return {
-        kind: Word.parse(params[SavedParameter.Kind]),
-        page: PageNumber.parse(params[SavedParameter.Page]),
-        word: Word.parse(params[SavedParameter.Search]),
+        kind: Word.parse(params[Parameter.Kind]),
+        page: PageNumber.parse(params[Parameter.Page]),
+        word: Word.parse(params[Parameter.Word]),
     };
 }
 
@@ -55,9 +49,9 @@ export function savedListAddress({
     word = '',
 }: Partial<SavedQuestion>): string {
     const parameters = new URLSearchParams([
-        ...(word === '' ? [] : [[SavedParameter.Search, word]]),
-        ...(kind === '' ? [] : [[SavedParameter.Kind, kind]]),
-        ...(page === 1 ? [] : [[SavedParameter.Page, String(page)]]),
+        ...(word === '' ? [] : [[Parameter.Word, word]]),
+        ...(kind === '' ? [] : [[Parameter.Kind, kind]]),
+        ...(page === 1 ? [] : [[Parameter.Page, String(page)]]),
     ]).toString();
     const address = accountAddress(AccountSection.Saved);
     return parameters === '' ? address : `${address}?${parameters}`;
@@ -142,21 +136,4 @@ export function savedListOf(
         question,
         total: shown.length,
     };
-}
-
-export function emptyAdvice(
-    t: AccountTexts,
-    { kind, word }: SavedQuestion,
-): string {
-    if (word === '') {
-        return t('frame.otherFilter');
-    }
-    return kind === '' ? t('frame.otherWord') : t('frame.otherWordOrFilter');
-}
-
-export function clearLabel(
-    t: Translator<'common'>,
-    { kind, word }: SavedQuestion,
-): string {
-    return word !== '' && kind === '' ? t('clearWord') : t('clearFilters');
 }

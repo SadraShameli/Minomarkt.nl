@@ -17,6 +17,7 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import type { BrevoAnswer, BrevoReading } from '~/lib/brevo/answers';
 import { type Brevo, type NamedTemplate, openBrevo } from '~/lib/brevo/client';
+import { allInOrder } from '~/lib/do-each';
 import { readShopDetails } from '~/workflows/messages/shop-details';
 import { readOwnerSettings } from '~/workflows/settings/read/owner-settings';
 import {
@@ -90,25 +91,21 @@ async function saveTemplatesAtBrevo(
         throw new Error('Brevo has no key or no list in the settings yet');
     }
     const templates = valueOf(await brevo.findTemplates());
-    const templateId = await saveTemplateAtBrevo(
-        brevo,
-        templates,
-        brevoTemplateId,
-        DEFAULT_LOCALE,
+    const others = LOCALES.filter((locale) => locale !== DEFAULT_LOCALE);
+    const [templateId, ...otherIds] = await allInOrder([
+        saveTemplateAtBrevo(brevo, templates, brevoTemplateId, DEFAULT_LOCALE),
+        ...others.map((locale) =>
+            saveTemplateAtBrevo(
+                brevo,
+                templates,
+                brevoTemplateIds[locale] ?? '',
+                locale,
+            ),
+        ),
+    ]);
+    const templateIds: TemplateIds = Object.fromEntries(
+        others.map((locale, place) => [locale, String(otherIds[place])]),
     );
-    const templateIds: TemplateIds = {};
-    for (const locale of LOCALES) {
-        if (locale !== DEFAULT_LOCALE) {
-            templateIds[locale] = String(
-                await saveTemplateAtBrevo(
-                    brevo,
-                    templates,
-                    brevoTemplateIds[locale] ?? '',
-                    locale,
-                ),
-            );
-        }
-    }
     return { templateId, templateIds };
 }
 

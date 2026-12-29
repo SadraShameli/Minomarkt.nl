@@ -209,14 +209,15 @@ async function writeOne(
     person: string | null,
 ): Promise<string | null> {
     const dishes = scope.resolve<DishService>(DISH_MODULE);
-    const content =
+    const [content, [last]] = await Promise.all([
         subject === VersionSubject.Package
-            ? await readPackageContent(scope, productId)
-            : await readDishContent(scope, productId);
-    const [last] = await dishes.listCatalogueVersions(
-        { product_id: productId },
-        { order: { number: 'DESC' }, take: 1 },
-    );
+            ? readPackageContent(scope, productId)
+            : readDishContent(scope, productId),
+        dishes.listCatalogueVersions(
+            { product_id: productId },
+            { order: { number: 'DESC' }, take: 1 },
+        ),
+    ]);
     if (last && isDeepStrictEqual(last.content, content)) {
         return null;
     }

@@ -3,6 +3,7 @@ import type { BrowserContext, Page } from '@playwright/test';
 
 import { searchWordOf } from '../fixtures/found-menu.ts';
 import { expect, test } from '../fixtures/shop.ts';
+import { showOpener } from '../measuring/visit.ts';
 import { InventedAlgolia, toRecords } from './invented-algolia.ts';
 import { SearchField } from './search-field.ts';
 
@@ -90,7 +91,7 @@ test('a withdrawn yes stops the counting at once', async ({
     await algolia.start();
     await page.goto('/privacybeleid/');
     await answerNotice(page, 'Accepteren');
-    await answerNotice(page, 'Beheer toestemming');
+    await (await showOpener(page)).click();
     await answerNotice(page, 'Weiger');
     await searchAndOpenResult(page, dish);
     expect(algolia.questions.at(-1)).toMatchObject({

@@ -42,7 +42,7 @@ function isFocusLeft(): boolean {
 }
 
 export function useLineFocus(): void {
-    const { store } = useCart();
+    const { cartClient } = useCart();
 
     const follow = useEffectEvent(
         ({ after, before, problem, wish }: CartEvent): void => {
@@ -72,5 +72,5 @@ export function useLineFocus(): void {
         },
     );
 
-    useEffect(() => store.listen((event) => follow(event)), [store]);
+    useEffect(() => cartClient.listen((event) => follow(event)), [cartClient]);
 }

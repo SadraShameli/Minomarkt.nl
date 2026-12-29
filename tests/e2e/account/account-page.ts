@@ -13,6 +13,17 @@ const LINK = /https?:\/\/[^\s"'<>]+\/account\/link\/open\?[^\s"'<>]+/;
 
 export const LINK_PAGE = /\/account\/link\/\?soort=inloggen$/;
 
+export const CUSTOMER_PAGES = [
+    '/account/',
+    '/account/adres/',
+    '/account/adres/?nieuw=1',
+    '/account/bestellingen/',
+    '/account/bewerken/',
+    '/account/loyaliteit/',
+    '/account/verlanglijst/',
+    '/account/voorkeuren/',
+] as const;
+
 const SPECIAL_LETTERS = /[.*+?^${}()|[\]\\]/g;
 const EMAIL_HYPHEN = /(?<=\be)-(?=mail)/gi;
 

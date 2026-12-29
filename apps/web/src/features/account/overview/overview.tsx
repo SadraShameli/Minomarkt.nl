@@ -1,114 +1,187 @@
-import { isProblem } from '@minomarkt/shared/shapes/answers';
-import { getTranslations } from 'next-intl/server';
+import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
+import { getLocale, getTranslations } from 'next-intl/server';
 
+import { ChosenWords } from '~/components/chosen-words';
+import {
+    DrawingShadow,
+    NamedDrawing,
+} from '~/components/drawings/named-drawing';
+import { DrawingName } from '~/components/drawings/names';
+import { PointsPizza } from '~/components/drawings/points-pizza';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { PageTitle } from '~/components/page/page-title';
-import { Panel, PanelTone } from '~/components/page/panels';
-import { PartMessages } from '~/components/part-messages';
+import { AccountFrame } from '~/features/account/frame/account-frame';
+import { ACCOUNT_TEXT } from '~/features/account/frame/account-looks';
+import { AccountOutOfReach } from '~/features/account/frame/faults';
 import {
-    ACCOUNT_TEXT,
-    AccountFrame,
-} from '~/features/account/frame/account-frame';
-import { AccountSection } from '~/features/account/frame/sections';
+    accountAddress,
+    AccountSection,
+} from '~/features/account/frame/sections';
 import { SignOutOnPhone } from '~/features/account/frame/sign-out-on-phone';
 import type { KnownCustomer } from '~/features/account/frame/signed-in';
-import { aroundCustomer } from '~/features/account/orders/order-summary';
-import type { OwnLists } from '~/features/account/server/own';
+import { HandOver } from '~/lib/query/hand-over';
+import { queryKeys } from '~/lib/query/query-keys';
 import { cn } from '~/lib/utils';
 
-import { ClaimOrders } from './claim-orders';
 import { FirstOrder } from './next-pickup';
-import { RecentOrders } from './recent-orders';
-import { Tiles } from './tiles';
+import { ClaimOrders } from './on-demand';
+import { OverviewPanels } from './overview-panels';
+import { LiveFirstOrder, LiveOverview } from './own-overview';
+import type { ShownOverview } from './shown-overview';
 
 const GREETING = 'account-greeting';
 
-interface OverviewProps extends KnownCustomer {
+const SMALL_DRAWING =
+    'h-11 flex-[0_0_58px] desktop:absolute desktop:top-7 desktop:end-7 desktop:h-22 narrow:top-5 narrow:end-5 narrow:h-16 [&_svg]:mx-auto [&_svg]:h-full [&_svg]:w-auto max-desktop:[&_svg]:max-w-full';
+
+const SAVED_DRAWING =
+    'absolute top-1.5 -end-4 w-[122px] -rotate-13 desktop:top-1 desktop:-end-[30px] desktop:w-[264px] narrow:w-[210px] [&_svg]:h-auto [&_svg]:w-full';
+
+const BURGER =
+    'absolute inset-x-0 top-0 h-[104px] desktop:relative desktop:inset-auto desktop:h-auto desktop:min-h-[calc(190px+var(--account-room)*0.37)] desktop:w-[clamp(300px,33vw,480px)] desktop:self-stretch [&_svg]:absolute [&_svg]:-top-[22px] [&_svg]:-end-2.5 [&_svg]:h-auto [&_svg]:w-[min(50%,240px)] desktop:[&_svg]:-top-32 desktop:[&_svg]:-end-6 desktop:[&_svg]:w-[78%] [@media(max-width:800px)_and_(max-height:700px)]:[&_svg]:w-2/5';
+
+interface OverviewProps extends Pick<KnownCustomer, 'account'> {
     readonly isInsteadOfMissingPage?: boolean;
-    readonly lists: OwnLists;
+    readonly reading: Promise<Refusal | ShownOverview>;
     readonly text?: string;
 }
 
+function SmallDrawing({ name }: { readonly name: DrawingName }) {
+    return (
+        <NamedDrawing
+            className={SMALL_DRAWING}
+            name={name}
+            shadow={DrawingShadow.Small}
+        />
+    );
+}
+
 export async function Overview({
-    account,
+    account: { customerId, displayName, emailConfirmed, points },
     isInsteadOfMissingPage = false,
-    lists,
-    settings,
+    reading,
     text,
 }: OverviewProps) {
-    const [addresses, saved, t] = await Promise.all([
-        lists.addresses,
-        lists.saved,
-        getTranslations('account.overview'),
+    const [answer, locale, t] = await Promise.all([
+        reading,
+        getLocale(),
+        getTranslations('account'),
     ]);
-    const { customerId, emailConfirmed, lastOrders, ordersToClaim, points } =
-        account;
-    const around = await aroundCustomer(settings);
-    const hasOrders = lastOrders.length > 0;
+    if (isProblem(answer)) {
+        return (
+            <AccountOutOfReach
+                address={accountAddress(AccountSection.Overview)}
+            />
+        );
+    }
+
+    const none = {
+        order: t('frame.order'),
+        picture: answer.first === null && (
+            <NamedDrawing
+                className={BURGER}
+                name={DrawingName.AccountBurger}
+                shadow={DrawingShadow.Large}
+            />
+        ),
+        title: t('orders.empty'),
+    };
+    const around = {
+        claim: answer.hasClaim && (
+            <ChosenWords account={['claim']}>
+                <ClaimOrders
+                    customerId={customerId}
+                    focusAfter={GREETING}
+                    isConfirmed={emailConfirmed}
+                />
+            </ChosenWords>
+        ),
+        drawings: {
+            addresses: <SmallDrawing name={DrawingName.House} />,
+            details: <SmallDrawing name={DrawingName.Card} />,
+            pizza: answer.tiles.points && (
+                <PointsPizza slices={answer.tiles.points.slices} />
+            ),
+            preferences: <SmallDrawing name={DrawingName.Plate} />,
+            saved: (
+                <NamedDrawing
+                    className={SAVED_DRAWING}
+                    name={DrawingName.HeartPizza}
+                />
+            ),
+        },
+        recent: { all: t('orders.all'), title: t('overview.recent') },
+        signOut: <SignOutOnPhone />,
+        tiles: {
+            addresses: t('frame.tabs.addresses'),
+            details: t('frame.tabs.details'),
+            detailsText: t('overview.tiles.details'),
+            preferences: t('frame.tabs.preferences'),
+            preferencesText: t('overview.tiles.preferences'),
+            saved: t('frame.titles.saved'),
+        },
+        title: t('overview.title'),
+    };
 
     return (
-        <AccountFrame
-            opening={
-                <>
-                    <PageTitle
-                        className="wrap-anywhere outline-none"
-                        id={GREETING}
-                        tabIndex={-1}
-                        title={t('greeting', { name: account.displayName })}
-                    />
-                    {isInsteadOfMissingPage && (
-                        <Enter
-                            className={ACCOUNT_TEXT}
-                            effect={EntranceEffect.Rise}
-                            render={<p />}
-                            role="status"
-                        >
-                            {t('missingPage')}
-                        </Enter>
-                    )}
-                    {text && !isInsteadOfMissingPage && (
-                        <Enter
-                            className={cn(ACCOUNT_TEXT, 'whitespace-pre-line')}
-                            effect={EntranceEffect.Rise}
-                            render={<p />}
-                        >
-                            {text}
-                        </Enter>
-                    )}
-                    <FirstOrder account={account} around={around} beat={0} />
-                </>
-            }
-            section={AccountSection.Overview}
-            showsPoints={points !== null}
+        <HandOver
+            answers={[
+                {
+                    answer,
+                    queryKey: queryKeys.accountOverview(customerId, locale),
+                },
+            ]}
         >
-            <Panel tone={PanelTone.Light}>
-                <h2 className="sr-only">{t('title')}</h2>
-                {(!emailConfirmed || (ordersToClaim ?? 0) > 0) && (
-                    <PartMessages parts={['account']}>
-                        <ClaimOrders
-                            customerId={customerId}
-                            focusAfter={GREETING}
-                            isConfirmed={emailConfirmed}
+            <AccountFrame
+                opening={
+                    <>
+                        <PageTitle
+                            className="wrap-anywhere outline-none"
+                            id={GREETING}
+                            tabIndex={-1}
+                            title={t('overview.greeting', {
+                                name: displayName,
+                            })}
                         />
-                    </PartMessages>
-                )}
-                <Tiles
-                    addresses={
-                        isProblem(addresses) ? null : addresses.addresses.length
-                    }
-                    points={points}
-                    pointsSettings={settings.points}
-                    savedDishes={isProblem(saved) ? null : saved.dishIds.length}
-                />
-                {!hasOrders && <SignOutOnPhone />}
-            </Panel>
-            {hasOrders && (
-                <Panel>
-                    <RecentOrders around={around} orders={lastOrders} />
-                    <SignOutOnPhone />
-                </Panel>
-            )}
-        </AccountFrame>
+                        {isInsteadOfMissingPage && (
+                            <Enter
+                                className={ACCOUNT_TEXT}
+                                effect={EntranceEffect.Rise}
+                                render={<p />}
+                                role="status"
+                            >
+                                {t('overview.missingPage')}
+                            </Enter>
+                        )}
+                        {text && !isInsteadOfMissingPage && (
+                            <Enter
+                                className={cn(
+                                    ACCOUNT_TEXT,
+                                    'whitespace-pre-line',
+                                )}
+                                effect={EntranceEffect.Rise}
+                                render={<p />}
+                            >
+                                {text}
+                            </Enter>
+                        )}
+                        <LiveFirstOrder beat={0} none={none} owner={customerId}>
+                            <FirstOrder
+                                beat={0}
+                                first={answer.first}
+                                none={none}
+                            />
+                        </LiveFirstOrder>
+                    </>
+                }
+                section={AccountSection.Overview}
+                showsPoints={points !== null}
+            >
+                <LiveOverview around={around} owner={customerId}>
+                    <OverviewPanels around={around} shown={answer} />
+                </LiveOverview>
+            </AccountFrame>
+        </HandOver>
     );
 }

@@ -16,6 +16,7 @@ import {
 } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
+import { allInOrder } from '~/lib/do-each';
 import { withCatalogueLock } from '~/lib/locks';
 import { logAction } from '~/workflows/access/log-action';
 
@@ -52,8 +53,10 @@ const planStep = createStep(
         { actor, productId, state, wanted }: SaveDishChoicesInput,
         { container },
     ) => {
-        await requireSubject(container, productId, VersionSubject.Dish);
-        const before = await readDishChoiceRows(container, productId);
+        const [, before] = await allInOrder([
+            requireSubject(container, productId, VersionSubject.Dish),
+            readDishChoiceRows(container, productId),
+        ]);
         refuseOtherState(stateOfChoices(before), state);
         return new StepResponse(
             await planDishChoices(container, {

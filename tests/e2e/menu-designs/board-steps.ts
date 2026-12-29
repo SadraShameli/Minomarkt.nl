@@ -19,7 +19,7 @@ export interface BoardDesign {
     readonly name: string;
 }
 
-const BOARD = '/menu-tv/';
+export const BOARD = '/menu-tv/';
 const FILES = '**/menu-bestanden/**';
 const LONGEST_SIGN_IN = 30_000;
 

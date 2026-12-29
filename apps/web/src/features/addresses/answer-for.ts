@@ -11,6 +11,11 @@ import { isReading } from '~/lib/requests';
 import { PREVIEW_COOKIE } from '~/server/preview-cookie';
 
 import { keepAddressBook } from './address-book';
+import {
+    type InsideAddress,
+    insideAddress as insideAddressIn,
+} from './inside-address';
+import { headersOfPage } from './kept-pages';
 import { isForOthers, pathInLanguage, resolveAddress } from './resolve';
 import { AddressAnswerKind, type WelcomePage } from './types';
 
@@ -58,6 +63,14 @@ export function localPathOf(path: string, locale: Locale): string {
     return known === null ? path : pathInLanguage(path, locale, known);
 }
 
+export function insideAddress(
+    path: string,
+    search: string,
+    isStaff: boolean,
+): InsideAddress {
+    return insideAddressIn(keeper.read(), { isStaff, path, search });
+}
+
 async function findAnswer(
     request: NextRequest,
     headers: Headers,
@@ -94,7 +107,7 @@ async function findAnswer(
     ) {
         const page = insideLocalePath(MISSING_PAGE, locale);
         return NextResponse.rewrite(new URL(page, request.url), {
-            request: { headers },
+            request: { headers: headersOfPage(headers, MISSING_PAGE, search) },
             status: NOT_FOUND,
         });
     }

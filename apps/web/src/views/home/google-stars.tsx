@@ -1,8 +1,7 @@
 import { useId } from 'react';
 
+import { Enter } from '~/components/motion/enter';
 import type { MotionStyle } from '~/components/motion/timing';
-
-import { LayerReveal } from './layer-reveal';
 
 const STAR =
     'M20 4L25 14.12L36.17 15.75L28.08 23.63L29.99 34.75L20 29.5L10.01 34.75L11.92 23.63L3.83 15.75L15 14.12Z';
@@ -19,10 +18,7 @@ export function GoogleStars({
     const id = useId();
 
     return (
-        <LayerReveal
-            className="mb-space-12-14 flex gap-[5px]"
-            render={<span />}
-        >
+        <Enter className="mb-space-12-14 flex gap-[5px]" render={<span />}>
             {widths.map((width, place) => {
                 const wait = FIRST_WAIT + place * STEP;
                 const star: MotionStyle = { '--star-wait': `${wait}ms` };
@@ -53,6 +49,6 @@ export function GoogleStars({
                     </span>
                 );
             })}
-        </LayerReveal>
+        </Enter>
     );
 }

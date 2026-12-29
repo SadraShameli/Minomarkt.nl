@@ -18,13 +18,12 @@ const Owned = z.object({
 export async function requireOwnCart(
     scope: MedusaContainer,
     { cartId, customerId }: AskedCart,
-    fields: readonly string[] = [],
-): Promise<unknown> {
+): Promise<void> {
     const { data } = await scope
         .resolve(ContainerRegistrationKeys.QUERY)
         .graph({
             entity: 'cart',
-            fields: ['id', 'customer.id', 'customer.has_account', ...fields],
+            fields: ['id', 'customer.id', 'customer.has_account'],
             filters: { id: cartId },
         });
     const cart: unknown = data[0];
@@ -32,7 +31,7 @@ export async function requireOwnCart(
         return throwProblem(ProblemCode.NotFound, {});
     }
     const { customer } = Owned.parse(cart);
-    return customer?.has_account && customer.id !== customerId
-        ? throwProblem(ProblemCode.NotFound, {})
-        : cart;
+    if (customer?.has_account && customer.id !== customerId) {
+        throwProblem(ProblemCode.NotFound, {});
+    }
 }

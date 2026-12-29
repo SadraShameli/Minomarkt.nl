@@ -1,6 +1,7 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { ChosenTime } from '@minomarkt/shared/shapes/cart-details';
 import type { PickupForCart } from '@minomarkt/shared/shapes/checkout';
+import { WithQuery } from '@minomarkt/web/tests/with-query';
 import {
     act,
     fireEvent,
@@ -11,14 +12,19 @@ import {
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { useFreshTimes } from '~/features/checkout/fresh-times';
+import { useFreshCheckout } from '~/features/checkout/fresh-times';
 import { PickupPart } from '~/features/checkout/pickup-part';
 
 import { EXAMPLE_PICKUP, TODAY, TOMORROW } from './example-pickup';
 
-const { readTimes } = vi.hoisted(() => ({ readTimes: vi.fn() }));
+const { askCheckoutNow } = vi.hoisted(() => ({ askCheckoutNow: vi.fn() }));
 
-vi.mock('~/features/checkout/actions', () => ({ readTimes }));
+vi.mock('~/features/checkout/ask-checkout', () => ({ askCheckoutNow }));
+vi.mock('~/features/cart', () => ({
+    useCart: () => ({
+        cartClient: { follow: (ask: () => Promise<unknown>) => ask() },
+    }),
+}));
 vi.mock('~/features/checkout/checkout-parts', () => ({
     CheckoutSection: ({ children }: { children: ReactNode }) => children,
 }));
@@ -36,6 +42,7 @@ function show(
     pickup: PickupForCart = EXAMPLE_PICKUP,
     chosen: ChosenTime | null = FIRST,
     preorder: { day: string; orderUntil: string } | null = null,
+    timeBefore: ChosenTime | null = null,
 ): void {
     render(
         <PickupPart
@@ -46,6 +53,7 @@ function show(
             onChoose={onChoose}
             pickup={pickup}
             preorder={preorder}
+            timeBefore={timeBefore}
             timeFault={null}
         />,
     );
@@ -53,7 +61,11 @@ function show(
 
 beforeEach(() => {
     onChoose.mockReset();
-    readTimes.mockReset().mockResolvedValue(NOTHING_LEFT);
+    askCheckoutNow.mockReset().mockResolvedValue({
+        cart: { kept: null, problem: null },
+        closed: null,
+        pickup: NOTHING_LEFT,
+    });
 });
 
 afterEach(() => {
@@ -83,6 +95,18 @@ describe('PickupPart', () => {
             end: '18:15',
             start: '18:00',
         });
+    });
+
+    it('says calmly that the shop moved its own time', () => {
+        show(EXAMPLE_PICKUP, FIRST, null, {
+            day: TODAY,
+            end: '18:15',
+            start: '18:00',
+        });
+        expect(screen.getByRole('status').textContent).toContain(
+            'Afhalen om 18:00–18:15 kan niet meer.',
+        );
+        expect(screen.queryByRole('alert')).toBeNull();
     });
 
     it('names a time that is gone', () => {
@@ -136,32 +160,52 @@ describe('PickupPart', () => {
     });
 });
 
-describe('useFreshTimes', () => {
-    it('reads the times again after a minute', async () => {
+describe('useFreshCheckout', () => {
+    const open = (isSending = false) =>
+        renderHook(
+            () =>
+                useFreshCheckout(EXAMPLE_PICKUP, { isSending, owner: 'cus_1' }),
+            { wrapper: WithQuery },
+        );
+
+    const passMinute = () => act(() => vi.advanceTimersByTimeAsync(60_000));
+
+    beforeEach(() => {
         vi.useFakeTimers();
-        const { result } = renderHook(() => useFreshTimes(EXAMPLE_PICKUP));
-        await act(() => vi.advanceTimersByTimeAsync(59_999));
-        expect(readTimes).not.toHaveBeenCalled();
-        await act(() => vi.advanceTimersByTimeAsync(1));
-        expect(readTimes).toHaveBeenCalledOnce();
-        expect(result.current.pickup).toEqual(NOTHING_LEFT);
     });
 
-    it('keeps the times when the reading is refused', async () => {
-        readTimes.mockResolvedValue({
-            code: ProblemCode.TooManyAttempts,
-            values: {},
+    it('renews times, cart and closing every minute', async () => {
+        const { result } = open();
+        await act(() => vi.advanceTimersByTimeAsync(0));
+        askCheckoutNow.mockClear();
+        const closed = { reopensAt: null };
+        askCheckoutNow.mockResolvedValue({
+            cart: { kept: null, problem: null },
+            closed,
+            pickup: EXAMPLE_PICKUP,
         });
-        const { result } = renderHook(() => useFreshTimes(EXAMPLE_PICKUP));
-        await act(() => result.current.readAgain());
+        await passMinute();
+        await act(() => vi.advanceTimersToNextTimerAsync());
+        expect(askCheckoutNow).toHaveBeenCalledOnce();
+        expect(askCheckoutNow.mock.lastCall?.[0]).toBe('cus_1');
+        expect(result.current.closed).toEqual(closed);
         expect(result.current.pickup).toEqual(EXAMPLE_PICKUP);
     });
 
-    it('reads when the page comes back', async () => {
-        const { result } = renderHook(() => useFreshTimes(EXAMPLE_PICKUP));
+    it('keeps the times when the reading is refused', async () => {
+        askCheckoutNow.mockRejectedValue(new Error('status 429'));
+        const { result } = open();
         await act(async () => {
-            document.dispatchEvent(new Event('visibilitychange'));
+            const reading = result.current.readAgain();
+            await vi.advanceTimersByTimeAsync(0);
+            await reading;
         });
-        expect(result.current.pickup).toEqual(NOTHING_LEFT);
+        expect(result.current.pickup).toEqual(EXAMPLE_PICKUP);
+    });
+
+    it('asks nothing by itself while the order is sent', async () => {
+        open(true);
+        await passMinute();
+        expect(askCheckoutNow).not.toHaveBeenCalled();
     });
 });

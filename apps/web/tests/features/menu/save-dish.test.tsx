@@ -1,15 +1,19 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { SaveDishInput } from '@minomarkt/shared/shapes/own-dishes';
+import { answered } from '@minomarkt/web/tests/answered';
+import { WithQuery } from '@minomarkt/web/tests/with-query';
+import { useQuery } from '@tanstack/react-query';
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { useState } from 'react';
 import { afterEach, assert, describe, expect, it, vi } from 'vitest';
 
 import type * as Messages from '~/components/messages';
 import type { ScreenMessage } from '~/components/messages';
 import { SaveDish } from '~/features/menu/save-dish';
+import { savedDishes } from '~/features/menu/visitor-query';
+import { createQueryClient } from '~/lib/query/query-client';
+import { queryKeys } from '~/lib/query/query-keys';
 
-const { reload, showMessage, submitSavedDish, visitor } = vi.hoisted(() => ({
-    reload: vi.fn(),
+const { showMessage, submitSavedDish, visitor } = vi.hoisted(() => ({
     showMessage: vi.fn<(message: ScreenMessage) => void>(),
     submitSavedDish: vi.fn(),
     visitor: { current: {} },
@@ -37,24 +41,31 @@ function dish(id: string) {
     };
 }
 
-function Page({
-    isSignedIn = true,
-    saved = [],
-}: {
-    readonly isSignedIn?: boolean;
-    readonly saved?: readonly string[];
-}) {
-    const [savedDishIds, keepSavedDishes] = useState(saved);
-    visitor.current = {
-        customerId: isSignedIn ? 'cus_1' : null,
-        isSignedIn,
-        keepSavedDishes,
-        reload,
-        savedDishIds,
-    };
+let client = createQueryClient();
+let renew = vi.spyOn(client, 'invalidateQueries');
+
+function Hearts({ customerId }: { readonly customerId: string | null }) {
+    const { data: savedDishIds = [] } = useQuery(savedDishes(customerId ?? ''));
+    visitor.current = { customerId, savedDishIds };
     return ['one', 'two', 'one'].map((id, place) => (
         <SaveDish dish={dish(id)} key={place} />
     ));
+}
+
+function showHearts(
+    saved: readonly string[] = [],
+    customerId: string | null = 'cus_1',
+): void {
+    client = createQueryClient();
+    renew = vi.spyOn(client, 'invalidateQueries');
+    if (customerId !== null) {
+        client.setQueryData(savedDishes(customerId).queryKey, saved);
+    }
+    render(
+        <WithQuery client={client}>
+            <Hearts customerId={customerId} />
+        </WithQuery>,
+    );
 }
 
 const pressed = () =>
@@ -75,20 +86,18 @@ function lastMessage(): ScreenMessage {
     return message;
 }
 
-const answers = () => act(async () => vi.dynamicImportSettled());
-
 afterEach(() => {
     vi.clearAllMocks();
 });
 
 describe('SaveDish', () => {
     it('shows a guest nothing', () => {
-        render(<Page isSignedIn={false} />);
+        showHearts([], null);
         expect(screen.queryAllByRole('button')).toEqual([]);
     });
 
     it('names the dish of every heart', () => {
-        render(<Page />);
+        showHearts();
         expect(
             screen
                 .getAllByRole('button')
@@ -100,13 +109,16 @@ describe('SaveDish', () => {
         ]);
     });
 
-    it('changes every heart of the dish at once', async () => {
-        submitSavedDish.mockResolvedValue({ dishIds: ['one'] });
-        render(<Page />);
+    it('changes every heart of the dish before the answer', async () => {
+        showHearts();
 
+        const answer = Promise.withResolvers<{ dishIds: string[] }>();
+        submitSavedDish.mockReturnValue(answer.promise);
         press(0);
+        await answered();
         expect(pressed()).toEqual([true, false, true]);
-        await answers();
+        answer.resolve({ dishIds: ['one'] });
+        await answered();
 
         expect(pressed()).toEqual([true, false, true]);
         expect(lastMessage().text).toBe('Toegevoegd aan verlanglijst');
@@ -114,16 +126,23 @@ describe('SaveDish', () => {
 
     it('keeps the order of quick presses', async () => {
         const sent: SaveDishInput[] = [];
+        const first = Promise.withResolvers<undefined>();
         submitSavedDish.mockImplementation(async (input: SaveDishInput) => {
             sent.push(input);
+            await first.promise;
             return { dishIds: input.saved ? ['one'] : [] };
         });
-        render(<Page />);
+        showHearts();
 
         press(0);
+        await answered();
         press(0);
+        await answered();
         press(0);
-        await answers();
+        await answered();
+        expect(sent).toHaveLength(1);
+        first.resolve(undefined);
+        await answered();
 
         expect(sent.map(({ saved }) => saved)).toEqual([true, false, true]);
         expect(pressed()).toEqual([true, false, true]);
@@ -131,12 +150,12 @@ describe('SaveDish', () => {
 
     it('puts a dish back in its old place', async () => {
         submitSavedDish.mockResolvedValue({ dishIds: ['two'] });
-        render(<Page saved={['one', 'two']} />);
+        showHearts(['one', 'two']);
         press(0);
-        await answers();
+        await answered();
 
         await act(async () => lastMessage().undo?.run());
-        await answers();
+        await answered();
 
         expect(submitSavedDish).toHaveBeenLastCalledWith(
             { dishId: 'one', position: 0, saved: true },
@@ -149,10 +168,10 @@ describe('SaveDish', () => {
             code: ProblemCode.Busy,
             values: {},
         });
-        render(<Page />);
+        showHearts();
 
         press(0);
-        await answers();
+        await answered();
 
         expect(pressed()).toEqual([false, false, false]);
         expect(lastMessage().kind).toBe('error');
@@ -163,16 +182,16 @@ describe('SaveDish', () => {
             code: ProblemCode.ChangedMeanwhile,
             values: {},
         });
-        render(<Page />);
+        showHearts();
 
         press(0);
-        await answers();
+        await answered();
 
         expect(lastMessage()).toMatchObject({
             kind: 'error',
             text: 'Je bent intussen met een ander account ingelogd. Er is niets opgeslagen.',
         });
-        expect(reload).toHaveBeenCalledTimes(1);
+        expect(renew).toHaveBeenCalledWith({ queryKey: queryKeys.visitor });
     });
 
     it('asks to sign in when the session has ended', async () => {
@@ -180,16 +199,16 @@ describe('SaveDish', () => {
             code: ProblemCode.NotAllowed,
             values: {},
         });
-        render(<Page />);
+        showHearts();
 
         press(0);
-        await answers();
+        await answered();
 
         expect(lastMessage()).toMatchObject({
             kind: 'info',
             stays: true,
             text: 'Log in om je verlanglijst te gebruiken.',
         });
-        expect(reload).toHaveBeenCalledTimes(1);
+        expect(renew).toHaveBeenCalledWith({ queryKey: queryKeys.visitor });
     });
 });

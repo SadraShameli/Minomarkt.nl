@@ -7,6 +7,7 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import { captureError } from '@minomarkt/observability/logger';
 
+import { mapTogether } from '~/lib/do-each';
 import type { OpenChat } from '~/workflows/messages/open-chats';
 
 import {
@@ -44,12 +45,12 @@ const repairCardsStep = createStep(
             now,
         );
         const stillLeft: Record<string, string> = {};
-        for (const orderId of orderIds) {
+        await mapTogether(orderIds, async (orderId) => {
             const hasTime = Date.now() - now.getTime() < LONGEST_TURN_MS;
             if (!hasTime || !(await repairOrder(container, orderId, chats))) {
                 stillLeft[orderId] = left[orderId] ?? now.toISOString();
             }
-        }
+        });
         return new StepResponse<RepairedCards>({
             chats: chats.map(nameOfChat),
             left: stillLeft,

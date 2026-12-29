@@ -1,16 +1,15 @@
-import type { Dish, Package } from '@minomarkt/shared/shapes/catalogue';
 import { useTranslations } from 'next-intl';
 
 import { PhotoMark } from '~/components/motion/photo-opens';
 import { measureTitle } from '~/components/page/title-measure';
 import { Card } from '~/components/ui/card';
-import { packageToOrder } from '~/features/dish';
 import { Link } from '~/lib/i18n/navigation';
 import { routes } from '~/lib/routes';
 import { cn } from '~/lib/utils';
 
 import { DishPhoto } from './dish-photo';
 import { OrderButton } from './order-button';
+import type { PackageCardFacts } from './package-card-facts';
 import { PackagePrice, PackageSaving } from './package-price';
 import { PHOTO_SIZES, type PhotoPlace } from './photo-sizes';
 
@@ -22,11 +21,6 @@ export const PackageTone = {
 
 export type PackageTone = (typeof PackageTone)[keyof typeof PackageTone];
 
-export type PackedDish = Pick<
-    Dish,
-    'address' | 'choiceGroups' | 'id' | 'name' | 'photo'
->;
-
 export interface PackageLook {
     readonly isAlone: boolean;
     readonly isInRow: boolean;
@@ -36,13 +30,12 @@ export interface PackageLook {
 }
 
 interface PackageCardProps {
-    readonly dishes: readonly PackedDish[];
     readonly look: PackageLook;
-    readonly offered: Package;
+    readonly offered: PackageCardFacts;
 }
 
 interface CardDishProps {
-    readonly dish: PackedDish;
+    readonly dish: PackageCardFacts['packed'][number]['dish'];
     readonly isWide: boolean;
     readonly order: number;
     readonly pieces: number;
@@ -125,7 +118,9 @@ function CardDish({ dish, isWide, order, pieces, tone }: CardDishProps) {
                     <DishPhoto
                         className="w-[min(var(--card-dish),20cqi-0.8*var(--card-dish-gap))] [--photo-corner:14px] desktop:[--photo-corner:18px]"
                         order={order}
-                        photo={dish.photo}
+                        photo={
+                            dish.photo && { ...dish.photo, alternativeText: '' }
+                        }
                         sizes={PHOTO_SIZES.packageCardDish}
                     />
                     {pieces > 1 && (
@@ -153,17 +148,11 @@ function CardDish({ dish, isWide, order, pieces, tone }: CardDishProps) {
     );
 }
 
-export function PackageCard({ dishes, look, offered }: PackageCardProps) {
+export function PackageCard({ look, offered }: PackageCardProps) {
     const t = useTranslations('common.package');
     const { isAlone, isInRow, isWide, photoPlace, tone } = look;
+    const { packed, priced, toOrder } = offered;
     const address = routes.package(offered);
-    const packed = offered.items
-        .toSorted((one, other) => one.position - other.position)
-        .flatMap(({ dishId, id, pieces }) => {
-            const dish = dishes.find((known) => known.id === dishId);
-            return dish ? [{ dish, id, pieces }] : [];
-        });
-    const toOrder = packageToOrder(offered, dishes);
 
     return (
         <Card
@@ -210,7 +199,7 @@ export function PackageCard({ dishes, look, offered }: PackageCardProps) {
                     bodyRoom(look),
                 )}
             >
-                <PackageSaving offered={offered} />
+                <PackageSaving offered={priced} />
                 <h3
                     className={cn(
                         'mb-[11px] text-[length:min(var(--card-title),12cqi)] leading-[0.98] font-extrabold tracking-[-0.03em] text-balance desktop:mb-3.5',
@@ -257,7 +246,7 @@ export function PackageCard({ dishes, look, offered }: PackageCardProps) {
                 >
                     <PackagePrice
                         className="flex-col-reverse flex-nowrap items-start"
-                        offered={offered}
+                        offered={priced}
                     />
                     <OrderButton
                         className="px-space-16-20"

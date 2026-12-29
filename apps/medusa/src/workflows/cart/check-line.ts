@@ -2,6 +2,7 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
 import { priceOfPiece } from '@minomarkt/money';
 import { checkChoices } from '@minomarkt/shared/choices/check-choices';
+import { isSameOrderedDish } from '@minomarkt/shared/choices/same-dish';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { PackageLine } from '@minomarkt/shared/shapes/catalogue';
 import type {
@@ -15,7 +16,6 @@ import type {
 import { DishAvailability, TermKind } from '@minomarkt/shared/values/catalogue';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { takeTurns } from '~/lib/do-each';
 import { throwProblem } from '~/lib/problem';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
@@ -102,16 +102,10 @@ export function isSameDish(
     one: Pick<AcceptedLine, 'choices' | 'dishId' | 'package'>,
     other: Pick<AcceptedLine, 'choices' | 'dishId' | 'package'>,
 ): boolean {
-    const chosenIn = (choices: LineChoices): Set<string> =>
-        new Set(
-            choices.map(({ choiceId, groupId }) => `${groupId}:${choiceId}`),
-        );
     return (
         one.package === null &&
         other.package === null &&
-        one.dishId === other.dishId &&
-        chosenIn(one.choices).symmetricDifference(chosenIn(other.choices))
-            .size === 0
+        isSameOrderedDish(one, other)
     );
 }
 
@@ -445,12 +439,11 @@ export async function readShopNow(
     cart: ShopCart,
 ): Promise<ShopNow> {
     const now = new Date();
-    const turn = takeTurns();
     const [stored, contents, limits, allergenIdsToAvoid] = await Promise.all([
-        readStoredSale(scope, now, null, turn),
-        readStoredPackages(scope, null, turn),
+        readStoredSale(scope, now),
+        readStoredPackages(scope),
         readSettings(SettingGroup.Ordering),
-        turn(() => readAllergensToAvoid(scope, cart)),
+        readAllergensToAvoid(scope, cart),
     ]);
     const dishes = assembleSale(stored, now);
     return {

@@ -1,14 +1,13 @@
 import { randomBytes } from 'node:crypto';
 
-import { type NextRequest, NextResponse } from 'next/server';
+import { connection, type NextRequest, NextResponse } from 'next/server';
 
 import { STAFF_STATE } from '~/content/sign-in/cookies';
 import { keepState, readReturnPath } from '~/content/sign-in/return-path';
 import { environment } from '~/environment';
 
-export const dynamic = 'force-dynamic';
-
-export function GET({ nextUrl }: NextRequest): NextResponse {
+export async function GET({ nextUrl }: NextRequest): Promise<NextResponse> {
+    await connection();
     const path = readReturnPath(nextUrl.searchParams.get('return'));
     const state = randomBytes(32).toString('base64url');
     const response = NextResponse.redirect(

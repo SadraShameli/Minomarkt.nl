@@ -196,6 +196,14 @@ function Choices({
                     'relative isolate -mx-gutter no-scrollbar flex scroll-px-gutter gap-1.5 overflow-x-auto overscroll-x-contain px-gutter py-1.5 [anchor-scope:--choice] desktop:mx-0 desktop:flex-[1_1_420px] desktop:flex-wrap desktop:gap-2 desktop:overflow-visible desktop:px-0 desktop:py-1',
                     look?.row,
                 )}
+                onFocus={({ target }) => {
+                    if (target.matches(':focus-visible')) {
+                        target.scrollIntoView({
+                            block: 'nearest',
+                            inline: 'nearest',
+                        });
+                    }
+                }}
                 ref={row}
                 role="group"
             >
@@ -297,7 +305,7 @@ export function ListBar({
             }
         }
         const isFirst =
-            search.value === '' && address.searchParams.has(search.parameter);
+            shown === '' && address.searchParams.has(search.parameter);
         move(address.href, isFirst ? ListStep.New : ListStep.Same);
     };
 

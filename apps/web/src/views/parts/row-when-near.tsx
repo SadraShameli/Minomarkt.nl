@@ -41,7 +41,7 @@ function StillRow({
                 {heading}
             </div>
             <div
-                className="-mx-gutter -mb-1.5 no-scrollbar scroll-px-gutter overflow-auto px-gutter pb-1.5"
+                className="relative -mx-gutter -mb-1.5 no-scrollbar scroll-px-gutter overflow-auto px-gutter pb-1.5"
                 data-slot="carousel-content"
                 onFocus={({ target }) =>
                     target.scrollIntoView({

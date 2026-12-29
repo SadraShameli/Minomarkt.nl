@@ -35,7 +35,12 @@ function idOf({ number }: Row): string {
 }
 
 const graph = vi.fn(
-    async ({ filters }: { filters: { customer_id: string } }) => ({
+    async ({
+        filters,
+    }: {
+        fields: string[];
+        filters: { customer_id: string };
+    }) => ({
         data: rows
             .filter(({ customer }) => customer === filters.customer_id)
             .map((row) => ({
@@ -84,6 +89,7 @@ function mine(number: number, state: OrderState, ...dishes: string[]): Row {
 }
 
 beforeEach(() => {
+    graph.mockClear();
     vi.spyOn(OrderView, 'parse').mockImplementation(
         (order) => order as OrderView,
     );
@@ -149,6 +155,18 @@ describe('the orders of a customer', () => {
             expect(orders).not.toContain('order_1006');
         },
     );
+
+    it.each([
+        ['', 1],
+        ['k', 1],
+        ['#1003', 1],
+        ['pizza', 2],
+        ['pizza 1003', 2],
+    ])('read their dishes only for a word: "%s"', async (search, times) => {
+        await read({ search });
+        expect(graph).toHaveBeenCalledTimes(times);
+        expect(graph.mock.calls[0]?.[0].fields).toEqual(['id']);
+    });
 
     it('count every kind within a search', async () => {
         const { orders, perKind, total } = await read({

@@ -7,6 +7,7 @@ import {
     sampleDish,
     sampleGroup,
 } from '@minomarkt/web/tests/sample-dish';
+import { stillActions } from '@minomarkt/web/tests/still-actions';
 import {
     act,
     cleanup,
@@ -38,7 +39,6 @@ vi.mock('next/navigation', () => ({ usePathname: () => '/menu/' }));
 vi.mock('~/components/problem-text/cart', () => ({
     cartProblemText: ({ code }: { readonly code: string }) => code,
 }));
-vi.mock('~/features/dish/stock-alert', () => ({ StockAlert: () => null }));
 vi.mock('~/features/measuring', () => ({
     dishItem: vi.fn(),
     measureViewItem: vi.fn(),
@@ -84,7 +84,7 @@ const actions: OrderActions = {
 
 function show(onDone = vi.fn(), onRefused = vi.fn()) {
     render(
-        <OrderActionsContext value={actions}>
+        <OrderActionsContext value={stillActions(actions)}>
             <OrderWindow isOpen onClose={vi.fn()} opener={null}>
                 <DishWindow
                     depositMode={DepositMode.Off}
@@ -127,11 +127,23 @@ describe('the dish window', () => {
             fireEvent.click(order);
         });
 
-        expect(addDish).toHaveBeenCalledExactlyOnceWith({
-            choices: [{ choiceIds: ['small'], groupId: 'size' }],
-            dishId: 'kapsalon',
-            pieces: 1,
-        });
+        expect(addDish).toHaveBeenCalledExactlyOnceWith(
+            {
+                choices: [{ choiceIds: ['small'], groupId: 'size' }],
+                dishId: 'kapsalon',
+                pieces: 1,
+            },
+            expect.objectContaining({
+                choices: [
+                    expect.objectContaining({
+                        choiceId: 'small',
+                        groupId: 'size',
+                    }),
+                ],
+                id: 'kapsalon',
+                name: 'kapsalon',
+            }),
+        );
         expect(onDone).toHaveBeenCalledOnce();
     });
 

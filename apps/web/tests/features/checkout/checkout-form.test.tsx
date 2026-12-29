@@ -7,6 +7,7 @@ import {
     TotalChangeSubject,
     WayToPay,
 } from '@minomarkt/shared/values/order';
+import { WithQuery } from '@minomarkt/web/tests/with-query';
 import {
     act,
     fireEvent,
@@ -27,7 +28,7 @@ import { EXAMPLE_PICKUP, TODAY } from './example-pickup';
 const {
     lostCoupons,
     openPrivatePage,
-    readTimes,
+    askCheckoutNow,
     replaceMessages,
     saveDetails,
     snapshot,
@@ -37,7 +38,7 @@ const {
     return {
         lostCoupons: vi.fn(),
         openPrivatePage: vi.fn(),
-        readTimes: vi.fn(),
+        askCheckoutNow: vi.fn(),
         replaceMessages: vi.fn(),
         saveDetails: vi.fn(),
         snapshot,
@@ -54,8 +55,8 @@ vi.mock('~/features/checkout/checkout-parts', () => ({
     CheckoutSection: ({ children }: { children: ReactNode }) => children,
     useCheckoutParts: () => ({ showFilled: vi.fn() }),
 }));
+vi.mock('~/features/checkout/ask-checkout', () => ({ askCheckoutNow }));
 vi.mock('~/features/checkout/actions', () => ({
-    readTimes,
     saveDetails,
     submitOrder,
 }));
@@ -109,6 +110,7 @@ function openCheckout({
             privacyUrl="/privacybeleid/"
             ways={ways}
         />,
+        { wrapper: WithQuery },
     );
 }
 
@@ -126,18 +128,30 @@ beforeEach(() => {
     window.sessionStorage.clear();
     Element.prototype.scrollIntoView = vi.fn();
     lostCoupons.mockReturnValue([]);
-    readTimes.mockResolvedValue(EXAMPLE_PICKUP);
+    askCheckoutNow.mockResolvedValue({
+        cart: LOADED,
+        closed: null,
+        pickup: EXAMPLE_PICKUP,
+    });
     saveDetails.mockResolvedValue(LOADED);
     snapshot.current = {
         cart: CART,
         isWaiting: false,
         orderAddress: null,
-        store: {
+        cartClient: {
+            follow: (ask: () => Promise<unknown>) => ask(),
+            hold: () => () => undefined,
+            open: vi.fn(),
             read: () => snapshot.current,
+            save: async (send: () => Promise<object>) => ({
+                before: CART,
+                ...(await send()),
+            }),
             settled: () => Promise.resolve(true),
             standOnPageOf: vi.fn(),
             take: vi.fn(),
         },
+        isKnown: true,
     };
 });
 
@@ -223,6 +237,28 @@ describe('CheckoutForm', () => {
         await waitFor(() => expect(submitOrder).toHaveBeenCalledOnce());
         expect(JSON.stringify(saveDetails.mock.calls)).not.toMatch(
             /Sam|Zonder ui|0600000042/,
+        );
+    });
+
+    it('saves what was typed before the page worked', async () => {
+        const element = HTMLInputElement.prototype;
+        const value = Object.getOwnPropertyDescriptor(element, 'value');
+        const read = vi
+            .spyOn(element, 'value', 'get')
+            .mockImplementation(function (this: HTMLInputElement) {
+                return this.name === 'firstName'
+                    ? 'Vroeg'
+                    : String(value?.get?.call(this));
+            });
+        openCheckout();
+        read.mockRestore();
+        const details: unknown = expect.objectContaining({
+            firstName: 'Vroeg',
+        });
+        await waitFor(() =>
+            expect(saveDetails).toHaveBeenCalledWith(
+                expect.objectContaining({ details }),
+            ),
         );
     });
 
@@ -376,5 +412,50 @@ describe('CheckoutForm', () => {
             expectedTotalCents: 1100,
             pickupConfirmed: true,
         });
+    });
+});
+
+describe('the time in the checkout', () => {
+    const OVER = { day: TODAY, end: '18:15', start: '18:00' };
+    const timeField = () =>
+        screen.getByRole<HTMLSelectElement>('combobox', { name: /Tijdstip/ });
+
+    it('is the next one when the shop filled in one that is over', () => {
+        openCheckout({ cart: { ...CART, pickup: OVER, pickupByShop: true } });
+        expect(timeField().value).toBe('18:15');
+        expect(screen.queryByText(/niet meer beschikbaar/)).toBeNull();
+    });
+
+    it('is named when the customer chose one that is over', () => {
+        openCheckout({ cart: { ...CART, pickup: OVER } });
+        expect(timeField().value).toBe('');
+        expect(screen.getByText(/18:00–18:15 is niet meer/)).toBeTruthy();
+    });
+
+    it('is saved as filled in by the shop', async () => {
+        openCheckout();
+        const details: unknown = expect.objectContaining({
+            pickup: EXAMPLE_PICKUP.start,
+            pickupByShop: true,
+        });
+        await waitFor(() =>
+            expect(saveDetails).toHaveBeenCalledWith(
+                expect.objectContaining({ details }),
+            ),
+        );
+    });
+
+    it('is saved as chosen when the customer changes it', async () => {
+        openCheckout();
+        fireEvent.change(timeField(), { target: { value: '18:30' } });
+        const details: unknown = expect.objectContaining({
+            pickup: { day: TODAY, end: '18:45', start: '18:30' },
+            pickupByShop: false,
+        });
+        await waitFor(() =>
+            expect(saveDetails).toHaveBeenLastCalledWith(
+                expect.objectContaining({ details }),
+            ),
+        );
     });
 });

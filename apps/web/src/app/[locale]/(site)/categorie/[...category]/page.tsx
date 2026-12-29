@@ -1,42 +1,36 @@
 import type { Metadata } from 'next';
 
 import { describePlace, PlacePage } from '~/blocks/product-overview/place-page';
-import { PlaceKind } from '~/features/menu/catalogue/selection';
+import { BUILD_ONLY } from '~/lib/build-only';
+import { NOTHING_ASKED } from '~/lib/list-question';
 import { routes } from '~/lib/routes';
 
-async function readAddresses(
+async function readPath(
     params: PageProps<'/[locale]/categorie/[...category]'>['params'],
-): Promise<{ readonly address: string; readonly path: string }> {
+): Promise<string> {
     const segments = (await params).category.map(decodeURIComponent);
-    return {
-        address: segments.at(-1) ?? '',
-        path: routes.category({ address: segments.join('/') }),
-    };
+    return routes.category({ address: segments.join('/') });
+}
+
+export const prefetch = 'partial';
+
+export function generateStaticParams() {
+    return [{ category: [BUILD_ONLY] }];
 }
 
 export async function generateMetadata({
     params,
-    searchParams,
 }: PageProps<'/[locale]/categorie/[...category]'>): Promise<Metadata> {
-    const { address } = await readAddresses(params);
     return describePlace({
-        address,
-        kind: PlaceKind.Category,
-        searchParams,
+        path: await readPath(params),
+        searchParams: NOTHING_ASKED,
     });
 }
 
 export default async function CategoryPage({
     params,
-    searchParams,
 }: PageProps<'/[locale]/categorie/[...category]'>) {
-    const { address, path } = await readAddresses(params);
     return (
-        <PlacePage
-            address={address}
-            kind={PlaceKind.Category}
-            path={path}
-            searchParams={searchParams}
-        />
+        <PlacePage path={await readPath(params)} searchParams={NOTHING_ASKED} />
     );
 }

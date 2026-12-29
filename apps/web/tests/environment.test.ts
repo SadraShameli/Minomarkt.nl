@@ -38,8 +38,9 @@ afterEach(() => {
 
 describe('environment', () => {
     it('reads the settings of the site', async () => {
-        const { environment } = await loadEnvironment();
+        const { environment, isBuilding } = await loadEnvironment();
         expect(environment).toMatchObject(settings);
+        expect(isBuilding()).toBe(false);
     });
 
     it.each(Object.keys(settings))('stops without %s', async (name) => {
@@ -68,6 +69,7 @@ describe('environment', () => {
             vi.stubEnv(name, undefined);
         }
         vi.stubEnv('NEXT_PHASE', PHASE_PRODUCTION_BUILD);
-        await expect(loadEnvironment()).resolves.toBeDefined();
+        const { isBuilding } = await loadEnvironment();
+        expect(isBuilding()).toBe(true);
     });
 });

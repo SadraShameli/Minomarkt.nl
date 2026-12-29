@@ -192,13 +192,11 @@ const saveSession = createStep(
         { container },
     ) => {
         const payments = container.resolve<PaymentsService>(PAYMENTS_MODULE);
-        const [attempt] = await payments.listMolliePayments(
-            { id: attemptId },
-            { take: 1 },
-        );
-        const collection = (await readCollections(container, orderId)).find(
-            ({ id }) => id === collectionId,
-        );
+        const [[attempt], collections] = await Promise.all([
+            payments.listMolliePayments({ id: attemptId }, { take: 1 }),
+            readCollections(container, orderId),
+        ]);
+        const collection = collections.find(({ id }) => id === collectionId);
         const session = collection ? sessionOfMollie(collection) : null;
         if (!attempt || !collection || !session) {
             throw new Error(`Attempt ${attemptId} has no session at Medusa.`);

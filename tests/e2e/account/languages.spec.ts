@@ -1,17 +1,25 @@
-import { localizedPath } from '@minomarkt/shared/locale-path';
+import {
+    explicitLocalePath,
+    localizedPath,
+} from '@minomarkt/shared/locale-path';
 import { Locale } from '@minomarkt/shared/values/locale';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { messagesIn } from '@minomarkt/web/src/lib/i18n/messages/index';
 import type { Page } from '@playwright/test';
 
 import { expect, test } from '../fixtures/shop.ts';
+import { expectNothingSideways } from '../fixtures/sideways.ts';
+import { ONE_PROJECT } from '../menu/shop-data.ts';
 import {
     AccountPage,
+    CUSTOMER_PAGES,
     inventEmail,
     inventPassword,
     said,
 } from './account-page.ts';
 
+const LONGEST_MS = 240_000;
+const SMALLEST_PHONE = { height: 568, width: 320 };
 const DIRECTIONS = [
     [Locale.English, 'ltr'],
     [Locale.Arabic, 'rtl'],
@@ -152,3 +160,34 @@ for (const [locale, direction] of DIRECTIONS) {
         });
     });
 }
+
+test.describe('the smallest phone', () => {
+    test.use({ viewport: SMALLEST_PHONE });
+
+    test('every page of a customer fits in every language', async ({
+        messages,
+        page,
+    }, { project }) => {
+        test.skip(
+            project.name !== ONE_PROJECT,
+            'The test chooses the width of its screen itself.',
+        );
+        test.setTimeout(LONGEST_MS);
+        await new AccountPage(page, messages).makeAccount(
+            MessageKind.SignInLinkNew,
+        );
+        for (const locale of Object.values(Locale)) {
+            for (const address of CUSTOMER_PAGES) {
+                await page.goto(explicitLocalePath(address, locale));
+                await expect(page.locator('html')).toHaveAttribute(
+                    'lang',
+                    locale,
+                );
+                await expect(
+                    page.getByRole('main').getByRole('heading').first(),
+                ).toBeVisible();
+                await expectNothingSideways(page);
+            }
+        }
+    });
+});

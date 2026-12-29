@@ -10,10 +10,15 @@ import {
     accountAddress,
     AccountSection,
 } from '~/features/account/frame/sections';
-import { SignedIn } from '~/features/account/frame/signed-in';
+import {
+    type KnownCustomer,
+    SignedIn,
+} from '~/features/account/frame/signed-in';
 import { whenSignedIn } from '~/features/account/server/own';
 import { Parameter } from '~/lib/parameters';
-import { readCustomer } from '~/server/shop';
+import { HandOver } from '~/lib/query/hand-over';
+import { queryKeys } from '~/lib/query/query-keys';
+import { readAddresses } from '~/server/shop';
 
 export async function generateMetadata(): Promise<Metadata> {
     const t = await getTranslations('account.frame');
@@ -24,27 +29,26 @@ const ADDRESS = accountAddress(AccountSection.Addresses);
 const KEPT_PARAMETERS = [Parameter.Add, Parameter.Edit] as const;
 
 async function OwnAddresses({
-    asked,
-    hasSearch,
+    account: { customerId, points },
     reading,
-    showsPoints,
-}: {
-    readonly asked: SearchParams;
-    readonly hasSearch: boolean;
-    readonly reading: ReturnType<typeof readCustomer>;
-    readonly showsPoints: boolean;
+    settings,
+}: KnownCustomer & {
+    readonly reading: ReturnType<typeof readAddresses>;
 }) {
     const answer = await reading;
 
     return isProblem(answer) ? (
         <AccountOutOfReach address={ADDRESS} />
     ) : (
-        <AddressBook
-            asked={asked}
-            customer={answer.customer}
-            hasSearch={hasSearch}
-            showsPoints={showsPoints}
-        />
+        <HandOver
+            answers={[{ answer, queryKey: queryKeys.addresses(customerId) }]}
+        >
+            <AddressBook
+                hasSearch={settings.services.addressSearch}
+                owner={customerId}
+                showsPoints={points !== null}
+            />
+        </HandOver>
     );
 }
 
@@ -62,21 +66,14 @@ export default async function AddressesPage({
     searchParams,
 }: PageProps<'/[locale]/account/adres'>) {
     const asked = await searchParams;
-    const reading = whenSignedIn(readCustomer);
+    const reading = whenSignedIn(readAddresses);
 
     return (
         <SignedIn
             address={sameAddress(asked)}
             returnTo={AccountPlace.Addresses}
         >
-            {({ account, settings }) => (
-                <OwnAddresses
-                    asked={asked}
-                    hasSearch={settings.services.addressSearch}
-                    reading={reading}
-                    showsPoints={account.points !== null}
-                />
-            )}
+            {(known) => <OwnAddresses {...known} reading={reading} />}
         </SignedIn>
     );
 }

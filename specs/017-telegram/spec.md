@@ -240,7 +240,7 @@ A group with topics gets five, made by the bot: Bestellingen, Meldingen, Rapport
 
 - A dish gives "sold out" once, and again only after it had stock in between. "Low" goes out once per time that the number drops to the limit.
 - Telegram sends the same message twice: it is handled once, by its number.
-- Two buttons of one person arrive at once: they are handled one after the other.
+- Two buttons of one person arrive at once: they are handled one after the other, in the order in which they were pressed. Other people do not wait for them.
 - Telegram answers "too many requests": the shop waits as long as Telegram asks; a longer wait goes to the normal way of trying again.
 - The card was deleted in the chat: at the next event of that chat a new one is posted; a plain change posts none.
 - The server stops between sending a card and writing down its number: the card is sent again. Telegram has no key against double sending, and an order that nobody sees is worse than a second card. The older one is then no longer updated and its buttons still follow the current state.

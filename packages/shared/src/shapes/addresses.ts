@@ -29,7 +29,6 @@ export const MedusaAddress = z.object({
     address_2: medusaText,
     postal_code: medusaText,
     city: medusaText,
-    country_code: medusaText,
     phone: medusaText,
     is_default_shipping: z.boolean(),
 });
@@ -45,13 +44,23 @@ export const MedusaCustomer = z.object({
 });
 export type MedusaCustomer = z.infer<typeof MedusaCustomer>;
 
-export const CustomerAnswer = z.object({ customer: MedusaCustomer });
+export const CustomerAnswer = z.object({
+    customer: MedusaCustomer.pick({ id: true }),
+});
 export type CustomerAnswer = z.infer<typeof CustomerAnswer>;
+
+export const CustomerWithAddresses = z.object({ customer: MedusaCustomer });
+export type CustomerWithAddresses = z.infer<typeof CustomerWithAddresses>;
 
 export const AddressesAnswer = z.object({
     addresses: z.array(MedusaAddress),
 });
 export type AddressesAnswer = z.infer<typeof AddressesAnswer>;
+
+export const AddressIdsAnswer = z.object({
+    addresses: z.array(MedusaAddress.pick({ id: true })),
+});
+export type AddressIdsAnswer = z.infer<typeof AddressIdsAnswer>;
 
 export const RemovedAddress = z.object({
     id: Id,

@@ -17,7 +17,7 @@ const MINUTE_MS = 60_000;
 
 interface Props extends OpeningDays {
     readonly className?: string | undefined;
-    readonly describe?: (now: OpeningNow) => string;
+    readonly describe?: (now: OpeningNow, moment: Date) => string;
     readonly hasClock?: boolean;
     readonly label?: string;
     readonly now: string;
@@ -58,7 +58,7 @@ export function OpeningStatus({
     const hours = { days, otherDays };
     const opening = moment && openingAt(hours, moment, t);
     const text = opening
-        ? describe(opening)
+        ? describe(opening, moment)
         : openingOfDay(hours, new Date(now), t);
 
     return hasClock ? (

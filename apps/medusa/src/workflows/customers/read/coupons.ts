@@ -152,9 +152,11 @@ async function showCoupons(
     rows: readonly CouponRow[],
     counts: ReadonlyMap<string, number>,
 ): Promise<CouponForStaff[]> {
-    const { enabled, promotionId } = await readSettings(SettingGroup.Welcome);
+    const [{ enabled, promotionId }, names] = await Promise.all([
+        readSettings(SettingGroup.Welcome),
+        readCouponNames(scope, ...rows),
+    ]);
     const now = new Date();
-    const names = await readCouponNames(scope, ...rows);
     return rows.map((row) => {
         const used = counts.get(row.promotionId) ?? 0;
         const coupon = inputOf(row);

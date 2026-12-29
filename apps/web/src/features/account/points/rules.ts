@@ -8,7 +8,7 @@ import { PointsExpiry } from '@minomarkt/shared/values/order';
 import { DrawingName } from '~/components/drawings/names';
 import type { AccountTexts } from '~/features/account/account-texts';
 
-import { discountCents, isRedeemable, pointsGoal } from './goal';
+import { discountCents, isRedeemable, pointsGoal, worthCents } from './goal';
 
 const HUNDREDTHS_IN_CENT = 100;
 const EURO_CENTS = 100;
@@ -60,6 +60,27 @@ export function goalText(
     return discount > 0
         ? t('points.enoughFor', { discount: amountText(discount, { locale }) })
         : t('points.enough');
+}
+
+export function pointsTileText(
+    t: AccountTexts,
+    balance: number,
+    settings: PointsForSite,
+    locale: Locale,
+): string | null {
+    const { missing, rewardCents } = pointsGoal(balance, settings);
+    if (missing > 0 && rewardCents > 0) {
+        return t('overview.tiles.pointsToGo', {
+            count: missing,
+            reward: amountText(rewardCents, { locale }),
+        });
+    }
+    const worth = worthCents(balance, settings);
+    return worth > 0
+        ? t('overview.tiles.pointsWorth', {
+              worth: amountText(worth, { locale }),
+          })
+        : null;
 }
 
 function minimumText(

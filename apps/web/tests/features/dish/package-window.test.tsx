@@ -5,6 +5,7 @@ import {
     sampleGroup,
     samplePackage,
 } from '@minomarkt/web/tests/sample-dish';
+import { stillActions } from '@minomarkt/web/tests/still-actions';
 import { withMessages } from '@minomarkt/web/tests/with-messages';
 import { render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -88,7 +89,7 @@ describe('the package window', () => {
             render(
                 withMessages(
                     locale,
-                    <OrderActionsContext value={actions}>
+                    <OrderActionsContext value={stillActions(actions)}>
                         <OrderWindow isOpen onClose={vi.fn()} opener={null}>
                             <PackageWindow
                                 dishes={DISHES}

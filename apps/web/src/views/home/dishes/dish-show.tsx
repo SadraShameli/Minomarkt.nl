@@ -1,11 +1,9 @@
 'use client';
 
 import type { DepositMode } from '@minomarkt/shared/values/order';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import {
-    type ComponentProps,
-    type FocusEvent,
-    type MouseEvent,
+    type ReactNode,
     useEffect,
     useEffectEvent,
     useRef,
@@ -14,404 +12,340 @@ import {
 import { flushSync } from 'react-dom';
 
 import { hasReducedMotion } from '~/components/motion/reduced';
-import type { MotionStyle } from '~/components/motion/timing';
+import { PLAIN_CARD, useTrackpad } from '~/components/page/moving-row';
+import { Panel, PanelTone } from '~/components/page/panels';
 import { StepButtons } from '~/components/page/step-buttons';
-import { followFinger, isSwiped } from '~/lib/swipe';
-import { usePan } from '~/lib/use-pan';
-import { cn } from '~/lib/utils';
-import type { DishGroup, HomeDish } from '~/views/home/dish-groups';
+import {
+    Carousel,
+    type CarouselApi,
+    CarouselContent,
+    CarouselItem,
+} from '~/components/ui/carousel';
+import { forwardOf } from '~/lib/i18n/forward';
+import { useInBrowser } from '~/lib/use-in-browser';
+import type { DishGroup } from '~/views/home/dish-groups';
 
-import { type CategoryChoice, DishCategories } from './dish-categories';
+import { DishCounter } from './dish-counter';
 import { DishDots } from './dish-dots';
+import { pilePlace } from './dish-pile';
 import { DishSlide } from './dish-slide';
-import { keepWithin } from './dish-steps';
-import { useDishScroll } from './use-dish-scroll';
-import { holdPhoto, letPhotoGo, SlideState } from './use-slide-moves';
 
-const SHIFT = 24;
-const PHOTO_PATIENCE = 1000;
-const LOAD_BEHIND = 1;
-const LOAD_AHEAD = 2;
-const CLICK_MS = 60;
-const SWIPE_SHARE = 0.6;
-const WIDEST_SWIPE = 420;
-const TRACKPAD_REACH = 40;
-const TRACKPAD_QUIET = 160;
+const READY = 4;
+const IN_SIGHT = 2;
+const PILE = 3;
+const FARTHEST = 2.5;
+const ENOUGH = 0.08;
+const AT_REST = 0.02;
+const CALM = { duration: 25 } as const;
 
-const Axis = { Across: 'across', Down: 'down' } as const;
-type Axis = (typeof Axis)[keyof typeof Axis];
+function pileStyle(
+    away: number,
+    isBack = false,
+): Record<`--${string}`, string> {
+    const isClose = Math.abs(away) < FARTHEST;
+    const { height, pose, shown } = pilePlace(
+        isClose ? away : Math.sign(away) * FARTHEST,
+        isBack,
+    );
 
-interface Slide {
-    readonly dish: HomeDish;
-    readonly groupKey: string;
-    readonly id: string;
+    return {
+        '--away': String(isClose ? away : 0),
+        '--far': String(isClose ? Math.min(1, Math.abs(away)) : 0),
+        '--pile-height': String(height),
+        '--pile-pose': String(pose),
+        '--pile-shown': String(shown),
+    };
 }
 
-interface DishShowProps extends Omit<
-    ComponentProps<'section'>,
-    'children' | 'title'
-> {
+interface DishShowProps {
     readonly depositMode: DepositMode;
+    readonly drawings: readonly ReactNode[];
     readonly groups: readonly [DishGroup, ...DishGroup[]];
+    readonly id: string;
     readonly title: string;
 }
 
-function slidesOf({ dishes, key }: DishGroup): Slide[] {
-    return dishes.map((dish) => ({
-        dish,
-        groupKey: key,
-        id: `${key}-${dish.id}`,
-    }));
-}
-
-function shiftOf(axis: Axis, direction: number): string {
-    const shift = `${SHIFT * direction}px`;
-    return axis === Axis.Across ? `${shift} 0px` : `0px ${shift}`;
-}
-
-function wait(duration: number): Promise<void> {
-    return new Promise((resolve) => {
-        window.setTimeout(resolve, duration);
-    });
-}
-
-async function whenPictured(image: HTMLImageElement): Promise<void> {
-    if (!image.complete) {
-        await new Promise((resolve) => {
-            image.addEventListener('load', resolve, { once: true });
-            image.addEventListener('error', resolve, { once: true });
-        });
-    }
-    await image.decode().catch(() => undefined);
-}
-
-function withoutSame(slides: readonly Slide[]): Slide[] {
-    return [...new Map(slides.map((slide) => [slide.id, slide])).values()];
-}
-
 export function DishShow({
-    className,
     depositMode,
+    drawings,
     groups,
+    id,
     title,
-    ...props
 }: DishShowProps) {
     const t = useTranslations('common.views');
-    const [firstGroup] = groups;
-    const firstSlide = slidesOf(firstGroup)[0];
-    const stage = useRef<HTMLDivElement>(null);
-    const track = useRef<HTMLDivElement>(null);
-    const runway = useRef<HTMLDivElement>(null);
-    const changes = useRef(0);
-    const lastDrag = useRef(0);
-    const isDragging = useRef(false);
-    const isPanning = useRef(false);
-    const [groupKey, setGroupKey] = useState(firstGroup.key);
+    const forward = forwardOf(useLocale());
+    const isInBrowser = useInBrowser();
+    const [api, setApi] = useState<CarouselApi>();
     const [place, setPlace] = useState(0);
-    const [shown, setShown] = useState(firstSlide);
-    const [shift, setShift] = useState('');
-    const [leaving, setLeaving] = useState<readonly Slide[]>([]);
-    const [prepared, setPrepared] = useState<Slide | null>(null);
-    const [isTouched, setTouched] = useState(false);
+    const [reach, setReach] = useState(0);
+    const [seen, setSeen] = useState<ReadonlySet<number>>(() => new Set());
+    const moved = useRef<HTMLElement[]>([]);
+    const isBack = useRef(false);
+    const lastLocation = useRef(0);
+    const lastStep = useRef<null | number>(null);
+    const grabbed = useRef({ location: 0, place: 0 });
+    useTrackpad(api);
 
-    const group = groups.find(({ key }) => key === groupKey) ?? firstGroup;
-    const slides = slidesOf(group);
-    const others = withoutSame([
-        ...leaving,
-        ...(shown ? [shown] : []),
-        ...(prepared ? [prepared] : []),
-    ]).filter((slide) => slide.groupKey !== groupKey);
-
-    const elementOf = (id: string | undefined): HTMLElement | null =>
-        id === undefined
-            ? null
-            : (track.current?.querySelector<HTMLElement>(
-                  `[data-slide="${CSS.escape(id)}"]`,
-              ) ?? null);
-
-    const load = (id: string | undefined): HTMLImageElement | null => {
-        const image = elementOf(id)?.querySelector('img') ?? null;
-        if (image?.loading === 'lazy') {
-            image.loading = 'eager';
-        }
-        return image;
-    };
-
-    const change = async (slide: Slide, from: string) => {
-        changes.current += 1;
-        const number = changes.current;
-        setTouched(true);
-        const image = load(slide.id);
-        await Promise.race([
-            image && whenPictured(image),
-            wait(PHOTO_PATIENCE),
-        ]);
-        if (number !== changes.current) {
-            return;
-        }
-        setShift(from);
-        setLeaving((before) =>
-            hasReducedMotion()
-                ? []
-                : withoutSame([...before, ...(shown ? [shown] : [])]).filter(
-                      ({ id }) => id !== slide.id,
-                  ),
-        );
-        setShown(slide);
-    };
-
-    const turn = (wanted: number, axis: Axis = Axis.Down): number => {
-        const chosen = keepWithin(wanted, 0, slides.length - 1);
-        const slide = slides[chosen];
-        if (chosen !== place && slide) {
-            setPlace(chosen);
-            void change(slide, shiftOf(axis, Math.sign(chosen - place)));
-        }
-        return chosen;
-    };
-
-    const scroll = useDishScroll(runway, firstGroup.dishes.length, turn);
-
-    const show = (wanted: number, axis: Axis = Axis.Down) => {
-        scroll.choose(turn(wanted, axis));
-    };
-
-    const chooseGroup = ({ direction, isRow, key }: CategoryChoice) => {
-        const wanted = groups.find((one) => one.key === key);
-        const first = wanted && slidesOf(wanted)[0];
-        if (direction === 0) {
-            show(0);
-        } else if (first) {
-            scroll.restart(wanted.dishes.length);
-            flushSync(() => {
-                setGroupKey(key);
-                setPlace(0);
-            });
-            void change(
-                first,
-                shiftOf(isRow ? Axis.Across : Axis.Down, direction),
-            );
-        }
-    };
-
-    const showFocused = ({ target }: FocusEvent) => {
-        if (!target.matches(':focus-visible')) {
-            return;
-        }
-        const id = target.closest<HTMLElement>('[data-slide]')?.dataset.slide;
-        const focused = slides.findIndex((slide) => slide.id === id);
-        if (focused !== -1) {
-            show(focused);
-        }
-    };
-
-    const ignoreClickAfterDrag = (event: MouseEvent) => {
-        if (event.timeStamp - lastDrag.current < CLICK_MS) {
-            event.preventDefault();
-            event.stopPropagation();
-        }
-    };
-
-    const isFree = (target: EventTarget | null): boolean =>
-        !(target instanceof Element) ||
-        target.closest('[data-dish-categories]') === null;
-
-    usePan(stage, {
-        onEnd: (event, pan) => {
-            isPanning.current = false;
-            if (!isDragging.current) {
-                return;
-            }
-            isDragging.current = false;
-            lastDrag.current = event.timeStamp;
-            const width = Math.min(
-                WIDEST_SWIPE,
-                (stage.current?.offsetWidth ?? 0) * SWIPE_SHARE,
-            );
-            const next = place - Math.sign(pan.offset.x);
-            const steps =
-                event.type !== 'pointercancel' &&
-                isSwiped(pan, width) &&
-                slides[next] !== undefined;
-            if (steps) {
-                show(next, Axis.Across);
-            } else {
-                letPhotoGo(elementOf(shown?.id));
-            }
-        },
-        onMove: ({ target }, { offset }) => {
-            if (!isPanning.current) {
-                isPanning.current = true;
-                isDragging.current =
-                    isFree(target) && Math.abs(offset.x) >= Math.abs(offset.y);
-            }
-            if (isDragging.current) {
-                setLeaving([]);
-                holdPhoto(elementOf(shown?.id), followFinger(offset.x));
-            }
-        },
-    });
-
-    const loadNear = useEffectEvent(() => {
-        const near = slides.slice(
-            Math.max(0, place - LOAD_BEHIND),
-            place + LOAD_AHEAD + 1,
-        );
-        for (const { id } of near) {
-            load(id);
-        }
-    });
-    const loadPrepared = useEffectEvent(() => load(prepared?.id));
-    const stepAcross = useEffectEvent((direction: number) =>
-        show(place + direction, Axis.Across),
+    const slides = groups.flatMap((group) =>
+        group.dishes.map((dish, order) => ({ dish, group, order })),
     );
+    const current = slides[place];
+    const group = current?.group ?? groups[0];
+    const startOf = (key: string): number =>
+        slides.findIndex((slide) => slide.group.key === key);
 
-    useEffect(() => {
-        loadNear();
-    }, [groupKey, place]);
+    const stand = (wanted: number): void => {
+        setSeen((before) => new Set([...before, place, wanted]));
+        setPlace(wanted);
+    };
 
-    useEffect(() => {
-        loadPrepared();
-    }, [prepared]);
-
-    useEffect(() => {
-        const area = stage.current;
-        if (!area) {
-            return undefined;
+    const putBack = (): void => {
+        for (const slide of moved.current) {
+            slide.style.removeProperty('translate');
+            slide.style.removeProperty('visibility');
         }
-        let pushed = 0;
-        let quiet = 0;
-        const push = (event: WheelEvent) => {
-            const { deltaX, deltaY, target } = event;
-            if (Math.abs(deltaX) <= Math.abs(deltaY) || !isFree(target)) {
-                return;
+        moved.current = [];
+    };
+
+    const draw = (): void => {
+        if (!api) {
+            return;
+        }
+        const { offsetLocation, scrollSnaps, target } = api.internalEngine();
+        const width = api.slideNodes()[0]?.offsetWidth ?? 1;
+        const location = offsetLocation.get();
+        const progress = ((scrollSnaps[0] ?? 0) - location) / width;
+        const step = Math.floor(progress);
+        const isAtRest = Math.abs(progress - Math.round(progress)) < AT_REST;
+        const ahead = target.get() - location;
+        const walked = location - lastLocation.current;
+        const direction = Math.abs(ahead) > 1 ? ahead : walked;
+        if (isAtRest) {
+            lastStep.current = null;
+        }
+        if (Math.abs(direction) > 1) {
+            if (step !== lastStep.current) {
+                isBack.current = direction > 0;
+                lastStep.current = isAtRest ? null : step;
             }
-            event.preventDefault();
-            const before = Math.abs(pushed);
-            pushed += deltaX;
-            if (before < TRACKPAD_REACH && Math.abs(pushed) >= TRACKPAD_REACH) {
-                stepAcross(Math.sign(pushed));
+            lastLocation.current = location;
+        }
+        const [from] = moved.current;
+        for (const [order, slide] of api.slideNodes().entries()) {
+            const shift = slide === from ? Number(slide.dataset.shift) : 0;
+            const snap = (scrollSnaps[order] ?? 0) - shift * width;
+            const away = (location - snap) / width;
+            slide.toggleAttribute('data-far', Math.abs(away) >= FARTHEST);
+            for (const [name, value] of Object.entries(
+                pileStyle(away, isBack.current),
+            )) {
+                slide.style.setProperty(name, value);
             }
-            window.clearTimeout(quiet);
-            quiet = window.setTimeout(() => {
-                pushed = 0;
-            }, TRACKPAD_QUIET);
+        }
+    };
+
+    const chooseGroup = (key: string): void => {
+        const wanted = startOf(key);
+        if (!api || wanted === place) {
+            return;
+        }
+        const side = Math.sign(wanted - place);
+        const engine = api.internalEngine();
+        const rest =
+            engine.offsetLocation.get() - (engine.scrollSnaps[place] ?? 0);
+        const nodes = api.slideNodes();
+        const old = nodes[place];
+        const beside = nodes[wanted - side];
+        putBack();
+        flushSync(() => stand(wanted));
+        if (hasReducedMotion() || !old || !beside) {
+            api.scrollTo(wanted, true);
+            return;
+        }
+        const shift = wanted - side - place;
+        if (beside !== old) {
+            beside.style.visibility = 'hidden';
+        }
+        old.dataset.shift = String(shift);
+        old.style.translate = `${shift * forward * 100}% 0`;
+        moved.current = [old, beside];
+        const from = (engine.scrollSnaps[wanted - side] ?? 0) + rest;
+        for (const point of [
+            engine.location,
+            engine.offsetLocation,
+            engine.previousLocation,
+        ]) {
+            point.set(from);
+        }
+        engine.translate.to(from);
+        api.scrollTo(wanted);
+        draw();
+    };
+
+    const follow = useEffectEvent(() => {
+        if (!api || api.selectedScrollSnap() === place) {
+            return;
+        }
+        putBack();
+        stand(api.selectedScrollSnap());
+    });
+    const grab = useEffectEvent(() => {
+        if (api) {
+            const location = api.internalEngine().location.get();
+            grabbed.current = { location, place };
+        }
+    });
+    const letGo = useEffectEvent(() => {
+        const { location, place: from } = grabbed.current;
+        const slide = api?.slideNodes()[from];
+        if (!api || !slide) {
+            return;
+        }
+        const engine = api.internalEngine();
+        const pulled = (engine.location.get() - location) / slide.offsetWidth;
+        const wasMoving =
+            Math.abs(location - (engine.scrollSnaps[from] ?? 0)) > 1;
+        if (Math.abs(pulled) > ENOUGH) {
+            api.scrollTo(from - Math.sign(pulled), hasReducedMotion());
+        } else if (wasMoving) {
+            api.scrollTo(from, hasReducedMotion());
+        }
+    });
+    const paint = useEffectEvent(draw);
+    const rest = useEffectEvent(putBack);
+    useEffect(() => {
+        const select = () => {
+            follow();
+            paint();
         };
-        area.addEventListener('wheel', push, { passive: false });
+        const scroll = () => paint();
+        const settle = () => {
+            isBack.current = false;
+            paint();
+        };
+        const begin = () => {
+            rest();
+            paint();
+        };
+        const pointerDown = () => grab();
+        const pointerUp = () => letGo();
+        paint();
+        api?.on('pointerDown', pointerDown);
+        api?.on('pointerUp', pointerUp);
+        api?.on('select', select);
+        api?.on('scroll', scroll);
+        api?.on('settle', settle);
+        api?.on('reInit', begin);
         return () => {
-            window.clearTimeout(quiet);
-            area.removeEventListener('wheel', push);
+            api?.off('pointerDown', pointerDown);
+            api?.off('pointerUp', pointerUp);
+            api?.off('select', select);
+            api?.off('scroll', scroll);
+            api?.off('settle', settle);
+            api?.off('reInit', begin);
         };
+    }, [api]);
+
+    useEffect(() => {
+        const loadFirsts = () => setReach((before) => Math.max(before, 1));
+        if (document.readyState === 'complete') {
+            loadFirsts();
+        }
+        window.addEventListener('load', loadFirsts);
+
+        return () => window.removeEventListener('load', loadFirsts);
     }, []);
 
-    const count: MotionStyle = {
-        '--dish-count': String(group.dishes.length),
-    };
-    const stateOf = ({ id }: Slide): SlideState => {
-        if (id === shown?.id) {
-            return SlideState.Active;
-        }
-        return leaving.some((slide) => slide.id === id)
-            ? SlideState.Leaving
-            : SlideState.Hidden;
-    };
+    const isShown = (slide: (typeof slides)[number], order: number) =>
+        slide.group === groups[0] ||
+        Math.abs(order - place) <= READY ||
+        seen.has(order) ||
+        slide.order < reach;
 
     return (
-        <>
-            <section
-                className={cn(
-                    className,
-                    'home-dishes h-[max(var(--layer-height),var(--stage-height)+var(--layer-peek))] min-h-0 overflow-clip bg-primary-200 p-0 desktop:p-0',
-                )}
-                data-bar-keeps=""
-                data-dishes={isTouched ? 'touched' : 'untouched'}
-                {...props}
+        <Panel
+            className="home-dishes overflow-clip p-0 first:pt-0 last:pb-0 desktop:first:pt-0"
+            id={id}
+            onPointerEnter={() => setReach(PILE)}
+            tone={PanelTone.Sand}
+        >
+            <h1 className="sr-only">{title}</h1>
+            <Carousel
+                aria-label={t('dishes')}
+                className="touch-pan-y select-none"
+                data-dish-stage=""
+                opts={CALM}
+                setApi={setApi}
             >
-                <div
-                    className="relative h-(--stage-height) touch-pan-y touch-pinch-zoom select-none"
-                    data-dish-stage=""
-                    onClickCapture={ignoreClickAfterDrag}
-                    onDragStartCapture={(event) => event.preventDefault()}
-                    onPointerDownCapture={() => {
-                        isPanning.current = false;
-                    }}
-                    ref={stage}
+                <CarouselContent
+                    className="gap-0 desktop:gap-0"
+                    render={<ul aria-label={t('dishes')} />}
                 >
-                    <h1 className="sr-only">{title}</h1>
-                    <DishCategories
-                        chosen={groupKey}
-                        groups={groups}
-                        onChoose={chooseGroup}
-                        onPrepare={(key) => {
-                            const wanted = groups.find(
-                                (one) => one.key === key,
-                            );
-                            setPrepared(
-                                (wanted && slidesOf(wanted)[0]) ?? null,
-                            );
-                        }}
-                    />
-                    <div className="pointer-events-none absolute inset-0 grid grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] ps-(--copy-left) pt-(--copy-top) noscript:pointer-events-auto noscript:block noscript:p-0 [@media(max-width:900px),(max-height:500px)]:grid-rows-[auto] [@media(max-width:900px),(max-height:500px)]:content-start [@media(min-width:540px)_and_(max-width:900px)_and_(min-aspect-ratio:4/5),(min-width:540px)_and_(max-height:500px)]:grid-rows-[minmax(0,1fr)] [@media(min-width:540px)_and_(max-width:900px)_and_(min-aspect-ratio:4/5),(min-width:540px)_and_(max-height:500px)]:content-stretch [@media(min-width:540px)_and_(max-width:900px)_and_(min-aspect-ratio:4/5),(min-width:540px)_and_(max-height:500px)]:pb-(--bar-room)">
-                        <div
-                            className="contents noscript:flex noscript:h-full noscript:snap-x noscript:snap-mandatory noscript:overflow-x-auto"
-                            onFocusCapture={showFocused}
-                            ref={track}
+                    {slides.map((slide, order) => (
+                        <CarouselItem
+                            {...PLAIN_CARD}
+                            className="home-dishes-item pointer-events-none relative grid h-(--stage-height) w-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] ps-(--copy-left) pt-(--copy-top) [@media(max-width:900px),(max-height:500px)]:grid-rows-[auto] [@media(max-width:900px),(max-height:500px)]:content-start [@media(min-width:540px)_and_(max-width:900px)_and_(min-aspect-ratio:4/5),(min-width:540px)_and_(max-height:500px)]:grid-rows-[minmax(0,1fr)] [@media(min-width:540px)_and_(max-width:900px)_and_(min-aspect-ratio:4/5),(min-width:540px)_and_(max-height:500px)]:content-stretch [@media(min-width:540px)_and_(max-width:900px)_and_(min-aspect-ratio:4/5),(min-width:540px)_and_(max-height:500px)]:pb-(--bar-room)"
+                            data-far={order < FARTHEST ? undefined : ''}
+                            data-current={order === place ? '' : undefined}
+                            inert={isInBrowser && order !== place}
+                            key={`${slide.group.key}-${slide.dish.id}`}
+                            render={<li />}
+                            style={pileStyle(order)}
                         >
-                            {[...others, ...slides].map((slide) => (
+                            {isShown(slide, order) && (
                                 <DishSlide
                                     depositMode={depositMode}
                                     dish={slide.dish}
-                                    isFirst={slide.id === firstSlide?.id}
-                                    isInert={slide.groupKey !== groupKey}
-                                    key={slide.id}
-                                    onGone={() =>
-                                        setLeaving((before) =>
-                                            before.filter(
-                                                ({ id }) => id !== slide.id,
-                                            ),
-                                        )
+                                    isEarly={
+                                        Math.abs(order - place) <=
+                                            (reach === 0 ? IN_SIGHT : READY) ||
+                                        slide.order < reach
                                     }
-                                    shift={shift}
-                                    slideId={slide.id}
-                                    state={stateOf(slide)}
+                                    isFirst={order === 0}
+                                    isSmall={reach === 0 && order !== place}
                                 />
-                            ))}
-                        </div>
-                    </div>
-                    <StepButtons
-                        className="absolute start-(--steps-left) top-(--steps-top) z-3 grid h-(--steps-height) grid-rows-[auto_minmax(0,1fr)_auto] items-center justify-items-center gap-0 [&>[data-slot=button]]:size-(--step-size) [@media(min-width:901px)_and_(min-height:501px)]:start-auto [@media(min-width:901px)_and_(min-height:501px)]:end-gutter [@media(min-width:901px)_and_(min-height:501px)]:top-(--middle) [@media(min-width:901px)_and_(min-height:501px)]:-translate-y-1/2"
-                        hasNext={place < slides.length - 1}
-                        hasPrevious={place > 0}
-                        isVertical
-                        names={{
-                            next: t('nextDish'),
-                            previous: t('previousDish'),
-                        }}
-                        onNext={() => show(place + 1)}
-                        onPrevious={() => show(place - 1)}
-                    >
-                        <DishDots
-                            chosen={place}
-                            dishes={group.dishes}
-                            onChoose={show}
-                            onPrepare={(dot) => load(slides[dot]?.id)}
-                        />
-                    </StepButtons>
-                    <p aria-atomic className="sr-only" aria-live="polite">
-                        {t('placeOf', {
-                            count: group.dishes.length,
-                            name: group.dishes[place]?.name ?? '',
-                            place: place + 1,
-                        })}
-                    </p>
-                </div>
-            </section>
-            <div
-                className="hidden h-[calc((var(--dish-count)-0.5)*0.62*100svh)] motion-safe:block noscript:hidden! [@media(min-width:901px)_and_(min-height:501px)]:h-[calc((var(--dish-count)-0.5)*0.58*100svh)]"
-                data-dish-runway=""
-                ref={runway}
-                style={count}
+                            )}
+                        </CarouselItem>
+                    ))}
+                </CarouselContent>
+                <StepButtons
+                    className="pointer-events-none absolute start-(--steps-left) top-(--photo-top) z-3 grid h-(--steps-height) w-(--steps-width) grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-[var(--photo-height)_minmax(0,1fr)] items-center justify-items-center gap-0 *:pointer-events-auto [&>[data-slot=button]]:size-(--step-size) [&>[data-slot=button]:last-child]:col-start-3 [&>[data-slot=button]:last-child]:row-start-1"
+                    hasNext={place < slides.length - 1}
+                    hasPrevious={place > 0}
+                    names={{
+                        next: t('nextDish'),
+                        previous: t('previousDish'),
+                    }}
+                    onNext={() => api?.scrollNext(hasReducedMotion())}
+                    onPrevious={() => api?.scrollPrev(hasReducedMotion())}
+                >
+                    <DishDots
+                        chosen={current?.order ?? 0}
+                        dishes={group.dishes}
+                        onChoose={(dot) =>
+                            api?.scrollTo(
+                                startOf(group.key) + dot,
+                                hasReducedMotion(),
+                            )
+                        }
+                        onPrepare={() => setReach(PILE)}
+                    />
+                </StepButtons>
+                <p aria-atomic className="sr-only" aria-live="polite">
+                    {t('placeOf', {
+                        count: group.dishes.length,
+                        name: current?.dish.name ?? '',
+                        place: (current?.order ?? 0) + 1,
+                    })}
+                </p>
+            </Carousel>
+            <DishCounter
+                chosen={group.key}
+                drawings={drawings}
+                groups={groups}
+                onChoose={chooseGroup}
+                onNear={() => setReach(PILE)}
             />
-        </>
+        </Panel>
     );
 }

@@ -30,20 +30,36 @@ export { DishPhoto } from './dish-photo';
 export { DishPrice, type PricedDish, PriceLook, priceNow } from './dish-price';
 export { DishRow } from './dish-row';
 export { MeasureResults, MeasureViewedDish } from './measure-lists';
+export {
+    ItemsNowPlace,
+    MenuNowPlace,
+    useDishNow,
+    useIsPriceOfNow,
+    usePackageNow,
+    useWindowDishesNow,
+} from './menu-now';
 export { LateDishRow } from './on-demand';
 export {
     type OrderActions,
     OrderActionsContext,
+    type OrderActionsSource,
     type OrderAnswer,
-    type SeenLine,
+    type SeenAgain,
+    type SeenDish,
+    type SeenItem,
+    type SeenPackage,
     useOrderActions,
 } from './order-actions';
 export { OrderButton } from './order-button';
 export { looksInRow, PackageCard } from './package-card';
+export { packageCardFacts } from './package-card-facts';
 export { PackagePrice, PackageSaving } from './package-price';
+export { PackageCardRow } from './package-card-row';
 export { PackageRow } from './package-row';
 export { PHOTO_SIZES } from './photo-sizes';
+export { pricedPackage } from './priced-package';
 export { RowTitle } from './row-title';
 export { SaveDish } from './save-dish';
+export { seenDish } from './seen-items';
 export { ShownDish } from './shown-dish';
 export { useVisitor } from './visitor';

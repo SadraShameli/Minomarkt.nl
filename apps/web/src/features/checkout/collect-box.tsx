@@ -16,6 +16,7 @@ import {
 import { type CheckoutEntry, fieldId } from './schema';
 
 const ID = fieldId(CheckoutField.PickupConfirmed);
+const LABEL_ID = `${ID}-label`;
 
 export function CollectBox({ privacyUrl }: { readonly privacyUrl: string }) {
     const t = useTranslations('checkout');
@@ -34,6 +35,7 @@ export function CollectBox({ privacyUrl }: { readonly privacyUrl: string }) {
                         orientation="horizontal"
                     >
                         <Checkbox
+                            aria-labelledby={LABEL_ID}
                             aria-required
                             checked={value}
                             id={ID}
@@ -42,7 +44,7 @@ export function CollectBox({ privacyUrl }: { readonly privacyUrl: string }) {
                         />
                         <FieldContent>
                             <FieldLabel>
-                                <span>
+                                <span id={LABEL_ID}>
                                     {t.rich('collect', {
                                         link: (words) => (
                                             <PlainLink

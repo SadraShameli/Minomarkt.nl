@@ -46,6 +46,7 @@ export function Messages({ choices, isNewsletterOn, onChoose }: MessagesProps) {
                             </FieldDescription>
                         </FieldContent>
                         <Switch
+                            aria-label={t(`${name}.title`)}
                             checked={choices[name]}
                             onCheckedChange={(isOn) => onChoose(name, isOn)}
                         />

@@ -12,17 +12,19 @@ export async function putSearchSettings(
     scope: MedusaContainer,
 ): Promise<string[]> {
     const names = await readSearchLists(scope);
-    const done: string[] = [];
-    for (const language of LOCALES) {
-        const list = names[language];
-        const client = list === undefined ? null : await openAlgolia(list);
-        if (list !== undefined && client !== null) {
+    const done = await Promise.all(
+        LOCALES.map(async (language) => {
+            const list = names[language];
+            const client = list === undefined ? null : await openAlgolia(list);
+            if (list === undefined || client === null) {
+                return [];
+            }
             const { settings } = scope
                 .resolve(Modules.SEARCH)
                 .getIndex(SITE_LISTS[language]);
             await putSettings(client, list, settings);
-            done.push(list);
-        }
-    }
-    return done;
+            return [list];
+        }),
+    );
+    return done.flat();
 }

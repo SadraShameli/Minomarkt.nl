@@ -9,6 +9,11 @@ const ORDERABLE: ReadonlySet<DishAvailability> = new Set([
     DishAvailability.PreorderOpen,
 ]);
 
+interface SwitchedRow<Back> {
+    readonly available: Back | boolean;
+    readonly off_until: Date | null;
+}
+
 export interface StateOfDish {
     readonly isOff: boolean;
     readonly preorder: Preorder | null;
@@ -27,10 +32,28 @@ export function preorderOf(
           };
 }
 
-function isPreorderOpen({ day, orderUntil }: Preorder, now: Date): boolean {
+function endOfPreorderDay({ day }: Preorder): Date {
+    return momentOf(addDays(day, 1), MIDNIGHT);
+}
+
+function isPreorderOpen(preorder: Preorder, now: Date): boolean {
     return (
-        now <= new Date(orderUntil) && now < momentOf(addDays(day, 1), MIDNIGHT)
+        now <= new Date(preorder.orderUntil) && now < endOfPreorderDay(preorder)
     );
+}
+
+export function momentsOfPreorder(preorder: Preorder): Date[] {
+    return [new Date(preorder.orderUntil), endOfPreorderDay(preorder)];
+}
+
+export function availableNow<Back>(
+    { available, off_until }: SwitchedRow<Back>,
+    back: Back,
+    now: Date,
+): Back | boolean {
+    return available === false && off_until !== null && off_until <= now
+        ? back
+        : available;
 }
 
 export function availabilityOf(

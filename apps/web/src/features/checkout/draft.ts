@@ -6,7 +6,7 @@ import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { PayMethod, WayToPay } from '@minomarkt/shared/values/order';
 import * as z from 'zod/mini';
 
-import type { CartAnswer, KeptCart } from '~/features/cart/cart-answer';
+import type { CartAnswer } from '~/features/cart/cart-answer';
 
 import { restBeforeAskingAgain } from './place-order';
 
@@ -23,6 +23,7 @@ const Draft = z.exactPartial(
         note: z.string(),
         phone: z.string(),
         pickup: ChosenTime,
+        pickupByShop: z.boolean(),
         way: z.enum(WayToPay),
     }),
 );
@@ -43,7 +44,6 @@ interface Attempt extends Omit<SentDetails, 'owner'> {
 }
 
 interface SaverOptions {
-    readonly onSaved: (kept: KeptCart) => void;
     readonly owner: Id | null;
     readonly save: (sent: SentDetails) => Promise<CartAnswer>;
 }
@@ -85,7 +85,7 @@ export function forgetDraft(): void {
 }
 
 export function newestDetails(cart: CartView, draft: Draft) {
-    const { contact, method, note, pickup, way } = cart;
+    const { contact, method, note, pickup, pickupByShop, way } = cart;
     return {
         email: contact.email ?? '',
         firstName: contact.firstName ?? '',
@@ -94,6 +94,7 @@ export function newestDetails(cart: CartView, draft: Draft) {
         note,
         phone: contact.phone ?? '',
         pickup,
+        pickupByShop,
         way,
         ...draft,
     };
@@ -188,7 +189,7 @@ export class DetailsSaver {
             attempt = this.nextAttempt()
         ) {
             this.unanswered = attempt;
-            const { kept, problem } = await this.send(attempt);
+            const { problem } = await this.send(attempt);
             if (problem !== null) {
                 if (problem.code !== ProblemCode.Busy) {
                     this.unanswered = null;
@@ -198,9 +199,6 @@ export class DetailsSaver {
             this.unanswered = null;
             this.waiting = withoutSaved(this.waiting, attempt.typed);
             writeDraft(this.waiting, this.options.owner);
-            if (kept) {
-                this.options.onSaved(kept);
-            }
         }
         return null;
     }

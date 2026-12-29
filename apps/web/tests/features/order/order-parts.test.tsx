@@ -6,6 +6,7 @@ import type { PropsWithChildren } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { OrderAmounts } from '~/features/order/order-amounts';
+import { orderEntries, orderSums } from '~/features/order/order-contents';
 import { OrderLines } from '~/features/order/order-lines';
 import { orderState } from '~/features/order/order-state';
 import { OrderSteps } from '~/features/order/order-steps';
@@ -32,7 +33,7 @@ function stepsOf(state: OrderState) {
 
 describe('the lines', () => {
     it('shows a package with its saving and its dishes', () => {
-        render(<OrderLines view={mixedOrder()} />);
+        render(<OrderLines entries={orderEntries(mixedOrder())} />);
         expect(
             screen
                 .getAllByRole('heading')
@@ -48,7 +49,7 @@ describe('the lines', () => {
         const lines = view.lines.map((line) =>
             line.id === 'soup' ? { ...line, address: null } : line,
         );
-        render(<OrderLines view={{ ...view, lines }} />);
+        render(<OrderLines entries={orderEntries({ ...view, lines })} />);
         expect(
             screen
                 .getAllByRole('link')
@@ -75,7 +76,7 @@ describe('the lines', () => {
                 name: 'Gehakt',
                 unit: DishUnit.Kilo,
             }));
-        render(<OrderLines view={{ ...view, lines }} />);
+        render(<OrderLines entries={orderEntries({ ...view, lines })} />);
         const [, first, second] = screen.getAllByRole('listitem');
         expect(first?.textContent).toBe('Sambal +€0,50,');
         expect(second?.textContent).toBe('Ui: geen');
@@ -85,7 +86,9 @@ describe('the lines', () => {
 
 describe('the amounts', () => {
     it('stand in the order of today', () => {
-        const { container } = render(<OrderAmounts view={mixedOrder()} />);
+        const { container } = render(
+            <OrderAmounts sums={orderSums(mixedOrder())} />,
+        );
         const labels = [...container.querySelectorAll('dt')].map(
             ({ textContent }) => textContent,
         );
@@ -115,7 +118,7 @@ describe('the amounts', () => {
 
     it('say what the shop still has to pay back', () => {
         const view = { ...mixedOrder(), openCents: -550, owedCents: 550 };
-        const { container } = render(<OrderAmounts view={view} />);
+        const { container } = render(<OrderAmounts sums={orderSums(view)} />);
         const last = (name: string) =>
             [...container.querySelectorAll(name)].at(-1)?.textContent;
         expect(last('dt')).toBe('Je krijgt nog terug');

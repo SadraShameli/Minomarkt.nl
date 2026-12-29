@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { LinkKind } from '~/content/fields/link';
 import { articleMetadata, missingMetadata } from '~/features/findability';
 import { readInLanguage } from '~/features/findability/read-in-language';
+import { BUILD_ONLY } from '~/lib/build-only';
 import { addressOf } from '~/server/content-address';
 import { readArticle } from '~/server/content/article';
 import { ArticleView } from '~/views/article/article-view';
@@ -16,6 +17,12 @@ async function readShownArticle(
 ) {
     const { article } = await params;
     return readArticle(addressOf(LinkKind.Article, article));
+}
+
+export const prefetch = 'partial';
+
+export function generateStaticParams() {
+    return [{ article: BUILD_ONLY }];
 }
 
 export async function generateMetadata({

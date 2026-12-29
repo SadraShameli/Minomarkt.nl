@@ -1,31 +1,89 @@
-import { globSync, readFileSync } from 'node:fs';
+import { existsSync, globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { SOURCE_FOLDER } from '@minomarkt/web/tests/folders';
 import { describe, expect, it } from 'vitest';
 
 const APP = path.join(SOURCE_FOLDER, 'app');
+const PAGES = '[locale]/(site)';
 
-const SETTING =
-    /^export (?:async )?(?:const|function) (dynamic|dynamicParams|fetchCache|generateStaticParams|revalidate)\b/gm;
+const OLD_SETTING =
+    /^export (?:async )?(?:const|function) (?:dynamic|dynamicParams|fetchCache|revalidate)\b/m;
+const HANDLER = /^export (?:async )?function GET\(\)/m;
 
 function sourceOf(file: string): string {
     return readFileSync(path.join(APP, file), 'utf8');
 }
 
-function settingsOf(files: readonly string[]): string[] {
-    return files.flatMap((file) =>
-        [...sourceOf(file).matchAll(SETTING)].map(
-            ([, name]) => `${file}: ${name}`,
-        ),
-    );
+function isDynamic(folder: string): boolean {
+    return path.basename(folder).startsWith('[');
 }
 
 describe('when a page is made', () => {
-    it('is at every visit, for the site and the checkout', () => {
-        expect(sourceOf('[locale]/(site)/layout.tsx')).toContain(
-            'await connection()',
+    it.each([
+        '[locale]/(site)/layout.tsx',
+        '[locale]/(checkout)/layout.tsx',
+        '(preview)/voorbeeld/[locale]/layout.tsx',
+        'menu-scherm/[locale]/layout.tsx',
+    ])('is after the build, below %s', (file) => {
+        const source = sourceOf(file);
+        expect(source).toContain('{ buildOnlyLocale as generateStaticParams }');
+        expect(source).toContain('instant = false;');
+    });
+
+    it.each([
+        'allergeen/[term]',
+        'categorie/[...category]',
+        'dieet/[term]',
+        'gerecht/[dish]',
+        'ingredient/[term]',
+        'kenmerk/[tag]',
+        'kennisbank/[article]',
+        'pakketten/[package]',
+        '[...path]',
+        '~articles/[...path]',
+        '~board/[...path]',
+        '~list/[question]/pakketten',
+        '~list/[question]/zoeken',
+        '~list/[question]/~articles/[...path]',
+        '~list/[question]/~order/[...path]',
+        '~list/[question]/~place/[...path]',
+        '~order/[...path]',
+        '~visit/[...path]',
+    ])('is once for each address of %s', (folder) => {
+        const source = sourceOf(`${PAGES}/${folder}/page.tsx`);
+        expect(source).toContain('function generateStaticParams()');
+        expect(source).toContain('BUILD_ONLY');
+    });
+
+    it('is remembered by the browser for the pages that are kept, and no others', () => {
+        const pages = globSync('**/page.tsx', { cwd: APP }).filter((file) =>
+            sourceOf(file).includes("export const prefetch = 'partial';"),
         );
+        expect(pages.toSorted()).toEqual(
+            [
+                '[...path]',
+                'allergeen/[term]',
+                'categorie/[...category]',
+                'dieet/[term]',
+                'gerecht/[dish]',
+                'ingredient/[term]',
+                'kenmerk/[tag]',
+                'kennisbank/[article]',
+                '',
+                'pakketten',
+                'pakketten/[package]',
+                'zoeken',
+                '~articles/[...path]',
+                '~board/[...path]',
+                '~order/[...path]',
+            ]
+                .map((folder) => path.join(PAGES, folder, 'page.tsx'))
+                .toSorted(),
+        );
+    });
+
+    it('is at every visit for the checkout, which has its own nonce', () => {
         expect(sourceOf('[locale]/(checkout)/layout.tsx')).toContain(
             'await headers()',
         );
@@ -60,35 +118,26 @@ describe('when a page is made', () => {
         }
     });
 
-    it('is known on the page of the packages before both of its parts ask', () => {
-        const [, ...parts] = sourceOf(
-            '[locale]/(site)/pakketten/page.tsx',
-        ).split(/export (?:default )?async/);
-        expect(parts).toHaveLength(2);
-        for (const part of parts) {
-            const asked = part.indexOf('await connection();');
-            expect(asked).toBeGreaterThan(-1);
-            expect(part.indexOf('await Promise.all(')).toBeGreaterThan(asked);
-        }
+    it('is never set with the settings that Cache Components refuses', () => {
+        const files = globSync('**/*.{ts,tsx}', { cwd: APP });
+        expect(files).toContain(path.join('feed', 'route.ts'));
+        expect(
+            files.filter((file) => OLD_SETTING.test(sourceOf(file))),
+        ).toEqual([]);
     });
 
-    it('is never set by a page itself, because its layout decides', () => {
-        const pages = globSync('**/{layout,page}.tsx', { cwd: APP });
-        expect(pages).toContain(
-            path.join('[locale]', '(site)', 'gerecht', '[dish]', 'page.tsx'),
+    it('is at a visit for every answer that does not read its question', () => {
+        const files = globSync('**/route.ts', { cwd: APP }).filter((file) =>
+            HANDLER.test(sourceOf(file)),
         );
-        expect(settingsOf(pages)).toEqual([]);
-    });
-
-    it('is set by three addresses without a page only', () => {
-        const routes = globSync('**/{manifest,robots,route,sitemap}.ts', {
-            cwd: APP,
-        });
-        expect(settingsOf(routes).toSorted()).toEqual([
-            `${path.join('mail', 'gabarito-latin-ext.woff2', 'route.ts')}: dynamic`,
-            `${path.join('mail', 'gabarito-latin.woff2', 'route.ts')}: dynamic`,
-            `${path.join('staff', 'start', 'route.ts')}: dynamic`,
-        ]);
+        const madeAhead = files.filter(
+            (file) =>
+                !/await connection\(\)|answerWithLetters|~\/server\/shop/.test(
+                    sourceOf(file),
+                ),
+        );
+        expect(files).toContain(path.join('feed', 'route.ts'));
+        expect(madeAhead).toEqual([]);
     });
 
     it.each(['manifest.ts', 'robots.ts', 'sitemap.ts'])(
@@ -97,4 +146,35 @@ describe('when a page is made', () => {
             expect(sourceOf(file)).toContain('await connection()');
         },
     );
+});
+
+it('uses no date function of a library that asks the clock itself', () => {
+    const files = globSync('**/*.{ts,tsx}', { cwd: SOURCE_FOLDER });
+    expect(files.length).toBeGreaterThan(100);
+    expect(
+        files.filter((file) =>
+            /@date-fns\/tz|\bmomentOf\b|\buseNow\b|\bgetNow\b/.test(
+                readFileSync(path.join(SOURCE_FOLDER, file), 'utf8'),
+            ),
+        ),
+    ).toEqual([]);
+});
+
+it('empties a left page in every folder with pages that follow each other', () => {
+    const folders = globSync('[[]locale[]]/**/[[]*', { cwd: APP })
+        .filter(isDynamic)
+        .map((folder) => path.dirname(folder));
+    const parents = new Set([
+        ...folders,
+        path.join('[locale]', '(site)'),
+        path.join('[locale]', '(site)', 'account'),
+        path.join('[locale]', '(checkout)'),
+        path.join('[locale]', '(checkout)', 'afrekenen'),
+    ]);
+    expect(parents.size).toBeGreaterThan(10);
+    expect(
+        [...parents].filter(
+            (folder) => !existsSync(path.join(APP, folder, 'template.tsx')),
+        ),
+    ).toEqual([]);
 });

@@ -12,19 +12,20 @@ import {
 import { readInLanguage } from '~/features/findability/read-in-language';
 import { askedPage } from '~/features/menu/catalogue/selection';
 import { mapPaths } from '~/lib/page-paths';
-import { readTopics } from '~/server/content/articles';
+import { readArticles, readTopics } from '~/server/content/articles';
 import { readPage } from '~/server/content/pages';
 
-import { articlesAddress, askedArticles } from './knowledge-base/list-address';
+import {
+    articlesAddress,
+    articlesListOf,
+    askedArticles,
+} from './knowledge-base/list-address';
 import { readMetadataFacts } from './parts/metadata-facts';
 import { wordsOf } from './parts/page-words';
 
 const MENU_BOARD = 'menu-board';
 const KNOWLEDGE_BASE = 'knowledge-base';
-const LIST_BLOCKS: ReadonlySet<string> = new Set([
-    KNOWLEDGE_BASE,
-    'product-overview',
-]);
+const ORDER_PAGE = 'product-overview';
 
 async function readAskedTopic(searchParams: Promise<SearchParams>) {
     const asked = askedArticles(await searchParams).topic;
@@ -35,26 +36,51 @@ async function readAskedTopic(searchParams: Promise<SearchParams>) {
     return topic !== undefined && hasOwnHead(topic) ? topic : null;
 }
 
+async function readPageNumber(
+    slugs: readonly string[],
+    searchParams: Promise<SearchParams>,
+): Promise<number> {
+    if (slugs.includes(ORDER_PAGE)) {
+        return askedPage(await searchParams);
+    }
+    if (!slugs.includes(KNOWLEDGE_BASE)) {
+        return 1;
+    }
+    const [asked, articles, topics] = await Promise.all([
+        searchParams,
+        readArticles(),
+        readTopics(),
+    ]);
+    return articlesListOf({
+        address: '',
+        allLabel: '',
+        articles,
+        asked: askedArticles(asked),
+        found: articles,
+        topics,
+    }).question.page;
+}
+
 export async function describeContentPage(
     address: string,
     searchParams: Promise<SearchParams>,
 ): Promise<Metadata> {
-    const page = await readPage(address);
+    const [page, facts] = await Promise.all([
+        readPage(address),
+        readMetadataFacts(),
+    ]);
     if (page === null) {
         return missingMetadata(await readInLanguage());
     }
     if (page.needsPassword) {
         return closedMetadata(page.title);
     }
-    const facts = await readMetadataFacts();
     const words = wordsOf(page);
     const slugs = page.blocks.map(({ blockType }) => blockType);
     if (slugs.includes(MENU_BOARD)) {
         return menuBoardMetadata(page, words, facts);
     }
-    const pageNumber = slugs.some((slug) => LIST_BLOCKS.has(slug))
-        ? askedPage(await searchParams)
-        : 1;
+    const pageNumber = await readPageNumber(slugs, searchParams);
     const topic = slugs.includes(KNOWLEDGE_BASE)
         ? await readAskedTopic(searchParams)
         : null;

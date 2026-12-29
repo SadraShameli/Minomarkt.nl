@@ -102,6 +102,7 @@ const orderCart = createWorkflow(
                     language: order.language,
                     method: order.method,
                     pickup: order.pickup,
+                    pickupByShop: false,
                     pickupConfirmed: order.pickupConfirmed,
                     way: order.way,
                 },

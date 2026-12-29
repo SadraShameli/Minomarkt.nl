@@ -1,30 +1,26 @@
-import { amountText } from '@minomarkt/shared/amounts';
-import type { PointsForSite } from '@minomarkt/shared/shapes/site-settings';
-import { useLocale, useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
 
-import { PointsPizza } from '~/components/drawings/points-pizza';
 import { CountUp } from '~/components/motion/count-up';
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { OrderPageLink } from '~/components/page/order-page-link';
 import { PageTitle } from '~/components/page/page-title';
 
-import { pointsGoal, worthCents } from './goal';
-import { earningText, goalText } from './rules';
+import type { ShownPoints } from './shown-points';
 
 interface PointsOpeningProps {
-    readonly balance: number;
-    readonly settings: PointsForSite;
+    readonly earning: string;
+    readonly opening: ShownPoints['opening'];
+    readonly order: string;
+    readonly pizza: ReactNode;
 }
 
-export function PointsOpening({ balance, settings }: PointsOpeningProps) {
-    const locale = useLocale();
-    const t = useTranslations('account');
-    const unit = t('points.unit', { count: balance });
-    const worth = worthCents(balance, settings);
-    const goal = goalText(t, balance, settings, locale);
-    const { reached, slices, target } = pointsGoal(balance, settings);
-
+export function PointsOpening({
+    earning,
+    opening: { balance, goal, progress, unit, worth },
+    order,
+    pizza,
+}: PointsOpeningProps) {
     return (
         <div className="grid grid-cols-[minmax(0,1fr)_min(154px,46vw)] items-center gap-x-2 gap-y-[calc(9px+var(--account-room)*0.04)] desktop:grid-cols-[minmax(0,1fr)_auto] desktop:gap-x-[72px] desktop:gap-y-0">
             <div className="@container [--title-inset:0px] desktop:self-end">
@@ -32,22 +28,15 @@ export function PointsOpening({ balance, settings }: PointsOpeningProps) {
                     className="min-[1320px]:whitespace-nowrap"
                     title={`${balance} ${unit}`}
                 >
-                    <span className="block">
-                        <CountUp>{String(balance)}</CountUp>
-                    </span>{' '}
-                    {unit}
+                    <CountUp>{String(balance)}</CountUp> {unit}
                 </PageTitle>
-                {(worth > 0 || balance < 0) && (
+                {worth !== null && (
                     <Enter
                         className="mt-[11px] text-[16px] desktop:mt-[calc(6px+var(--account-room)*0.054)] desktop:text-[22px]"
                         effect={EntranceEffect.Rise}
                         render={<p />}
                     >
-                        {balance < 0
-                            ? t('points.negative')
-                            : t('points.worth', {
-                                  worth: amountText(worth, { locale }),
-                              })}
+                        {worth}
                     </Enter>
                 )}
             </div>
@@ -66,7 +55,7 @@ export function PointsOpening({ balance, settings }: PointsOpeningProps) {
                     effect={EntranceEffect.Rise}
                     render={<p />}
                 >
-                    {earningText(t, settings, locale)}
+                    {earning}
                 </Enter>
                 <Enter
                     effect={EntranceEffect.Rise}
@@ -74,27 +63,22 @@ export function PointsOpening({ balance, settings }: PointsOpeningProps) {
                         <OrderPageLink className="mt-4 w-full desktop:mt-[calc(14px+var(--account-room)*0.06)] desktop:w-auto [@media(max-width:800px)_and_(max-height:700px)]:mt-[11px] [@media(max-width:800px)_and_(max-height:700px)]:h-11" />
                     }
                 >
-                    {t('frame.order')}
+                    {order}
                 </Enter>
             </div>
             <Enter
                 className="w-[min(100%,130px+var(--account-room)*0.45)] [grid-area:1/2] desktop:-my-8 desktop:w-[min(42vw,560px,340px+var(--account-room)*0.74)] desktop:[grid-area:1/2/3/3]"
                 effect={EntranceEffect.Rise}
-                {...(target > 0
-                    ? {
-                          'aria-label': t('points.progress'),
-                          'aria-valuemax': target,
-                          'aria-valuemin': 0,
-                          'aria-valuenow': reached,
-                          'aria-valuetext': t('points.progressValue', {
-                              balance,
-                              target,
-                          }),
-                          role: 'progressbar',
-                      }
-                    : {})}
+                {...(progress && {
+                    'aria-label': progress.label,
+                    'aria-valuemax': progress.target,
+                    'aria-valuemin': 0,
+                    'aria-valuenow': progress.reached,
+                    'aria-valuetext': progress.text,
+                    role: 'progressbar',
+                })}
             >
-                <PointsPizza slices={slices} />
+                {pizza}
             </Enter>
         </div>
     );

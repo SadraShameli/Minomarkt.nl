@@ -4,203 +4,159 @@ import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { Term } from '@minomarkt/shared/shapes/choices';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
 import {
+    keepPreviousData,
+    useQuery,
+    useQueryClient,
+} from '@tanstack/react-query';
+import { useLocale } from 'next-intl';
+import {
     createContext,
     type ReactNode,
     useContext,
-    useEffect,
-    useEffectEvent,
-    useRef,
+    useLayoutEffect,
     useState,
+    useSyncExternalStore,
 } from 'react';
 
-import { readCookie } from '~/features/consent/choice';
 import { usePathname } from '~/lib/i18n/navigation';
-import { SIGNED_IN_MARKER } from '~/lib/signed-in-marker';
+import { queryKeys } from '~/lib/query/query-keys';
 import { useSeenAgain } from '~/lib/use-seen-again';
 
-import { readVisitorLists } from './actions';
 import type { ShownDish } from './shown-dish';
+import { ownAllergens, savedDishes, visitorQuery } from './visitor-query';
 
-interface KnownVisitor {
+export interface Visitor {
     readonly allergens: readonly Term[];
+    readonly conflictsOf: (dish: Pick<ShownDish, 'terms'>) => string[];
     readonly customerId: Id | null;
+    readonly isSignedIn: boolean;
+    readonly mayOrder: boolean;
+    readonly reload: () => Promise<void>;
     readonly savedDishIds: readonly Id[];
 }
 
-export interface Visitor extends KnownVisitor {
-    readonly conflictsOf: (dish: Pick<ShownDish, 'terms'>) => string[];
-    readonly isSignedIn: boolean;
-    readonly keepAllergens: (allergens: readonly Term[]) => void;
-    readonly keepSavedDishes: (dishIds: readonly Id[]) => void;
-    readonly mayOrder: boolean;
-    readonly reload: () => Promise<void>;
+type KnownVisitor = Pick<
+    Visitor,
+    'allergens' | 'customerId' | 'mayOrder' | 'savedDishIds'
+>;
+
+const NOBODY = '';
+const NOTHING: readonly never[] = [];
+
+function visitorOf(known: KnownVisitor, reload: Visitor['reload']): Visitor {
+    const avoidedIds = new Set(known.allergens.map(({ id }) => id));
+    return {
+        ...known,
+        conflictsOf: ({ terms }) =>
+            terms
+                .filter(
+                    ({ id, kind }) =>
+                        kind === TermKind.Allergen && avoidedIds.has(id),
+                )
+                .map(({ name }) => name),
+        isSignedIn: known.customerId !== null,
+        reload,
+    };
 }
 
-interface VisitorProviderProps {
-    readonly children: ReactNode;
-    readonly isOrderingOn: boolean;
-    readonly readOrdering?: (() => Promise<boolean>) | undefined;
-}
+class VisitorSource {
+    private readonly listeners = new Set<() => void>();
 
-type KnownChange = (before: KnownVisitor) => KnownVisitor;
+    private visitor: Visitor;
 
-const unchanged: KnownChange = (before) => before;
+    public constructor(public readonly first: Visitor) {
+        this.visitor = first;
+    }
 
-const GUEST: KnownVisitor = {
-    allergens: [],
-    customerId: null,
-    savedDishIds: [],
-};
+    public readonly read = (): Visitor => this.visitor;
 
-function isMarkedSignedIn(): boolean {
-    return readCookie(document.cookie, SIGNED_IN_MARKER) !== null;
-}
+    public readonly watch = (tell: () => void): (() => void) => {
+        this.listeners.add(tell);
+        return () => {
+            this.listeners.delete(tell);
+        };
+    };
 
-const VisitorContext = createContext<Visitor | null>(null);
-
-function useOrderingAnswer(
-    isOrderingOn: boolean,
-    readOrdering: VisitorProviderProps['readOrdering'],
-): boolean {
-    const page = usePathname();
-    const [isAllowed, setIsAllowed] = useState(false);
-    const ask = useEffectEvent(async (): Promise<boolean> => {
-        try {
-            return (await readOrdering?.()) ?? false;
-        } catch (error) {
-            reportError(error);
-            return false;
+    public become(known: KnownVisitor): void {
+        this.visitor = visitorOf(known, this.first.reload);
+        for (const tell of this.listeners) {
+            tell();
         }
+    }
+}
+
+const VisitorContext = createContext<VisitorSource | null>(null);
+
+function useOrderingAnswer(isOrderingOn: boolean): boolean {
+    const page = usePathname();
+    const { data } = useQuery({
+        enabled: !isOrderingOn,
+        placeholderData: keepPreviousData,
+        queryFn: async ({ signal }) => {
+            const { askOrdering } = await import('./ask-visitor');
+            return askOrdering(signal);
+        },
+        queryKey: queryKeys.mayOrder(page),
+        staleTime: 0,
     });
 
-    useEffect(() => {
-        if (isOrderingOn) {
-            return undefined;
-        }
-        let isLeft = false;
-        void ask().then((answer) => {
-            if (!isLeft) {
-                setIsAllowed(answer);
-            }
-        });
-        return () => {
-            isLeft = true;
-        };
-    }, [isOrderingOn, page]);
-
-    return isOrderingOn || isAllowed;
+    return isOrderingOn || data?.isAllowed === true;
 }
 
 export function VisitorProvider({
     children,
     isOrderingOn,
-    readOrdering,
-}: VisitorProviderProps) {
-    const [known, setKnown] = useState(GUEST);
-    const lastReading = useRef(0);
-    const allergenChanges = useRef(0);
-    const savedChanges = useRef(0);
-    const mayOrder = useOrderingAnswer(isOrderingOn, readOrdering);
-
-    async function readChange(): Promise<KnownChange> {
-        lastReading.current += 1;
-        if (!isMarkedSignedIn()) {
-            return () => GUEST;
-        }
-        const reading = lastReading.current;
-        const allergensBefore = allergenChanges.current;
-        const savedBefore = savedChanges.current;
-        try {
-            const lists = await readVisitorLists();
-            if (reading !== lastReading.current) {
-                return unchanged;
-            }
-            const hasNewAllergens = allergensBefore !== allergenChanges.current;
-            const hasNewSaved = savedBefore !== savedChanges.current;
-            return (before) => {
-                if (lists === null) {
-                    return GUEST;
-                }
-                const { allergens, customerId, savedDishIds } = lists;
-                if (customerId === null) {
-                    return before;
-                }
-                const isOther =
-                    before.customerId !== null &&
-                    before.customerId !== customerId;
-                const known = isOther ? GUEST : before;
-                return {
-                    allergens:
-                        hasNewAllergens && !isOther
-                            ? known.allergens
-                            : (allergens ?? known.allergens),
-                    customerId,
-                    savedDishIds:
-                        hasNewSaved && !isOther
-                            ? known.savedDishIds
-                            : (savedDishIds ?? known.savedDishIds),
-                };
-            };
-        } catch (error) {
-            reportError(error);
-            return unchanged;
-        }
-    }
-
-    function reload(): Promise<void> {
-        return readChange().then((change) => setKnown(change));
-    }
-
-    const reloadNow = useEffectEvent(reload);
-
-    useSeenAgain(reload);
-
-    useEffect(() => {
-        void reloadNow();
-    }, []);
-
-    function keepAllergens(allergens: readonly Term[]): void {
-        allergenChanges.current += 1;
-        setKnown((before) => ({ ...before, allergens }));
-    }
-
-    function keepSavedDishes(savedDishIds: readonly Id[]): void {
-        savedChanges.current += 1;
-        setKnown((before) => ({ ...before, savedDishIds }));
-    }
-
-    function conflictsOf({ terms }: Pick<ShownDish, 'terms'>): string[] {
-        const avoided = new Set(known.allergens.map(({ id }) => id));
-        return terms
-            .filter(
-                ({ id, kind }) => kind === TermKind.Allergen && avoided.has(id),
-            )
-            .map(({ name }) => name);
-    }
-
-    return (
-        <VisitorContext
-            value={{
-                ...known,
-                conflictsOf,
-                isSignedIn: known.customerId !== null,
-                keepAllergens,
-                keepSavedDishes,
-                mayOrder,
-                reload,
-            }}
-        >
-            {children}
-        </VisitorContext>
+}: {
+    readonly children: ReactNode;
+    readonly isOrderingOn: boolean;
+}) {
+    const locale = useLocale();
+    const client = useQueryClient();
+    const { data: who } = useQuery(visitorQuery);
+    const customerId = who?.customerId ?? null;
+    const { data: avoided } = useQuery(
+        ownAllergens(customerId ?? NOBODY, locale),
     );
+    const { data: savedDishIds = NOTHING } = useQuery(
+        savedDishes(customerId ?? NOBODY),
+    );
+    const allergens = avoided?.allergens ?? NOTHING;
+    const mayOrder = useOrderingAnswer(isOrderingOn);
+
+    const [source] = useState(
+        () =>
+            new VisitorSource(
+                visitorOf(
+                    {
+                        allergens: NOTHING,
+                        customerId: null,
+                        mayOrder: isOrderingOn,
+                        savedDishIds: NOTHING,
+                    },
+                    () =>
+                        client.refetchQueries(
+                            { queryKey: visitorQuery.queryKey },
+                            { cancelRefetch: false },
+                        ),
+                ),
+            ),
+    );
+
+    useSeenAgain(source.first.reload);
+
+    useLayoutEffect(() => {
+        source.become({ allergens, customerId, mayOrder, savedDishIds });
+    }, [allergens, customerId, mayOrder, savedDishIds, source]);
+
+    return <VisitorContext value={source}>{children}</VisitorContext>;
 }
 
 export function useVisitor(): Visitor {
-    const visitor = useContext(VisitorContext);
+    const source = useContext(VisitorContext);
 
-    if (visitor === null) {
+    if (source === null) {
         throw new Error('useVisitor needs VisitorProvider around the page.');
     }
 
-    return visitor;
+    return useSyncExternalStore(source.watch, source.read, () => source.first);
 }

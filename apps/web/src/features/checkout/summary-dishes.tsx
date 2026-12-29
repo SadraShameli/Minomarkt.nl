@@ -127,20 +127,22 @@ export function SummaryDishes({
     };
 }) {
     return (
-        <ul className="grid gap-space-14-16 pt-space-9-10 pb-2 min-[1001px]:max-h-[clamp(280px,calc(100svh-560px),560px)] min-[1001px]:[scrollbar-width:thin] min-[1001px]:[scrollbar-color:currentcolor_transparent] min-[1001px]:overflow-x-hidden min-[1001px]:overflow-y-auto">
-            {[...lines, ...packages]
-                .toSorted((one, other) => one.position - other.position)
-                .map((entry) =>
-                    'lines' in entry ? (
-                        <Package key={entry.key} ordered={entry} />
-                    ) : (
-                        <Dish
-                            className="[[data-slot=package]+&]:border-t-2 [[data-slot=package]+&]:border-current/22 [[data-slot=package]+&]:pt-space-14-16"
-                            key={entry.id}
-                            line={entry}
-                        />
-                    ),
-                )}
-        </ul>
+        <div className="@container">
+            <ul className="grid gap-space-14-16 pt-space-9-10 pb-2 min-[1001px]:-me-6 min-[1001px]:max-h-[clamp(280px,calc(100svh-560px),560px)] min-[1001px]:[scrollbar-width:thin] min-[1001px]:[scrollbar-color:currentcolor_transparent] min-[1001px]:grid-cols-[100cqw] min-[1001px]:overflow-x-hidden min-[1001px]:overflow-y-auto narrow:min-[1001px]:-me-5">
+                {[...lines, ...packages]
+                    .toSorted((one, other) => one.position - other.position)
+                    .map((entry) =>
+                        'lines' in entry ? (
+                            <Package key={entry.key} ordered={entry} />
+                        ) : (
+                            <Dish
+                                className="[[data-slot=package]+&]:border-t-2 [[data-slot=package]+&]:border-current/22 [[data-slot=package]+&]:pt-space-14-16"
+                                key={entry.id}
+                                line={entry}
+                            />
+                        ),
+                    )}
+            </ul>
+        </div>
     );
 }

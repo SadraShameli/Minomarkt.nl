@@ -1,4 +1,6 @@
-.PHONY: help install up down restart reset pgadmin logs status dev build clean
+.PHONY: help install up down restart reset pgadmin logs status dev preview preview-stop build start clean
+
+PREVIEW := docker compose --project-name minomarkt-preview --env-file .env --env-file docker/preview.env --file docker-compose.production.yml --file docker-compose.preview.yml
 
 help:
 	@echo "Mino Grill & Toast Docker & Development Commands"
@@ -16,8 +18,11 @@ help:
 	@echo "  make status            - Show container status"
 	@echo ""
 	@echo "Development Commands:"
-	@echo "  make dev               - Start dev server (bun run dev)"
+	@echo "  make dev               - Start the whole shop, also the databases"
+	@echo "  make preview           - Start the shop as it goes live, with a copy of the local data"
+	@echo "  make preview-stop      - Stop that shop and delete its copy"
 	@echo "  make build             - Build for production"
+	@echo "  make start             - Start what make build made, with the databases"
 	@echo "  make clean             - Remove built files"
 	@echo ""
 	@echo "Quick Setup:"
@@ -27,7 +32,7 @@ install:
 	test -f .env || perl -pe 's/=(pk_)?only.for.this.computer.*/"=" . ($$1 || "") . `openssl rand -hex 32`/e; s/\n+/\n/' .env.example > .env; bun install && docker compose up -d --wait && bun run make-files && bun run db:migrate
 
 up:
-	docker compose up -d --wait && bun run dev
+	bun run dev
 
 down:
 	docker compose --profile tools down
@@ -52,8 +57,28 @@ status:
 dev:
 	bun run dev
 
+preview:
+	docker compose up -d --wait
+	$(PREVIEW) build
+	$(PREVIEW) down --volumes --remove-orphans
+	$(PREVIEW) up -d --wait --wait-timeout 300 database redis
+	for name in medusa payload; do \
+		docker compose exec -T postgres pg_dump --username=minomarkt --format=custom $$name \
+			| $(PREVIEW) exec -T database pg_restore --username=minomarkt --dbname=$$name --no-owner --no-acl --single-transaction --exit-on-error \
+			|| exit 1; \
+	done
+	$(PREVIEW) run --rm --no-deps -T migrate
+	$(PREVIEW) up -d --wait --wait-timeout 600
+	@echo "The shop as it goes live: https://$$(sed -n 's/^PREVIEW_HOST=//p' .env)"
+
+preview-stop:
+	$(PREVIEW) down --volumes --remove-orphans
+
 build:
 	bun run build
+
+start:
+	bun run start
 
 clean:
 	rm -rf apps/web/.next apps/medusa/.medusa

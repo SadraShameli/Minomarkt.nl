@@ -1,109 +1,87 @@
 import { getTranslations } from 'next-intl/server';
 import type { SearchParams } from 'nuqs/server';
 
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
-import { List, ListResults } from '~/components/page/list';
-import { ListBar } from '~/components/page/list-bar';
-import { ListEmpty } from '~/components/page/list-empty';
-import { ListStatus } from '~/components/page/list-status';
-import { Pager } from '~/components/page/pager';
+import { PAGE_IN_WORDS } from '~/components/page/page-in-words';
+import { PartMessages } from '~/components/part-messages';
+import { hasOwnHead, pageTitle } from '~/features/findability';
+import { searchOf } from '~/lib/list-question';
 import { readArticles, readTopics } from '~/server/content/articles';
-import { ArticleCards } from '~/views/parts/article-card';
+import type { OpenPage } from '~/server/content/pages';
 import { cardsOf } from '~/views/parts/article-facts';
 
+import { ArticlesHere } from './articles-here';
 import { findArticles } from './find-articles';
-import {
-    articlesListOf,
-    ArticlesParameter,
-    askedArticles,
-    clearLabel,
-    emptyAdvice,
-} from './list-address';
-
-const BAR =
-    '[--list-search:420px] max-desktop:[&_[role=group]]:flex-wrap max-desktop:[&_[role=group]]:overflow-visible max-[381px]:[&_[role=group]]:gap-1 max-desktop:[&_[data-slot=list-choice]]:px-[13px] max-[381px]:[&_[data-slot=list-choice]]:px-2.5 max-[381px]:[&_[data-slot=list-choice]]:text-[15px]';
+import { askedArticles } from './list-address';
 
 interface ArticleListProps {
-    readonly address: string;
+    readonly page: Pick<OpenPage, 'address' | 'searchTitle' | 'title'>;
     readonly searchParams: Promise<SearchParams>;
 }
 
-export async function ArticleList({ address, searchParams }: ArticleListProps) {
-    const [articles, topics, params, common, t] = await Promise.all([
+export async function ArticleList({
+    page: { address, searchTitle, title },
+    searchParams,
+}: ArticleListProps) {
+    const [articles, topics, asked, titles] = await Promise.all([
         readArticles(),
         readTopics(),
         searchParams,
-        getTranslations('common'),
-        getTranslations('pages.articles'),
+        getTranslations('findability.titles'),
     ]);
-    const asked = askedArticles(params);
-    const { articles: found, hasFailed } = await findArticles(
-        asked.word,
-        articles,
+    const { word } = askedArticles(asked);
+    const { articles: found, hasFailed } = await findArticles(word, articles);
+    const cards = cardsOf(articles).map(
+        (
+            {
+                address: ownAddress,
+                date,
+                id,
+                photo,
+                readingMinutes,
+                summary,
+                title: ownTitle,
+            },
+            place,
+        ) => {
+            const topic = articles[place]?.topic;
+            return {
+                address: ownAddress,
+                date,
+                id,
+                photo,
+                readingMinutes,
+                summary,
+                title: ownTitle,
+                topic: topic ? { id: topic.id } : null,
+            };
+        },
     );
-    const list = articlesListOf({
-        address,
-        allLabel: t('all'),
-        articles,
-        asked,
-        found,
-        topics,
-    });
-    const { choices, isFirstLarge, pages, question, total } = list;
-    const cards = cardsOf(list.articles);
 
     return (
-        <List hasFailed={hasFailed}>
-            <Enter effect={EntranceEffect.Rise}>
-                <ListBar
-                    choices={{
-                        items: choices,
-                        label: t('topic'),
-                        parameter: ArticlesParameter.Topic,
-                    }}
-                    className={BAR}
-                    search={{
-                        parameter: ArticlesParameter.Search,
-                        placeholder: t('search'),
-                        value: question.word,
-                    }}
-                    url={address}
-                />
-            </Enter>
-            <Enter effect={EntranceEffect.Rise}>
-                <ListStatus
-                    clearLabel={clearLabel(question, common)}
-                    count={t('count', { count: total })}
-                    isClearShown={question.topic !== '' || question.word !== ''}
-                    url={address}
-                />
-            </Enter>
-            <ListResults>
-                {hasFailed && (
-                    <p className="mb-space-20-24 font-bold" role="alert">
-                        {t('noAnswer')}
-                    </p>
-                )}
-                {cards.length > 0 ? (
-                    <ArticleCards
-                        articles={cards}
-                        isFirstLarge={isFirstLarge}
-                    />
-                ) : (
-                    <ListEmpty
-                        clearLabel={clearLabel(question, common)}
-                        text={emptyAdvice(question, t)}
-                        title={t('none')}
-                        url={address}
-                    />
-                )}
-                <Pager
-                    addresses={pages}
-                    current={question.page}
-                    label={t('pager')}
-                />
-            </ListResults>
-        </List>
+        <PartMessages parts={['articles']}>
+            <ArticlesHere
+                address={address}
+                articles={cards}
+                firstIds={
+                    word === '' || hasFailed ? null : found.map(({ id }) => id)
+                }
+                names={Object.fromEntries([
+                    ['', pageTitle({ name: title, searchTitle })],
+                    ...topics
+                        .filter(hasOwnHead)
+                        .map((topic): [string, string] => [
+                            topic.address,
+                            pageTitle(topic),
+                        ]),
+                ])}
+                pageWords={titles('page', { page: PAGE_IN_WORDS })}
+                search={searchOf(asked)}
+                topics={topics.map(({ address: own, id, name }) => ({
+                    address: own,
+                    id,
+                    name,
+                }))}
+            />
+        </PartMessages>
     );
 }

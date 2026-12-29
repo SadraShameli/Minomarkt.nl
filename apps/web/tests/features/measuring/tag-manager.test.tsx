@@ -6,10 +6,10 @@ import {
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@next/third-parties/google', () => ({
-    GoogleTagManager: ({ gtmId, nonce }: { gtmId: string; nonce?: string }) => (
+vi.mock('next/script', () => ({
+    default: ({ nonce, src }: { nonce?: string; src: string }) => (
         <i data-testid="tags" title={nonce}>
-            {gtmId}
+            {src}
         </i>
     ),
 }));
@@ -62,7 +62,20 @@ async function open({
 
 it('gives Tag Manager the nonce of the page', async () => {
     await open();
-    expect(screen.getByTestId('tags').title).toBe('invented');
+    const tags = screen.getByTestId('tags');
+    expect(tags.title).toBe('invented');
+    expect(tags.textContent).toBe(
+        'https://www.googletagmanager.com/gtm.js?id=GTM-INVENTED',
+    );
+});
+
+it('starts Tag Manager once, also when it is shown again', async () => {
+    const { saveChoice } = await open();
+    act(() => saveChoice(NO));
+    act(() => saveChoice(YES));
+    expect(
+        window.dataLayer?.filter((entry) => 'gtm.start' in entry),
+    ).toHaveLength(1);
 });
 
 function isLoaded(): boolean {

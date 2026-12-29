@@ -6,7 +6,7 @@ import {
 } from '@minomarkt/shared/values/requests';
 import { subDays, subMinutes } from 'date-fns';
 
-import { doEach } from '~/lib/do-each';
+import { doEach, doEachTogether } from '~/lib/do-each';
 import { defineJob } from '~/lib/jobs/run-job';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
@@ -83,17 +83,20 @@ export async function sendWaitingSignups(
     const states: Record<string, number> = {};
     await doEach(
         [
-            ...missing.map(
-                (requestId) => () =>
+            () =>
+                doEachTogether(missing, (requestId) =>
                     signup(scope).run({ input: { requestId } }),
-            ),
+                ),
             async () =>
-                doEach(await findDueSignups(scope), async (signupId) => {
-                    const { result: state } = await sendSignup(scope).run({
-                        input: { signupId },
-                    });
-                    states[state] = (states[state] ?? 0) + 1;
-                }),
+                doEachTogether(
+                    await findDueSignups(scope),
+                    async (signupId) => {
+                        const { result: state } = await sendSignup(scope).run({
+                            input: { signupId },
+                        });
+                        states[state] = (states[state] ?? 0) + 1;
+                    },
+                ),
         ],
         (work: () => Promise<unknown>) => work(),
     );

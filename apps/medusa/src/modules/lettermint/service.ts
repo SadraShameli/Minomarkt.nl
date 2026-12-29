@@ -241,13 +241,12 @@ async function removeBlocks(
             blocks.push(block.id);
         }
     }
-    let result: ReleaseResult = ReleaseResult.Released;
-    for (const id of blocks) {
-        if (!(await removeBlock(team, id))) {
-            result = ReleaseResult.InReview;
-        }
-    }
-    return result;
+    const removed = await Promise.all(
+        blocks.map((id) => removeBlock(team, id)),
+    );
+    return removed.every(Boolean)
+        ? ReleaseResult.Released
+        : ReleaseResult.InReview;
 }
 
 export async function releaseAtLettermint(

@@ -17,12 +17,12 @@ export function OrderAgainFromLink({ order }: { readonly order: OrderAccess }) {
     useEffect(() => {
         if (!hasStarted.current) {
             hasStarted.current = true;
-            void start();
+            start();
         }
     }, []);
 
     return (
-        <Button aria-disabled={isBusy} onClick={() => void orderAgain()}>
+        <Button aria-disabled={isBusy} onClick={orderAgain}>
             {t('orderAgain')}
         </Button>
     );

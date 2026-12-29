@@ -768,7 +768,7 @@ files = [
 [[lint.overrides]]
 files = [
     "apps/web/src/content/tools/command.ts",
-    "apps/web/src/instrumentation.ts",
+    "apps/web/src/server/stopping.ts",
 ]
 
 [lint.overrides.rules]
@@ -794,14 +794,14 @@ files = ["apps/web/src/components/ui/input-group.tsx"]
 files = [
     "apps/web/src/components/motion/split-title.tsx",
     "apps/web/src/components/page/{list-empty,notice-sign,page-title}.tsx",
-    "apps/web/src/features/account/orders/order-list.tsx",
-    "apps/web/src/features/account/saved/saved-page.tsx",
+    "apps/web/src/features/account/orders/own-orders.tsx",
+    "apps/web/src/features/account/saved/own-saved.tsx",
     "apps/web/src/features/menu/card/menu-category.tsx",
     "apps/web/src/features/menu/catalogue/catalogue-list.tsx",
-    "apps/web/src/features/menu/packages/packages-screen.tsx",
+    "apps/web/src/features/menu/packages/packages-here.tsx",
     "apps/web/src/features/search/page/search-opening.tsx",
     "apps/web/src/views/catering/{amounts,request-panel}.tsx",
-    "apps/web/src/views/home/{catering-layer,opening-title,steps-layer}.tsx",
+    "apps/web/src/views/home/{catering-panel,opening-title,steps-panel}.tsx",
 ]
 
 [lint.overrides.rules]
@@ -1089,10 +1089,7 @@ files = ["tests/fakes/printer.ts"]
 "no-control-regex" = "off"
 
 [[lint.overrides]]
-files = [
-    "apps/medusa/tests/api/admin/shop/live/route.test.ts",
-    "apps/medusa/tests/api/limits/apply.test.ts",
-]
+files = ["apps/medusa/tests/api/limits/apply.test.ts"]
 
 [lint.overrides.rules]
 "unicorn/prefer-event-target" = "off"

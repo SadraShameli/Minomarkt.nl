@@ -44,13 +44,15 @@ async function optOutAddress(
     if (emailKey === undefined) {
         return;
     }
-    const customers = await findCustomers(scope, email);
-    const [signup] = await scope
-        .resolve<PeopleService>(PEOPLE_MODULE)
-        .listNewsletterSignups(
-            { email_key: emailKey },
-            { select: ['id'], take: 1 },
-        );
+    const [customers, [signup]] = await Promise.all([
+        findCustomers(scope, email),
+        scope
+            .resolve<PeopleService>(PEOPLE_MODULE)
+            .listNewsletterSignups(
+                { email_key: emailKey },
+                { select: ['id'], take: 1 },
+            ),
+    ]);
     if (customers.length === 0 && !signup) {
         return;
     }

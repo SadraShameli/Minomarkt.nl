@@ -76,6 +76,8 @@ export type FoundTopic = z.infer<typeof Topic>;
 const Design = z.object({ design: z.string(), name: z.string() });
 export type FoundDesign = z.infer<typeof Design>;
 
+const Quote = z.object({ name: z.string() });
+
 const PageLinks = z.record(z.string(), z.unknown());
 
 function listOf<Row extends z.ZodType>(row: Row) {
@@ -127,6 +129,12 @@ export class FoundPages {
 
     public async designs(): Promise<readonly FoundDesign[]> {
         return (await this.read('/menu-designs', listOf(Design))).docs;
+    }
+
+    public async quotedPeople(): Promise<readonly string[]> {
+        return (await this.read('/quotes', listOf(Quote))).docs.map(
+            ({ name }) => name,
+        );
     }
 
     private async read<Shape extends z.ZodType>(

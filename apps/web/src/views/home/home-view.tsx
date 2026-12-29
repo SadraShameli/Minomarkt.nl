@@ -2,6 +2,8 @@ import './dishes/dish-room.css';
 
 import { draftMode } from 'next/headers';
 
+import { NamedDrawing } from '~/components/drawings/named-drawing';
+import { Panels } from '~/components/page/panels';
 import {
     Alert,
     AlertContent,
@@ -10,17 +12,17 @@ import {
 } from '~/components/ui/alert';
 import { blocks as knownBlocks } from '~/content/lists/blocks';
 import { PageBlock } from '~/content/utilities/screen-blocks';
+import { MenuNowPlace } from '~/features/menu';
 import type { ContentBlock } from '~/server/content-view';
 import { neededBlock, otherBlocks } from '~/views/parts/page-blocks';
 import type { ViewProps } from '~/views/types';
 
-import { CateringLayer } from './catering-layer';
+import { CateringPanel } from './catering-panel';
 import { type HomeData, readHomeData } from './home-data';
-import { FIRST_PANEL, LayerPlace, PANEL_MARK } from './layers';
-import { DishShow, LayerStack } from './on-demand';
-import { ReviewsLayer } from './reviews-layer';
-import { ShopLayer } from './shop-layer';
-import { StepsLayer } from './steps-layer';
+import { DishShow } from './on-demand';
+import { ReviewsPanel } from './reviews-panel';
+import { ShopPanel } from './shop-panel';
+import { StepsPanel } from './steps-panel';
 
 const FAVOURITES_ANCHOR = 'favorieten';
 
@@ -60,27 +62,29 @@ async function BlocksWithoutPlace({
     );
 }
 
-function HomeLayers({ home }: { readonly home: HomeData }) {
+function HomePanels({ home }: { readonly home: HomeData }) {
     const [firstGroup, ...otherGroups] = home.groups;
 
     return (
-        <LayerStack>
+        <Panels>
             {firstGroup && (
-                <LayerPlace id={FAVOURITES_ANCHOR}>
+                <MenuNowPlace>
                     <DishShow
-                        className={FIRST_PANEL}
                         depositMode={home.depositMode}
+                        drawings={home.groups.map(({ drawing, key }) => (
+                            <NamedDrawing key={key} name={drawing} />
+                        ))}
                         groups={[firstGroup, ...otherGroups]}
+                        id={FAVOURITES_ANCHOR}
                         title={home.title}
-                        {...PANEL_MARK}
                     />
-                </LayerPlace>
+                </MenuNowPlace>
             )}
-            <ShopLayer shop={home.shop} />
-            {home.catering && <CateringLayer catering={home.catering} />}
-            {home.reviews && <ReviewsLayer reviews={home.reviews} />}
-            <StepsLayer articles={home.articles} steps={home.steps} />
-        </LayerStack>
+            <ShopPanel shop={home.shop} />
+            {home.catering && <CateringPanel catering={home.catering} />}
+            {home.reviews && <ReviewsPanel reviews={home.reviews} />}
+            <StepsPanel articles={home.articles} steps={home.steps} />
+        </Panels>
     );
 }
 
@@ -93,7 +97,7 @@ export async function HomeView({ page: { blocks, title } }: ViewProps) {
             {home.groups.length === 0 && (
                 <h1 className="sr-only">{home.title}</h1>
             )}
-            <HomeLayers home={home} />
+            <HomePanels home={home} />
             <BlocksWithoutPlace blocks={otherBlocks(blocks, [block])} />
         </>
     );

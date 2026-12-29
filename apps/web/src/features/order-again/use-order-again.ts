@@ -1,14 +1,19 @@
 import type { ActionKey } from '@minomarkt/shared/shapes/basics';
+import { useQueryClient } from '@tanstack/react-query';
+import { useLocale } from 'next-intl';
 import { useRef, useState } from 'react';
 
-import { showMessage } from '~/components/messages';
 import { usePageOwner } from '~/features/account/frame/page-owner';
-import { answerInTime, LONGEST_WAIT_FOR_ORDER_MS } from '~/lib/answer-in-time';
-import { openAddress, replaceAddress } from '~/lib/i18n/open-address';
+import { useCart } from '~/features/cart';
+import { WishKind } from '~/features/cart/wish-kind';
+import { useRouter } from '~/lib/i18n/navigation';
+import { useMove } from '~/lib/moving';
+import type { Asking } from '~/lib/query/ask-own';
+import { queryKeys } from '~/lib/query/query-keys';
 import { routes } from '~/lib/routes';
 import type { OrderAccess } from '~/server/shop';
 
-import { submitOrderAgain } from './actions';
+const FRESH_FOR_MS = 30_000;
 
 function storageName(orderNumber: string): string {
     return `mino-order-again-${orderNumber}`;
@@ -43,34 +48,68 @@ export interface OrderedOrder {
 }
 
 export function useOrderAgain({ fromLink, order }: OrderedOrder) {
+    const { cartClient } = useCart();
+    const locale = useLocale();
+    const move = useMove();
     const owner = usePageOwner();
-    const key = useRef<string | null>(null);
+    const queries = useQueryClient();
+    const router = useRouter();
+    const key = useRef<ActionKey | null>(null);
+    const isAsked = useRef(false);
     const [isBusy, setIsBusy] = useState(false);
+    const { number } = order;
 
-    async function orderAgain(): Promise<void> {
-        if (isBusy) {
-            return;
-        }
-        setIsBusy(true);
-        const attempt = (key.current ??= fromLink
-            ? keyOfLink(order.number)
-            : crypto.randomUUID());
-        const answer = await answerInTime(
-            () => submitOrderAgain({ fromLink, key: attempt, order, owner }),
-            LONGEST_WAIT_FOR_ORDER_MS,
+    const items = {
+        networkMode: 'always',
+        queryFn: async (asking: Asking) => {
+            const { askAgainItems } = await import('./ask-again');
+            return askAgainItems(order, owner, asking);
+        },
+        queryKey: queryKeys.orderAgain(owner, number, locale),
+        staleTime: FRESH_FOR_MS,
+    } as const;
+
+    async function add(): Promise<void> {
+        key.current ??= fromLink ? keyOfLink(number) : crypto.randomUUID();
+        const isAnswered = await cartClient.orderAgain(
+            {
+                fromLink,
+                key: key.current,
+                kind: WishKind.OrderAgain,
+                order: { key: order.key, number },
+            },
+            queries.query(items).then((again) => ({ again: again.items })),
+            owner,
         );
-        if (answer !== true) {
-            setIsBusy(false);
-            showMessage({ kind: 'error', text: answer });
-            return;
+        if (isAnswered) {
+            key.current = null;
+            if (fromLink) {
+                forgetKeyOfLink(number);
+            }
         }
-        if (fromLink) {
-            forgetKeyOfLink(order.number);
-            replaceAddress(routes.cart);
-        } else {
-            openAddress(routes.cart);
-        }
+        isAsked.current = false;
+        setIsBusy(false);
     }
 
-    return { isBusy, orderAgain };
+    return {
+        isBusy,
+        orderAgain: (): void => {
+            if (isAsked.current) {
+                return;
+            }
+            isAsked.current = true;
+            setIsBusy(true);
+            void add();
+            move(() => {
+                if (fromLink) {
+                    router.replace(routes.cart);
+                } else {
+                    router.push(routes.cart);
+                }
+            });
+        },
+        prepare: (): void => {
+            queries.query(items).catch(() => undefined);
+        },
+    };
 }

@@ -10,7 +10,6 @@ import {
     submitChange,
     submitPayment,
 } from '~/features/order/actions';
-import { askOrder } from '~/features/order/ask-order';
 import { AfterPress } from '~/features/order/press-answer';
 
 const ORDER = { key: 'invented-key-1', number: '1001' };
@@ -24,22 +23,19 @@ const PLACED = {
     payAddress: null,
 };
 
-const { cookie, doors, readSession, readShownOrder, redirect } = vi.hoisted(
-    () => ({
-        redirect: vi.fn(),
-        cookie: { keepCart: vi.fn(), readCartOfVisitor: vi.fn() },
-        doors: {
-            askReviewQuestion: vi.fn(),
-            cancelOrder: vi.fn(),
-            changeWayOfPaying: vi.fn(),
-            readCustomer: vi.fn(),
-            reopenCart: vi.fn(),
-            retryPayment: vi.fn(),
-        },
-        readSession: vi.fn(),
-        readShownOrder: vi.fn(),
-    }),
-);
+const { cookie, doors, readSession, redirect } = vi.hoisted(() => ({
+    redirect: vi.fn(),
+    cookie: { keepCart: vi.fn(), readCartOfVisitor: vi.fn() },
+    doors: {
+        askReviewQuestion: vi.fn(),
+        cancelOrder: vi.fn(),
+        changeWayOfPaying: vi.fn(),
+        readCustomer: vi.fn(),
+        reopenCart: vi.fn(),
+        retryPayment: vi.fn(),
+    },
+    readSession: vi.fn(),
+}));
 
 vi.mock('next/navigation', () => ({ redirect }));
 vi.mock('~/server/session', () => ({ readSession }));
@@ -47,10 +43,6 @@ vi.mock('~/server/shop', () => doors);
 vi.mock('~/features/cart/server/cart-cookie', () => cookie);
 vi.mock('~/environment', () => ({
     environment: { SITE_ADDRESS: 'https://shop.example.test' },
-}));
-vi.mock('~/features/order/order-shown', () => ({
-    isShown: (answer: unknown) => typeof answer !== 'string',
-    readShownOrder,
 }));
 
 const online = {
@@ -128,10 +120,8 @@ describe('paying an order', () => {
     it('sends nothing for a wrong number', async () => {
         const order = { ...ORDER, number: '../cart' };
         await expect(submitPayment({ ...online, order })).resolves.toBeNull();
-        await expect(askOrder(order)).resolves.toBeNull();
         await expect(claimReviewQuestion(order)).resolves.toBe(false);
         expect(doors.retryPayment).not.toHaveBeenCalled();
-        expect(readShownOrder).not.toHaveBeenCalled();
         expect(doors.askReviewQuestion).not.toHaveBeenCalled();
     });
 });

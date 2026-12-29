@@ -1,7 +1,6 @@
 import { amountText } from '@minomarkt/shared/amounts';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
-import type { Page, Route } from '@playwright/test';
-import { z } from 'zod';
+import type { Page } from '@playwright/test';
 
 import { AccountPage } from '../account/account-page.ts';
 import { keepAllergensWithoutConsent } from '../account/customer-rows.ts';
@@ -9,21 +8,11 @@ import { expectAccessible } from '../fixtures/accessibility.ts';
 import { allergensOf } from '../fixtures/found-menu.ts';
 import { searchPage } from './catalogue-steps.ts';
 import { OrderSteps } from './order-steps.ts';
+import { giveOtherChoices } from './other-choices.ts';
 import { CENTS, expect, test } from './own-menu.ts';
 import { dishPage } from './shop-data.ts';
 
 const PREFERENCES = '/account/voorkeuren/';
-
-const WindowAnswer = z.looseObject({
-    dish: z.looseObject({
-        choiceGroups: z.array(
-            z.looseObject({
-                choices: z.array(z.looseObject({ id: z.string() })),
-                title: z.string(),
-            }),
-        ),
-    }),
-});
 
 function euros(cents: number): string {
     return amountText(cents).slice(1);
@@ -33,26 +22,13 @@ function contains({ name }: { readonly name: string }): string {
     return `Bevat ${name.toLowerCase()}`;
 }
 
-async function withTwelveToppings(route: Route): Promise<void> {
-    const response = await route.fetch();
-    const answer = WindowAnswer.parse(await response.json());
-    const choiceGroups = answer.dish.choiceGroups.map((group) =>
-        group.title === 'Extra beleg'
-            ? {
-                  ...group,
-                  choices: Array.from({ length: 12 }, (_, index) => ({
-                      ...group.choices[0],
-                      available: true,
-                      id: `verzonnen-${index + 1}`,
-                      label: `Beleg ${index + 1}`,
-                  })),
-              }
-            : group,
-    );
-    await route.fulfill({
-        json: { ...answer, dish: { ...answer.dish, choiceGroups } },
-        response,
-    });
+function twelve(choices: readonly object[]) {
+    return Array.from({ length: 12 }, (_, index) => ({
+        ...choices[0],
+        available: true,
+        id: `verzonnen-${index + 1}`,
+        label: `Beleg ${index + 1}`,
+    }));
 }
 
 async function chooseAllergens(
@@ -178,7 +154,11 @@ test('more than 8 choices fold, and a chosen one stays in view', async ({
     own,
     page,
 }) => {
-    await page.route('**/api/menu/dishes/*', withTwelveToppings);
+    await giveOtherChoices(page, {
+        change: ({ choices }) => ({ choices: twelve(choices) }),
+        title: 'Extra beleg',
+        window: `/api/menu/dishes/${own.roll.address}`,
+    });
     const steps = new OrderSteps(page);
     await steps.open(dishPage(own.roll));
     const group = steps.group('Extra beleg');
@@ -190,6 +170,7 @@ test('more than 8 choices fold, and a chosen one stays in view', async ({
     await group.getByRole('button', { name: 'Toon minder opties' }).click();
     await expect(shown).toHaveCount(9);
     await expect(steps.choice('Extra beleg', 'Beleg 12')).toBeVisible();
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
 });
 
 test('allergens warn after a yes and are gone after withdrawing', async ({

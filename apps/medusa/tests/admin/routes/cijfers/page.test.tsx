@@ -104,6 +104,7 @@ describe('the page Cijfers', () => {
     });
 
     it('shows the figures, and a chart as a table too', async () => {
+        await import('~/admin/components/reports/chart');
         show();
         await screen.findByText('Bestelwaarde');
         expect(screen.getByText('Afhaaldag: 9 jan 2027')).toBeTruthy();

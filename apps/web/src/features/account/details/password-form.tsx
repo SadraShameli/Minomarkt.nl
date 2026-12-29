@@ -3,9 +3,9 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Account } from '@minomarkt/shared/shapes/account';
-import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
+import type { Refusal } from '@minomarkt/shared/shapes/answers';
 import { useTranslations } from 'next-intl';
-import { useMemo, useTransition } from 'react';
+import { useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { FormPasswordField } from '~/components/form-fields';
@@ -26,50 +26,47 @@ import {
 import { submitPasswordLink } from '~/features/account/password/actions';
 import { LEAST_LETTERS } from '~/features/account/password/schema';
 import { submitPasswordChange } from '~/features/account/server/actions';
-import { answerInTime } from '~/lib/answer-in-time';
+import { useOwnChange } from '~/features/account/use-own-change';
+import { queryKeys } from '~/lib/query/query-keys';
 
 import { type PasswordChange, passwordChange } from './schema';
-import { showFault, useRefusal } from './use-refusal';
 
-function usePasswordLink(email: string) {
+function usePasswordLink({
+    customerId,
+    email,
+}: Pick<Account, 'customerId' | 'email'>) {
     const t = useTranslations('account.details.password');
-    const followRefusal = useRefusal();
-    const [isAsking, startAsking] = useTransition();
 
-    function ask(): void {
-        if (isAsking) {
-            return;
-        }
-        startAsking(async () => {
-            const answer = await answerInTime(() =>
-                submitPasswordLink({ email }),
-            );
-            if (typeof answer === 'string') {
-                showFault(answer);
-            } else if (!isProblem(answer)) {
-                showMessage({
-                    kind: MessageType.Success,
-                    text: wholeEmailWord(t('linkSent')),
-                });
-            } else if (answer.code === ProblemCode.TooManyAttempts) {
+    return useOwnChange({
+        ask: () => submitPasswordLink({ email }),
+        moment: AccountMoment.SetPassword,
+        name: 'password-link',
+        onDone: () => {
+            showMessage({
+                kind: MessageType.Success,
+                text: wholeEmailWord(t('linkSent')),
+            });
+        },
+        onRefused: ({ code }) => {
+            const isAskedBefore = code === ProblemCode.TooManyAttempts;
+            if (isAskedBefore) {
                 showMessage({
                     kind: MessageType.Info,
                     text: t('linkSentBefore'),
                 });
-            } else {
-                followRefusal(answer, AccountMoment.SetPassword);
             }
-        });
-    }
-
-    return { ask, isAsking };
+            return isAskedBefore;
+        },
+        owner: customerId,
+        touches: [],
+    });
 }
 
 type PasswordFormProps = Pick<Account, 'customerId' | 'email' | 'hasPassword'>;
 
-function FirstPassword({ email }: Pick<Account, 'email'>) {
+function FirstPassword(person: Pick<Account, 'customerId' | 'email'>) {
     const t = useTranslations('account.details.password');
-    const { ask, isAsking } = usePasswordLink(email);
+    const { change, isBusy } = usePasswordLink(person);
 
     return (
         <AccountPart>
@@ -77,8 +74,8 @@ function FirstPassword({ email }: Pick<Account, 'email'>) {
             <div>
                 <p className="mb-space-16-20">{t('firstText')}</p>
                 <Button
-                    aria-disabled={isAsking}
-                    onClick={ask}
+                    aria-disabled={isBusy}
+                    onClick={() => change(undefined)}
                     variant="secondary"
                 >
                     {t('sendLink')}
@@ -92,17 +89,16 @@ function OtherPassword({ customerId, email }: PasswordFormProps) {
     const problems = useTranslations('problems.account');
     const signIn = useTranslations('signIn');
     const t = useTranslations('account.details');
-    const followRefusal = useRefusal();
     const schema = useMemo(() => passwordChange(signIn), [signIn]);
-    const link = usePasswordLink(email);
+    const link = usePasswordLink({ customerId, email });
     const { formState, handleSubmit, register, reset, setError } =
         useForm<PasswordChange>({
             defaultValues: { currentPassword: '', password: '', repeated: '' },
             resolver: zodResolver(schema),
         });
-    const { errors, isSubmitting } = formState;
+    const { errors } = formState;
 
-    function showProblem(problem: Refusal): void {
+    function showProblem(problem: Refusal): boolean {
         const message = accountProblemText(
             problems,
             problem,
@@ -113,7 +109,7 @@ function OtherPassword({ customerId, email }: PasswordFormProps) {
                 setError('password', message === null ? {} : { message }, {
                     shouldFocus: true,
                 });
-                break;
+                return true;
             }
             case ProblemCode.TooManyAttempts:
             case ProblemCode.WrongPassword: {
@@ -122,46 +118,39 @@ function OtherPassword({ customerId, email }: PasswordFormProps) {
                     message === null ? {} : { message },
                     { shouldFocus: true },
                 );
-                break;
+                return true;
             }
             default: {
-                followRefusal(problem, AccountMoment.SetPassword);
+                return false;
             }
         }
     }
 
-    async function save({
-        currentPassword,
-        password,
-    }: PasswordChange): Promise<void> {
-        const answer = await answerInTime(() =>
+    const { change, isBusy } = useOwnChange({
+        ask: ({ currentPassword, password }: PasswordChange) =>
             submitPasswordChange({ currentPassword, password }, customerId),
-        );
-        if (typeof answer === 'string') {
-            showFault(answer);
-        } else if (isProblem(answer)) {
-            showProblem(answer);
-        } else {
+        moment: AccountMoment.SetPassword,
+        name: 'password',
+        onDone: () => {
             showMessage({
                 kind: MessageType.Success,
                 text: signIn('newPassword.changed'),
             });
             reset();
-        }
-    }
+        },
+        onRefused: showProblem,
+        owner: customerId,
+        touches: [queryKeys.account(customerId)],
+    });
 
     return (
         <form
-            aria-busy={isSubmitting}
+            aria-busy={isBusy}
             className={PARTS}
             method="post"
             noValidate
             onSubmit={(event) => {
-                if (isSubmitting) {
-                    event.preventDefault();
-                    return;
-                }
-                void handleSubmit(save)(event);
+                void handleSubmit(change)(event);
             }}
         >
             <AccountPart>
@@ -200,9 +189,9 @@ function OtherPassword({ customerId, email }: PasswordFormProps) {
                             minLength={LEAST_LETTERS}
                         />
                         <Button
-                            aria-disabled={link.isAsking}
+                            aria-disabled={link.isBusy}
                             className="tap-target col-span-full inline-block justify-self-start py-space-9-10 text-start large-text:py-space-9-10 large-text:text-start"
-                            onClick={link.ask}
+                            onClick={() => link.change(undefined)}
                             size="none"
                             variant="plain"
                         >
@@ -214,11 +203,7 @@ function OtherPassword({ customerId, email }: PasswordFormProps) {
                 </div>
             </AccountPart>
             <SaveRow>
-                <Button
-                    aria-disabled={isSubmitting}
-                    type="submit"
-                    variant="dark"
-                >
+                <Button aria-disabled={isBusy} type="submit" variant="dark">
                     {signIn('newPassword.choose.button')}
                 </Button>
             </SaveRow>
@@ -230,6 +215,6 @@ export function PasswordForm(props: PasswordFormProps) {
     return props.hasPassword ? (
         <OtherPassword {...props} />
     ) : (
-        <FirstPassword email={props.email} />
+        <FirstPassword {...props} />
     );
 }

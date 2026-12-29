@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { isProblem } from '@minomarkt/shared/shapes/answers';
+import { connection } from 'next/server';
 import sharp from 'sharp';
 
 import { environment } from '~/environment';
@@ -26,6 +27,7 @@ async function drawLogo(address: string): Promise<string> {
 }
 
 export async function GET(): Promise<Response> {
+    await connection();
     const settings = await readSettings();
     if (isProblem(settings)) {
         return new Response(null, { status: UNAVAILABLE });

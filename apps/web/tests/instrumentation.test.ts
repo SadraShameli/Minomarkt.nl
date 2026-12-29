@@ -31,13 +31,16 @@ const { cleanLogs, reports } = vi.hoisted(() => ({
     reports: { reportRequestError: vi.fn(), startServerReports: vi.fn() },
 }));
 const photos = vi.hoisted(() => ({ checkPhotoLibrary: vi.fn() }));
+const outside = vi.hoisted(() => ({ letSentryAskOutsidePages: vi.fn() }));
 const stopping = vi.hoisted(() => ({
     endWithoutWaiting: vi.fn<(endsWithinMs: number) => void>(),
+    stopAtOnce: vi.fn<() => never>(),
 }));
 
 vi.mock('@minomarkt/observability/logs', () => ({ cleanLogs }));
 vi.mock('@minomarkt/observability/server-sentry', () => reports);
 vi.mock('~/features/error-reports/photo-library', () => photos);
+vi.mock('~/server/outside-page', () => outside);
 vi.mock('~/server/stopping', () => stopping);
 
 const COMPOSE_FILE = path.join(
@@ -134,11 +137,11 @@ it('checks the library for photos once reports have started', async () => {
 
 it('stops the program when a setting is missing', async () => {
     vi.stubEnv('SITE_KEY', undefined);
-    const exit = vi.spyOn(process, 'exit').mockImplementation(() => {
+    stopping.stopAtOnce.mockImplementation(() => {
         throw new Error('stopped');
     });
     await expect(start()).rejects.toThrow('stopped');
-    expect(exit).toHaveBeenCalledExactlyOnceWith(1);
+    expect(stopping.stopAtOnce).toHaveBeenCalledOnce();
     expect(reports.startServerReports).not.toHaveBeenCalled();
 });
 
@@ -146,6 +149,18 @@ it('needs no settings while the site is built', async () => {
     vi.stubEnv('SITE_KEY', undefined);
     vi.stubEnv('NEXT_PHASE', PHASE_PRODUCTION_BUILD);
     await expect(start()).resolves.toBeUndefined();
+    expect(outside.letSentryAskOutsidePages).toHaveBeenCalledOnce();
+});
+
+it('lets pages be kept before Sentry starts, and also without Sentry', async () => {
+    await start();
+    expect(outside.letSentryAskOutsidePages).toHaveBeenCalledBefore(
+        reports.startServerReports,
+    );
+    vi.clearAllMocks();
+    vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', '');
+    await start();
+    expect(outside.letSentryAskOutsidePages).toHaveBeenCalledOnce();
 });
 
 it('stops after the longest order and before Docker ends it by force', async () => {

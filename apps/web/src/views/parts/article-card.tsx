@@ -92,7 +92,7 @@ function ArticleCard({
     readonly look?: ArticleCardLook;
 }) {
     const locale = useLocale();
-    const t = useTranslations('pages.article');
+    const t = useTranslations('articles');
     const parts = LOOKS[look];
     const isLarge = look === ArticleCardLook.Large;
     const letters: MotionStyle = {

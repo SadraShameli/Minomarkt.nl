@@ -43,6 +43,8 @@ const PRESSABLE =
 const OF_ANOTHER_TEST = '/verzonnen-';
 const WATCHED_MS = 2000;
 const MOST_MOVEMENT = 3;
+const RISING = '[data-enter=card], [data-enter=form], [data-page-bar]';
+const RISE = 48;
 
 async function followPressables(page: Page): Promise<void> {
     await page.addInitScript(
@@ -80,17 +82,21 @@ async function followPressables(page: Page): Promise<void> {
 }
 
 function slidingParts(page: Page): Promise<string[]> {
-    return page.evaluate((most) => {
-        const tops = window.topsOfPressables;
-        return tops === undefined
-            ? ['nothing was watched']
-            : [...tops].flatMap(([part, places]) =>
-                  part.isConnected &&
-                  Math.max(...places) - Math.min(...places) > most
-                      ? [part.outerHTML.slice(0, 200)]
-                      : [],
-              );
-    }, MOST_MOVEMENT);
+    return page.evaluate(
+        ({ most, rise, rising }) => {
+            const tops = window.topsOfPressables;
+            return tops === undefined
+                ? ['nothing was watched']
+                : [...tops].flatMap(([part, places]) =>
+                      part.isConnected &&
+                      Math.max(...places) - Math.min(...places) >
+                          (part.closest(rising) ? rise + most : most)
+                          ? [part.outerHTML.slice(0, 200)]
+                          : [],
+                  );
+        },
+        { most: MOST_MOVEMENT, rise: RISE, rising: RISING },
+    );
 }
 
 test.beforeEach(() => {

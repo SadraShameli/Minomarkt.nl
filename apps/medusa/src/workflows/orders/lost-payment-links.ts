@@ -4,7 +4,7 @@ import { OrderState, WayToPay } from '@minomarkt/shared/values/order';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 import { max, subDays, subMinutes } from 'date-fns';
 
-import { doEach } from '~/lib/do-each';
+import { doEachTogether } from '~/lib/do-each';
 import type { OrderRow } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
@@ -92,7 +92,7 @@ async function sendLink(
 export async function sendLostPaymentLinks(
     scope: MedusaContainer,
 ): Promise<number> {
-    return doEach(await findOrdersWithoutLink(scope), (orderId) =>
+    return doEachTogether(await findOrdersWithoutLink(scope), (orderId) =>
         sendLink(scope, orderId),
     );
 }

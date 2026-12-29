@@ -13,6 +13,9 @@ import { CheckoutHeader } from '~/features/checkout/checkout-header';
 import { CheckoutPartsProvider } from '~/features/checkout/checkout-parts';
 import { NONCE_HEADER } from '~/lib/checkout-policy';
 
+export { buildOnlyLocale as generateStaticParams } from '~/lib/build-only';
+export const instant = false;
+
 export async function generateMetadata(): Promise<Metadata> {
     const t = await getTranslations('checkout');
     return {

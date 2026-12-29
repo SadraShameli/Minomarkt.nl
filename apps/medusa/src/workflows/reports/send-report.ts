@@ -9,7 +9,7 @@ import type { Day } from '@minomarkt/shared/shapes/basics';
 import type { ReportView } from '@minomarkt/shared/shapes/report';
 import type { ReportKind } from '@minomarkt/shared/values/message-kinds';
 
-import { doEach } from '~/lib/do-each';
+import { doEachTogether } from '~/lib/do-each';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
 import { readOpenChats } from '~/workflows/messages/open-chats';
@@ -63,7 +63,7 @@ export async function sendReport(
         return 0;
     }
     const values = await report.read();
-    return doEach([...waiting], ([key, chat]) =>
+    return doEachTogether([...waiting], ([key, chat]) =>
         queueReport(scope).run({
             input: {
                 key,

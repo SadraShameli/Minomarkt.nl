@@ -3,7 +3,9 @@ import type { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import type { BrowserContext, Locator, Page } from '@playwright/test';
 
 import { AccountPage } from '../account/account-page.ts';
+import { CheckoutPage } from '../checkout/checkout-page.ts';
 import type { KeptMessages } from '../fixtures/messages.ts';
+import { openReady } from '../fixtures/ready.ts';
 import { readSetting } from '../fixtures/settings.ts';
 import { dishPage } from '../menu/shop-data.ts';
 import { expect, type PretendServices } from './measuring-test.ts';
@@ -130,12 +132,20 @@ export async function cookieNames(context: BrowserContext): Promise<string[]> {
     return cookies.map(({ name }) => name);
 }
 
+export async function showOpener(page: Page): Promise<Locator> {
+    const opener = page.locator(`[${OPENER}]`).first();
+    await page.evaluate(() => window.scrollTo({ top: window.innerHeight }));
+    await expect(opener).toBeVisible();
+    await opener.scrollIntoViewIfNeeded();
+    return opener;
+}
+
 export async function addDish(
     page: Page,
     dish: Dish,
     pieces = 1,
 ): Promise<void> {
-    await page.goto(dishPage(dish));
+    await openReady(page, dishPage(dish));
     const more = page.getByRole('button', { name: 'Verhogen' });
     const form = page
         .getByRole('main')
@@ -147,7 +157,10 @@ export async function addDish(
     }
     await form.getByRole('button', { name: /^Bestellen/ }).click();
     await expect(
-        page.getByText(/toegevoegd aan winkelmandje/).first(),
+        page
+            .getByText(/toegevoegd aan winkelmandje/)
+            .filter({ visible: true })
+            .first(),
     ).toBeVisible();
 }
 
@@ -171,6 +184,7 @@ export async function orderAndPayLater(
 ): Promise<void> {
     const main = await openCheckout(page, dish);
     await main.getByLabel('E-mailadres').fill(email);
+    await new CheckoutPage(page).chooseAnyTime();
     await main.getByRole('radio', { name: 'Contant bij afhalen' }).click();
     await main.getByRole('checkbox', { name: /^Ik begrijp/ }).click();
     await main

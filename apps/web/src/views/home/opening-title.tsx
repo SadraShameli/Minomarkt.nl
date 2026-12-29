@@ -4,12 +4,11 @@ import type { ShopStatus } from '@minomarkt/shared/shapes/pickup';
 import { useTranslations } from 'next-intl';
 
 import { EntranceEffect } from '~/components/motion/effects';
+import { Enter } from '~/components/motion/enter';
 import { SplitWords } from '~/components/motion/split-title';
 import { useClock } from '~/components/page/opening-status';
 import { openingAt, openingOfDay } from '~/components/page/opening-text';
 import { cn } from '~/lib/utils';
-
-import { LayerReveal } from './layer-reveal';
 
 const LONGEST_SHORT = 20;
 
@@ -37,7 +36,7 @@ export function OpeningTitle({
         : openingOfDay(hours, new Date(now), t);
 
     return (
-        <LayerReveal
+        <Enter
             className={cn(
                 TITLE,
                 text.length > LONGEST_SHORT ? LONG : SHORT,
@@ -47,6 +46,6 @@ export function OpeningTitle({
             render={<h2 />}
         >
             <SplitWords>{text}</SplitWords>
-        </LayerReveal>
+        </Enter>
     );
 }

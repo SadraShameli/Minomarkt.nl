@@ -18,6 +18,7 @@ import {
     openWindow,
     type PackageToOrder,
     prepareWindow,
+    seePackage,
     WindowKind,
 } from '~/features/dish';
 import { holdPress } from '~/lib/press-guard';
@@ -25,6 +26,7 @@ import { cn } from '~/lib/utils';
 
 import { LEAST_PIECES } from './amount-field';
 import { canBeOrdered } from './availability-badge';
+import { useDishNow, usePackageNow } from './menu-now';
 import { useOrderActions } from './order-actions';
 import { useVisitor } from './visitor';
 
@@ -81,9 +83,7 @@ function OpeningButton({
     );
 
     function prepare(): void {
-        if (opensWindow) {
-            void prepareWindow(kind, address);
-        }
+        void prepareWindow(kind, address);
     }
 
     function restOn({ pointerType }: PointerEvent): void {
@@ -136,8 +136,14 @@ function OpeningButton({
     );
 }
 
-function OrderDish({ children, dish, startChoiceId, ...look }: OrderDishProps) {
+function OrderDish({
+    children,
+    dish: shown,
+    startChoiceId,
+    ...look
+}: OrderDishProps) {
     const t = useTranslations('common.order');
+    const dish = useDishNow(shown);
 
     return canBeOrdered(dish) ? (
         <OpeningButton
@@ -161,7 +167,8 @@ function OrderPackage({
 }: OrderPackageProps) {
     const t = useTranslations('common.package');
     const { addPackage } = useOrderActions();
-    const { address, available, id, itemIds, needsChoices } = offered;
+    const { address, available, id, itemIds, needsChoices } =
+        usePackageNow(offered);
 
     return (
         <OpeningButton
@@ -174,14 +181,17 @@ function OrderPackage({
                 needsChoices && available
                     ? null
                     : () =>
-                          addPackage({
-                              items: itemIds.map((itemId) => ({
-                                  choices: [],
-                                  itemId,
-                              })),
-                              packageId: id,
-                              pieces: LEAST_PIECES,
-                          })
+                          addPackage(
+                              {
+                                  items: itemIds.map((itemId) => ({
+                                      choices: [],
+                                      itemId,
+                                  })),
+                                  packageId: id,
+                                  pieces: LEAST_PIECES,
+                              },
+                              seePackage(address),
+                          )
             }
         >
             {children ?? t(needsChoices ? 'compose' : 'addWhole')}

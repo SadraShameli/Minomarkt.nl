@@ -1,6 +1,8 @@
 import type { CartLine, CartPackage } from '@minomarkt/shared/shapes/cart';
 import { DishUnit } from '@minomarkt/shared/values/catalogue';
 
+import type { SeenDish, SeenPackage } from '~/features/menu';
+
 export function sampleLine(
     id: string,
     changes: Partial<CartLine> = {},
@@ -56,6 +58,49 @@ export function samplePackage(
         problems: [],
         savingCents: 300,
         totalCents: 2700,
+        ...changes,
+    };
+}
+
+export function sampleSeenDish(
+    id: string,
+    changes: Partial<SeenDish> = {},
+): SeenDish {
+    return {
+        address: id,
+        choices: [],
+        depositCents: 0,
+        googleId: '11',
+        hasChoices: false,
+        id,
+        isPriceOfNow: true,
+        name: id,
+        offer: null,
+        photo: null,
+        preorder: null,
+        priceCents: 1000,
+        unit: DishUnit.Piece,
+        ...changes,
+    };
+}
+
+export function sampleSeenPackage(
+    id: string,
+    changes: Partial<SeenPackage> = {},
+): SeenPackage {
+    return {
+        address: id,
+        dishes: [
+            { ...sampleSeenDish('kapsalon'), itemId: 'item-one', pieces: 1 },
+            { ...sampleSeenDish('ayran'), itemId: 'item-two', pieces: 2 },
+        ],
+        googleId: '21',
+        hasChoices: false,
+        id,
+        isPriceOfNow: true,
+        name: id,
+        photo: null,
+        savingCents: 300,
         ...changes,
     };
 }

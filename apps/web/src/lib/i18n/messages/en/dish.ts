@@ -64,7 +64,7 @@ export const dish: Translated<typeof source> = {
     },
     related: 'You might also like',
     reviews: {
-        about: 'Anyone can write a review. We read every review before it goes online. ‘Verified buyer’ means we could see from the order that the writer bought this dish. We haven’t checked this for other reviews. The score is the average of all approved reviews with stars.',
+        about: 'We read every review before it goes online. For a verified buyer, we have seen the order.',
         account: 'Your review will show the name on your account.',
         agree: 'By posting a review you agree to our <link>privacy policy</link>.',
         answer: 'Our reply',

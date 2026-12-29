@@ -1,11 +1,10 @@
 'use client';
 
-import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { PrivacyAsked } from '@minomarkt/shared/shapes/privacy';
 import { PrivacyKind } from '@minomarkt/shared/values/people';
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useState, useTransition } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { LateConfirmDialog } from '~/components/late-confirm-dialog';
 import { wholeEmailWord } from '~/components/page/title-measure';
@@ -13,9 +12,8 @@ import { AccountMoment } from '~/components/problem-text/account';
 import { Button } from '~/components/ui/button';
 import { AccountPart, PartTitle } from '~/features/account/account-part';
 import type { AccountTexts } from '~/features/account/account-texts';
-import { showFault, useRefusal } from '~/features/account/details/use-refusal';
 import { submitPrivacy } from '~/features/account/server/actions';
-import { answerInTime } from '~/lib/answer-in-time';
+import { useOwnChange } from '~/features/account/use-own-change';
 import { isFocusElsewhere } from '~/lib/focus-elsewhere';
 
 function askedText(
@@ -32,12 +30,10 @@ function askedText(
 
 export function OwnData({ customerId }: { readonly customerId: Id }) {
     const t = useTranslations('account');
-    const followRefusal = useRefusal();
     const answerPlace = useRef<HTMLParagraphElement>(null);
     const [asked, setAsked] = useState<PrivacyAsked | null>(null);
     const [isCopying, setIsCopying] = useState(false);
     const [isQuestionOpen, setIsQuestionOpen] = useState(false);
-    const [isBusy, startAsking] = useTransition();
 
     useEffect(() => {
         if (asked) {
@@ -45,24 +41,21 @@ export function OwnData({ customerId }: { readonly customerId: Id }) {
         }
     }, [asked]);
 
+    const { change, isBusy } = useOwnChange({
+        ask: (kind: PrivacyKind) => submitPrivacy({ kind }, customerId),
+        moment: AccountMoment.Privacy,
+        name: 'privacy',
+        onDone: setAsked,
+        onSettled: () => setIsQuestionOpen(false),
+        owner: customerId,
+        touches: [],
+    });
+
     function ask(kind: PrivacyKind): void {
-        if (isBusy) {
-            return;
+        if (!isBusy) {
+            setIsCopying(kind === PrivacyKind.Copy);
+            change(kind);
         }
-        setIsCopying(kind === PrivacyKind.Copy);
-        startAsking(async () => {
-            const answer = await answerInTime(() =>
-                submitPrivacy({ kind }, customerId),
-            );
-            setIsQuestionOpen(false);
-            if (typeof answer === 'string') {
-                showFault(answer);
-            } else if (isProblem(answer)) {
-                followRefusal(answer, AccountMoment.Privacy);
-            } else {
-                setAsked(answer);
-            }
-        });
     }
 
     return (

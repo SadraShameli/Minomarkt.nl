@@ -4,15 +4,18 @@ import path from 'node:path';
 import { SOURCE_FOLDER } from '@minomarkt/web/tests/folders';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { BUILD_ONLY } from '~/lib/build-only';
 import { compiledMessagesIn } from '~/lib/i18n/compiled-messages';
 
-const { headers, localeInAddress } = vi.hoisted(() => ({
+const { connection, headers, localeInAddress } = vi.hoisted(() => ({
+    connection: vi.fn(),
     headers: vi.fn(),
     localeInAddress: vi.fn(),
 }));
 
 vi.mock('next/root-params', () => ({ locale: localeInAddress }));
 vi.mock('next/headers', () => ({ headers }));
+vi.mock('next/server', () => ({ connection }));
 vi.mock('next-intl/server', () => ({
     getRequestConfig: (read: unknown) => read,
 }));
@@ -40,6 +43,16 @@ describe('the language', () => {
             timeZone: 'Europe/Amsterdam',
         });
         expect(headers).not.toHaveBeenCalled();
+        expect(connection).not.toHaveBeenCalled();
+    });
+
+    it('of the build waits for a visitor, so nothing asks for data', async () => {
+        localeInAddress.mockResolvedValue(BUILD_ONLY);
+        const waiting = Promise.withResolvers<undefined>();
+        connection.mockReturnValue(waiting.promise);
+        const first = Promise.race([read(), Promise.resolve('waits')]);
+        await expect(first).resolves.toBe('waits');
+        waiting.resolve(undefined);
     });
 
     it.each(['a Server Action', 'a Route Handler'])(
@@ -70,10 +83,10 @@ describe('the language', () => {
         );
         expect(readers.toSorted()).toEqual(
             [
-                'features/dish/window-data.ts',
                 'lib/i18n/locale-header.ts',
                 'lib/i18n/request-locale.ts',
                 'lib/i18n/request.ts',
+                'lib/query/ask-site.ts',
                 'proxy.ts',
             ].map((file) => path.normalize(file)),
         );

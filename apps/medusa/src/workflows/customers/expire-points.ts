@@ -19,6 +19,7 @@ import {
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { subDays } from 'date-fns';
 
+import { mapTogether } from '~/lib/do-each';
 import { readProblem } from '~/lib/problem';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
@@ -136,16 +137,16 @@ async function countFaults<Item>(
     work: (item: Item) => Promise<unknown>,
     onFault: (item: Item, cause: unknown) => Promise<void>,
 ): Promise<number> {
-    let faults = 0;
-    for (const item of items) {
+    const faults = await mapTogether(items, async (item) => {
         try {
             await work(item);
+            return 0;
         } catch (error) {
-            faults += 1;
             await onFault(item, error);
+            return 1;
         }
-    }
-    return faults;
+    });
+    return faults.reduce<number>((sum, fault) => sum + fault, 0);
 }
 
 function isBusy(cause: unknown): boolean {

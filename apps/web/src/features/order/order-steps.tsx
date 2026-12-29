@@ -12,7 +12,9 @@ import { DrawingName } from '~/components/drawings/names';
 import { Wrap } from '~/components/drawings/wrap';
 import { cn } from '~/lib/utils';
 
-import type { OrderStep } from './order-state';
+import type { ShownOrder } from './shown-order';
+
+type ShownStep = ShownOrder['steps'][number];
 
 const STEP_DRAWINGS = {
     [DrawingName.AccountPhone]: {
@@ -24,7 +26,7 @@ const STEP_DRAWINGS = {
     [DrawingName.Wrap]: { movement: MovementName.Wrap, Picture: Wrap },
 } as const;
 
-function StepDrawing({ drawing, isCurrent }: OrderStep) {
+function StepDrawing({ drawing, isCurrent }: ShownStep) {
     const { movement, Picture } = STEP_DRAWINGS[drawing];
     return (
         <span
@@ -45,7 +47,7 @@ function StepDrawing({ drawing, isCurrent }: OrderStep) {
     );
 }
 
-function lookOf({ isCurrent, isDone }: OrderStep): string {
+function lookOf({ isCurrent, isDone }: ShownStep): string {
     if (isCurrent) {
         return 'bg-primary-950 text-white in-data-[tone=dark]:bg-white in-data-[tone=dark]:text-primary-950';
     }
@@ -59,7 +61,7 @@ export function OrderSteps({
     steps,
 }: {
     readonly className?: string;
-    readonly steps: readonly OrderStep[];
+    readonly steps: readonly ShownStep[];
 }) {
     const locale = useLocale();
     const t = useTranslations('order.steps');

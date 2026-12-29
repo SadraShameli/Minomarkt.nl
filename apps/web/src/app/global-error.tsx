@@ -6,6 +6,7 @@ import { directionOf } from '@minomarkt/shared/values/locale';
 import type { ErrorInfo } from 'next/error';
 import { useEffect } from 'react';
 
+import { PressesReady } from '~/components/frame/presses-ready';
 import { ErrorNumber } from '~/components/page/error-number';
 import { Button } from '~/components/ui/button';
 import { LETTERS } from '~/fonts/fonts';
@@ -63,6 +64,7 @@ export default function GlobalError({ error, retry }: ErrorInfo) {
                         )}
                     </main>
                 )}
+                <PressesReady />
             </body>
         </html>
     );

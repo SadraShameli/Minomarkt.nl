@@ -35,6 +35,7 @@ vi.mock('algoliasearch/lite', () => ({ liteClient }));
 vi.mock('next/cache', () => ({
     unstable_cache: (read: () => Promise<unknown>) => read,
 }));
+vi.mock('~/server/content/articles', () => ({ readArticles: vi.fn() }));
 vi.mock('~/server/content/search-pages', () => ({ readSearchPages }));
 vi.mock('~/server/shop', () => ({
     countSearchWord,
@@ -237,7 +238,7 @@ describe('our own search in pages and articles', () => {
         ['kip', ['4', '3'], ['2', '1']],
         ['kip halal', ['3'], ['1']],
         ['DÖNER', [], ['1']],
-        ['doner', [], []],
+        ['doner', [], ['1']],
     ])(
         'finds every word of "%s", in any part and by title',
         async (word, articleIds, pageIds) => {

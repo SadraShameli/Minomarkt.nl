@@ -8,6 +8,7 @@ const { readArticles, readSite, SITE } = vi.hoisted(() => ({
     SITE: 'https://shop.example.test',
 }));
 
+vi.mock('next/server', () => ({ connection: () => Promise.resolve() }));
 vi.mock('~/environment', () => ({ environment: { SITE_ADDRESS: SITE } }));
 vi.mock('~/server/content/articles', () => ({ readArticles }));
 vi.mock('~/server/content/site', () => ({ readSite }));

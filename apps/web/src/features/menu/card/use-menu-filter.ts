@@ -2,20 +2,17 @@
 
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { DishLabel } from '@minomarkt/shared/values/catalogue';
-import { useQueryStates } from 'nuqs';
+import { ListGroup } from '@minomarkt/shared/values/search';
+import { useQueryClient } from '@tanstack/react-query';
+import { useLocale } from 'next-intl';
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 
 import { measureTypedWord } from '~/features/measuring';
-import { cleanWord } from '~/features/menu/catalogue/selection';
-import { answerInTime } from '~/lib/answer-in-time';
+import { foundIds } from '~/features/search/found-ids-query';
+import { cleanWord } from '~/lib/clean-word';
 
-import {
-    type CardFilter,
-    MENU_FILTER_KEYS,
-    MENU_FILTER_PARSERS,
-    pressLabel,
-} from './menu-filter-state';
-import { searchCard } from './search-card-action';
+import type { AddressFilter } from './filter-in-address';
+import { type CardFilter, pressLabel } from './menu-filter-state';
 
 interface Found {
     readonly ids: readonly Id[];
@@ -35,27 +32,28 @@ export interface MenuFilterState {
 }
 
 const TYPING_PAUSE_MS = 150;
+const NOTHING_ASKED: AddressFilter['asked'] = { labels: [], word: '' };
 
-export function useMenuFilter(): MenuFilterState {
-    const [asked, setAsked] = useQueryStates(MENU_FILTER_PARSERS, {
-        scroll: false,
-        urlKeys: MENU_FILTER_KEYS,
-    });
+export function useMenuFilter(
+    inAddress: AddressFilter | null,
+): MenuFilterState {
+    const asked = inAddress?.asked ?? NOTHING_ASKED;
     const word = cleanWord(asked.word);
     const [typed, setTyped] = useState(word);
     const [found, setFound] = useState<Found | null>(null);
     const [hasFailed, setFailed] = useState(false);
     const [isWaiting, setWaiting] = useState(false);
     const [followed, setFollowed] = useState('');
-    const [answers, setAnswers] = useState<ReadonlyMap<string, readonly Id[]>>(
-        new Map(),
-    );
+    const locale = useLocale();
+    const client = useQueryClient();
     const request = useRef(0);
     const pause = useRef<number>(undefined);
 
     const write = (next: Partial<typeof asked>): void => {
         const isFirst = asked.word === '' && asked.labels.length === 0;
-        void setAsked(next, { history: isFirst ? 'push' : 'replace' });
+        void inAddress?.setAsked(next, {
+            history: isFirst ? 'push' : 'replace',
+        });
     };
 
     const cancel = (): void => {
@@ -63,8 +61,14 @@ export function useMenuFilter(): MenuFilterState {
         request.current += 1;
     };
 
+    const questionFor = (wanted: string) =>
+        foundIds({ group: ListGroup.Dishes, word: wanted }, locale);
+
+    const knownFor = (wanted: string): readonly Id[] | undefined =>
+        client.getQueryData(questionFor(wanted).queryKey)?.ids;
+
     function prepare(wanted: string): void {
-        const known = answers.get(wanted);
+        const known = knownFor(wanted);
         setFailed(false);
         setWaiting(wanted !== '' && known === undefined);
         if (known !== undefined || wanted === '') {
@@ -79,9 +83,9 @@ export function useMenuFilter(): MenuFilterState {
         }
     }
 
-    function receive(wanted: string, answer: Id[] | string | null): void {
+    function receive(wanted: string, answer: readonly Id[] | null): void {
         setWaiting(false);
-        if (typeof answer === 'string' || answer === null) {
+        if (answer === null) {
             setFound(null);
             setFailed(true);
             if (word !== '') {
@@ -89,7 +93,6 @@ export function useMenuFilter(): MenuFilterState {
             }
             return;
         }
-        setAnswers((before) => new Map(before).set(wanted, answer));
         setFound({ ids: answer, word: wanted });
         finish(wanted);
     }
@@ -97,16 +100,20 @@ export function useMenuFilter(): MenuFilterState {
     function ask(wanted: string): void {
         cancel();
         const own = request.current;
-        void answerInTime(() => searchCard(wanted)).then((answer) => {
+        const tell = (answer: readonly Id[] | null): void => {
             if (own === request.current) {
                 receive(wanted, answer);
             }
-        });
+        };
+        client.query(questionFor(wanted)).then(
+            ({ ids }) => tell(ids),
+            () => tell(null),
+        );
     }
 
     function find(wanted: string): void {
         prepare(wanted);
-        if (wanted !== '' && !answers.has(wanted)) {
+        if (wanted !== '' && knownFor(wanted) === undefined) {
             ask(wanted);
             return;
         }
@@ -158,7 +165,7 @@ export function useMenuFilter(): MenuFilterState {
             setFound(null);
             setFailed(false);
             setWaiting(false);
-            void setAsked({ labels: [], word: '' }, { history: 'replace' });
+            void inAddress?.setAsked(NOTHING_ASKED, { history: 'replace' });
         },
         filter,
         hasFailed,

@@ -227,11 +227,12 @@ export class PretendStock {
     }
 
     async updateReservationItems(
-        change: Partial<Reservation> & { id: string },
+        changes: readonly (Partial<Reservation> & { id: string })[],
     ) {
-        this.reservations = this.reservations.map((row) =>
-            row.id === change.id ? { ...row, ...change } : row,
-        );
+        this.reservations = this.reservations.map((row) => ({
+            ...row,
+            ...changes.find(({ id }) => id === row.id),
+        }));
     }
 
     async softDeleteReservationItems(ids: string[]) {

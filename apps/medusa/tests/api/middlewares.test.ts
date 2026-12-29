@@ -112,6 +112,7 @@ function responseDouble() {
     const response = {
         json: vi.fn(),
         sendStatus: vi.fn(),
+        set: vi.fn(),
         status: vi.fn(),
     };
     response.status.mockReturnValue(response);
@@ -367,11 +368,60 @@ describe('a customer', () => {
     });
 });
 
+describe('a page of a customer', () => {
+    const CART = '/store/shop/cart/one/checkout';
+    const OWN = '/store/customers/me';
+    const signedIn = { customerId: 'cus_invented' };
+
+    it.each([CART, OWN])(
+        'is refused on %s to another customer, before it counts',
+        async (address) => {
+            doubles.readCustomer.mockResolvedValue(signedIn);
+            const { error, passed, response } = await ask('GET', address, {
+                auth: CUSTOMER,
+                key: SITE_KEY,
+                pageOf: 'cus_other',
+            });
+            expect(passed).toBe(false);
+            expect(answerTo(error).response.json).toHaveBeenCalledWith({
+                code: ProblemCode.ChangedMeanwhile,
+                values: { at: null, person: null, start: null, state: null },
+            });
+            expect(doubles.applyLimits).not.toHaveBeenCalled();
+            expect(response.set).not.toHaveBeenCalled();
+        },
+    );
+
+    it.each([CART, OWN])('goes on for its own on %s', async (address) => {
+        doubles.readCustomer.mockResolvedValue(signedIn);
+        const { passed, response } = await ask('GET', address, {
+            auth: CUSTOMER,
+            key: SITE_KEY,
+            pageOf: 'cus_invented',
+        });
+        expect(passed).toBe(true);
+        expect(response.set).toHaveBeenCalledWith(
+            'x-page-person',
+            'cus_invented',
+        );
+    });
+
+    it('goes on for a guest after signing out', async () => {
+        doubles.readCustomer.mockResolvedValue(null);
+        const { passed, response } = await ask('GET', CART, {
+            key: SITE_KEY,
+            pageOf: 'cus_invented',
+        });
+        expect(passed).toBe(true);
+        expect(response.set).not.toHaveBeenCalled();
+    });
+});
+
 describe('an address for a guest or a customer', () => {
-    const PICKUP = '/store/shop/pickup';
+    const CHECKOUT = '/store/shop/cart/one/checkout';
 
     async function whoIs(auth: AuthContext | undefined) {
-        const answer = await ask('GET', PICKUP, { auth, key: SITE_KEY });
+        const answer = await ask('GET', CHECKOUT, { auth, key: SITE_KEY });
         const [[call] = []] = doubles.applyLimits.mock.calls;
         if (!call) {
             throw new Error('No limit was asked.');
@@ -405,7 +455,7 @@ describe('an address for a guest or a customer', () => {
     });
 
     it('stays closed without the site key', async () => {
-        expect((await ask('GET', PICKUP)).passed).toBe(false);
+        expect((await ask('GET', CHECKOUT)).passed).toBe(false);
     });
 });
 

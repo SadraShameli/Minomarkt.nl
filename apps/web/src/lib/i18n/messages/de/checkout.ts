@@ -30,6 +30,7 @@ export const checkout: Translated<typeof source> = {
         day: 'Datum',
         full: '{time} (voll)',
         gone: 'Deine Abholzeit {time} ist nicht mehr frei. Wähl eine andere.',
+        moved: 'Abholung um {before} ist nicht mehr möglich. Wir haben {day}, {time} für dich eingetragen.',
         note: 'Anmerkungen',
         noteExample: 'Z. B. überschüssiges Fett entfernen, grob hacken',
         noTimes:

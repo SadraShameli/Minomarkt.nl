@@ -26,7 +26,6 @@ const SHOWN_AT_ONCE = [
     'features/menu/catalogue/browser-parts.ts',
     'features/menu/dish-row.tsx',
     'views/home/dishes/dish-show.tsx',
-    'views/home/layer-stack.tsx',
 ];
 
 const MOVES_BY_ITSELF = [
@@ -57,7 +56,6 @@ const OF_SOME_DESIGNS = [
     'features/menu/catalogue/catalogue-list.tsx',
     'features/menu/dish-card.tsx',
     'views/home/dishes/dish-show.tsx',
-    'views/home/layer-stack.tsx',
 ];
 
 const pages = sitePages();
@@ -78,6 +76,15 @@ describe('the code that a page loads at once', () => {
                 /^(?:@sentry\/|zod)/.test(address),
             ),
         ).toEqual([]);
+    });
+
+    it('has no texts of a page in the look of a broken site', () => {
+        const { packages } = browserCode(
+            [path.join(SOURCE_FOLDER, 'app/global-error.tsx')],
+            { withLate: false },
+        );
+        expect([...packages.keys()]).toContain('@base-ui/react/button');
+        expect([...packages.keys()]).not.toContain('next-intl');
     });
 
     it.each(pages)('has no heavy package on $name', ({ starts }) => {
@@ -130,6 +137,18 @@ describe('the code that a page loads at once', () => {
                 /^(?:@hookform\/|react-hook-form$)/.test(address),
             ),
         ).toEqual([]);
+    });
+
+    it('has filters in the address only in the part that has them', () => {
+        const page = pages.find(({ name }) => name === PAGE_OF_PAYLOAD);
+        const starts = browserStarts(page?.starts ?? []);
+        const adapter = 'nuqs/adapters/next/app';
+        expect([
+            ...browserCode(starts, { withLate: false }).packages.keys(),
+        ]).not.toContain(adapter);
+        expect([
+            ...browserCode(starts, { withLate: true }).packages.keys(),
+        ]).toContain(adapter);
     });
 
     it('has the windows of Base UI on no page that shows none', () => {

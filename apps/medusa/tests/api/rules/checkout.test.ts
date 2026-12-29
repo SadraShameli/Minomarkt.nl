@@ -19,7 +19,6 @@ const EXPECTED: Readonly<
         [LimitName.PickupSlots],
     ],
     'GET /store/shop/orders/:id': [Access.GuestOrCustomer, []],
-    'GET /store/shop/pickup': [Access.GuestOrCustomer, [LimitName.PickupSlots]],
     'GET /store/shop/status': [Access.Site, []],
     'POST /store/shop/cart/:id/details': [
         Access.GuestOrCustomer,
@@ -56,7 +55,6 @@ const FOLDERS = [
     'cart/[id]/details',
     'cart/[id]/place',
     'orders',
-    'pickup',
     'status',
 ];
 

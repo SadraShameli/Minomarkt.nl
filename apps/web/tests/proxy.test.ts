@@ -12,24 +12,39 @@ import { config, proxy } from '~/proxy';
 
 const SITE = 'https://shop.example.test';
 
-const { answerFor, localPathOf, MEDUSA_URL, readWelcomePage, SITE_KEY } =
-    vi.hoisted(() => ({
-        localPathOf: vi.fn<(path: string, locale: string) => string>(),
-        readWelcomePage: vi.fn(),
-        answerFor:
-            vi.fn<
-                (
-                    request: Request,
-                    headers: Headers,
-                    locale: string,
-                ) => Promise<Response | null>
-            >(),
-        MEDUSA_URL: 'http://medusa.example.test:9000',
-        SITE_KEY: 'invented-key-of-this-test-only-1',
-    }));
+const {
+    answerFor,
+    insideAddress,
+    localPathOf,
+    MEDUSA_URL,
+    readWelcomePage,
+    SITE_KEY,
+} = vi.hoisted(() => ({
+    insideAddress:
+        vi.fn<
+            (
+                path: string,
+                search: string,
+                isStaff: boolean,
+            ) => { readonly path: string; readonly search: string }
+        >(),
+    localPathOf: vi.fn<(path: string, locale: string) => string>(),
+    readWelcomePage: vi.fn(),
+    answerFor:
+        vi.fn<
+            (
+                request: Request,
+                headers: Headers,
+                locale: string,
+            ) => Promise<Response | null>
+        >(),
+    MEDUSA_URL: 'http://medusa.example.test:9000',
+    SITE_KEY: 'invented-key-of-this-test-only-1',
+}));
 
 vi.mock('~/environment', () => ({ environment: { MEDUSA_URL, SITE_KEY } }));
 vi.mock('~/features/addresses', () => ({
+    insideAddress,
     answerFor,
     localPathOf,
     readWelcomePage,
@@ -65,6 +80,9 @@ function namesPassedOn(response: Response): readonly string[] {
 
 beforeEach(() => {
     answerFor.mockReset().mockResolvedValue(null);
+    insideAddress
+        .mockReset()
+        .mockImplementation((path, search) => ({ path, search }));
     localPathOf.mockReset().mockImplementation((path) => path);
     readWelcomePage.mockReset().mockReturnValue({
         address: '/welkom/',
@@ -192,6 +210,72 @@ describe('the two headers of the site itself', () => {
             expect(names).not.toContain('x-visitor-ip');
         },
     );
+});
+
+describe('a page made for one visit', () => {
+    const BROWSER = 'Mozilla/5.0 (example)';
+
+    it.each([
+        ['/en/account/', true],
+        ['/en/cart/', true],
+        ['/en/dish/pizza/', false],
+        ['/menu/?kenmerk=pittig', true],
+        ['/en/gerecht/pizza/', true],
+        ['/', false],
+        ['/en/menu/', false],
+        ['/gerecht/pizza/', false],
+    ])('is told to Next.js at %s: %s', async (path, isPerVisit) => {
+        const response = await ask(path, {
+            headers: { 'user-agent': BROWSER },
+        });
+        expect(passedOn(response, 'user-agent')).toBe(
+            isPerVisit ? `${BROWSER} MinoPerVisit` : BROWSER,
+        );
+    });
+});
+
+describe('the page inside', () => {
+    it.each([
+        ['/menu/?kenmerk=pittig&gclid=a', '/nl/menu/'],
+        ['/en/menu/?label=x', '/en/menu/'],
+    ])('is shown from memory for %s', async (path, page) => {
+        insideAddress.mockImplementation((asked) => ({
+            path: asked,
+            search: '',
+        }));
+        const response = await ask(path);
+        expect(getRewrittenUrl(response)).toBe(`${SITE}${page}`);
+        expect(response.headers.has('location')).toBe(false);
+        expect(passedOn(response, 'user-agent') ?? '').not.toContain(
+            'MinoPerVisit',
+        );
+    });
+
+    it('may be another one than the visitor asked', async () => {
+        insideAddress.mockReturnValue({
+            path: '/~list/pagina%3D2/~order/producten/',
+            search: '',
+        });
+        const response = await ask('/producten/?pagina=2');
+        expect(getRewrittenUrl(response)).toBe(
+            `${SITE}/nl/~list/pagina%3D2/~order/producten/`,
+        );
+    });
+
+    it.each(['/~list/pagina%3D2/~order/producten/', '/en/~visit/besloten/'])(
+        'cannot be asked from outside as %s',
+        async (path) => {
+            expect((await ask(path)).status).toBe(404);
+        },
+    );
+
+    it('is not any other page', async () => {
+        const response = await ask('/producten/?pagina=2');
+        expect(getRewrittenUrl(response)).toBe(
+            `${SITE}/nl/producten/?pagina=2`,
+        );
+        expect(passedOn(response, 'user-agent')).toContain('MinoPerVisit');
+    });
 });
 
 describe('what the home address shows', () => {

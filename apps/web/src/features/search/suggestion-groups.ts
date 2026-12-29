@@ -1,6 +1,8 @@
 import { ListGroup } from '@minomarkt/shared/values/search';
 import * as z from 'zod/mini';
 
+import { plainText } from '~/lib/plain-words';
+
 import { MARK_END, MARK_START } from './search-client';
 
 const MARKED = new RegExp(`${MARK_START}(.*?)${MARK_END}`, 'gsu');
@@ -89,8 +91,8 @@ export function groupSuggestions(
     suggestions: readonly Suggestion[],
     word: string,
 ): SuggestionGroup[] {
-    const asked = word.trim().toLowerCase();
-    const named = suggestions.find(({ name }) => name.toLowerCase() === asked);
+    const asked = plainText(word.trim());
+    const named = suggestions.find(({ name }) => plainText(name) === asked);
     const groups = new Set([
         ...(named ? [named.group] : []),
         ...suggestions.map(({ group }) => group),

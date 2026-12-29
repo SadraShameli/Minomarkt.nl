@@ -7,6 +7,7 @@ import {
     screen,
     waitFor,
 } from '@testing-library/react';
+import { Activity } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { LeaveQuestion } from '~/components/leave-question';
@@ -154,6 +155,25 @@ describe('Back with typed text', () => {
         await show(false);
         expect(await goBack()).toBe(true);
     });
+});
+
+it('a page that Next.js keeps hidden holds nothing back', async () => {
+    const pageWith = (mode: 'hidden' | 'visible') => (
+        <Activity mode={mode}>
+            <LeaveQuestion isTyped />
+        </Activity>
+    );
+    const { rerender } = render(pageWith('visible'));
+    await act(() => vi.dynamicImportSettled());
+    expect(closesAtOnce()).toBe(false);
+
+    rerender(pageWith('hidden'));
+    expect(closesAtOnce()).toBe(true);
+    expect(await ask()).toHaveBeenCalledOnce();
+    expect(await goBack()).toBe(true);
+
+    rerender(pageWith('visible'));
+    expect(closesAtOnce()).toBe(false);
 });
 
 describe('a form that has its own search in the address', () => {

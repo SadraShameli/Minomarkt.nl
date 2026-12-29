@@ -52,6 +52,13 @@ describe('the details of a cart', () => {
         });
     });
 
+    it('remember that the shop filled in the time', () => {
+        const details = { pickup: SATURDAY, pickupByShop: true };
+        expect(planDetails(cart, details, ORDERING, NOW).notes).toEqual(
+            details,
+        );
+    });
+
     it('take an emptied address away', () => {
         const { contact } = planDetails(cart, { email: '' }, ORDERING, NOW);
         expect(contact).toEqual({ email: null });

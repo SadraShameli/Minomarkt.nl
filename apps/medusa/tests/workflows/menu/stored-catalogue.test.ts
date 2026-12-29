@@ -2,13 +2,13 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
 import { beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
 
-import { takeTurns, type Turn } from '~/lib/do-each';
 import { PACKAGE_TYPE } from '~/lib/hidden-products';
 import { CHOICES_MODULE } from '~/modules/choices/index';
 import { DISH_MODULE } from '~/modules/dish/index';
 import { PACKAGES_MODULE } from '~/modules/packages/index';
 import {
     readStoredCatalogue,
+    readStoredNow,
     readStoredSale,
 } from '~/workflows/menu/stored-catalogue';
 
@@ -47,7 +47,7 @@ const GROUPS = [
     { group_id: 'secret', product_id: 'draft' },
 ];
 
-function shopWith(products: readonly object[]) {
+function shopWith(products: readonly object[], vat = Promise.resolve(null)) {
     const wanted = (rows: readonly { readonly product_id: string }[]) =>
         vi.fn(async ({ product_id }: { product_id?: string[] }) =>
             rows.filter((row) => product_id?.includes(row.product_id) ?? true),
@@ -62,8 +62,14 @@ function shopWith(products: readonly object[]) {
     const asked: string[] = [];
     const parts: Record<string, unknown> = {
         [ContainerRegistrationKeys.QUERY]: {
-            graph: async ({ entity }: { entity: string }) => {
-                asked.push(entity);
+            graph: async ({
+                entity,
+                fields,
+            }: {
+                entity: string;
+                fields: string[];
+            }) => {
+                asked.push(entity, ...fields);
                 return { data: entity === 'product' ? products : [] };
             },
         },
@@ -87,6 +93,7 @@ function shopWith(products: readonly object[]) {
         [Modules.TAX]: {
             listTaxRateRules: async () => {
                 asked.push('vat');
+                await vat;
                 return [];
             },
         },
@@ -141,27 +148,20 @@ describe('what is stored of the menu', () => {
     it('reads and prices only the asked dishes with their choices', async () => {
         const { listDishDetails, scope } = shopWith([product('soup')]);
         const stored = await readStoredCatalogue(scope, null, NOW, ['soup']);
-        expect(listDishDetails).toHaveBeenCalledWith({ product_id: ['soup'] });
+        expect(listDishDetails.mock.lastCall?.[0]).toEqual({
+            product_id: ['soup'],
+        });
         expect(stored.choices.map(({ id }) => id)).toEqual(['mild']);
         expect(priced.toSorted()).toEqual(['variant_mild', 'variant_soup']);
     });
 
-    it('takes the turns of the one who asks', async () => {
-        const { scope } = shopWith([product('soup')]);
-        const turns = takeTurns(3);
-        let busy = 0;
-        let busiest = 0;
-        const turn: Turn = (work) =>
-            turns(async () => {
-                busy += 1;
-                busiest = Math.max(busiest, busy);
-                const answer = await work();
-                busy -= 1;
-                return answer;
-            });
-        await readStoredCatalogue(scope, null, NOW, null, turn);
-        expect(busiest).toBe(3);
-        expect(busy).toBe(0);
+    it('reads the prices without waiting for what only the menu shows', async () => {
+        const vat = Promise.withResolvers<null>();
+        const { scope } = shopWith([product('soup')], vat.promise);
+        const reading = readStoredCatalogue(scope, null, NOW);
+        await vi.waitFor(() => expect(priced).toContain('variant_soup'));
+        vat.resolve(null);
+        await reading;
     });
 
     it('reads the price history only for a dish in an offer', async () => {
@@ -190,5 +190,19 @@ describe('what is stored of the menu', () => {
         expectTypeOf(sale).not.toHaveProperty('vatClasses');
         expectTypeOf(sale).not.toHaveProperty('versionMoments');
         expectTypeOf(sale).not.toHaveProperty('packageItems');
+    });
+
+    it('asks no words and no photos for the price of now', async () => {
+        const { asked, scope } = shopWith([
+            product('soup'),
+            product('box', PACKAGE_TYPE),
+        ]);
+        const stored = await readStoredNow(scope, NOW);
+        expect(stored.dishes.map(({ id }) => id)).toEqual(['soup']);
+        expect(stored.packages.map(({ id }) => id)).toEqual(['box']);
+        expect(stored.prices.get('variant_soup')?.priceCents).toBe(1000);
+        for (const field of ['title', 'description', 'images.url']) {
+            expect(asked).not.toContain(field);
+        }
     });
 });

@@ -1,12 +1,13 @@
 import { type Turn, waitsOf } from './timing';
 
-export function isBelowScreen(element: Element): boolean {
-    const { height, top } = element.getBoundingClientRect();
-    const { m42: lowered } = new DOMMatrixReadOnly(
-        getComputedStyle(element).transform,
-    );
+export function isBeyondScreen(element: Element): boolean {
+    const { height, left, right, top } = element.getBoundingClientRect();
+    const { direction, transform } = getComputedStyle(element);
+    const { m42: lowered } = new DOMMatrixReadOnly(transform);
+    const isBeside =
+        direction === 'rtl' ? right <= 0 : left >= window.innerWidth;
 
-    return height > 0 && top - lowered >= window.innerHeight;
+    return height > 0 && (isBeside || top - lowered >= window.innerHeight);
 }
 
 export interface EnteringPart extends Turn {

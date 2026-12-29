@@ -1,4 +1,4 @@
-import type { Dish } from '@minomarkt/shared/shapes/catalogue';
+import { type Dish, ItemsNow } from '@minomarkt/shared/shapes/catalogue';
 import {
     ChoiceKind,
     DishAvailability,
@@ -13,6 +13,7 @@ import { describe, expect, it } from 'vitest';
 import {
     assembleCards,
     assembleCatalogue,
+    assembleNow,
     assemblePackages,
     assembleSale,
 } from '~/workflows/menu/read-catalogue';
@@ -134,6 +135,14 @@ describe('a dish', () => {
             availability: DishAvailability.Available,
             stock: 3,
         });
+    });
+
+    it.each([
+        [new Date(NOW.getTime() + 1), DishAvailability.SoldOut],
+        [NOW, DishAvailability.Available],
+    ])('is on again by itself: off until %o', (off_until, expected) => {
+        const details = [makeDetails('pizza', { available: false, off_until })];
+        expect(readOne({ details })?.availability).toBe(expected);
     });
 
     it('is off with the switch, whatever its stock', () => {
@@ -644,6 +653,9 @@ describe('the menu of a cart', () => {
             titleLanguages: offered?.titleLanguages,
             updatedAt: offered?.updatedAt,
         }).toEqual(offered);
+        expect(ItemsNow.parse(assembleNow(stored, NOW))).toEqual(
+            ItemsNow.parse(menu),
+        );
     });
 });
 

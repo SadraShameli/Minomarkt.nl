@@ -1,3 +1,4 @@
+import { stillActions } from '@minomarkt/web/tests/still-actions';
 import { renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -24,7 +25,7 @@ describe('useOrderActions', () => {
     it('gives the actions of the cart', () => {
         const { result } = renderHook(() => useOrderActions(), {
             wrapper: ({ children }) => (
-                <OrderActionsContext value={actions}>
+                <OrderActionsContext value={stillActions(actions)}>
                     {children}
                 </OrderActionsContext>
             ),

@@ -1,12 +1,5 @@
-import { WorkerMode } from './environment';
-
-export const CONNECTIONS = {
-    [WorkerMode.Server]: 20,
-    [WorkerMode.Worker]: 10,
-} as const satisfies Readonly<Record<WorkerMode, number>>;
+export const CONNECTIONS = 20;
 
 const KEPT_OPEN = 2;
 
-export function databasePool(mode: WorkerMode) {
-    return { max: CONNECTIONS[mode], min: KEPT_OPEN };
-}
+export const DATABASE_POOL = { max: CONNECTIONS, min: KEPT_OPEN } as const;

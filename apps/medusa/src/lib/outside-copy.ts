@@ -31,6 +31,7 @@ export type OutsideSender = {
     send: (scope: MedusaContainer, subject: string) => Promise<SentCopy | null>;
     waits: readonly [Duration, ...Duration[]];
     maximumAge: Duration | null;
+    oneByOne?: true;
     findMissing?: (
         since: Date,
         scope: MedusaContainer,

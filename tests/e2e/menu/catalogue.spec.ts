@@ -7,6 +7,7 @@ import type { Page } from '@playwright/test';
 import { keepInside } from '../fixtures/borders.ts';
 import { searchWordOf } from '../fixtures/found-menu.ts';
 import { limitKeyOf } from '../fixtures/limits.ts';
+import { openReady } from '../fixtures/ready.ts';
 import { readSetting } from '../fixtures/settings.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import {
@@ -191,7 +192,8 @@ test('without any search a category can still be chosen', async ({
     const refused = await keepInside(context, visitor);
     await useUpOwnSearch(visitor);
     const steps = new CatalogueSteps(await context.newPage());
-    await steps.page.goto(`${ORDER_PAGE}?zoek=qqzzxx`);
+    await openReady(steps.page, `${ORDER_PAGE}?zoek=qqzzxx`);
+    await steps.page.waitForLoadState('networkidle');
     await expect(
         steps.page.getByRole('heading', { name: 'Zoeken lukt nu even niet' }),
     ).toBeVisible();

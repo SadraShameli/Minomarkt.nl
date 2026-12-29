@@ -111,10 +111,13 @@ export const refuseUsedPhoto: CollectionBeforeDeleteHook = async ({
     req,
 }) => {
     const { payload } = req;
-    const inShop = await askShop(id);
+    const asking = askShop(id);
+    asking.catch(() => undefined);
+    const inPages = await findPages(payload, id, req);
+    const inShop = await asking;
     const places = [
         ...inShop.map(({ name, place }) => PLACE_NAMES[place](name)),
-        ...(await findPages(payload, id, req)),
+        ...inPages,
     ];
     if (places.length === 0) {
         return;

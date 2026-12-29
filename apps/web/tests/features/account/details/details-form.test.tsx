@@ -1,5 +1,6 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Account } from '@minomarkt/shared/shapes/account';
+import { WithQuery } from '@minomarkt/web/tests/with-query';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import type { PropsWithChildren } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -54,7 +55,9 @@ function save(): void {
 }
 
 function show(): void {
-    render(<DetailsForm account={ACCOUNT} address={null} hasSearch={false} />);
+    render(<DetailsForm account={ACCOUNT} address={null} hasSearch={false} />, {
+        wrapper: WithQuery,
+    });
 }
 
 const reload = vi.fn();

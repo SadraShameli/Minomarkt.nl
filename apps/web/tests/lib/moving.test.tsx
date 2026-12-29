@@ -5,10 +5,11 @@ import {
     renderHook,
     screen,
 } from '@testing-library/react';
-import { use, useState } from 'react';
+import { Activity, use, useState } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-import { MovingProvider, useMove, useSaidWaiting } from '~/lib/moving';
+import { MovingProvider, useMove } from '~/lib/moving';
+import { useSaidWaiting } from '~/lib/said-waiting';
 
 const SAID_AFTER_MS = 700;
 
@@ -91,6 +92,23 @@ it('says that a button takes long, and leaves the page as it is', async () => {
     );
     expect(status.textContent).toBe('Even geduld');
     rerender(<MovingProvider>{null}</MovingProvider>);
+    expect(status.textContent).toBe('');
+});
+
+it('counts no waiting button of a page that is kept hidden', async () => {
+    const pageWith = (mode: 'hidden' | 'visible') => (
+        <MovingProvider>
+            <Activity mode={mode}>
+                <Busy />
+            </Activity>
+        </MovingProvider>
+    );
+    const { rerender } = render(pageWith('visible'));
+    const status = screen.getByRole('status');
+    await pass(SAID_AFTER_MS);
+    expect(status.textContent).toBe('Even geduld');
+    rerender(pageWith('hidden'));
+    await pass(SAID_AFTER_MS);
     expect(status.textContent).toBe('');
 });
 

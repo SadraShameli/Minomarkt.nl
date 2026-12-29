@@ -30,6 +30,7 @@ export const checkout: Translated<typeof source> = {
         day: 'Дата',
         full: '{time} (зайнято)',
         gone: 'Час {time} уже недоступний. Оберіть інший.',
+        moved: 'Самовивіз о {before} вже неможливий. Ми обрали для вас: {day}, {time}.',
         note: 'Примітки',
         noteExample:
             'Наприклад, зрізати зайвий жир, крупно посікти м’ясо тощо.',

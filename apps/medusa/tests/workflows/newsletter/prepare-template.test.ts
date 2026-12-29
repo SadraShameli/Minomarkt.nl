@@ -66,6 +66,7 @@ vi.mock('~/workflows/settings/save-settings', () => ({
 }));
 
 const NAME = 'Mino nieuwsbrief bevestigen';
+const NUMBER = 12;
 const PERSON = {
     email: 'eigenaar@example.test',
     id: 'staff_owner',
@@ -95,7 +96,8 @@ beforeEach(() => {
     }));
     brevo.saveTemplate.mockImplementation(
         async (id: number | null, { name }: InviteTemplate) => {
-            const saveAs = id ?? 11 + templates.length;
+            const saveAs =
+                id ?? (name === NAME ? NUMBER : NUMBER + templates.length);
             if (id === null) {
                 templates.push({ id: saveAs, name });
             }
@@ -109,7 +111,7 @@ describe('prepare-template', () => {
     it('makes the mail with the link of Brevo and keeps its number', async () => {
         const { result } = await start();
 
-        expect(result).toMatchObject({ templateId: 12 });
+        expect(result).toMatchObject({ templateId: NUMBER });
         expect(Object.keys(result.templateIds).toSorted()).toEqual(
             LOCALES.filter((locale) => locale !== DEFAULT_LOCALE).toSorted(),
         );
@@ -124,7 +126,7 @@ describe('prepare-template', () => {
         expect(saved).toHaveBeenCalledWith(
             expect.objectContaining({
                 content: {
-                    brevoTemplateId: '12',
+                    brevoTemplateId: String(NUMBER),
                     brevoTemplateIds: result.templateIds,
                 },
                 person: PERSON,
@@ -137,9 +139,8 @@ describe('prepare-template', () => {
         await start();
         await start();
 
-        expect(brevo.saveTemplate).toHaveBeenNthCalledWith(
-            LOCALES.length + 1,
-            12,
+        expect(brevo.saveTemplate).toHaveBeenCalledWith(
+            NUMBER,
             expect.objectContaining({ name: NAME }),
         );
         expect(templates).toHaveLength(1 + LOCALES.length);

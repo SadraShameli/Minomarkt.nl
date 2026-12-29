@@ -135,10 +135,7 @@ describe('the list of articles', () => {
         const topic = { ...both, word: '' };
         expect(
             [only, both, topic].map((question) =>
-                emptyAdvice(
-                    question,
-                    translatorIn(Locale.Dutch, 'pages.articles'),
-                ),
+                emptyAdvice(question, translatorIn(Locale.Dutch, 'articles')),
             ),
         ).toEqual([
             'Probeer een ander woord.',

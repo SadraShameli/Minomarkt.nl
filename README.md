@@ -23,6 +23,10 @@ bun run dev
 
 Every program answers only this computer. `bun run email:preview` starts the preview through `packages/emails/tests/stubs/email-preview.ts`: by itself react-email sends each opened mail to react.email for a spam check, and that file stops it. No message leaves this computer: each one is kept in `.local/messages`. `make reset` empties the shop, also the moved data, and asks first.
 
+**On a phone, and paying with test money.** Mollie refuses `localhost`, and a phone cannot open it. Tailscale gives this computer an https address that only the owner's own devices can open. Once: `tailscale serve --bg --https=443 http://localhost:3300` and `tailscale serve --bg --https=8444 http://127.0.0.1:3700`. Then in `.env` that address as `SITE_ADDRESS` (`https://<name>.ts.net`), `PREVIEW_HOST=<name>.ts.net:8444`, `SHOP_MODE=test`, the four pretend addresses empty, and a test key of Mollie in the dashboard under "Instellingen".
+
+**The shop as it goes live.** `make preview` builds the images of [docker-compose.production.yml](docker-compose.production.yml) and starts them in the steps of a deploy, with a copy of the local databases. [docker-compose.preview.yml](docker-compose.preview.yml) and [preview.env](docker/preview.env) hold all that differs. Docker needs 8 GB of memory for the build.
+
 **A second checkout beside this one** gets a `COMPOSE_PROJECT_NAME` of its own in its `.env`, and with it databases of its own, and other numbers at the seven ports there and in the addresses of the pretend services.
 
 **A `.env` from before 27 December 2026** still names the ports 3000, 5432 and 6379. Take over the ports and the addresses with a port from [.env.example](.env.example); the keys and the local databases stay as they are.
@@ -36,7 +40,8 @@ Every program answers only this computer. `bun run email:preview` starts the pre
 | `bun run test`, `bun run test:watch` | The unit tests. All others: [testing.md](docs/testing.md)                |
 | `bun run test:e2e`                   | Builds the shop and tests that build in a browser, on ports of its own   |
 | `bun run build`                      | Makes the generated files, then Medusa and the site                      |
-| `bun run --cwd=apps/web start`       | Starts the site that `build` compiled, with the settings of the terminal |
+| `bun run start`                      | Starts what `build` made, on the ports of `dev`: stop `dev` first        |
+| `make preview`, `make preview-stop`  | The shop in the same containers as live, with a copy of the local data   |
 | `bun run profile`                    | Which pages are slow, slowest first: [profiling.md](docs/profiling.md)   |
 | `bun run weight`                     | Compares the last build with `apps/web/scripts/weight-limits.json`       |
 | `bun run weight:save`                | Makes the weight of the last build, plus a little, the new limits        |

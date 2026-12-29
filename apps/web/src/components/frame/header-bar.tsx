@@ -31,6 +31,7 @@ import { useInBrowser } from '~/lib/use-in-browser';
 import { cn } from '~/lib/utils';
 
 import { HeaderPanel, PANEL_BOX } from './header-panel';
+import { HOVER_CLOSES_MS, HOVER_OPENS_MS } from './hover-times';
 import { LanguagePicker } from './language-picker';
 import type { NavigationItem } from './navigation';
 import { PhoneMenu } from './phone-menu';
@@ -52,6 +53,7 @@ type ChangeValue = NonNullable<
 const SEARCH_PANEL = 'search';
 const HOVER = 'trigger-hover';
 const PRESS_BESIDE = 'outside-press';
+const SEARCH_FIELD = '[data-slot="navigation-menu-popup"] input';
 const OPENED = '[aria-expanded="true"]';
 const SEARCH_OPENER = `[${SEARCH_OPENER_MARK}]`;
 const WIDE = '(width >= 1081px)';
@@ -64,6 +66,12 @@ const BAR =
 
 const ROUND_BUTTON =
     'relative grid size-touch flex-none place-items-center rounded-full transition-colors hover:bg-primary-100 focus-visible:rounded-full aria-expanded:bg-primary-950 aria-expanded:text-white desktop:size-13 [&_svg]:size-size-22-24';
+
+function isSearching(): boolean {
+    const field = document.querySelector<HTMLInputElement>(SEARCH_FIELD);
+
+    return field !== null && field.value !== '';
+}
 
 function leaveToBrowser({
     altKey,
@@ -251,7 +259,11 @@ export function HeaderBar({
     }, [panel]);
 
     const change: ChangeValue = (value, details) => {
-        if (details.reason === HOVER) {
+        if (
+            details.reason === HOVER &&
+            panel === SEARCH_PANEL &&
+            isSearching()
+        ) {
             details.cancel();
             return;
         }
@@ -279,7 +291,9 @@ export function HeaderBar({
                 <NavigationMenu
                     anchor={bar}
                     className="max-w-none"
+                    closeDelay={HOVER_CLOSES_MS}
                     collisionAvoidance={{ align: 'none', side: 'none' }}
+                    delay={HOVER_OPENS_MS}
                     onValueChange={change}
                     positionMethod="fixed"
                     render={<div />}
@@ -315,7 +329,7 @@ export function HeaderBar({
                                 ))}
                             </NavigationMenuList>
                         </nav>
-                        <div className="flex flex-none items-center justify-end gap-0.5 navigation:flex-1">
+                        <div className="flex flex-none items-center justify-end gap-0.5 navigation:flex-1 large-text:contents">
                             <LanguagePicker />
                             <SearchButton search={search} />
                             <Link

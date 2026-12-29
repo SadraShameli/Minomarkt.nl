@@ -1,25 +1,19 @@
 import type { Metadata } from 'next';
 
-import { searchMetadata } from '~/features/findability';
-import { readInLanguage } from '~/features/findability/read-in-language';
-import { askedSearch } from '~/features/search/page/search-address';
+import { describeSearch } from '~/features/search/page/describe-search';
 import { SearchScreen } from '~/features/search/page/search-screen';
+import { NOTHING_ASKED } from '~/lib/list-question';
 
-export async function generateMetadata({
-    searchParams,
-}: PageProps<'/[locale]/zoeken'>): Promise<Metadata> {
-    return searchMetadata(
-        askedSearch(await searchParams).word,
-        await readInLanguage(),
-    );
+export const prefetch = 'partial';
+
+export function generateMetadata(): Promise<Metadata> {
+    return describeSearch(NOTHING_ASKED);
 }
 
-export default async function SearchPage({
-    searchParams,
-}: PageProps<'/[locale]/zoeken'>) {
+export default function SearchPage() {
     return (
         <main>
-            <SearchScreen asked={askedSearch(await searchParams)} />
+            <SearchScreen searchParams={NOTHING_ASKED} />
         </main>
     );
 }

@@ -21,7 +21,7 @@ import {
     ShopItemIds,
     Words,
 } from '~/views/parts/block-values';
-import { type Fact, FactValues } from '~/views/parts/facts';
+import { type Fact, FactValues } from '~/views/parts/fact-values';
 import { shownPart } from '~/views/parts/page-blocks';
 import { quotesOf, type ShownQuote } from '~/views/parts/quotes-of';
 import { answerOrNull } from '~/views/parts/shop-answer';

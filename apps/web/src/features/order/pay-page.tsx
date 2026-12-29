@@ -14,9 +14,9 @@ import {
     privateAddress,
 } from './order-address';
 import { OrderHidden, Unseen, unseenAfter } from './order-hidden';
-import { readReturned } from './order-shown';
 import { readOrderWords } from './order-words';
 import { payScreen } from './pay-screen';
+import { readReturned } from './read-order';
 import { readShopPages } from './shop-pages';
 
 export async function PayPage({
@@ -24,11 +24,17 @@ export async function PayPage({
 }: {
     readonly order: AskedOrder | null;
 }) {
-    const pages = await readShopPages();
     if (order === null) {
-        return <OrderHidden address="" pages={pages} reason={Unseen.Hidden} />;
+        return (
+            <OrderHidden
+                address=""
+                pages={await readShopPages()}
+                reason={Unseen.Hidden}
+            />
+        );
     }
-    const [view, settings, words] = await Promise.all([
+    const [pages, view, settings, words] = await Promise.all([
+        readShopPages(),
         readReturned(order),
         readSettings(),
         readOrderWords(),

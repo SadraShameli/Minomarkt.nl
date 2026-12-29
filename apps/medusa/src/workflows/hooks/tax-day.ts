@@ -33,7 +33,9 @@ const NotesOfCart = z.object({
 const CartsWithNotes = z.array(z.object({ metadata: NotesOfCart.nullish() }));
 
 async function countsPickupDay(): Promise<boolean> {
-    const { vatDay } = await readSettings(SettingGroup.Ordering);
+    const { vatDay } = await readSettings(SettingGroup.Ordering, {
+        fresh: true,
+    });
     return vatDay === VatDay.PickupDay;
 }
 

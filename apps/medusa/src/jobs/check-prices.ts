@@ -2,9 +2,10 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
 
 import { defineJob } from '~/lib/jobs/run-job';
+import { underCatalogueLock } from '~/lib/locks';
 import { keepPrices } from '~/workflows/catalogue/write-price-change';
 
-export async function comparePrices(scope: MedusaContainer): Promise<void> {
+async function compareAll(scope: MedusaContainer): Promise<void> {
     const variants = await scope
         .resolve(Modules.PRODUCT)
         .listProductVariants({}, { select: ['id'], take: null });
@@ -12,6 +13,10 @@ export async function comparePrices(scope: MedusaContainer): Promise<void> {
         scope,
         variants.map(({ id }) => id),
     );
+}
+
+export function comparePrices(scope: MedusaContainer): Promise<void> {
+    return underCatalogueLock(scope, () => compareAll(scope));
 }
 
 const checkPrices = defineJob({

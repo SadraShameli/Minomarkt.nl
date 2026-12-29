@@ -1,4 +1,5 @@
 import { walkWithTab } from '../fixtures/accessibility.ts';
+import { loadLateFields } from '../fixtures/ready.ts';
 import { scrollDown } from '../fixtures/scroll-down.ts';
 import { test } from '../fixtures/shop.ts';
 import { readKindsOfPage } from '../languages/in-language.ts';
@@ -20,6 +21,7 @@ test('a page of every kind can be walked with Tab', async ({
         await test.step(name, async () => {
             await page.goto(address);
             await scrollDown(page);
+            await loadLateFields(page);
             await walkWithTab(page);
         });
     }

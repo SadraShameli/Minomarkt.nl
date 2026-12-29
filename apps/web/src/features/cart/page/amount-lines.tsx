@@ -51,7 +51,7 @@ export function AmountLines({
 }) {
     const t = useTranslations('common.amounts');
     const cartWords = useTranslations('cart');
-    const { waitsForTotal } = useCart();
+    const { waitsForTotal, waitsForVat } = useCart();
     const { depositCents, goodsCents, lines, total } = amounts;
     const isDepositInside = lines.every(
         ({ part }) => part !== AmountPart.Deposit,
@@ -103,7 +103,9 @@ export function AmountLines({
                 </TotalRow>
                 {vatPerRate(amounts).map(({ cents, rate }) => (
                     <VatRow key={rate} rate={rate}>
-                        <Amount cents={cents} />
+                        <Waiting isWaiting={waitsForVat} render={<span />}>
+                            <Amount cents={cents} />
+                        </Waiting>
                     </VatRow>
                 ))}
             </dl>

@@ -15,7 +15,7 @@ const { openWindow, wantLine } = vi.hoisted(() => ({
 }));
 
 vi.mock('~/features/cart/cart-provider', () => ({
-    useCart: () => ({ store: { wantLine } }),
+    useCart: () => ({ cartClient: { wantLine } }),
 }));
 vi.mock('~/features/dish', () => ({
     openWindow,
@@ -56,6 +56,7 @@ const onRemove = vi.fn();
 function show(changes: Partial<CartLine> = {}): HTMLElement {
     return render(
         <DishLine
+            isEarly={false}
             isFirst={false}
             line={sampleLine('one', changes)}
             onRemove={onRemove}

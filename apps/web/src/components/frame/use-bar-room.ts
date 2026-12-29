@@ -15,12 +15,12 @@ import {
 } from '~/lib/follow-page';
 import { usePathname } from '~/lib/i18n/navigation';
 import { pixelsOf } from '~/lib/pixels-of';
+import { useInBrowser } from '~/lib/use-in-browser';
 
 import {
     blockRegion,
     footerRegion,
     nextRetreat,
-    openingEnd,
     type Region,
     RIVAL_LEAVES_AT,
     roomAbove,
@@ -29,16 +29,6 @@ import {
     type View,
     WHOLE_SCREEN,
 } from './bar-rules';
-
-export interface BarEdge {
-    readonly footerTop: () => number;
-    readonly heldHeight: () => number;
-}
-
-interface BarRoom {
-    readonly edge: BarEdge | null;
-    readonly holds: boolean;
-}
 
 type KnownTops = Map<Element, null | number>;
 
@@ -120,13 +110,12 @@ function operatedRegions(bar: HTMLElement): Region[] {
         .filter(({ to }) => to > 0);
 }
 
-function readView(held: number): View {
+function readView(): View {
     const { innerHeight, scrollY } = window;
     const lowest = document.documentElement.scrollHeight - innerHeight;
 
     return {
         height: innerHeight,
-        held,
         place: Math.min(Math.max(0, scrollY), lowest),
     };
 }
@@ -143,30 +132,20 @@ function rivalRegions(): Region[] {
         .filter((region) => region !== null);
 }
 
-function pageEnds(edge: BarEdge | null): Region[] {
-    const { innerHeight, scrollY } = window;
+function pageEnds(): Region[] {
     const footer = document.querySelector(FOOTER);
-    const top =
-        edge?.footerTop() ?? footer?.getBoundingClientRect().top ?? null;
-    const ends = top === null ? [] : [footerRegion(top, innerHeight)];
-    const held = edge?.heldHeight() ?? 0;
 
-    return held > 0
-        ? [
-              ...ends,
-              {
-                  from: openingEnd({ height: innerHeight, held }) - scrollY,
-                  to: Infinity,
-              },
-          ]
-        : ends;
+    return footer
+        ? [footerRegion(footer.getBoundingClientRect().top, window.innerHeight)]
+        : [];
 }
 
 export function useBarRoom(
     bar: RefObject<HTMLElement | null>,
-    { edge, holds }: BarRoom,
+    holds: boolean,
 ): boolean | null {
     const pathname = usePathname();
+    const isInBrowser = useInBrowser();
     const [isShown, setIsShown] = useState<boolean | null>(null);
     const retreat = useRef<null | ReturnType<typeof startRetreat>>(null);
     const operated = useRef<readonly Region[]>([]);
@@ -178,12 +157,12 @@ export function useBarRoom(
         }
         const { innerHeight, scrollY } = window;
         const room = roomAbove(
-            [...rivalRegions(), ...pageEnds(edge)],
+            [...rivalRegions(), ...pageEnds()],
             innerHeight,
             holds ? WHOLE_SCREEN : SHORTEST_STAY,
         );
         if (!holds) {
-            const view = readView(edge?.heldHeight() ?? 0);
+            const view = readView();
             const isFree = operated.current.every(
                 ({ from, to }) => from >= scrollY || to <= scrollY,
             );
@@ -201,9 +180,7 @@ export function useBarRoom(
 
     const measure = useEffectEvent(() => {
         const element = bar.current;
-        const isHeld = (edge?.heldHeight() ?? 0) > 0;
-        operated.current =
-            holds || isHeld || !element ? [] : operatedRegions(element);
+        operated.current = holds || !element ? [] : operatedRegions(element);
         look();
     });
 
@@ -219,6 +196,7 @@ export function useBarRoom(
 
     useEffect(() => {
         retreat.current = null;
+        const opening = onNextFrame(() => measure());
         const looking = onNextFrame(() => look());
         const measuring = whenAtRest(() => measure());
         const stops = [
@@ -241,10 +219,11 @@ export function useBarRoom(
                 moves: ['resize'],
                 seesLength: true,
             }),
+            opening.cancel,
             looking.cancel,
             measuring.cancel,
         ];
-        measure();
+        opening.plan();
 
         return () => {
             for (const stop of stops) {
@@ -253,5 +232,5 @@ export function useBarRoom(
         };
     }, [pathname]);
 
-    return isShown;
+    return isShown ?? (isInBrowser ? false : null);
 }

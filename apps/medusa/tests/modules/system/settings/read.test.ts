@@ -12,10 +12,10 @@ import type { SettingRow } from '~/modules/system/settings/row';
 const MAIN_KEY = 'invented-settings-key-for-the-tests-only';
 const OTHER_KEY = 'another-invented-settings-key-for-the-tests';
 
-const { destroy, forNobody, readRow, run, shared, state } = vi.hoisted(() => ({
+const { destroy, forNobody, readRows, run, shared, state } = vi.hoisted(() => ({
     destroy: vi.fn(async () => undefined),
     forNobody: vi.fn((work: () => unknown) => work()),
-    readRow: vi.fn(),
+    readRows: vi.fn(),
     run: vi.fn<(scope: unknown, about: { service: string }) => unknown>(),
     shared: { name: 'the pool of Medusa' },
     state: { isMedusaReady: true },
@@ -30,7 +30,7 @@ vi.mock('~/environment', () => ({
 vi.mock('~/modules/system/settings/row', async (importOriginal) => ({
     ...(await importOriginal<object>()),
     openConnection: () => ({ destroy }),
-    readRow,
+    readRows,
 }));
 
 vi.mock('~/workflows/settings/report-unreadable-key', () => ({
@@ -51,10 +51,22 @@ vi.mock('@medusajs/framework/logger', () => ({
 let day = 0;
 
 function store(rows: Partial<Record<SettingGroup, Partial<SettingRow>>>): void {
-    readRow.mockImplementation(async (_connection, group: SettingGroup) => {
-        const row = rows[group];
-        return row ? { content: {}, encrypted_keys: null, ...row } : null;
-    });
+    readRows.mockImplementation(
+        async (_connection, groups: readonly SettingGroup[]) =>
+            new Map(
+                groups.flatMap((group) => {
+                    const row = rows[group];
+                    return row
+                        ? [
+                              [
+                                  group,
+                                  { content: {}, encrypted_keys: null, ...row },
+                              ],
+                          ]
+                        : [];
+                }),
+            ),
+    );
 }
 
 beforeEach(() => {
@@ -74,6 +86,21 @@ afterEach(() => {
 });
 
 describe('reading a group', () => {
+    it('never keeps a value that was read before the last change', async () => {
+        const { promise, resolve } =
+            Promise.withResolvers<ReadonlyMap<string, unknown>>();
+        readRows.mockReturnValueOnce(promise);
+        const early = readSettings('pickup');
+        await vi.waitFor(() => {
+            expect(readRows).toHaveBeenCalledTimes(1);
+        });
+        store({ pickup: { content: { slotMinutes: 30 } } });
+        forgetSettings('pickup');
+        resolve(new Map());
+        expect(await early).toMatchObject({ slotMinutes: 15 });
+        expect(await readSettings('pickup')).toMatchObject({ slotMinutes: 30 });
+    });
+
     it('gives the start values when nothing is saved', async () => {
         expect(await readSettings('pickup')).toMatchObject({
             slotMinutes: 15,
@@ -99,10 +126,10 @@ describe('reading a group', () => {
         await readSettings('reviews');
         vi.advanceTimersByTime(4999);
         await readSettings('reviews');
-        expect(readRow).toHaveBeenCalledTimes(1);
+        expect(readRows).toHaveBeenCalledTimes(1);
         vi.advanceTimersByTime(1);
         await readSettings('reviews');
-        expect(readRow).toHaveBeenCalledTimes(2);
+        expect(readRows).toHaveBeenCalledTimes(2);
     });
 
     it('asks once for readers at the same moment', async () => {
@@ -111,12 +138,52 @@ describe('reading a group', () => {
             readSettings('company'),
             readSettings('company', { fresh: true }),
         ]);
-        expect(readRow).toHaveBeenCalledTimes(2);
+        expect(readRows).toHaveBeenCalledExactlyOnceWith(shared, ['company']);
         expect(forNobody).toHaveBeenCalledOnce();
     });
 
+    it('asks groups and keys of the same moment in one question', async () => {
+        store({
+            company: { content: {} },
+            keys: { encrypted_keys: { mollieKey: encryptText('one') } },
+        });
+        const [, key] = await Promise.all([
+            readSettings('company', { fresh: true }),
+            readKey('keys', 'mollieKey'),
+            readSettings('keys', { fresh: true }),
+        ]);
+        expect(key).toEqual({ ok: true, value: 'one' });
+        expect(readRows).toHaveBeenCalledExactlyOnceWith(shared, [
+            'company',
+            'keys',
+        ]);
+    });
+
+    it('never answers with a question that already left', async () => {
+        const leaving = Promise.withResolvers<ReadonlyMap<string, unknown>>();
+        readRows.mockReturnValueOnce(leaving.promise);
+        const before = readSettings('pickup', { fresh: true });
+        await vi.waitFor(() => expect(readRows).toHaveBeenCalledOnce());
+        store({ pickup: { content: { daysAhead: 3 } } });
+        expect(await readSettings('pickup', { fresh: true })).toMatchObject({
+            daysAhead: 3,
+        });
+        leaving.resolve(new Map());
+        expect(await before).toMatchObject({ daysAhead: 7 });
+    });
+
+    it('keeps a wrong row to its own group', async () => {
+        readRows.mockResolvedValueOnce(new Map([['hours', { content: 1 }]]));
+        const [hours, points] = await Promise.allSettled([
+            readSettings('hours', { fresh: true }),
+            readSettings('points', { fresh: true }),
+        ]);
+        expect(hours.status).toBe('rejected');
+        expect(points.status).toBe('fulfilled');
+    });
+
     it('asks again after a reading that failed', async () => {
-        readRow.mockRejectedValueOnce(new Error('No connection'));
+        readRows.mockRejectedValueOnce(new Error('No connection'));
         await expect(readSettings('hours')).rejects.toThrow();
         expect(await readSettings('hours')).toBeDefined();
     });
@@ -126,20 +193,22 @@ describe('reading a group', () => {
         await readSettings('points', { fresh: true });
         forgetSettings('points');
         await readSettings('points');
-        expect(readRow).toHaveBeenCalledTimes(3);
+        expect(readRows).toHaveBeenCalledTimes(3);
     });
 });
 
 describe('the connection', () => {
     it('is the one of Medusa, so nobody waits for a small own pool', async () => {
         await readSettings('welcome', { fresh: true });
-        expect(readRow).toHaveBeenCalledExactlyOnceWith(shared, 'welcome');
+        expect(readRows).toHaveBeenCalledExactlyOnceWith(shared, ['welcome']);
     });
 
     it('is an own one before Medusa has started', async () => {
         state.isMedusaReady = false;
         await readSettings('welcome', { fresh: true });
-        expect(readRow).toHaveBeenCalledExactlyOnceWith({ destroy }, 'welcome');
+        expect(readRows).toHaveBeenCalledExactlyOnceWith({ destroy }, [
+            'welcome',
+        ]);
     });
 });
 

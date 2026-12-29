@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { Blocks, PageText, ScreenView } from '~/views/render-blocks';
+import { Blocks, PageText } from '~/views/render-blocks';
 import type { BlockProps } from '~/views/types';
 
 import { blockOf, NO_SEARCH, openPage } from './page';
@@ -18,7 +18,6 @@ vi.mock('~/views/block-views', () => {
             broken: () => {
                 throw new Error('Kapot');
             },
-            cart: Shown,
             counter: Shown,
         },
     };
@@ -88,16 +87,5 @@ describe('the blocks of a page', () => {
         expect(tellFault).toHaveBeenCalledWith(
             expect.objectContaining({ message: 'The block broken failed' }),
         );
-    });
-});
-
-describe('a page with a screen block', () => {
-    it('gives that block the whole page', () => {
-        const page = openPage({
-            blocks: [counter('a'), blockOf('cart', { anchor: 'mand' })],
-        });
-        render(<ScreenView page={page} searchParams={NO_SEARCH} />);
-        expect(document.body.textContent).toBe('cart whole');
-        expect(idsOnPage()).toEqual(['mand']);
     });
 });

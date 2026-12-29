@@ -282,4 +282,28 @@ describe('messages of the cart', () => {
             }),
         ).toEqual([]);
     });
+
+    it('says what the shop told about an order again', () => {
+        const again: CartEvent = {
+            after: cart(),
+            before: cart(),
+            problem: null,
+            told: {
+                added: [],
+                messages: [{ kind: 'info', text: 'Soep is er niet meer.' }],
+            },
+            wish: {
+                fromLink: false,
+                key: 'key',
+                kind: 'order_again',
+                order: { key: null, number: '1042' },
+            },
+        };
+        expect(messagesOf(again, FACTS)).toEqual({
+            confirmations: [],
+            standing: [
+                { kind: 'info', stays: true, text: 'Soep is er niet meer.' },
+            ],
+        });
+    });
 });

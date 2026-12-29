@@ -12,7 +12,6 @@ export interface StepNames {
 export interface StepButtonsProps extends ComponentProps<'div'> {
     readonly hasNext: boolean;
     readonly hasPrevious: boolean;
-    readonly isVertical?: boolean;
     readonly names: StepNames;
     readonly onNext: () => void;
     readonly onPrevious: () => void;
@@ -27,14 +26,11 @@ export function StepButtons({
     className,
     hasNext,
     hasPrevious,
-    isVertical = false,
     names,
     onNext,
     onPrevious,
     ...props
 }: StepButtonsProps) {
-    const look = cn(BUTTON, isVertical && 'rotate-90');
-
     return (
         <div
             className={cn(
@@ -47,29 +43,24 @@ export function StepButtons({
                 aria-busy={false}
                 aria-disabled={!hasPrevious}
                 aria-label={names.previous}
-                className={look}
+                className={BUTTON}
                 onClick={hasPrevious ? onPrevious : undefined}
                 size="icon"
                 variant="step"
             >
-                <ArrowLeft className={cn(!isVertical && MIRRORED)} />
+                <ArrowLeft className={MIRRORED} />
             </Button>
             {children}
             <Button
                 aria-busy={false}
                 aria-disabled={!hasNext}
                 aria-label={names.next}
-                className={look}
+                className={BUTTON}
                 onClick={hasNext ? onNext : undefined}
                 size="icon"
                 variant="step"
             >
-                <ArrowRight
-                    className={cn(
-                        '[stroke-width:2.2]',
-                        !isVertical && MIRRORED,
-                    )}
-                />
+                <ArrowRight className={cn('[stroke-width:2.2]', MIRRORED)} />
             </Button>
         </div>
     );

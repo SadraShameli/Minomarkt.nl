@@ -1,6 +1,5 @@
 'use server';
 
-import type { Id } from '@minomarkt/shared/shapes/basics';
 import { getLocale, getTranslations } from 'next-intl/server';
 
 import { PassedFor, passMessages } from '~/components/messages/pass-messages';
@@ -12,8 +11,10 @@ import { addedText, refusalText } from '~/features/cart/cart-texts';
 import { SentWish } from '~/features/cart/cart-wishes';
 import { WishKind } from '~/features/cart/wish-kind';
 import { DirectOrderField } from '~/features/menu/direct-order-field';
+import { addAgain } from '~/features/order-again/server/add-again';
 import { redirect } from '~/lib/i18n/navigation';
 import { routes } from '~/lib/routes';
+import { forOwner } from '~/server/owner-of-page';
 import {
     addCoupon,
     addDish,
@@ -33,8 +34,6 @@ import {
     changeCart,
     NOTHING_CHANGED,
     openOrderAgain,
-    readCartAgain,
-    refuseOther,
 } from './cart-calls';
 
 export async function submitWish(sent: SentWish): Promise<CartAnswer> {
@@ -43,10 +42,14 @@ export async function submitWish(sent: SentWish): Promise<CartAnswer> {
         return NOTHING_CHANGED;
     }
     const { cancelsOrder, key, owner, wish } = input.data;
-    const refused = await refuseOther(owner);
-    if (refused !== null) {
-        return refused;
-    }
+    return forOwner(owner, () => carryOut({ cancelsOrder, key, wish }));
+}
+
+function carryOut({
+    cancelsOrder,
+    key,
+    wish,
+}: Omit<SentWish, 'owner'>): Promise<CartAnswer> {
     const change = (send: CartCall['send'], makesCart = false) =>
         changeCart({ cancelsOrder, key, makesCart, send });
     switch (wish.kind) {
@@ -73,6 +76,9 @@ export async function submitWish(sent: SentWish): Promise<CartAnswer> {
                     key,
                 }),
             );
+        }
+        case WishKind.OrderAgain: {
+            return addAgain(wish);
         }
         case WishKind.OpenOrder: {
             return openOrderAgain({ cancelsOrder, key });
@@ -141,8 +147,4 @@ export async function submitDishForm(form: FormData): Promise<void> {
         PassedFor.NextPage,
     );
     redirect({ href: routes.cart, locale: await getLocale() });
-}
-
-export async function askCart(owner: Id | null): Promise<CartAnswer> {
-    return (await refuseOther(owner)) ?? readCartAgain();
 }

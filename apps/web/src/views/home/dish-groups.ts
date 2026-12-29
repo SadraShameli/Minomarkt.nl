@@ -12,7 +12,9 @@ import {
 } from '@minomarkt/shared/values/catalogue';
 import type * as z from 'zod';
 
+import { DrawingName } from '~/components/drawings/names';
 import { ShownDish } from '~/features/menu/shown-dish';
+import { drawingOfDish, mostDrawn } from '~/features/search/page/dish-drawing';
 import type { Translator } from '~/lib/i18n/translator';
 import { routes } from '~/lib/routes';
 
@@ -34,6 +36,7 @@ export type HomeDish = z.infer<typeof HomeDish>;
 export interface DishGroup {
     readonly address: string | null;
     readonly dishes: readonly HomeDish[];
+    readonly drawing: DrawingName;
     readonly key: string;
     readonly name: string;
 }
@@ -119,17 +122,22 @@ export function dishGroups(
         {
             ...FAVOURITES,
             dishes: forHome(favourites),
+            drawing: DrawingName.HeartPizza,
             name: t('favourites'),
         },
-        ...categoryGroups(categories, t).map((group) => ({
-            address: routes.category(group),
-            dishes: forHome(
-                inOrder.filter(({ categoryIds }) =>
-                    categoryIds.some((id) => group.ids.includes(id)),
+        ...categoryGroups(categories, t).map((group) => {
+            const wanted = inOrder.filter(({ categoryIds }) =>
+                categoryIds.some((id) => group.ids.includes(id)),
+            );
+            return {
+                address: routes.category(group),
+                dishes: forHome(wanted),
+                drawing: mostDrawn(
+                    wanted.map((dish) => drawingOfDish(dish, categories)),
                 ),
-            ),
-            key: group.key,
-            name: group.name,
-        })),
+                key: group.key,
+                name: group.name,
+            };
+        }),
     ].filter((group) => group.dishes.length > 0);
 }

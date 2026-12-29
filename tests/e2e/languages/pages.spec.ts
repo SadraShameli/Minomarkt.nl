@@ -101,6 +101,7 @@ for (const locale of OTHERS) {
             dutchMenu,
             await store.menu(locale),
             settings,
+            await pages.quotedPeople(),
         );
         for (const { address, status } of await readKindsOfPage(menu, pages)) {
             await test.step(address, async () => {

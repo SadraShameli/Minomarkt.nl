@@ -51,10 +51,14 @@ function ScreenAtEdge() {
     );
 }
 
-async function DesignsOfToday() {
+async function DesignsOfToday({
+    isForVisitor,
+}: {
+    readonly isForVisitor: boolean;
+}) {
     const [loaded, staff] = await Promise.all([
         loadDesigns(),
-        headers().then((incoming) => readStaff(incoming)),
+        isForVisitor ? headers().then((incoming) => readStaff(incoming)) : null,
     ]);
     if (isProblem(loaded)) {
         return <BoardFault />;
@@ -70,6 +74,7 @@ async function DesignsOfToday() {
 export async function MenuBoard({
     Blocks,
     block,
+    isForVisitor = false,
     page,
     searchParams,
 }: OuterBlockProps) {
@@ -90,7 +95,7 @@ export async function MenuBoard({
                     trail={trail}
                 />
                 <PartMessages parts={['menuBoard', 'menuSheets']}>
-                    <DesignsOfToday />
+                    <DesignsOfToday isForVisitor={isForVisitor} />
                 </PartMessages>
                 <RestPanel
                     Blocks={Blocks}

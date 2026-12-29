@@ -65,7 +65,9 @@ test('7.1 balance, value, goal and history agree', async ({
     expect(worth).not.toBe('');
     await expect(total).toContainText(worth);
     await expect(earned).toContainText(worth);
-    const goal = page.getByRole('progressbar');
+    const goal = page.getByRole('progressbar', {
+        name: 'Voortgang naar je Mino Punten-korting',
+    });
     await expect(goal).toHaveAttribute('aria-valuenow', String(balance));
     const target = Number(await goal.getAttribute('aria-valuemax'));
     await expect(main).toContainText(`Nog ${target - balance} punten tot`);

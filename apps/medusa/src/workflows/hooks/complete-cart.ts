@@ -153,10 +153,13 @@ export async function takeForCheckout(
 ): Promise<TakenHolds | null> {
     const { id: cartId, over_the_limit_by: overTheLimitBy } =
         StartOfOrder.parse(start);
-    if ((await findOrderOfCart(scope, cartId)) !== null) {
+    const [orderId, cart] = await Promise.all([
+        findOrderOfCart(scope, cartId),
+        readCart(scope, cartId),
+    ]);
+    if (orderId !== null) {
         return null;
     }
-    const cart = await readCart(scope, cartId);
     const owner: HoldOwner = { cartId, orderId: null };
     const [calculated, before] = await Promise.all([
         calculateCart(scope, cart),

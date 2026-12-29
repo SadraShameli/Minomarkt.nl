@@ -64,7 +64,7 @@ export const dish: Translated<typeof source> = {
     },
     related: 'Das passt dazu',
     reviews: {
-        about: 'Jeder kann eine Bewertung schreiben. Wir lesen jede Bewertung, bevor sie online geht. Steht „Verifizierter Kauf“ dabei, haben wir anhand der Bestellung geprüft, dass die Person, die die Bewertung geschrieben hat, dieses Gericht auch gekauft hat. Bei anderen Bewertungen haben wir das nicht geprüft. Die Note ist der Durchschnitt aller freigegebenen Bewertungen mit Sternen.',
+        about: 'Wir lesen jede Bewertung, bevor sie online geht. Bei einem verifizierten Kauf haben wir die Bestellung gesehen.',
         account: 'Deine Bewertung erscheint mit dem Namen aus deinem Konto.',
         agree: 'Mit deiner Bewertung stimmst du unserer <link>Datenschutzerklärung</link> zu.',
         answer: 'Unsere Antwort',

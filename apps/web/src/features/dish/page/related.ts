@@ -1,9 +1,14 @@
-import type { Category, Dish } from '@minomarkt/shared/shapes/catalogue';
+import type {
+    Category,
+    Dish,
+    Package,
+} from '@minomarkt/shared/shapes/catalogue';
 import { CategoryKind } from '@minomarkt/shared/values/catalogue';
 
 import { canBeOrdered } from '~/features/menu/availability-badge';
 
 export const LONGEST_ROW = 6;
+const MOST_BESIDE_PACKAGE = 12;
 
 const { Desserts, Drinks, Salads } = CategoryKind;
 
@@ -54,4 +59,28 @@ export function relatedDishes(
         dishes.filter((other) => isShown(other) && kindOf(other) === companion),
     );
     return [...next, ...inTurn(companions)].slice(0, LONGEST_ROW);
+}
+
+export function dishesBesidePackage(
+    { items }: Pick<Package, 'items'>,
+    {
+        categories,
+        dishes,
+    }: {
+        readonly categories: readonly Pick<Category, 'id' | 'kind'>[];
+        readonly dishes: readonly Dish[];
+    },
+): Dish[] {
+    const packed = new Set(items.map(({ dishId }) => dishId));
+    const kinds = new Map(categories.map(({ id, kind }) => [id, kind]));
+    const rows = [Drinks, Salads, Desserts].map((kind) =>
+        dishes.filter(
+            ({ categoryIds, hiddenFromList, id, ...dish }) =>
+                kinds.get(categoryIds[0] ?? '') === kind &&
+                !hiddenFromList &&
+                !packed.has(id) &&
+                canBeOrdered(dish),
+        ),
+    );
+    return inTurn(rows).slice(0, MOST_BESIDE_PACKAGE);
 }

@@ -1,11 +1,9 @@
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { SearchParams } from 'nuqs/server';
-import * as z from 'zod';
 
 import type { ListChoice } from '~/components/page/list-bar';
 import type { Translator } from '~/lib/i18n/translator';
 import { Parameter } from '~/lib/parameters';
-import type { ArticleSummary } from '~/server/content/articles';
 
 export const ArticlesParameter = {
     Page: Parameter.Page,
@@ -16,22 +14,21 @@ export const ArticlesParameter = {
 const ARTICLES_PER_PAGE = 5;
 const CARDS_IN_ROW = 3;
 
-const PageNumber = z.coerce.number().int().positive().catch(1);
-const Word = z.string().trim().catch('');
-
 export interface ArticlesQuestion {
     readonly page: number;
     readonly topic: string;
     readonly word: string;
 }
 
-interface Topic {
+export interface ListedTopic {
     readonly address: string;
     readonly id: Id;
     readonly name: string;
 }
 
-type Listed = Pick<ArticleSummary, 'topic'>;
+interface Listed {
+    readonly topic: { readonly id: Id } | null;
+}
 
 interface AskedList<Article> {
     readonly address: string;
@@ -39,7 +36,7 @@ interface AskedList<Article> {
     readonly articles: readonly Article[];
     readonly asked: ArticlesQuestion;
     readonly found: readonly Article[];
-    readonly topics: readonly Topic[];
+    readonly topics: readonly ListedTopic[];
 }
 
 export interface ArticlesList<Article> {
@@ -51,11 +48,17 @@ export interface ArticlesList<Article> {
     readonly total: number;
 }
 
+function wordIn(params: SearchParams, name: string): string {
+    const given = params[name];
+    return typeof given === 'string' ? given.trim() : '';
+}
+
 export function askedArticles(params: SearchParams): ArticlesQuestion {
+    const page = Number(wordIn(params, ArticlesParameter.Page));
     return {
-        page: PageNumber.parse(params[ArticlesParameter.Page]),
-        topic: Word.parse(params[ArticlesParameter.Topic]),
-        word: Word.parse(params[ArticlesParameter.Search]),
+        page: Number.isSafeInteger(page) && page > 0 ? page : 1,
+        topic: wordIn(params, ArticlesParameter.Topic),
+        word: wordIn(params, ArticlesParameter.Search),
     };
 }
 
@@ -73,15 +76,15 @@ export function articlesAddress(
 
 function within<Article extends Listed>(
     articles: readonly Article[],
-    { id }: Topic,
+    { id }: ListedTopic,
 ): readonly Article[] {
     return articles.filter(({ topic }) => topic?.id === id);
 }
 
 function offeredTopics(
-    topics: readonly Topic[],
+    topics: readonly ListedTopic[],
     articles: readonly Listed[],
-): readonly Topic[] {
+): readonly ListedTopic[] {
     return topics
         .map((topic) => ({ count: within(articles, topic).length, topic }))
         .filter(({ count }) => count > 0)
@@ -138,7 +141,7 @@ export function articlesListOf<Article extends Listed>({
 
 export function emptyAdvice(
     { topic, word }: ArticlesQuestion,
-    t: Translator<'pages.articles'>,
+    t: Translator<'articles'>,
 ): string {
     if (word === '') {
         return t('otherFilter');

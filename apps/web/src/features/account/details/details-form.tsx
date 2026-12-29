@@ -4,9 +4,9 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Account } from '@minomarkt/shared/shapes/account';
 import type { MedusaAddress } from '@minomarkt/shared/shapes/addresses';
-import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
+import type { Refusal } from '@minomarkt/shared/shapes/answers';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useEffectEvent, useMemo } from 'react';
+import { useEffect, useEffectEvent, useMemo, useRef } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 
 import {
@@ -40,14 +40,17 @@ import {
     accountAddress,
     AccountSection,
 } from '~/features/account/frame/sections';
-import { submitDetails } from '~/features/account/server/actions';
-import { answerInTime } from '~/lib/answer-in-time';
-import { useRouter } from '~/lib/i18n/navigation';
+import {
+    type SavedDetails,
+    submitDetails,
+} from '~/features/account/server/actions';
+import { useOwnChange } from '~/features/account/use-own-change';
 import {
     afterPhoneCheck,
     isPhoneSoFar,
     loadPhoneCheck,
 } from '~/lib/phone-check';
+import { queryKeys } from '~/lib/query/query-keys';
 
 import {
     ADDRESS_NAMES,
@@ -72,6 +75,7 @@ interface DetailsFormProps {
 }
 
 export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
+    const owner = account.customerId;
     const locale = useLocale();
     const common = useTranslations('common');
     const problems = useTranslations('problems.account');
@@ -87,20 +91,35 @@ export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
             ),
         [account, common, signIn, t],
     );
-    const router = useRouter();
-    const stored = detailsOf(account, address);
+    const stored = useMemo(
+        () => detailsOf(account, address),
+        [account, address],
+    );
     const form = useForm<DetailsEntry>({
         defaultValues: stored,
         resolver: afterPhoneCheck(zodResolver(schema)),
     });
-    const { defaultValues, errors, isDirty, isSubmitting } = form.formState;
+    const { defaultValues, errors, isDirty } = form.formState;
     const draftOwner = {
         address: accountAddress(AccountSection.Details),
-        customerId: account.customerId,
+        customerId: owner,
     };
 
     const keepEntry = (): void => keepDraft(draftOwner, form.getValues());
     const place = useDraftKeeper(keepEntry);
+
+    const shownDetails = useRef(stored);
+
+    const showStored = useEffectEvent((details: DetailsEntry) => {
+        if (shownDetails.current !== details && !isDirty) {
+            form.reset(details);
+        }
+        shownDetails.current = details;
+    });
+
+    useEffect(() => {
+        showStored(stored);
+    }, [stored]);
 
     const takeEarlier = useEffectEvent(() => {
         const draft = DetailsDraft.safeParse(takeDraft(draftOwner));
@@ -115,16 +134,6 @@ export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
     useEffect(() => {
         takeEarlier();
     }, []);
-
-    function follow(problem: Refusal): void {
-        if (problem.code === ProblemCode.NotAllowed) {
-            keepEntry();
-        }
-        followRefusal(problem);
-        if (problem.code === ProblemCode.ChangedMeanwhile) {
-            router.refresh();
-        }
-    }
 
     function showEmailProblem(problem: Refusal): void {
         const text = accountProblemText(
@@ -152,7 +161,8 @@ export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
                 break;
             }
             case ProblemCode.NotAllowed: {
-                follow(problem);
+                keepEntry();
+                followRefusal(problem);
                 break;
             }
             default: {
@@ -171,38 +181,39 @@ export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
             currentPassword: '',
             email: account.email,
         });
-        router.refresh();
     }
 
-    async function save(entry: DetailsEntry): Promise<void> {
-        const answer = await answerInTime(() =>
-            submitDetails({ entry, owner: account.customerId }),
-        );
-        if (typeof answer === 'string') {
-            showFault(answer);
-        } else if (isProblem(answer)) {
-            follow(answer);
-        } else if (answer.emailProblem === null) {
-            confirm(answer.newEmail);
-        } else {
-            showEmailProblem(answer.emailProblem);
-        }
-    }
+    const { change, isBusy } = useOwnChange({
+        ask: submitDetails,
+        name: 'details',
+        onDone: ({ emailProblem, newEmail }: SavedDetails) => {
+            if (emailProblem === null) {
+                confirm(newEmail);
+            } else {
+                showEmailProblem(emailProblem);
+            }
+        },
+        onSignedOut: keepEntry,
+        owner,
+        touches: [
+            queryKeys.account(owner),
+            queryKeys.addresses(owner),
+            queryKeys.accountOverviews(owner),
+        ],
+    });
 
     return (
         <FormProvider {...form}>
             <form
-                aria-busy={isSubmitting}
+                aria-busy={isBusy}
                 className={PARTS}
                 method="post"
                 noValidate
                 onFocus={() => void loadPhoneCheck()}
                 onSubmit={(event) => {
-                    if (isSubmitting) {
-                        event.preventDefault();
-                        return;
-                    }
-                    void form.handleSubmit(save)(event);
+                    void form.handleSubmit((entry) => {
+                        change({ entry, owner });
+                    })(event);
                 }}
                 ref={place}
             >
@@ -263,11 +274,7 @@ export function DetailsForm({ account, address, hasSearch }: DetailsFormProps) {
                     </FieldGroup>
                 </AccountPart>
                 <SaveRow>
-                    <Button
-                        aria-disabled={isSubmitting}
-                        type="submit"
-                        variant="dark"
-                    >
+                    <Button aria-disabled={isBusy} type="submit" variant="dark">
                         {t('details.save')}
                     </Button>
                 </SaveRow>

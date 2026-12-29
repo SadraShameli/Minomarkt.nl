@@ -399,6 +399,17 @@ export async function checkCoupons(
     const coupons = await readCoupons(scope, codes);
     const addresses = cleanAddresses(cart);
     const persons = personsOf(cart, addresses);
+    const facts = new Map(
+        await Promise.all(
+            [...coupons].map(async ([code, coupon]) => {
+                const [use, hasPaidBefore] = await Promise.all([
+                    readUse(scope, coupon, persons, cart.id),
+                    readPaidBefore(scope, coupon, persons),
+                ]);
+                return [code, { coupon, hasPaidBefore, use }] as const;
+            }),
+        ),
+    );
     const now = new Date();
     const accepted: Coupon[] = [];
     const answers: CheckedCoupon[] = [];
@@ -407,8 +418,8 @@ export async function checkCoupons(
         [...new Set(codes)],
         cart.notes.discountOrder,
     )) {
-        const coupon = coupons.get(code);
-        if (coupon === undefined) {
+        const found = facts.get(code);
+        if (found === undefined) {
             answers.push({
                 code,
                 discount: null,
@@ -417,10 +428,7 @@ export async function checkCoupons(
             });
             continue;
         }
-        const [use, hasPaidBefore] = await Promise.all([
-            readUse(scope, coupon, persons, cart.id),
-            readPaidBefore(scope, coupon, persons),
-        ]);
+        const { coupon, hasPaidBefore, use } = found;
         const problem = checkCoupon(coupon, {
             addresses,
             emailKeys: persons.flatMap(({ emailKey }) =>

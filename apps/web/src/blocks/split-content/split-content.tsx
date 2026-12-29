@@ -9,7 +9,8 @@ import {
     TextValue,
     Words,
 } from '~/views/parts/block-values';
-import { Facts, FactValues } from '~/views/parts/facts';
+import { FactValues } from '~/views/parts/fact-values';
+import { Facts } from '~/views/parts/facts';
 import { Section } from '~/views/parts/section';
 import type { BlockProps } from '~/views/types';
 

@@ -1,8 +1,8 @@
 'use client';
 
 import type { Account } from '@minomarkt/shared/shapes/account';
-import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { AccountPlace, GooglePurpose } from '@minomarkt/shared/values/people';
+import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useTransition } from 'react';
 
@@ -12,22 +12,20 @@ import { AccountMoment } from '~/components/problem-text/account';
 import { Button } from '~/components/ui/button';
 import { AccountPart, PartTitle } from '~/features/account/account-part';
 import { useGoogle } from '~/features/account/google/use-google';
+import { ownAccount } from '~/features/account/queries';
 import { submitGoogleEnd } from '~/features/account/server/actions';
-import { answerInTime } from '~/lib/answer-in-time';
-import { useRouter } from '~/lib/i18n/navigation';
+import { useOwnChange } from '~/features/account/use-own-change';
 import { askBeforeAction } from '~/lib/leaving';
-
-import { showFault, useRefusal } from './use-refusal';
+import { queryKeys } from '~/lib/query/query-keys';
 
 export function GoogleConnection({
     customerId,
     googleConnected: isConnected,
 }: Pick<Account, 'customerId' | 'googleConnected'>) {
     const t = useTranslations('account.details.google');
-    const followRefusal = useRefusal();
+    const client = useQueryClient();
     const goToGoogle = useGoogle(customerId);
-    const router = useRouter();
-    const [isBusy, startWork] = useTransition();
+    const [isLeaving, startLeaving] = useTransition();
 
     function connect(): Promise<void> {
         return goToGoogle({
@@ -36,20 +34,25 @@ export function GoogleConnection({
         });
     }
 
-    async function disconnect(): Promise<void> {
-        const answer = await answerInTime(() => submitGoogleEnd(customerId));
-        if (typeof answer === 'string') {
-            showFault(answer);
-        } else if (isProblem(answer)) {
-            followRefusal(answer, AccountMoment.Google);
-        } else {
+    const end = useOwnChange({
+        ask: () => submitGoogleEnd(customerId),
+        isShownAtOnce: true,
+        moment: AccountMoment.Google,
+        name: 'google',
+        onDone: () => {
+            client.setQueryData(
+                ownAccount(customerId).queryKey,
+                (kept) => kept && { ...kept, googleConnected: false },
+            );
             showMessage({
                 kind: MessageType.Success,
                 text: t('disconnected'),
             });
-            router.refresh();
-        }
-    }
+        },
+        owner: customerId,
+        touches: [queryKeys.account(customerId)],
+    });
+    const isBusy = isLeaving || end.isBusy;
 
     return (
         <AccountPart>
@@ -75,9 +78,9 @@ export function GoogleConnection({
                             return;
                         }
                         if (isConnected) {
-                            startWork(disconnect);
+                            end.change(undefined);
                         } else {
-                            askBeforeAction(() => startWork(connect));
+                            askBeforeAction(() => startLeaving(connect));
                         }
                     }}
                     size="sm"

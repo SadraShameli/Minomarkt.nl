@@ -71,7 +71,6 @@ describe('every command', () => {
         for (const fault of [...WENT_WRONG, Notice.NotAllowed]) {
             expect(text).not.toContain(fault);
         }
-        await telegramShop.connect();
     });
 
     it.each(COMMANDS)(

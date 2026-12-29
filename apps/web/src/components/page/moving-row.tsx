@@ -30,7 +30,7 @@ const CARD_PUSH = 60;
 const NEXT_CARD_PUSH = 260;
 const QUIET = 160;
 
-function useTrackpad(api: CarouselApi): void {
+export function useTrackpad(api: CarouselApi): void {
     const forward = forwardOf(useLocale());
 
     useEffect(() => {
@@ -73,7 +73,7 @@ function useTrackpad(api: CarouselApi): void {
     }, [api, forward]);
 }
 
-function RowButtons({
+export function RowButtons({
     className,
     names,
 }: {
@@ -95,7 +95,10 @@ function RowButtons({
     );
 }
 
-const PLAIN_CARD = { 'aria-roledescription': undefined, role: undefined };
+export const PLAIN_CARD = {
+    'aria-roledescription': undefined,
+    role: undefined,
+};
 
 export interface MovingRowProps {
     readonly buttonsClassName?: string;

@@ -28,8 +28,10 @@ async function openStatus(page: Page): Promise<void> {
 async function expectOnStatus(
     page: Page,
     texts: readonly (RegExp | string)[],
+    prepare: () => Promise<void> = async () => undefined,
 ): Promise<void> {
     await expect(async () => {
+        await prepare();
         await openStatus(page);
         for (const text of texts) {
             await expect(page.getByText(text).first()).toBeVisible({
@@ -156,7 +158,7 @@ test.describe('the page Status', () => {
 
     test('says in words that the bot is disconnected', async () => {
         const { page } = owner;
-        await withPretendBot(page, async () => {
+        const moveAway = async () => {
             const moved = await page.request.post(
                 telegramAddress(`/bot${BOT_TOKEN}/setWebhook`),
                 {
@@ -167,11 +169,17 @@ test.describe('the page Status', () => {
                 },
             );
             expect(moved.ok()).toBe(true);
+        };
+        await withPretendBot(page, async () => {
             try {
-                await expectOnStatus(page, [
-                    /^De Telegram-bot .+ is niet verbonden$/,
-                    'Niet verbonden',
-                ]);
+                await expectOnStatus(
+                    page,
+                    [
+                        /^De Telegram-bot .+ is niet verbonden$/,
+                        'Niet verbonden',
+                    ],
+                    moveAway,
+                );
             } finally {
                 await connectBot(page);
             }

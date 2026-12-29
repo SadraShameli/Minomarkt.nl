@@ -2,6 +2,7 @@ import type { DishCard as DishCardShape } from '@minomarkt/shared/shapes/catalog
 import { DishAvailability, DishUnit } from '@minomarkt/shared/values/catalogue';
 import { ListName } from '@minomarkt/shared/values/measuring';
 import { DepositMode } from '@minomarkt/shared/values/order';
+import { stillActions } from '@minomarkt/web/tests/still-actions';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -71,6 +72,12 @@ const DISH: DishCardShape = {
     unit: DishUnit.Piece,
 };
 
+const SEEN: unknown = expect.objectContaining({
+    id: 'dish-1',
+    isPriceOfNow: false,
+    priceCents: 950,
+});
+
 let inCart = 0;
 let answer: (value: OrderAnswer) => void = () => undefined;
 const setAmount = vi.fn<OrderActions['setAmount']>();
@@ -93,7 +100,7 @@ function show(
     place: LabelPlace = LabelPlace.OrderPage,
 ) {
     return render(
-        <OrderActionsContext value={actions}>
+        <OrderActionsContext value={stillActions(actions)}>
             <DishCard
                 depositMode={DepositMode.Off}
                 dish={{ ...DISH, ...dish }}
@@ -185,7 +192,7 @@ describe('counter of a card', () => {
         expect(button('Verwijderen uit winkelmandje')).toBeTruthy();
 
         fireEvent.click(button('Verhogen'));
-        expect(setAmount).toHaveBeenLastCalledWith('dish-1', 2);
+        expect(setAmount).toHaveBeenLastCalledWith(SEEN, 2);
         expect(button('Verlagen')).toBeTruthy();
 
         inCart = 2;
@@ -198,7 +205,7 @@ describe('counter of a card', () => {
         show();
         fireEvent.click(button('Verwijderen uit winkelmandje'));
 
-        expect(setAmount).toHaveBeenCalledWith('dish-1', 0);
+        expect(setAmount).toHaveBeenCalledWith(SEEN, 0);
         expect(document.activeElement).toBe(button('Kapsalon bestellen'));
     });
 });

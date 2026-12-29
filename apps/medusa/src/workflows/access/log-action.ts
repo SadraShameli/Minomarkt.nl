@@ -109,9 +109,11 @@ async function tellGroups(
         return;
     }
     try {
-        for (const chat of await readGroups(scope)) {
-            await queueLine(scope, input, input.person.name, chat);
-        }
+        const { name } = input.person;
+        const groups = await readGroups(scope);
+        await Promise.all(
+            groups.map((chat) => queueLine(scope, input, name, chat)),
+        );
     } catch (error) {
         reportLostLine(input.action, error);
     }

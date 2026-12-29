@@ -25,12 +25,7 @@ import {
     takeDraft,
     useDraftKeeper,
 } from '~/features/account/form-draft';
-import {
-    accountAddress,
-    AccountSection,
-} from '~/features/account/frame/sections';
-import { useRouter } from '~/lib/i18n/navigation';
-import { letGo } from '~/lib/leaving';
+import { askBeforeLeaving, letGo } from '~/lib/leaving';
 import { Parameter } from '~/lib/parameters';
 import {
     afterPhoneCheck,
@@ -47,10 +42,13 @@ import {
     checkedAddress,
     entryOf,
 } from './schema';
-import { useAddressChange } from './use-address-change';
+import {
+    ADDRESSES,
+    openAddresses,
+    useAddressChange,
+} from './use-address-change';
 
 const TITLE_ID = 'address-form-title';
-const ADDRESSES = accountAddress(AccountSection.Addresses);
 
 const NAMES: readonly AddressText[] = [
     'address_name',
@@ -77,6 +75,14 @@ interface AddressFormProps {
     readonly owner: Id;
 }
 
+function goBack(event: { readonly preventDefault: () => void }): void {
+    event.preventDefault();
+    askBeforeLeaving(ADDRESSES, () => {
+        expectFocus();
+        openAddresses();
+    });
+}
+
 export function AddressForm({ address, hasSearch, owner }: AddressFormProps) {
     const signIn = useTranslations('signIn');
     const t = useTranslations('account');
@@ -84,8 +90,6 @@ export function AddressForm({ address, hasSearch, owner }: AddressFormProps) {
         () => checkedAddress({ account: t, signIn }, isPhoneSoFar),
         [signIn, t],
     );
-    const router = useRouter();
-    const { change, isBusy } = useAddressChange();
     const form = useForm<AddressEntry>({
         defaultValues: entryOf(address),
         resolver: afterPhoneCheck(zodResolver(schema)),
@@ -112,22 +116,23 @@ export function AddressForm({ address, hasSearch, owner }: AddressFormProps) {
         takeEarlier();
     }, []);
 
-    async function save(entry: AddressEntry): Promise<void> {
-        await change({
-            ask: () => submitAddress({ entry, id, owner }),
-            onDone: () => {
-                letGo();
-                showMessage({
-                    kind: MessageType.Success,
-                    text: t('addresses.saved'),
-                });
-                expectFocus();
-                router.push(ADDRESSES, { scroll: false });
-                router.refresh();
-            },
-            onSignedOut: keepEntry,
-        });
-    }
+    const { change, isBusy } = useAddressChange({
+        ask: submitAddress,
+        name: 'save-address',
+        onDone: () => {
+            letGo();
+            showMessage({
+                kind: MessageType.Success,
+                text: t('addresses.saved'),
+            });
+        },
+        onRenewed: () => {
+            expectFocus();
+            openAddresses();
+        },
+        onSignedOut: keepEntry,
+        owner,
+    });
 
     return (
         <AccountPart>
@@ -136,7 +141,7 @@ export function AddressForm({ address, hasSearch, owner }: AddressFormProps) {
                     className="mb-1 desktop:mb-2"
                     isBack
                     link={{ title: t('addresses.back'), url: ADDRESSES }}
-                    onNavigate={expectFocus}
+                    onNavigate={goBack}
                     scroll={false}
                 />
                 <PartTitle
@@ -159,7 +164,9 @@ export function AddressForm({ address, hasSearch, owner }: AddressFormProps) {
                     onFocus={() => void loadPhoneCheck()}
                     onSubmit={(event) => {
                         event.preventDefault();
-                        void form.handleSubmit(save)(event);
+                        void form.handleSubmit((entry) => {
+                            change({ entry, id, owner });
+                        })(event);
                     }}
                     ref={place}
                 >
@@ -175,6 +182,7 @@ export function AddressForm({ address, hasSearch, owner }: AddressFormProps) {
                             render={({ field: { onChange, value } }) => (
                                 <Field orientation="horizontal" width="wide">
                                     <Checkbox
+                                        aria-label={t('addresses.useAsDefault')}
                                         checked={value}
                                         onCheckedChange={onChange}
                                     />
@@ -187,7 +195,7 @@ export function AddressForm({ address, hasSearch, owner }: AddressFormProps) {
                         <FieldActions>
                             <ButtonLink
                                 href={ADDRESSES}
-                                onNavigate={expectFocus}
+                                onNavigate={goBack}
                                 scroll={false}
                                 size="link"
                                 variant="link"

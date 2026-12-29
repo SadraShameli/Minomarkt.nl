@@ -30,6 +30,7 @@ export const checkout: Translated<typeof source> = {
         day: 'تاریخ',
         full: '{time} (پر)',
         gone: 'زمان تحویل {time} دیگر در دسترس نیست. زمان دیگری انتخاب کنید.',
+        moved: 'تحویل در {before} دیگر ممکن نیست. {day}، {time} را برای شما انتخاب کردیم.',
         note: 'توضیحات',
         noteExample: 'مثلاً چربی اضافه را بگیرید، گوشت درشت چرخ‌شده و غیره.',
         noTimes: 'الان زمانی برای تحویل نیست. <link>با ما تماس بگیرید.</link>',

@@ -52,4 +52,4 @@ export {
 export { restaurantNode } from './structured-data/restaurant';
 export type { ShopFacts } from './structured-data/shop-facts';
 export { storeNode } from './structured-data/store';
-export { pageTitle } from './titles';
+export { pageTitle, searchPageTitle } from './titles';

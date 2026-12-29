@@ -1,16 +1,6 @@
-import { amountText } from '@minomarkt/shared/amounts';
-import { dateText } from '@minomarkt/shared/format';
-import type { Account } from '@minomarkt/shared/shapes/account';
 import type { Photo as DishPhoto } from '@minomarkt/shared/shapes/catalogue';
-import type { OrderView } from '@minomarkt/shared/shapes/order';
-import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
-import {
-    DrawingShadow,
-    NamedDrawing,
-} from '~/components/drawings/named-drawing';
-import { DrawingName } from '~/components/drawings/names';
 import { Bars } from '~/components/motion/bars';
 import { Digits } from '~/components/motion/digits';
 import { EntranceEffect } from '~/components/motion/effects';
@@ -19,22 +9,11 @@ import { PhotoOpens } from '~/components/motion/photo-opens';
 import { OrderPageLink } from '~/components/page/order-page-link';
 import { Parts } from '~/components/page/parts';
 import { Photo } from '~/components/photo/photo';
-import { pickupDayTexts } from '~/features/account/dates';
-import { titleOfOrder } from '~/features/account/frame/order-title';
-import { orderNumberText } from '~/features/account/order-number';
 import { OrderAction } from '~/features/account/orders/order-action';
-import {
-    OrderStepToTake,
-    photosOf,
-    piecesText,
-    stateLabel,
-    stepToTake,
-} from '~/features/account/orders/order-summary';
 import { PickupDay } from '~/features/account/pickup-day';
-import { differenceText, type OrderAround, orderState } from '~/features/order';
-import { pickupClockText } from '~/lib/dutch';
-import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
+
+import type { ShownOverview } from './shown-overview';
 
 const ROW =
     'order-first grid grid-cols-3 gap-2 [--photo-height:calc(190px+var(--account-room)*0.55)] smallest:hidden min-[561px]:order-none min-[561px]:self-center desktop:w-[min(34vw,500px,var(--photo-height)*2)] desktop:grid-cols-2 desktop:gap-3 [@media(max-width:560px)_and_(max-height:700px)]:grid-cols-[repeat(3,44px)]!';
@@ -86,7 +65,7 @@ function OrderPhotos({ photos }: { readonly photos: readonly DishPhoto[] }) {
 }
 
 const CARD =
-    'relative mt-[calc(14px+var(--account-room)*0.052)] grid gap-[calc(9px+var(--account-room)*0.04)] rounded-[28px] bg-white px-4 py-[calc(12px+var(--account-room)*0.04)] min-[561px]:grid-cols-[minmax(0,1fr)_270px] desktop:mt-[calc(16px+var(--account-room)*0.084)] desktop:grid-cols-[minmax(0,1fr)_auto] desktop:items-center desktop:gap-10 desktop:rounded-[44px] desktop:py-[calc(22px+var(--account-room)*0.06)] desktop:pe-12 desktop:ps-14 narrow:p-10';
+    'relative mt-[calc(14px+var(--account-room)*0.052)] grid gap-[calc(9px+var(--account-room)*0.04)] rounded-[24px] bg-white px-4 py-[calc(12px+var(--account-room)*0.04)] min-[561px]:grid-cols-[minmax(0,1fr)_270px] desktop:mt-[calc(16px+var(--account-room)*0.084)] desktop:grid-cols-[minmax(0,1fr)_auto] desktop:items-center desktop:gap-10 desktop:rounded-[32px] desktop:py-[calc(22px+var(--account-room)*0.06)] desktop:pe-12 desktop:ps-14 narrow:p-10';
 
 const NEXT = 'bg-primary-950 text-white focus-on-dark';
 
@@ -111,16 +90,14 @@ const DETAILS =
 const ACTION =
     'mt-[calc(9px+var(--account-room)*0.032)] h-[calc(var(--spacing-size-44-50)+var(--account-room)*0.032)] w-full desktop:mt-[calc(12px+var(--account-room)*0.053)] desktop:h-[calc(52px+var(--account-room)*0.027)] desktop:w-auto';
 
-const BURGER =
-    'absolute inset-x-0 top-0 h-[104px] desktop:relative desktop:inset-auto desktop:h-auto desktop:min-h-[calc(190px+var(--account-room)*0.37)] desktop:w-[clamp(300px,33vw,480px)] desktop:self-stretch [&_svg]:absolute [&_svg]:-top-[22px] [&_svg]:-end-2.5 [&_svg]:h-auto [&_svg]:w-[min(50%,240px)] desktop:[&_svg]:-top-32 desktop:[&_svg]:-end-6 desktop:[&_svg]:w-[78%] [@media(max-width:800px)_and_(max-height:700px)]:[&_svg]:w-2/5';
-
 interface FirstCardProps {
     readonly beat: number | undefined;
 }
 
+type FirstShown = NonNullable<ShownOverview['first']>;
+
 interface OrderCardProps extends FirstCardProps {
-    readonly around: OrderAround;
-    readonly order: OrderView;
+    readonly first: FirstShown;
 }
 
 function FirstCard({
@@ -143,33 +120,16 @@ function FirstCard({
     );
 }
 
-function NextPickup({
-    around,
-    beat,
-    order,
-    pickup,
-}: OrderCardProps & {
-    readonly pickup: NonNullable<OrderView['pickup']>;
-}) {
-    const locale = useLocale();
-    const t = useTranslations('account');
-    const difference = differenceText(order, around);
-    const { steps } = orderState(order, around);
+function NextPickup({ beat, first: { day, order, parts } }: OrderCardProps) {
+    const { difference, photos, pickup, state, steps } = order;
 
     return (
         <FirstCard beat={beat} className={NEXT}>
             <div className={BODY}>
                 <h2 className="col-span-full">
-                    <span className={DAY}>
-                        <PickupDay
-                            {...pickupDayTexts(t, {
-                                day: pickup.day,
-                                locale,
-                            })}
-                        />
-                    </span>{' '}
+                    <span className={DAY}>{day && <PickupDay {...day} />}</span>{' '}
                     <span className={TIME}>
-                        <Digits>{pickupClockText(pickup, locale)}</Digits>
+                        {pickup && <Digits>{pickup.clock}</Digits>}
                     </span>
                 </h2>
                 {steps.length > 0 && (
@@ -186,72 +146,36 @@ function NextPickup({
                     </div>
                 )}
                 <p className={DETAILS}>
-                    <strong>{stateLabel(order, around)}</strong>
-                    <Parts
-                        parts={[
-                            orderNumberText(order.number, locale),
-                            piecesText(t, order),
-                            amountText(order.amounts.total.netCents, {
-                                locale,
-                            }),
-                        ]}
-                    />
+                    <strong>{state}</strong>
+                    <Parts parts={parts} />
                     {difference !== null && (
                         <strong className="block">{difference}</strong>
                     )}
                 </p>
                 <OrderAction className={ACTION} isWhite order={order} />
             </div>
-            <OrderPhotos photos={photosOf(order)} />
+            <OrderPhotos photos={photos} />
         </FirstCard>
     );
 }
 
-function LatestOrder({ around, beat, order }: OrderCardProps) {
-    const locale = useLocale();
-    const t = useTranslations('account');
-    const difference = differenceText(order, around);
-    const step = stepToTake(order);
-    const { pickup, placedAt } = order;
-    const total = amountText(order.amounts.total.netCents, { locale });
-    const isFollowed = step === OrderStepToTake.Follow && pickup !== null;
+function LatestOrder({
+    beat,
+    first: { day, heading, order, parts },
+}: OrderCardProps) {
+    const { difference, photos, title } = order;
 
     return (
         <FirstCard beat={beat}>
             <div className={BODY}>
-                <h2 className={TITLE}>
-                    {step === OrderStepToTake.Again
-                        ? t('overview.again')
-                        : stateLabel(order, around)}
-                </h2>
+                <h2 className={TITLE}>{heading}</h2>
                 <p className={DETAILS}>
-                    <strong>{titleOfOrder(t, order, locale).full}</strong>
+                    <strong>{title.full}</strong>
                     <Parts
                         parts={
-                            isFollowed
-                                ? [
-                                      <PickupDay
-                                          key="day"
-                                          {...pickupDayTexts(
-                                              t,
-                                              { day: pickup.day, locale },
-                                              (day) =>
-                                                  unbroken(
-                                                      t('overview.pickup', {
-                                                          day,
-                                                      }),
-                                                  ),
-                                          )}
-                                      />,
-                                      pickupClockText(pickup, locale),
-                                      total,
-                                  ]
-                                : [
-                                      t('overview.ordered', {
-                                          date: dateText(placedAt, locale),
-                                      }),
-                                      total,
-                                  ]
+                            day
+                                ? [<PickupDay key="day" {...day} />, ...parts]
+                                : parts
                         }
                     />
                     {difference !== null && (
@@ -260,55 +184,48 @@ function LatestOrder({ around, beat, order }: OrderCardProps) {
                 </p>
                 <OrderAction className={ACTION} order={order} />
             </div>
-            <OrderPhotos photos={photosOf(order)} />
+            <OrderPhotos photos={photos} />
         </FirstCard>
     );
 }
 
-function NoOrders({ beat }: FirstCardProps) {
-    const t = useTranslations('account');
+export interface NoOrders {
+    readonly order: string;
+    readonly picture: ReactNode;
+    readonly title: string;
+}
 
+function NewCustomer({
+    beat,
+    none: { order, picture, title },
+}: FirstCardProps & { readonly none: NoOrders }) {
     return (
         <FirstCard beat={beat} className={NEW}>
             <div className={BODY}>
                 <h2 className={cn(TITLE, 'max-desktop:max-w-[56%]')}>
-                    {t('orders.empty')}
+                    {title}
                 </h2>
-                <OrderPageLink className={ACTION}>
-                    {t('frame.order')}
-                </OrderPageLink>
+                <OrderPageLink className={ACTION}>{order}</OrderPageLink>
             </div>
-            <NamedDrawing
-                className={BURGER}
-                name={DrawingName.AccountBurger}
-                shadow={DrawingShadow.Large}
-            />
+            {picture}
         </FirstCard>
     );
 }
 
-interface FirstOrderProps extends FirstCardProps {
-    readonly account: Pick<Account, 'lastOrders' | 'nextOrder'>;
-    readonly around: OrderAround;
-}
-
-export function FirstOrder({ account, around, beat }: FirstOrderProps) {
-    const { lastOrders, nextOrder } = account;
-    const [latest] = lastOrders;
-
-    if (nextOrder?.pickup) {
-        return (
-            <NextPickup
-                around={around}
-                beat={beat}
-                order={nextOrder}
-                pickup={nextOrder.pickup}
-            />
-        );
+export function FirstOrder({
+    beat,
+    first,
+    none,
+}: FirstCardProps & {
+    readonly first: ShownOverview['first'];
+    readonly none: NoOrders;
+}) {
+    if (first === null) {
+        return <NewCustomer beat={beat} none={none} />;
     }
-    return latest === undefined ? (
-        <NoOrders beat={beat} />
+    return first.isNext ? (
+        <NextPickup beat={beat} first={first} />
     ) : (
-        <LatestOrder around={around} beat={beat} order={latest} />
+        <LatestOrder beat={beat} first={first} />
     );
 }

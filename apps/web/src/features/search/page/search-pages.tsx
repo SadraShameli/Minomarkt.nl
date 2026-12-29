@@ -1,31 +1,19 @@
-import type { SearchPage } from '@minomarkt/shared/shapes/search';
-
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { ArrowLink } from '~/components/page/arrow-link';
 import { Item, ItemContent } from '~/components/ui/item';
+import type { SearchResults } from '~/features/search/search-results';
 import { unbroken } from '~/lib/unbroken';
-
-const EXCERPT_WORDS = 24;
-
-function excerptOf({ summary, text }: SearchPage): string {
-    if (summary !== '') {
-        return summary;
-    }
-    const words = text.split(/\s+/).filter(Boolean);
-    const start = words.slice(0, EXCERPT_WORDS).join(' ');
-    return words.length > EXCERPT_WORDS ? `${start}…` : start;
-}
 
 export function SearchPages({
     pages,
 }: {
-    readonly pages: readonly SearchPage[];
+    readonly pages: readonly SearchResults['pages'][number][];
 }) {
     return (
         <ul className="grid grid-cols-1 gap-x-space-16-20 gap-y-space-11-12 desktop:grid-cols-2">
             {pages.map((page) => {
-                const excerpt = excerptOf(page);
+                const { excerpt } = page;
                 return (
                     <Enter
                         effect={EntranceEffect.Card}

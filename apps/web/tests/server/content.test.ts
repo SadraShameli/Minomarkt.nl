@@ -40,6 +40,9 @@ const {
     tagsOf: new Map<string, readonly string[]>(),
 }));
 
+vi.mock('~/server/incomplete-page', () => ({
+    leavePageOutOfMemory: () => Promise.resolve(),
+}));
 vi.mock('next/cache', () => ({
     unstable_cache: (
         read: () => Promise<unknown>,

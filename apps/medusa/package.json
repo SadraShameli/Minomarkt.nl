@@ -4,12 +4,13 @@
     "private": true,
     "description": "The shop system: Medusa, its worker and the staff dashboard.",
     "scripts": {
-        "build": "medusa build && cp tsconfig.server.json .medusa/server/tsconfig.json",
+        "build": "NODE_ENV=production medusa build && cp tsconfig.server.json .medusa/server/tsconfig.json",
         "cli": "medusa exec ./src/cli/index.[jt]s --",
         "dev": "medusa develop --host 127.0.0.1 --port ${MEDUSA_PORT:-9000}",
         "dev:worker": "WORKER_MODE=worker medusa develop --host 127.0.0.1 --port ${MEDUSA_WORKER_PORT:-9001} --no-types",
         "migrate": "medusa db:migrate --execute-safe-links --execute-safe-search",
-        "start": "medusa start --host 127.0.0.1 --port ${MEDUSA_PORT:-9000}",
+        "start": "cd .medusa/server && bun --bun --preload ./instrument.mjs ../../node_modules/.bin/medusa start --host 127.0.0.1 --port ${MEDUSA_PORT:-9000}",
+        "start:worker": "WORKER_MODE=worker MEDUSA_PORT=${MEDUSA_WORKER_PORT:-9001} bun run start",
         "typecheck": "bun check --no-script --no-pretty && bun check --no-script --no-pretty --project tests"
     },
     "dependencies": {
@@ -34,7 +35,7 @@
         "@minomarkt/print": "workspace:*",
         "@minomarkt/shared": "workspace:*",
         "@t3-oss/env-core": "0.13.11",
-        "@tanstack/react-query": "5.107.1",
+        "@tanstack/react-query": "catalog:",
         "algoliasearch": "catalog:",
         "altcha-lib": "catalog:",
         "chalk": "6.0.1",

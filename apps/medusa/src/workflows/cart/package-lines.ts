@@ -1,9 +1,9 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { answerMarks } from '@minomarkt/shared/choices/same-dish';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { PackageOrder } from '@minomarkt/shared/shapes/cart';
 import type { Package } from '@minomarkt/shared/shapes/catalogue';
 
-import { takeTurns, type Turn } from '~/lib/do-each';
 import { throwProblem } from '~/lib/problem';
 import {
     assemblePackages,
@@ -47,14 +47,7 @@ function likenessOf({ lines }: PackageCopy): string {
         first?.package.items,
         lines
             .map(({ choices, package: { itemId } }) =>
-                [
-                    itemId,
-                    ...choices
-                        .map(
-                            ({ choiceId, groupId }) => `${groupId}:${choiceId}`,
-                        )
-                        .toSorted(),
-                ].join(' '),
+                [itemId, ...answerMarks(choices)].join(' '),
             )
             .toSorted(),
     ]);
@@ -124,19 +117,13 @@ export function linesOfCopy(
 export async function readPackageForSale(
     scope: MedusaContainer,
     packageId: string,
-    turn: Turn = takeTurns(),
 ): Promise<SalePackage> {
-    const contents = await readStoredPackages(scope, [packageId], turn);
+    const contents = await readStoredPackages(scope, [packageId]);
     const now = new Date();
-    const stored = await readStoredSale(
-        scope,
-        now,
-        [
-            packageId,
-            ...contents.packageItems.map(({ product_id }) => product_id),
-        ],
-        turn,
-    );
+    const stored = await readStoredSale(scope, now, [
+        packageId,
+        ...contents.packageItems.map(({ product_id }) => product_id),
+    ]);
     return (
         assemblePackages(assembleSale(stored, now), {
             ...stored,

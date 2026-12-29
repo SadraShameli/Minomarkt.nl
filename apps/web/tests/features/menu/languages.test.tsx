@@ -6,6 +6,7 @@ import { LOCALES } from '@minomarkt/shared/values/locale';
 import { ListName } from '@minomarkt/shared/values/measuring';
 import { DepositMode } from '@minomarkt/shared/values/order';
 import { sampleDish } from '@minomarkt/web/tests/sample-dish';
+import { stillActions } from '@minomarkt/web/tests/still-actions';
 import { withMessages } from '@minomarkt/web/tests/with-messages';
 import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
@@ -55,7 +56,7 @@ describe.each(LOCALES)('in %s', (locale) => {
         const { container } = render(
             withMessages(
                 locale,
-                <OrderActionsContext value={actions}>
+                <OrderActionsContext value={stillActions(actions)}>
                     <DishCard
                         depositMode={DepositMode.Separate}
                         dish={dish}
@@ -92,6 +93,7 @@ describe.each(LOCALES)('in %s', (locale) => {
     it('a package says what it saves', () => {
         const offered = {
             dishesCents: 2200,
+            id: 'samen',
             priceCents: 1980,
             requiredCents: 0,
             savingCents: 220,

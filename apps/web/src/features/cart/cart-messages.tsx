@@ -21,7 +21,7 @@ const CART_PAGES: ReadonlySet<string> = new Set([folders.cart, routes.cart]);
 export function CartMessages({
     welcomeAmount,
 }: Pick<MessageFacts, 'welcomeAmount'>) {
-    const { store } = useCart();
+    const { cartClient } = useCart();
     const words = useShopWords();
     const isCartPage = CART_PAGES.has(usePathname());
 
@@ -29,7 +29,7 @@ export function CartMessages({
         const { confirmations, standing } = messagesOf(event, {
             isCartPage,
             undo: (removedKey) => {
-                void store.change({ kind: WishKind.Restore, removedKey });
+                void cartClient.change({ kind: WishKind.Restore, removedKey });
             },
             welcomeAmount,
             words,
@@ -40,7 +40,7 @@ export function CartMessages({
         }
     });
 
-    useEffect(() => store.listen((event) => show(event)), [store]);
+    useEffect(() => cartClient.listen((event) => show(event)), [cartClient]);
 
     return null;
 }

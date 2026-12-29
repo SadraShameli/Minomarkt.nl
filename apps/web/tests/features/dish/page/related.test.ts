@@ -3,10 +3,13 @@ import {
     CategoryKind,
     DishAvailability,
 } from '@minomarkt/shared/values/catalogue';
-import { sampleDish } from '@minomarkt/web/tests/sample-dish';
+import { sampleDish, samplePackage } from '@minomarkt/web/tests/sample-dish';
 import { expect, it } from 'vitest';
 
-import { relatedDishes } from '~/features/dish/page/related';
+import {
+    dishesBesidePackage,
+    relatedDishes,
+} from '~/features/dish/page/related';
 
 const CATEGORIES = [
     { id: 'pizza', kind: CategoryKind.Pizza },
@@ -89,4 +92,27 @@ it('gives nothing for a dish without a kind', () => {
     expect(namesFor(soap, [soap, ...COMPANIONS])).toEqual([]);
     const loose = sampleDish('loose');
     expect(namesFor(loose, [loose, ...COMPANIONS])).toEqual([]);
+});
+
+it('puts drinks, salads and desserts in turn beside a package', () => {
+    const offered = samplePackage({
+        items: [
+            { dishId: 'pizza', id: 'a', pieces: 1, position: 1 },
+            { dishId: 'cola', id: 'b', pieces: 1, position: 2 },
+        ],
+    });
+    const dishes = [
+        inCategory('pizza', 'pizza'),
+        inCategory('pizza', 'other'),
+        ...COMPANIONS,
+        inCategory('drinks', 'gone', {
+            availability: DishAvailability.SoldOut,
+        }),
+        inCategory('drinks', 'hidden', { hiddenFromList: true }),
+    ];
+    expect(
+        dishesBesidePackage(offered, { categories: CATEGORIES, dishes }).map(
+            ({ id }) => id,
+        ),
+    ).toEqual(['water', 'salad', 'cake']);
 });

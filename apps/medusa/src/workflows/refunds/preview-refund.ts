@@ -284,6 +284,17 @@ export async function previewRefund(
     const cancelsOrder = isCancel(record.state, money, refund);
     const leftAfterCents = money.leftToRefundCents - refund.amountCents;
     const now = new Date();
+    const [pointsChange, stockQuestions, messages] = await Promise.all([
+        readPointsChange(scope, orderId, orderCents, cancelsOrder),
+        COOKED_STATES.has(record.state)
+            ? readStockQuestions(scope, orderId, rows, piecesOf(target, lines))
+            : [],
+        readMessages(scope, orderId, {
+            cancelsOrder,
+            hasOrderPart: orderCents > 0,
+            isEverything: leftAfterCents === 0,
+        }),
+    ]);
     const preview: Omit<RefundPreview, 'key'> = {
         orderId,
         target,
@@ -298,15 +309,8 @@ export async function previewRefund(
         leftAfterCents,
         lines: refund.lines,
         rates: refund.rates,
-        ...(await readPointsChange(scope, orderId, orderCents, cancelsOrder)),
-        stockQuestions: COOKED_STATES.has(record.state)
-            ? await readStockQuestions(
-                  scope,
-                  orderId,
-                  rows,
-                  piecesOf(target, lines),
-              )
-            : [],
+        ...pointsChange,
+        stockQuestions,
         payments: refund.parts.map(({ amountCents, paymentId }) => {
             const payment = online.find(({ id }) => id === paymentId);
             const waits = equalRefundWaitsUntil(
@@ -327,11 +331,7 @@ export async function previewRefund(
         }),
         cancelsOrder,
         stateAfter: cancelsOrder ? OrderState.Cancelled : record.state,
-        messages: await readMessages(scope, orderId, {
-            cancelsOrder,
-            hasOrderPart: orderCents > 0,
-            isEverything: leftAfterCents === 0,
-        }),
+        messages,
     };
     const facts = { state: record.state, onTheWay: money.onTheWayCents };
     return { key: keyOf(preview, facts), ...preview };

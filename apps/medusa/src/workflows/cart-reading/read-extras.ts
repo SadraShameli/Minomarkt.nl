@@ -4,7 +4,7 @@ import { CategoryKind } from '@minomarkt/shared/values/catalogue';
 import { isOrderable } from '~/workflows/menu/dish-state';
 import type { CardDish } from '~/workflows/menu/read-catalogue';
 
-const MOST_EXTRAS = 6;
+const MOST_EXTRAS = 12;
 
 const ExtraKind = {
     Ayran: 'ayran',

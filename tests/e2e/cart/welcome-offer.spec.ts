@@ -8,6 +8,7 @@ import { AccountPage } from '../account/account-page.ts';
 import { CheckoutPage, Way } from '../checkout/checkout-page.ts';
 import { expect, test as base } from '../fixtures/shop.ts';
 import { signInAs } from '../settings/settings-page.ts';
+import { CartPage } from './cart-page.ts';
 import { DiscountSteps, makeCoupon } from './discount-steps.ts';
 
 const WELCOME = '/welkom/';
@@ -220,6 +221,7 @@ test('5.6 a customer who ordered before reads that it is over', async ({
     await mollie.answer(PaymentChoice.Paid);
     await checkout.received();
     await checkout.isReceived();
+    await new CartPage(page).holds(0);
 
     await page.goto(WELCOME);
     await steps.says(ONLY_FIRST);

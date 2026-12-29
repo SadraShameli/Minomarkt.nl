@@ -26,6 +26,9 @@ import {
     OrderButton,
     PriceLook,
     priceNow,
+    seenDish,
+    useDishNow,
+    useIsPriceOfNow,
     useOrderActions,
     useVisitor,
 } from '~/features/menu';
@@ -67,12 +70,12 @@ export function DishPieces({ children }: { readonly children: ReactNode }) {
     );
 }
 
-function useDishPieces(): ChosenPieces {
+function useDishPieces(dish: PageDish): ChosenPieces {
     const chosen = useContext(PiecesContext);
     if (chosen === null) {
         throw new Error('The amount of a dish needs DishPieces around it.');
     }
-    return chosen;
+    return { ...chosen, pieces: Math.min(chosen.pieces, mostPieces(dish)) };
 }
 
 function useDishAction(dish: PageDish): DishAction {
@@ -94,12 +97,13 @@ export function mostPieces({
 
 export function PagePrice({
     depositMode,
-    dish,
+    dish: shown,
 }: {
     readonly depositMode: DepositMode;
     readonly dish: PageDish;
 }) {
-    const { pieces } = useDishPieces();
+    const dish = useDishNow(shown);
+    const { pieces } = useDishPieces(dish);
 
     return (
         <p aria-live="polite">
@@ -123,17 +127,21 @@ function DirectOrder({
     const t = useTranslations('common');
     const locale = useLocale();
     const { addDish, addDishWithoutScripts } = useOrderActions();
-    const { pieces, setPieces } = useDishPieces();
+    const { pieces, setPieces } = useDishPieces(dish);
     const [isSending, setIsSending] = useState(false);
     const isWaiting = useRef(false);
     const cents = priceNow(dish);
+    const isPriceOfNow = useIsPriceOfNow(dish.id);
 
     async function order(): Promise<void> {
         const release = holdPress();
         isWaiting.current = true;
         setIsSending(true);
         try {
-            await addDish({ choices: [], dishId: dish.id, pieces });
+            await addDish(
+                { choices: [], dishId: dish.id, pieces },
+                seenDish(dish, [], isPriceOfNow),
+            );
         } finally {
             isWaiting.current = false;
             setIsSending(false);
@@ -186,10 +194,11 @@ function DirectOrder({
 export function DishOrder({
     buttonClassName,
     className,
-    dish,
+    dish: shown,
     showsTotal,
 }: DishOrderProps) {
     const t = useTranslations('common');
+    const dish = useDishNow(shown);
 
     switch (useDishAction(dish)) {
         case DishAction.Browse: {
@@ -214,7 +223,8 @@ export function DishOrder({
     }
 }
 
-export function DishBar({ dish }: { readonly dish: PageDish }) {
+export function DishBar({ dish: shown }: { readonly dish: PageDish }) {
+    const dish = useDishNow(shown);
     const isDirect = useDishAction(dish) === DishAction.Direct;
 
     return (

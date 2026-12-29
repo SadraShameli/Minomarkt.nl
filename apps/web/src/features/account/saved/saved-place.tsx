@@ -3,6 +3,7 @@
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import { ListName } from '@minomarkt/shared/values/measuring';
 import type { DepositMode } from '@minomarkt/shared/values/order';
+import { useQueryClient } from '@tanstack/react-query';
 import {
     createContext,
     type ReactNode,
@@ -15,7 +16,7 @@ import {
 
 import { usePageOwner } from '~/features/account/frame/page-owner';
 import { DishCard, type ShownDish, useVisitor } from '~/features/menu';
-import { useRouter } from '~/lib/i18n/navigation';
+import { queryKeys } from '~/lib/query/query-keys';
 
 const HEART = 'button[aria-pressed]';
 const TILE = '[data-saved-tile]';
@@ -50,17 +51,26 @@ function useRemovedDishes(): ReadonlySet<Id> {
     return removed;
 }
 
-function useFreshList(shownIds: readonly Id[]): void {
-    const router = useRouter();
+function useFreshList(owner: Id, shownIds: readonly Id[]): void {
+    const client = useQueryClient();
     const { isOwn, savedDishIds } = useSavedByOwner();
-    const refreshWhenOther = useEffectEvent(() => {
-        if (isOwn && savedDishIds.join(',') !== shownIds.join(',')) {
-            router.refresh();
+    const askWhenOther = useEffectEvent(() => {
+        const isSaving =
+            client.isMutating({ mutationKey: queryKeys.savedDishes(owner) }) >
+            0;
+        if (
+            isOwn &&
+            !isSaving &&
+            savedDishIds.join(',') !== shownIds.join(',')
+        ) {
+            void client.invalidateQueries({
+                queryKey: queryKeys.savedLists(owner),
+            });
         }
     });
 
     useEffect(() => {
-        refreshWhenOther();
+        askWhenOther();
     }, [savedDishIds]);
 }
 
@@ -78,13 +88,20 @@ interface SavedPlaceProps {
     readonly children: ReactNode;
     readonly dishIds: readonly Id[];
     readonly empty: ReactNode;
+    readonly owner: Id;
 }
 
-export function SavedPlace({ children, dishIds, empty }: SavedPlaceProps) {
+export function SavedPlace({
+    children,
+    dishIds,
+    empty,
+    owner,
+}: SavedPlaceProps) {
     const place = useRef<HTMLDivElement>(null);
     const removed = useRemovedDishes();
-    useFreshList(dishIds);
-    const isAllRemoved = dishIds.every((id) => removed.has(id));
+    useFreshList(owner, dishIds);
+    const isAllRemoved =
+        dishIds.length > 0 && dishIds.every((id) => removed.has(id));
 
     useEffect(() => {
         const { activeElement } = document;
@@ -97,11 +114,11 @@ export function SavedPlace({ children, dishIds, empty }: SavedPlaceProps) {
     }, [removed]);
 
     useEffect(() => {
-        if (isAllRemoved && dishIds.length > 0) {
+        if (isAllRemoved) {
             place.current?.focus({ preventScroll: true });
             place.current?.scrollIntoView({ block: 'nearest' });
         }
-    }, [dishIds.length, isAllRemoved]);
+    }, [isAllRemoved]);
 
     return (
         <RemovedContext value={removed}>

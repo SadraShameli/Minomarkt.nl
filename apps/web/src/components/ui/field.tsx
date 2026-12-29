@@ -41,7 +41,7 @@ function FieldGroup({ className, ...props }: React.ComponentProps<'div'>) {
         <div
             data-slot="field-group"
             className={cn(
-                'grid w-full grid-cols-1 gap-space-16-20 max-desktop:min-[350px]:has-data-[width=paired]:grid-cols-2 desktop:grid-cols-2 max-desktop:min-[350px]:has-data-[width=paired]:[&>:not([data-width=paired])]:col-span-full',
+                'grid w-full grid-cols-1 gap-space-16-20 min-[350px]:grid-cols-2 max-desktop:min-[350px]:[&>:not([data-width=paired])]:col-span-full',
                 className,
             )}
             {...props}

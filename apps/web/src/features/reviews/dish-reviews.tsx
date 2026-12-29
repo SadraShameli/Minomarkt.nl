@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from 'next-intl';
 
 import { Enter } from '~/components/motion/enter';
 import { ArrowLink } from '~/components/page/arrow-link';
+import { Badge } from '~/components/ui/badge';
 import { Card } from '~/components/ui/card';
 import { cn } from '~/lib/utils';
 
@@ -92,12 +93,12 @@ function Review({ review }: { readonly review: DishReview }) {
                     <bdi>{review.name || t('unknownName')}</bdi>
                 </strong>
                 {review.realBuyer && (
-                    <span className="inline-flex items-center gap-1.5">
-                        <Check className="size-size-16-18" />
+                    <Badge variant="strong">
+                        <Check />
                         {t('buyer')}
-                    </span>
+                    </Badge>
                 )}
-                <time className="ms-auto" dateTime={review.at}>
+                <time className="desktop:ms-auto" dateTime={review.at}>
                     {dateText(review.at, locale)}
                 </time>
             </p>
@@ -130,7 +131,7 @@ export function DishReviews({
             <div>
                 <Enter effect="title">
                     <h2
-                        className="mb-4 text-[clamp(32px,8.9vw,47px)] leading-[0.88] font-extrabold tracking-[-0.03em] desktop:mb-6 desktop:text-[clamp(40px,5vw,72px)] large-text:text-[min(32px,14vw)]"
+                        className="mb-4 text-[clamp(32px,8.9vw,47px)] leading-[0.88] font-extrabold tracking-[-0.03em] desktop:mb-6 desktop:text-[clamp(40px,5vw,72px)] large-text:text-[min(32px,13.5vw)]"
                         id="reviews-title"
                     >
                         {t('title')}

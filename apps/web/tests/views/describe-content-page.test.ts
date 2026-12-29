@@ -7,6 +7,7 @@ import { blockOf, NO_SEARCH, openPage, textOf } from './page';
 
 const { door, readSettings } = vi.hoisted(() => ({
     door: {
+        readArticles: vi.fn(),
         readPage: vi.fn(),
         readPageLinks: vi.fn(),
         readSite: vi.fn(),
@@ -34,6 +35,8 @@ const CLOSED = { ...openPage({ title: 'Besloten' }), needsPassword: true };
 
 beforeEach(() => {
     vi.resetAllMocks();
+    door.readArticles.mockResolvedValue([]);
+    door.readTopics.mockResolvedValue([]);
     door.readPageLinks.mockResolvedValue({});
     door.readSite.mockResolvedValue({ icon: null, socialPhoto: null });
     readSettings.mockResolvedValue({ code: 'busy', values: {} });
@@ -145,14 +148,25 @@ describe('what Google reads', () => {
     });
 
     it.each([
-        ['knowledge-base', 'https://shop.example.test/ons-verhaal/?pagina=2'],
-        ['counter', 'https://shop.example.test/ons-verhaal/'],
-    ])('names the second page only of a list: %s', async (slug, canonical) => {
-        door.readPage.mockResolvedValue(openPage({ blocks: [blockOf(slug)] }));
-        const { alternates } = await describeContentPage(
-            '/ons-verhaal/',
-            Promise.resolve({ pagina: '2' }),
-        );
-        expect(alternates?.canonical).toBe(canonical);
-    });
+        ['knowledge-base', '2', '?pagina=2'],
+        ['knowledge-base', '999', '?pagina=2'],
+        ['counter', '2', ''],
+    ])(
+        'names a later page only of a list: %s, %s',
+        async (slug, asked, own) => {
+            door.readArticles.mockResolvedValue(
+                Array.from({ length: 6 }, () => ({ topic: null })),
+            );
+            door.readPage.mockResolvedValue(
+                openPage({ blocks: [blockOf(slug)] }),
+            );
+            const { alternates } = await describeContentPage(
+                '/ons-verhaal/',
+                Promise.resolve({ pagina: asked }),
+            );
+            expect(alternates?.canonical).toBe(
+                `https://shop.example.test/ons-verhaal/${own}`,
+            );
+        },
+    );
 });

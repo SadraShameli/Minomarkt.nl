@@ -6,13 +6,17 @@ import { proxy } from '~/proxy';
 
 const { SITE } = vi.hoisted(() => ({ SITE: 'https://shop.example.test' }));
 
+vi.mock('next/server', async (load) => ({
+    ...(await load<object>()),
+    connection: () => Promise.resolve(),
+}));
 vi.mock('~/environment', () => ({
     environment: { SITE_ADDRESS: SITE, SITE_KEY: 'example-key' },
 }));
 
 describe('the address for password programs', () => {
-    it('goes to the page with the password for now', () => {
-        const response = GET();
+    it('goes to the page with the password for now', async () => {
+        const response = await GET();
         expect(response.status).toBe(307);
         expect(response.headers.get('location')).toBe(
             `${SITE}/account/bewerken/`,

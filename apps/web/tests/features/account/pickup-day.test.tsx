@@ -6,12 +6,11 @@ import { PickupDay } from '~/features/account/pickup-day';
 
 const BEFORE_MIDNIGHT = '2027-01-08T22:59:30.000Z';
 const TEXTS = {
-    now: BEFORE_MIDNIGHT,
     other: 'Een andere dag',
     today: 'Vandaag',
 };
-const FRIDAY = { ...TEXTS, day: '2027-01-08' };
-const SATURDAY = { ...TEXTS, day: '2027-01-09' };
+const FRIDAY = { ...TEXTS, day: '2027-01-08', isToday: true };
+const SATURDAY = { ...TEXTS, day: '2027-01-09', isToday: false };
 
 beforeEach(() => {
     vi.useFakeTimers({ now: new Date(BEFORE_MIDNIGHT) });

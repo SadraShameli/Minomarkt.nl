@@ -4,12 +4,12 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { RememberOffer } from '~/features/cart/welcome/remember-offer';
 
-const { store } = vi.hoisted(() => ({
-    store: { change: vi.fn(), read: vi.fn(), settled: vi.fn() },
+const { cartClient } = vi.hoisted(() => ({
+    cartClient: { change: vi.fn(), read: vi.fn(), settled: vi.fn() },
 }));
 
 vi.mock('~/features/cart/cart-provider', () => ({
-    useCart: () => ({ store }),
+    useCart: () => ({ cartClient }),
 }));
 
 const VISIT = '__Host-mino_welcome';
@@ -42,8 +42,8 @@ beforeEach(() => {
     vi.spyOn(document, 'cookie', 'set').mockImplementation((cookie) => {
         cookies = cookie;
     });
-    store.settled.mockResolvedValue(true);
-    store.read.mockReturnValue({ cart: CART });
+    cartClient.settled.mockResolvedValue(true);
+    cartClient.read.mockReturnValue({ cart: CART });
 });
 
 afterEach(() => {
@@ -55,7 +55,7 @@ afterEach(() => {
 it('remembers the offer once', async () => {
     await open();
     await tell('visibilitychange');
-    expect(store.change).toHaveBeenCalledExactlyOnceWith({
+    expect(cartClient.change).toHaveBeenCalledExactlyOnceWith({
         kind: 'remember_welcome',
     });
 });
@@ -66,30 +66,30 @@ it('waits until a page that was loaded ahead is shown', async () => {
         value: true,
     });
     await open();
-    expect(store.change).not.toHaveBeenCalled();
+    expect(cartClient.change).not.toHaveBeenCalled();
     expect(cookies).toBe('');
 
     Reflect.deleteProperty(document, 'prerendering');
     await tell('prerenderingchange');
-    expect(store.change).toHaveBeenCalledOnce();
+    expect(cartClient.change).toHaveBeenCalledOnce();
 });
 
 it('waits in a tab in the background', async () => {
     visibility = 'hidden';
     await open();
-    expect(store.change).not.toHaveBeenCalled();
+    expect(cartClient.change).not.toHaveBeenCalled();
     visibility = 'visible';
     await tell('visibilitychange');
-    expect(store.change).toHaveBeenCalledOnce();
+    expect(cartClient.change).toHaveBeenCalledOnce();
 });
 
 it('keeps the visit at once, also without a cart', async () => {
-    store.settled.mockReturnValue(new Promise(() => undefined));
+    cartClient.settled.mockReturnValue(new Promise(() => undefined));
     await open();
     expect(cookies).toMatch(
         /^__Host-mino_welcome=[\da-f-]{36}; Max-Age=172800; Path=\//,
     );
-    expect(store.change).not.toHaveBeenCalled();
+    expect(cartClient.change).not.toHaveBeenCalled();
 });
 
 it('leaves the visit that the server kept as it is', async () => {
@@ -99,18 +99,18 @@ it('leaves the visit that the server kept as it is', async () => {
 });
 
 it('changes nothing while there is no cart', async () => {
-    store.read.mockReturnValue({ cart: null });
+    cartClient.read.mockReturnValue({ cart: null });
     await open();
-    expect(store.change).not.toHaveBeenCalled();
+    expect(cartClient.change).not.toHaveBeenCalled();
 });
 
 it('leaves an order alone that is not paid yet', async () => {
-    store.read.mockReturnValue({
+    cartClient.read.mockReturnValue({
         cart: {
             ...EXAMPLE_CART,
             openOrder: { address: '/order/', heldUntil: null },
         },
     });
     await open();
-    expect(store.change).not.toHaveBeenCalled();
+    expect(cartClient.change).not.toHaveBeenCalled();
 });

@@ -3,6 +3,7 @@
 import { Fragment, useEffect, useRef, useSyncExternalStore } from 'react';
 
 import { usePathname } from '~/lib/i18n/navigation';
+import { isShown } from '~/lib/is-shown';
 import { useMove } from '~/lib/moving';
 import { usePart } from '~/lib/on-demand';
 
@@ -33,7 +34,8 @@ export function OrderWindowPlace() {
     }, [page]);
 
     useEffect(() => {
-        if (document.querySelector(OPENER) !== null) {
+        const openers = [...document.querySelectorAll(OPENER)];
+        if (openers.some(isShown)) {
             orderWindow.load().catch(() => undefined);
         }
     }, [page]);

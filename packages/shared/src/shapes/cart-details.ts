@@ -26,6 +26,7 @@ export const CartDetails = z.partial(
         email: shortText(LONGEST_EMAIL),
         note: shortText(LONGEST_NOTE),
         pickup: ChosenTime,
+        pickupByShop: z.boolean(),
         way: z.enum(WayToPay),
         method: z.nullable(z.enum(PayMethod)),
     }),

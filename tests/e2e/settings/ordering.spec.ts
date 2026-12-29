@@ -148,11 +148,15 @@ test.describe('stopping and starting ordering', () => {
     test('leaves the whole menu, without a button that does nothing', async ({
         page: site,
     }) => {
-        await site.goto(MENU);
         const main = site.getByRole('main');
         const dishes = main.locator('a[href^="/gerecht/"]');
         const buttons = main.getByRole('button', { name: ORDER_BUTTON });
-        await expect(buttons.first()).toBeVisible();
+        const mayBeOrdered = () =>
+            expect(async () => {
+                await site.goto(MENU);
+                await expect(buttons.first()).toBeVisible({ timeout: 1000 });
+            }).toPass({ timeout: ON_SITE_WITHIN_MS });
+        await mayBeOrdered();
         const dishesBefore = await dishes.count();
 
         await stopOrdering(owner.page, REOPENS_AT);
@@ -161,10 +165,7 @@ test.describe('stopping and starting ordering', () => {
         await expect(dishes).toHaveCount(dishesBefore);
 
         await sendConfirmed(owner.page, '/admin/shop/ordering', { on: true });
-        await expect(async () => {
-            await site.goto(MENU);
-            await expect(buttons.first()).toBeVisible({ timeout: 1000 });
-        }).toPass({ timeout: ON_SITE_WITHIN_MS });
+        await mayBeOrdered();
         await expect(main).not.toContainText(OFF);
     });
 

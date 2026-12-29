@@ -73,6 +73,7 @@ describe('the extras of a cart', () => {
             'water',
             'baklava',
             'cake',
+            'coca-cola-zero',
         ]);
     });
 
@@ -110,6 +111,13 @@ describe('the extras of a cart', () => {
     ])('leave out a dish that is %s', (_name, values) => {
         const menu = [wrap, { ...cola, ...values }, baklava];
         expect(extrasFor(['wrap'], menu)).toEqual(['baklava']);
+    });
+
+    it('are at most twelve', () => {
+        const drinks = Array.from({ length: 20 }, (_, place) =>
+            dish(`water-${place}`, 'drinks'),
+        );
+        expect(extrasFor(['wrap'], [wrap, ...drinks])).toHaveLength(12);
     });
 
     it('are not there for an empty cart', () => {

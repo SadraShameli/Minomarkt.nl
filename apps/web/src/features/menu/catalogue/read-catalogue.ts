@@ -9,53 +9,57 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { cache } from 'react';
 
 import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
+import { ShownDish } from '~/features/menu/shown-dish';
 import { searchSite } from '~/features/search/server';
 import { redirect } from '~/lib/i18n/navigation';
 import { type MenuItemView, readMenus } from '~/server/content/menus';
 import { readPageLinks } from '~/server/content/page-links';
-import { readMenu } from '~/server/shop';
+import { readMenu, readSettings } from '~/server/shop';
 
 import {
-    type CategoryGroup,
-    categoryGroups,
-    type GroupLink,
-} from './category-rows';
-import {
-    dishesInOrder,
-    type DishSlice,
-    filterDishes,
-    listedDishes,
-    sliceOf,
-} from './filter-dishes';
+    type CatalogueBase,
+    type CatalogueView,
+    catalogueView,
+    type CatalogueWords,
+} from './catalogue-view';
+import { categoryGroups, type GroupLink } from './category-rows';
+import { listedDishes } from './filter-dishes';
 import {
     askedPage,
-    type CatalogueBook,
+    askedWord,
     catalogueBook,
     type CataloguePlace,
     rightAddress,
-    type Selection,
     selectionOf,
 } from './selection';
 
-export interface CatalogueQuestion {
+export interface AskedCatalogue {
     readonly asked: SearchParams;
     readonly firstCategoryIds: readonly Id[];
     readonly path: string;
     readonly place: CataloguePlace | null;
 }
 
-export interface CatalogueView {
-    readonly book: CatalogueBook;
-    readonly found: readonly Dish[];
-    readonly groups: readonly CategoryGroup[];
+export interface Catalogue {
+    readonly base: CatalogueBase;
     readonly homeName: string;
     readonly isAnswered: boolean;
     readonly listed: readonly Dish[];
     readonly menu: Menu;
     readonly orderPageName: string;
-    readonly searched: readonly Dish[];
-    readonly selection: Selection;
-    readonly slice: DishSlice;
+    readonly view: CatalogueView;
+}
+
+async function readWords(): Promise<CatalogueWords> {
+    const [common, counts, labels, locale, menu, t] = await Promise.all([
+        getTranslations('common'),
+        getTranslations('common.count'),
+        getTranslations('common.dish.labels'),
+        getLocale(),
+        getTranslations('menu'),
+        getTranslations('menu.catalogue'),
+    ]);
+    return { common, counts, labels, locale, menu, t };
 }
 
 function linksIn(items: readonly MenuItemView[]): GroupLink[] {
@@ -93,48 +97,68 @@ export async function readCatalogue({
     firstCategoryIds,
     path,
     place,
-}: CatalogueQuestion): Promise<CatalogueView> {
-    const [{ book, homeName, menu, orderPageName }, menus, t] =
-        await Promise.all([
-            readCatalogueBase(),
-            readMenus(),
-            getTranslations('menu.catalogue'),
-        ]);
+}: AskedCatalogue): Promise<Catalogue> {
+    const word = askedWord(asked);
+    const [
+        { book, homeName, menu, orderPageName },
+        menus,
+        settings,
+        words,
+        answer,
+    ] = await Promise.all([
+        readCatalogueBase(),
+        readMenus(),
+        readSettings(),
+        readWords(),
+        word === '' ? null : searchSite(word, [ListGroup.Dishes]),
+    ]);
+    if (isProblem(settings)) {
+        throw new Error(`The settings gave no answer: ${settings.code}`);
+    }
     const selection = selectionOf(asked, place, book);
     const listed = listedDishes(menu, firstCategoryIds);
-    const answer =
-        selection.word === ''
-            ? null
-            : await searchSite(selection.word, [ListGroup.Dishes]);
-    const isAnswered = selection.word === '' || answer !== null;
-    const searched =
-        selection.word === ''
-            ? listed
-            : dishesInOrder(listed, answer?.dishIds ?? []);
-    const found = filterDishes(searched, selection, menu.categories);
-    const page = askedPage(asked);
-    const slice = sliceOf(found, page);
+    const base: CatalogueBase = {
+        book,
+        categories: menu.categories.map(({ address, id, kind, name }) => ({
+            address,
+            id,
+            kind,
+            name,
+        })),
+        depositMode: settings.ordering.depositMode,
+        firstCategoryIds,
+        groups: categoryGroups(
+            menu,
+            listed,
+            linksIn(menus.main),
+            book,
+            words.t,
+        ),
+    };
+    const view = catalogueView(
+        base,
+        { dishes: listed, toCard: (dish) => ShownDish.parse(dish) },
+        answer?.dishIds ?? null,
+        { page: askedPage(asked), selection },
+        words,
+    );
     const right = rightAddress(
         { parameters: asked, path },
         selection,
         book,
-        slice.pages,
+        view.addresses.length,
     );
     if (right !== null) {
-        redirect({ href: right, locale: await getLocale() });
+        redirect({ href: right, locale: words.locale });
     }
 
     return {
-        book,
-        found,
-        groups: categoryGroups(menu, listed, linksIn(menus.main), book, t),
+        base,
         homeName,
-        isAnswered,
+        isAnswered: word === '' || answer !== null,
         listed,
         menu,
         orderPageName,
-        searched,
-        selection,
-        slice,
+        view,
     };
 }

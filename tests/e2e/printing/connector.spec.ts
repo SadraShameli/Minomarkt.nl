@@ -1,6 +1,10 @@
 import { momentOf } from '@minomarkt/shared/dates';
 import { ChosenTime } from '@minomarkt/shared/shapes/cart-details';
-import { JobState, PaperLayout } from '@minomarkt/shared/values/order';
+import {
+    JobState,
+    OrderState,
+    PaperLayout,
+} from '@minomarkt/shared/values/order';
 import { Behaviour } from '@minomarkt/tests/fakes/printer';
 import { z } from 'zod';
 
@@ -24,6 +28,14 @@ const Claimed = z.object({
 });
 
 const LEASE_AND_MORE = 130_000;
+
+function timeWithRoomAfterIt(
+    times: readonly ChosenTime[],
+): ChosenTime | undefined {
+    return times.find(({ day, end }) =>
+        times.some((later) => later.day === day && later.start === end),
+    );
+}
 
 test.describe.configure({ mode: 'serial', timeout: 240_000 });
 
@@ -107,10 +119,10 @@ test('a broken connection leaves an uncertain job, and staff must look first (sc
     );
     await question.getByRole('button', { name: 'Opnieuw proberen' }).click();
     await expect(question).toBeHidden();
+    const newest = async () => (await readJobs(staffPage, order.id))[0]?.state;
+    await expect.poll(newest).toBe(JobState.Queued);
     await printer.connect(station);
-    await expect
-        .poll(async () => (await readJobs(staffPage, order.id))[0]?.state)
-        .toBe(JobState.Submitted);
+    await expect.poll(newest).toBe(JobState.Submitted);
 });
 
 test('an order that changed is not printed (scenario 4)', async ({
@@ -119,7 +131,9 @@ test('an order that changed is not printed (scenario 4)', async ({
     station,
     store,
 }) => {
-    const order = await makeOrder(store, staffPage);
+    const order = await makeOrder(store, staffPage, OrderState.Received, {
+        chooseTime: timeWithRoomAfterIt,
+    });
     const { day, start } = ChosenTime.parse(order.pickup);
     const jobId = await printOrder(staffPage, order);
     const delayed = await staffPage.request.post(

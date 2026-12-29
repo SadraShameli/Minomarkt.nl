@@ -12,27 +12,24 @@ import {
     OrderButton,
     PreorderBadge,
     preorderTitle,
+    useDishNow,
     useVisitor,
 } from '~/features/menu';
 import { Link } from '~/lib/i18n/navigation';
 import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
-import { cn } from '~/lib/utils';
 import type { HomeDish } from '~/views/home/dish-groups';
 
 import { nameInLines } from './dish-steps';
-import { type SlideState, useSlideMoves } from './use-slide-moves';
 
 const PHOTO_SIZES =
-    '(max-width: 37.5em) max(186px, min(100vw - 98px, 100vh - 440px)), (max-width: 56.25em) max(186px, min(100vw - 138px, 100vh - 440px, 680px)), min(38vw, 580px)';
+    '(max-width: 37.5em) calc(100vw - 84px), (max-width: 56.25em) max(186px, min(100vw - 138px, 100vh - 440px, 680px)), min(32vw, 480px)';
+
+const PHOTO_SIZES_BELOW =
+    '(max-width: 37.5em) calc(50vw - 42px), (max-width: 56.25em) max(93px, min(50vw - 69px, 50vh - 220px, 340px)), min(16vw, 240px)';
 
 const SLIDE =
-    'col-start-1 row-start-1 grid grid-cols-[minmax(0,1fr)] content-center [@media(max-width:900px),(max-height:500px)]:content-start [@media(min-width:540px)_and_(max-width:900px)_and_(min-aspect-ratio:4/5),(min-width:540px)_and_(max-height:500px)]:content-center noscript:relative noscript:flex-[0_0_100%] noscript:snap-start noscript:pt-(--copy-top) noscript:ps-(--copy-left)';
-
-const SEEN = 'not-in-data-[state=active]:opacity-0 noscript:opacity-100!';
-
-const APPEARS =
-    'in-data-[state=active]:in-[[data-dishes=untouched]]:animate-[enter-appear_600ms_ease-out_backwards]';
+    'col-start-1 row-start-1 grid grid-cols-[minmax(0,1fr)] content-start';
 
 const TITLE =
     'grid w-(--copy-width) text-[length:min(var(--title-size),var(--title-block)/var(--title-lines),var(--copy-width)/(var(--title-letters)*var(--letter-width)))] leading-[0.94] font-extrabold tracking-[-0.035em] [@media(min-width:601px)_and_(max-width:900px)_and_(max-aspect-ratio:799/1000)]:text-[length:min(var(--title-size),var(--copy-width)/(var(--name-letters)*var(--letter-width)))] [@media(min-width:540px)_and_(max-height:500px)]:text-[length:min(var(--title-size),var(--copy-width)/(var(--name-letters)*var(--letter-width)))]';
@@ -44,38 +41,29 @@ const PRICE =
     'relative text-[length:var(--price-size)] leading-(--price-line) font-extrabold tracking-[-0.03em] whitespace-nowrap [&_[data-slot=price-deposit]]:mt-[calc(-1*var(--spacing-space-11-13))] [&_[data-slot=price-deposit]]:text-[14px] [&_[data-slot=price-deposit]]:leading-5 [&_[data-slot=price-deposit]]:tracking-normal [&_del]:absolute [&_del]:bottom-[-7px] [&_del]:start-0.5 [&_del]:text-15-16 [&_del]:leading-5 [&_del]:tracking-normal [&_del]:text-primary-900 [@media(min-width:901px)_and_(min-height:501px)]:[&_del]:bottom-[-14px]';
 
 const BUTTON =
-    'pointer-events-none in-data-[state=active]:pointer-events-auto max-[349px]:px-4 [@media(min-width:540px)_and_(max-height:500px)]:mt-px [@media(min-width:540px)_and_(max-height:500px)]:h-11 [@media(min-width:901px)_and_(max-width:1000px)_and_(min-height:501px)]:px-5';
+    'pointer-events-auto max-[349px]:px-4 [@media(min-width:540px)_and_(max-height:500px)]:mt-px [@media(min-width:540px)_and_(max-height:500px)]:h-11 [@media(min-width:901px)_and_(max-width:1000px)_and_(min-height:501px)]:px-5';
 
 const PHOTO =
-    'pointer-events-none absolute top-(--photo-top) start-(--edge) z-1 h-(--photo-height) w-(--photo-width) overflow-clip rounded-(--photo-corner) bg-primary-300 not-in-data-[state=active]:not-in-data-[state=leaving]:hidden noscript:block! [@media(max-width:900px),(max-height:500px)]:drop-shadow-[0_10px_9px] [@media(max-width:900px),(max-height:500px)]:drop-shadow-primary-950/26 [@media(min-width:901px)_and_(min-height:501px)]:top-[calc(var(--middle)-var(--photo-height)/2)] [@media(min-width:901px)_and_(min-height:501px)]:start-(--photo-left) [@media(min-width:901px)_and_(min-height:501px)]:shadow-[0_22px_40px] [@media(min-width:901px)_and_(min-height:501px)]:shadow-primary-950/34';
-
-export interface DishSlideProps {
-    readonly depositMode: DepositMode;
-    readonly dish: HomeDish;
-    readonly isFirst: boolean;
-    readonly isInert: boolean;
-    readonly onGone: () => void;
-    readonly shift: string;
-    readonly slideId: string;
-    readonly state: SlideState;
-}
+    'pointer-events-none absolute top-(--photo-top) start-(--photo-left) z-1 h-(--photo-height) w-(--photo-width) overflow-clip rounded-(--photo-corner) bg-primary-300 home-dishes-photo [@media(max-width:900px),(max-height:500px)]:drop-shadow-[0_10px_9px] [@media(max-width:900px),(max-height:500px)]:drop-shadow-primary-950/26 [@media(min-width:901px)_and_(min-height:501px)]:shadow-[0_22px_40px] [@media(min-width:901px)_and_(min-height:501px)]:shadow-primary-950/34';
 
 export function DishSlide({
     depositMode,
-    dish,
+    dish: shown,
+    isEarly,
     isFirst,
-    isInert,
-    onGone,
-    shift,
-    slideId,
-    state,
-}: DishSlideProps) {
+    isSmall,
+}: {
+    readonly depositMode: DepositMode;
+    readonly dish: HomeDish;
+    readonly isEarly: boolean;
+    readonly isFirst: boolean;
+    readonly isSmall: boolean;
+}) {
+    const dish = useDishNow(shown);
     const t = useTranslations('common');
     const locale = useLocale();
-    const slide = useRef<HTMLElement>(null);
     const photo = useRef<HTMLDivElement>(null);
     const { mayOrder } = useVisitor();
-    useSlideMoves(slide, state, shift, onGone);
 
     useEffect(() => {
         const element = photo.current;
@@ -105,18 +93,11 @@ export function DishSlide({
             data-dish-notice={
                 preorderTitle(dish, t, locale) === null ? undefined : ''
             }
-            data-slide={slideId}
-            data-state={state}
-            inert={isInert}
-            ref={slide}
         >
-            <div
-                className={cn('relative z-3', SEEN, APPEARS)}
-                data-dish-words=""
-            >
+            <div className="home-dishes-words relative z-3" data-dish-words="">
                 <h2 className={TITLE} style={letters}>
                     <Link
-                        className="pointer-events-none tap-target block justify-self-start in-data-[state=active]:pointer-events-auto noscript:pointer-events-auto"
+                        className="pointer-events-auto tap-target block justify-self-start"
                         href={routes.dish(dish)}
                         onClick={measureOpening}
                     >
@@ -132,9 +113,9 @@ export function DishSlide({
                         ))}
                     </Link>
                 </h2>
-                <div className="mt-(--about-gap) w-(--copy-width) text-primary-900">
+                <div className="home-dishes-about mt-(--about-gap) w-(--copy-width) text-primary-900">
                     {dish.text !== '' && (
-                        <p className="max-w-[68ch] text-[length:var(--words-size)] leading-(--words-line) text-wrap [@media(min-width:901px)_and_(min-height:501px)]:max-w-[33ch] [@media(min-width:901px)_and_(min-height:501px)]:text-pretty">
+                        <p className="max-w-[68ch] text-wrap [@media(min-width:901px)_and_(min-height:501px)]:max-w-[42ch] [@media(min-width:901px)_and_(min-height:501px)]:text-pretty">
                             {unbroken(dish.text)}
                         </p>
                     )}
@@ -145,11 +126,7 @@ export function DishSlide({
                 </div>
             </div>
             <div
-                className={cn(
-                    'relative z-3 mt-(--order-top) flex items-start gap-(--order-gap) self-start large-text:max-w-(--copy-width) large-text:flex-wrap',
-                    SEEN,
-                    APPEARS,
-                )}
+                className="home-dishes-words relative z-3 mt-(--order-top) flex items-start gap-(--order-gap) self-start large-text:max-w-(--copy-width) large-text:flex-wrap"
                 data-dish-words=""
             >
                 <DishPrice
@@ -168,16 +145,13 @@ export function DishSlide({
                     </OrderButton>
                 )}
             </div>
-            <div
-                className={cn(PHOTO, SEEN, APPEARS)}
-                data-dish-photo=""
-                ref={photo}
-            >
+            <div className={PHOTO} data-dish-photo="" ref={photo}>
                 <Photo
                     boxShape={1}
+                    isEarly={isEarly}
                     isFirst={isFirst}
                     photo={{ ...dish.photo, alternativeText: dish.name }}
-                    sizes={PHOTO_SIZES}
+                    sizes={isSmall ? PHOTO_SIZES_BELOW : PHOTO_SIZES}
                 />
             </div>
         </article>

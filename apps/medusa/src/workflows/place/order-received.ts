@@ -86,14 +86,16 @@ const keepHolds = createStep(
     async ({ orderId }: { orderId: string }, { container }) => {
         const pickup = container.resolve<PickupService>(PICKUP_MODULE);
         const coupons = container.resolve<CouponsService>(COUPONS_MODULE);
-        const held = await coupons.listCouponUses({
-            order_id: orderId,
-            state: CouponUseState.Held,
-        });
-        const [before] = await pickup.listPickupBookings(
-            { order_id: orderId },
-            { order: { created_at: 'DESC' }, take: 1 },
-        );
+        const [held, [before]] = await Promise.all([
+            coupons.listCouponUses({
+                order_id: orderId,
+                state: CouponUseState.Held,
+            }),
+            pickup.listPickupBookings(
+                { order_id: orderId },
+                { order: { created_at: 'DESC' }, take: 1 },
+            ),
+        ]);
         const booking = await pickup.keep(container, { orderId });
         if (!before || booking?.id !== before.id) {
             throw new Error(`Order ${orderId} holds no pickup place.`);

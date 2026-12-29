@@ -4,8 +4,9 @@ import type { Locator, Page } from '@playwright/test';
 
 import type { FoundMenu } from '../fixtures/found-menu.ts';
 import { expect, test } from '../fixtures/shop.ts';
+import { expectNothingSideways } from '../fixtures/sideways.ts';
 import { OWN_ADDRESS } from '../fixtures/store.ts';
-import { dishPage } from '../menu/shop-data.ts';
+import { categoryPage, dishPage, packagePage } from '../menu/shop-data.ts';
 
 function rowOf(page: Page, name: string): Locator {
     return page.getByRole('region', { exact: true, name });
@@ -64,6 +65,71 @@ test('the buttons stop at both ends', async ({ page }) => {
     }).toPass();
     await expect(row.getByRole('listitem').first()).toBeInViewport();
 });
+
+test.describe('before the scripts run', () => {
+    test.use({ javaScriptEnabled: false });
+
+    test('every kind of page stays inside the screen', async ({
+        menu,
+        page,
+        pages,
+    }) => {
+        const [open, articles, [category], dish, offered] = await Promise.all([
+            pages.open(),
+            pages.articles(),
+            menu.categories(),
+            dishInPackages(menu, 1),
+            menu.package(),
+        ]);
+        const article = articles.find(({ isPublished }) => isPublished);
+        for (const shown of [
+            ...open.map(({ address }) => address),
+            ...(article ? [article.address] : []),
+            ...(category ? [categoryPage(category)] : []),
+            dishPage(dish),
+            packagePage(offered),
+            '/pakketten/',
+            '/zoeken/',
+        ]) {
+            await page.goto(shown);
+            await expectNothingSideways(page);
+        }
+    });
+});
+
+for (const address of ['/', '/winkelmandje/', '/winkel/']) {
+    test(`a card beside the screen of ${address} enters with the slide`, async ({
+        page,
+    }) => {
+        await page.setViewportSize({ height: 844, width: 390 });
+        await page.goto(address);
+        await page
+            .getByRole('main')
+            .locator('[data-slot=carousel-content]')
+            .last()
+            .scrollIntoViewIfNeeded();
+        const row = page
+            .locator('[data-slot=carousel]')
+            .filter({ has: page.locator('[data-entered]') })
+            .first();
+        await row.scrollIntoViewIfNeeded();
+        const waiting = row.locator('[data-entered=waiting]');
+        await expect(waiting).not.toHaveCount(0);
+        const last = await waiting.last().elementHandle();
+        const next = row.getByRole('button', { name: /^Volgende/ });
+        await expect(async () => {
+            if (await next.isEnabled()) {
+                await next.click({ timeout: 1000 });
+            }
+            expect(
+                await last.evaluate(
+                    (card) =>
+                        card instanceof HTMLElement && card.dataset.entered,
+                ),
+            ).toBe('shown');
+        }).toPass();
+    });
+}
 
 test('a row that fits has no buttons', async ({ menu, page }) => {
     await page.goto(dishPage(await dishInPackages(menu, 1)));

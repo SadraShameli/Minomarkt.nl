@@ -22,6 +22,7 @@ import { CacheName } from '~/server/cache-names';
 import { RECORD_FIELDS } from '~/server/content-parts';
 import type { FieldsOfBlock } from '~/server/content-view';
 import { showsDrafts } from '~/server/drafts';
+import { leavePageOutOfMemory } from '~/server/incomplete-page';
 import { keep } from '~/server/keep';
 
 const RENEWED_AFTER_SECONDS = 60;
@@ -83,14 +84,19 @@ export async function readKept<Kept>(
     read: (payload: Payload, words: WordsIn) => Promise<Kept>,
 ): Promise<Kept> {
     const words = await wordsOfVisitor();
-    return keep(
-        {
-            name: ['content', words.locale, name],
-            seconds: RENEWED_AFTER_SECONDS,
-            tags: [CacheName.Content, ...tags],
-        },
-        async () => read(await openPayload(), words),
-    );
+    try {
+        return await keep(
+            {
+                name: ['content', words.locale, name],
+                seconds: RENEWED_AFTER_SECONDS,
+                tags: [CacheName.Content, ...tags],
+            },
+            async () => read(await openPayload(), words),
+        );
+    } catch (error) {
+        await leavePageOutOfMemory();
+        throw error;
+    }
 }
 
 export async function findAll(

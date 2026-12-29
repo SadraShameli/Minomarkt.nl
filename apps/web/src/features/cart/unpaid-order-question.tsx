@@ -3,7 +3,7 @@ import { useDeferredValue } from 'react';
 
 import { ConfirmDialog } from '~/components/confirm-dialog';
 
-import { type AskedOrder, OrderChoice } from './cart-store';
+import { type AskedOrder, OrderChoice } from './cart-state';
 
 export function UnpaidOrderQuestion({
     asked,

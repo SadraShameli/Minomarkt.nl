@@ -18,7 +18,9 @@ import type { TrailLink } from '~/components/page/trail';
 import { localPathsOf, typedAddressIn } from '~/features/addresses/menu-places';
 import {
     DishRow,
+    ItemsNowPlace,
     MeasureViewedDish,
+    MenuNowPlace,
     PackageRow,
     RowTitle,
     ShownDish,
@@ -118,17 +120,19 @@ export function DishPage({
     const hasUsage = dish.usage.trim() !== '' || Boolean(dish.productNumber);
 
     return (
-        <>
+        <MenuNowPlace>
             <MeasureViewedDish dish={ShownDish.parse(dish)} />
             <Panels>
-                <DishOpening
-                    depositMode={settings.ordering.depositMode}
-                    dish={dish}
-                    hasReviews={reviews.length > 0}
-                    hasStockAlert={settings.messages.stockAlertConfirm}
-                    key={dish.id}
-                    trail={trail}
-                />
+                <ItemsNowPlace ids={[dish.id]}>
+                    <DishOpening
+                        depositMode={settings.ordering.depositMode}
+                        dish={dish}
+                        hasReviews={reviews.length > 0}
+                        hasStockAlert={settings.messages.stockAlertConfirm}
+                        key={dish.id}
+                        trail={trail}
+                    />
+                </ItemsNowPlace>
                 {hasUsage && (
                     <DishUsage
                         productNumber={dish.productNumber}
@@ -184,6 +188,6 @@ export function DishPage({
                     />
                 </Panel>
             </Panels>
-        </>
+        </MenuNowPlace>
     );
 }

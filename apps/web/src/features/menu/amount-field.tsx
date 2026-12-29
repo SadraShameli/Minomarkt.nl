@@ -1,7 +1,13 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
+import {
+    type KeyboardEvent,
+    useEffect,
+    useLayoutEffect,
+    useRef,
+    useState,
+} from 'react';
 
 import { Button } from '~/components/ui/button';
 import { ButtonGroup } from '~/components/ui/button-group';
@@ -41,6 +47,7 @@ export function AmountField({
     const t = useTranslations('common.amount');
     const shownLabel = label ?? t('label');
     const [typed, setTyped] = useState<string | null>(null);
+    const wanted = useRef(amount);
     const less = useRef<HTMLButtonElement>(null);
     const more = useRef<HTMLButtonElement>(null);
 
@@ -53,9 +60,14 @@ export function AmountField({
         }
     }, [amount, most]);
 
+    useLayoutEffect(() => {
+        wanted.current = amount;
+    }, [amount]);
+
     function change(next: number): void {
         setTyped(null);
-        if (next !== amount) {
+        if (next !== wanted.current) {
+            wanted.current = next;
             onChange(next);
         }
     }
@@ -67,7 +79,8 @@ export function AmountField({
     }
 
     function step(by: number): void {
-        const from = typed === null ? amount : withinLimits(typed, most);
+        const from =
+            typed === null ? wanted.current : withinLimits(typed, most);
         change(withinLimits(String(from + by), most));
     }
 

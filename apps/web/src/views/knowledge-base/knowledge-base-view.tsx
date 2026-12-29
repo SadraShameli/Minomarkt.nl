@@ -25,7 +25,7 @@ const LINK =
     'mt-4 desktop:relative desktop:mt-10 desktop:flex desktop:w-fit desktop:[:has([data-slot=pagination])+&]:-mt-[46px]';
 
 export async function KnowledgeBaseView({ page, searchParams }: ViewProps) {
-    const { address, blocks } = page;
+    const { blocks } = page;
     const hero = firstBlock(blocks, 'shop-hero');
     const articles = firstBlock(blocks, 'knowledge-base');
     const opening = openingOf(hero, page);
@@ -50,7 +50,7 @@ export async function KnowledgeBaseView({ page, searchParams }: ViewProps) {
                 <PanelTitle className="mb-5 desktop:mb-8">
                     {Words.parse(articles?.title)}
                 </PanelTitle>
-                <ArticleList address={address} searchParams={searchParams} />
+                <ArticleList page={page} searchParams={searchParams} />
                 {opening.actions.map((action) => (
                     <Enter
                         className={LINK}

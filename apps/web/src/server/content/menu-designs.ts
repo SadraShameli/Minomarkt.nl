@@ -54,14 +54,12 @@ export const readMenuDesigns = cache(async (): Promise<MenuDesignView[]> => {
                         where: { and: [PUBLISHED, { on: { equals: true } }] },
                     },
                 );
-            const rows = await rowsIn(locale);
-            return {
-                dutch:
-                    locale === DEFAULT_LOCALE
-                        ? rows
-                        : await rowsIn(DEFAULT_LOCALE),
-                rows,
-            };
+            const reading = rowsIn(DEFAULT_LOCALE);
+            const [dutch, rows] = await Promise.all([
+                reading,
+                locale === DEFAULT_LOCALE ? reading : rowsIn(locale),
+            ]);
+            return { dutch, rows };
         },
     );
     const { dutch, rows } = DesignRows.parse(kept);

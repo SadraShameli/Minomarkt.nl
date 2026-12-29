@@ -14,7 +14,8 @@ import { GET as readLogo } from '~/app/mail/logo.png/route';
 const DRAWING =
     '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="200"><rect width="300" height="200"/></svg>';
 
-const { folder, keepAs, readSettings } = vi.hoisted(() => ({
+const { captureError, folder, keepAs, readSettings } = vi.hoisted(() => ({
+    captureError: vi.fn(),
     folder: { path: '' },
     keepAs: vi.fn(),
     readSettings: vi.fn(),
@@ -29,7 +30,13 @@ vi.mock('~/environment', () => ({
         },
     },
 }));
+vi.mock('@minomarkt/observability/logger', async (load) => ({
+    ...(await load<object>()),
+    captureError,
+}));
+vi.mock('next/server', () => ({ connection: () => Promise.resolve() }));
 vi.mock('next/cache', () => ({
+    cacheLife: vi.fn(),
     unstable_cache: (
         read: () => Promise<unknown>,
         name: string[],
@@ -94,5 +101,14 @@ describe('the letters of the mails', () => {
         expect(new TextDecoder().decode(start)).toBe('wOF2');
         expect(answer.headers.get('access-control-allow-origin')).toBe('*');
         expect(answer.headers.get('cache-control')).toContain('31536000');
+    });
+
+    it('tell what is wrong before Next.js takes the words away', async () => {
+        vi.spyOn(process, 'cwd').mockReturnValue(folder.path);
+        await expect(readLetters()).rejects.toThrow('ENOENT');
+        expect(captureError).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({ code: 'ENOENT' }),
+            { tag: 'mail-letters' },
+        );
     });
 });

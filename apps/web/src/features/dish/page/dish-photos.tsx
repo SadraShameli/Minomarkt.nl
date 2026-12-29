@@ -12,6 +12,7 @@ import {
     DishPhoto,
     PHOTO_SIZES,
     SaveDish,
+    useDishNow,
 } from '~/features/menu';
 import { cn } from '~/lib/utils';
 
@@ -52,8 +53,9 @@ function isUnavailable({ availability }: PageDish): boolean {
     );
 }
 
-export function DishPhotos({ dish, isLong }: DishPhotosProps) {
+export function DishPhotos({ dish: shown, isLong }: DishPhotosProps) {
     const t = useTranslations('dish');
+    const dish = useDishNow(shown);
     const [first] = dish.photos;
     const [wantedId, setWantedId] = useState(first?.id);
     const [shownId, setShownId] = useState(first?.id);

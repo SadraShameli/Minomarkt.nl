@@ -2,29 +2,21 @@
 
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import { TotalChange } from '@minomarkt/shared/shapes/amounts';
-import { isProblem, type Refusal } from '@minomarkt/shared/shapes/answers';
+import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { ActionInput, Cents, Id } from '@minomarkt/shared/shapes/basics';
 import { CartDetails, ChosenTime } from '@minomarkt/shared/shapes/cart-details';
-import type { PickupForCart } from '@minomarkt/shared/shapes/checkout';
 import { PayMethod, WayToPay } from '@minomarkt/shared/values/order';
 import { headers } from 'next/headers';
 import * as z from 'zod';
 
 import type { CartAnswer } from '~/features/cart/cart-answer';
 import { changeCart, refuseOther } from '~/features/cart/server/cart-calls';
-import {
-    readCartId,
-    readCartOfVisitor,
-} from '~/features/cart/server/cart-cookie';
+import { readCartOfVisitor } from '~/features/cart/server/cart-cookie';
 import { readOrderMeasuring, readOrderOrigin } from '~/features/measuring';
 import { whereToPay } from '~/features/order/pay/pay-address';
 import { readPassCode } from '~/features/pickup-status/pass-cookie';
-import {
-    placeOrder,
-    readPickup,
-    readSettings,
-    setDetails,
-} from '~/server/shop';
+import { forOwner } from '~/server/owner-of-page';
+import { placeOrder, readSettings, setDetails } from '~/server/shop';
 
 import type { OrderAnswer } from './place-order';
 
@@ -40,24 +32,9 @@ const SentOrder = ActionInput.extend({
 });
 export type SentOrder = z.infer<typeof SentOrder>;
 
-export async function submitOrder(sent: SentOrder): Promise<OrderAnswer> {
-    const input = SentOrder.safeParse(sent);
-    if (!input.success) {
-        return {
-            kept: undefined,
-            problem: {
-                code: ProblemCode.DetailsMissing,
-                values: {
-                    fields: [{ fault: DetailFault.Invalid, field: 'order' }],
-                },
-            },
-        };
-    }
-    const { owner, ...order } = input.data;
-    const refused = await refuseOther(owner);
-    if (refused !== null) {
-        return refused;
-    }
+async function orderCart(
+    order: Omit<SentOrder, 'owner'>,
+): Promise<OrderAnswer> {
     const [visitor, settings, incoming, orderPass] = await Promise.all([
         readCartOfVisitor(),
         readSettings(),
@@ -65,10 +42,12 @@ export async function submitOrder(sent: SentOrder): Promise<OrderAnswer> {
         readPassCode(),
     ]);
     if (visitor === null) {
-        return {
-            kept: null,
-            problem: { code: ProblemCode.CartEmpty, values: {} },
-        };
+        return (
+            (await refuseOther()) ?? {
+                kept: null,
+                problem: { code: ProblemCode.CartEmpty, values: {} },
+            }
+        );
     }
     const cookies = incoming.get('cookie') ?? '';
     const answer = await placeOrder(visitor.id, {
@@ -90,11 +69,21 @@ export async function submitOrder(sent: SentOrder): Promise<OrderAnswer> {
     };
 }
 
-export async function readTimes(): Promise<PickupForCart | Refusal> {
-    const cartId = await readCartId();
-    return cartId === null
-        ? { code: ProblemCode.CartEmpty, values: {} }
-        : readPickup(cartId);
+export async function submitOrder(sent: SentOrder): Promise<OrderAnswer> {
+    const input = SentOrder.safeParse(sent);
+    if (!input.success) {
+        return {
+            kept: undefined,
+            problem: {
+                code: ProblemCode.DetailsMissing,
+                values: {
+                    fields: [{ fault: DetailFault.Invalid, field: 'order' }],
+                },
+            },
+        };
+    }
+    const { owner, ...order } = input.data;
+    return forOwner(owner, () => orderCart(order));
 }
 
 const SavedDetails = ActionInput.extend({
@@ -117,11 +106,10 @@ export async function saveDetails(sent: SavedDetails): Promise<CartAnswer> {
         };
     }
     const { details, key, owner } = input.data;
-    return (
-        (await refuseOther(owner)) ??
+    return forOwner(owner, () =>
         changeCart({
             key,
             send: (cartId) => setDetails(cartId, { details, key }),
-        })
+        }),
     );
 }

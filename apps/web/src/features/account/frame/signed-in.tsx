@@ -10,7 +10,7 @@ import type { ReactNode } from 'react';
 
 import { readOwnAccount } from '~/features/account/server/own';
 import { SignInPage } from '~/features/account/sign-in/sign-in-page';
-import { readSession } from '~/server/session';
+import { readSession, readSessionMark } from '~/server/session';
 import { readSettings } from '~/server/shop';
 
 import { AccountOutOfReach } from './faults';
@@ -38,8 +38,10 @@ export async function SignedIn({
     returnTo = AccountPlace.Dashboard,
 }: SignedInProps) {
     const session = await readSession();
-    const [account, settings, t] = await Promise.all([
+    const [account, mark, problems, settings, t] = await Promise.all([
         readOwnAccount(),
+        readSessionMark(),
+        getTranslations('problems.account'),
         readSettings(),
         getTranslations('signIn'),
     ]);
@@ -60,7 +62,10 @@ export async function SignedIn({
         <PageOf customerId={account.customerId}>
             <SessionWatch
                 customerId={account.customerId}
+                mark={mark}
+                otherText={problems('otherCustomer')}
                 text={t('sessionEnded')}
+                visit={crypto.randomUUID()}
             />
             {children({ account, settings })}
         </PageOf>

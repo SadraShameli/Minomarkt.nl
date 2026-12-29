@@ -1,0 +1,36 @@
+services:
+    migrate:
+        volumes:
+            - ${MEDIA_FOLDER}:/media
+
+    web:
+        restart: 'no'
+        ports:
+            - 127.0.0.1:3700:3000
+        volumes:
+            - ${MEDIA_FOLDER}:/media
+
+    medusa:
+        restart: 'no'
+        ports:
+            - 127.0.0.1:9700:9000
+
+    worker:
+        restart: 'no'
+
+    render:
+        restart: 'no'
+
+    database:
+        restart: 'no'
+
+    redis:
+        restart: 'no'
+
+networks:
+    edge: !override
+        driver: bridge
+
+volumes:
+    database: !override
+        driver: local

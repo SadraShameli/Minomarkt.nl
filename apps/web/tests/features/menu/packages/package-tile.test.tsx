@@ -5,11 +5,13 @@ import {
     sampleGroup,
     samplePackage,
 } from '@minomarkt/web/tests/sample-dish';
+import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { cleanup, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 
 import { PackageTile } from '~/features/menu/packages/package-tile';
+import { packagesBase } from '~/features/menu/packages/packages-base';
 import { TileShape, TileTone } from '~/features/menu/packages/tile-plan';
 
 import { makeCategory } from '../catalogue/examples';
@@ -39,13 +41,29 @@ const OFFERED = samplePackage({
 });
 
 function show(pizza = PIZZA): string {
+    const [offered] = packagesBase(
+        {
+            categories: CATEGORIES,
+            dishes: [pizza, COLA],
+            packages: [OFFERED],
+            terms: [],
+        },
+        {
+            kinds: translatorIn('nl', 'dish.kinds'),
+            locale: 'nl',
+            t: translatorIn('nl', 'menu'),
+        },
+    ).packages;
+    if (offered === undefined) {
+        throw new Error('The package is missing');
+    }
     const { container } = render(
         <PackageTile
-            categories={CATEGORIES}
-            dishes={[pizza, COLA]}
+            drawings={{}}
             isFirst={false}
             look={{ shape: TileShape.Wide, tone: TileTone.Sand }}
-            offered={OFFERED}
+            offered={offered}
+            pictures={{}}
         />,
     );
     return container.textContent.replaceAll('\u00A0', ' ');

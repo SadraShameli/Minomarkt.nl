@@ -44,10 +44,11 @@ export const CALLERS: Readonly<Record<string, Reach>> = {
     'apps/web/src/content/tools/photos.ts': OWN_PROGRAM,
     'apps/web/src/content/utilities/ask-shop-about-photo.ts': OWN_PROGRAM,
     'apps/web/src/features/addresses/answer-for.ts': OWN_PROGRAM,
-    'apps/web/src/features/dish/window-data.ts': OWN_PROGRAM,
     'apps/web/src/features/measuring/customer-reviews.tsx':
         OutsideService.Statistics,
     'apps/web/src/features/measuring/follow-consent.ts': OWN_PROGRAM,
+    'apps/web/src/features/measuring/tag-manager.tsx':
+        OutsideService.Statistics,
     'apps/web/src/features/menu-designs/files/ask-file.ts': OWN_PROGRAM,
     'apps/web/src/features/menu-designs/files/make-file.ts': OWN_PROGRAM,
     'apps/web/src/features/order/pay/mollie-script.ts': OutsideService.Mollie,
@@ -56,6 +57,7 @@ export const CALLERS: Readonly<Record<string, Reach>> = {
     'apps/web/src/features/search/search-client.ts': OutsideService.Algolia,
     'apps/web/src/features/search/server/search-algolia.ts':
         OutsideService.Algolia,
+    'apps/web/src/lib/query/ask-site.ts': OWN_PROGRAM,
     'apps/web/src/server/shop.ts': OWN_PROGRAM,
     'apps/print-connector/src/connector-client.ts': OWN_PROGRAM,
     'apps/print-connector/src/ipp-client.ts': PRINTER,

@@ -46,7 +46,7 @@ sadra.nl, folder `src/lib/i18n` and `src/app/[locale]`. The same names in our sp
 | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `proxy.ts` chooses the language itself, in `lib/i18n/choose-locale.ts`           | next-intl's middleware makes its answer from the headers that came in, so our nonce and the removed headers are lost, and it takes the slash from the end of a redirect (read in `middleware.js` and `shared/utils.js`) |
 | `request.ts` finds the language of a Server Action and a route handler by itself | At sadra.nl each action passes it on. Here pages and actions share the same readers of Medusa and Payload                                                                                                               |
-| No `generateStaticParams` yet                                                    | A build has no Medusa and no database. The addresses are ready for it: see [How a language reaches the code](#how-a-language-reaches-the-code)                                                                          |
+| `generateStaticParams` names no language                                         | A build has no Medusa and no database. Which pages are then kept per language: [store-api.md](../001-nextjs-shop/contracts/store-api.md#pages-kept-whole)                                                               |
 | The list of languages stands in `packages/shared`                                | Medusa and the mails need it too                                                                                                                                                                                        |
 | Dutch is the default and the source of the types                                 | sadra.nl has English                                                                                                                                                                                                    |
 | The language picker is a list of links in the browser's own `popover`            | sadra.nl has the menu of shadcn. Here that was 19 kB on every page, for this one list                                                                                                                                   |
@@ -120,7 +120,7 @@ The proxy decides once, from the address, and shows the page below `app/[locale]
 
 The header from outside is thrown away for every address that has a language. `request.test.ts` guards that no other file reads it.
 
-What still makes every page anew is `await connection()` in the layouts and the parts of one visitor, not the language. That belongs to the work on speed.
+Which pages are kept per language, and which are made for every visit: [store-api.md](../001-nextjs-shop/contracts/store-api.md#pages-kept-whole).
 
 ### Texts
 

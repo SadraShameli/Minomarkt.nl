@@ -4,7 +4,7 @@ import { ButtonLink } from '~/components/page/button-link';
 import { PageTitle } from '~/components/page/page-title';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
 
-import { ACCOUNT_TEXT } from './account-frame';
+import { ACCOUNT_TEXT } from './account-looks';
 
 export function AccountListFault({ address }: { readonly address: string }) {
     const faults = useTranslations('faults');

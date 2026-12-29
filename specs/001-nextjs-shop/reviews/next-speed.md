@@ -7,9 +7,10 @@ Research of the morning of 27 December 2026, on commit `788ed73ac`, Next.js 16.5
 - A public link loads its page ahead when a pointer rests on it or the keyboard reaches it.
 - Nobody waits for renewed data: the kept answer goes out at once, for at most 1 hour ([Fresh data](../contracts/store-api.md#fresh-data)).
 - A page of Payload loads about 620 kB of compressed JavaScript instead of 845, counted from the build of 27 December 13:29. Of the 620, about 30 more go with change 2; that is worked out, not built yet.
-- Every page is still made again at every visit, and that stays so: see the decision below.
+- Every page was still made again at every visit. On 28 December the owner decided to keep whole pages after all (C100): [P32](../../032-kept-pages/spec.md).
+- Since the evening of 28 December the lists are kept as well, also with a filter or a page number, and the browser answers a press on them itself: [the numbers](../../032-kept-pages/spec.md#the-lists-28-december).
 
-**Decision of 27 December 2026: no pages kept whole (changes 3 and 10).** Built twice from the same shop, once as it is and once with `cacheComponents`, both as compiled programs with the moved data, asked in turns, the middle of 12 times until the first byte:
+**The trial of 27 December 2026 (changes 3 and 10), decided against that day and for on 28 December.** Built twice from the same shop, once as it is and once with `cacheComponents`, both as compiled programs with the moved data, asked in turns, the middle of 12 times until the first byte:
 
 | Page     | As it is | Kept whole             |
 | -------- | -------- | ---------------------- |
@@ -22,6 +23,89 @@ Research of the morning of 27 December 2026, on commit `788ed73ac`, Next.js 16.5
 | Cart     | 22 ms    | 36 ms                  |
 
 A visitor does not see 15 to 30 ms. For it the site would need 100 changed files, a way around the random numbers of Sentry that leans on the inside of Next.js, and prices that lag up to an hour on a page. Look again when the menu takes longer than 200 ms, or when Next.js and Sentry go together without help.
+
+## 28 December 2026: what the browser does with a page
+
+Measured on the compiled site of commit `ec8418041` and on the same site with the changes below, in turns, the middle of 3 runs. "Slow phone" is what Lighthouse calls mobile: 390 wide, the processor 4 times slower, 1.5 Mbit and 0.56 seconds of waiting per request, behind a proxy with HTTP/2 and Brotli as Traefik does. "Blocked" is the total blocking time, counted until 3.5 seconds after the page has loaded.
+
+| Page          | First paint  | Largest paint | Blocked        | HTML, packed |
+| ------------- | ------------ | ------------- | -------------- | ------------ |
+| Home          | 2.64 to 2.64 | 2.64 to 2.64  | 177 to 111 ms  | 73 kB        |
+| Dish list     | 2.20 to 2.20 | 10.2 to 2.3   | 1483 to 147 ms | 65 kB        |
+| Dish          | 2.21 to 2.16 | 3.29 to 3.24  | 273 to 51 ms   | 45 kB        |
+| Package       | 2.26 to 2.19 | 7.1 to 2.3    | 1451 to 130 ms | 56 kB        |
+| Packages      | 2.24 to 2.17 | 3.15 to 3.08  | 104 to 59 ms   | 58 kB        |
+| Menu          | 1.99 to 1.98 | 2.91 to 2.89  | 185 to 157 ms  | 66 kB        |
+| Search        | 1.88 to 1.87 | 1.88 to 1.87  | 1622 to 112 ms | 51 kB        |
+| Cart, filled  | 1.90 to 1.93 | 6.8 to 3.1    | 850 to 76 ms   | 48 kB        |
+| Cart, empty   | 1.88 to 1.88 | 6.8 to 6.8    | 777 to 67 ms   | 44 kB        |
+| Checkout      | 1.85 to 1.85 | 2.86 to 2.87  | 56 to 95 ms    | 41 kB        |
+| Signing in    | 2.02 to 2.08 | 2.92 to 2.98  | 208 to 251 ms  | 60 kB        |
+| Catering      | 1.87 to 1.88 | 2.78 to 2.78  | 51 to 47 ms    | 75 kB        |
+| Contact       | 1.88 to 1.89 | 6.5 to 6.5    | 44 to 35 ms    | 46 kB        |
+| Store         | 2.27 to 2.26 | 2.91 to 2.90  | 42 to 24 ms    | 43 kB        |
+| Article       | 2.25 to 2.25 | 2.28 to 2.25  | 263 to 31 ms   | 42 kB        |
+| Not found     | 1.87 to 1.86 | 3.05 to 3.04  | 51 to 34 ms    | 46 kB        |
+| Home, Persian | 2.86 to 2.86 | 2.86 to 2.86  | 175 to 139 ms  | 76 kB        |
+
+Paints are in seconds. The rows of the checkout and signing in did not change; they show how much the Mac itself varies. Nothing jumps: the layout shift is 0.001 at most. The server makes a page in 15 to 40 ms, and in 63 to 79 ms with a cart, before and after. A computer on a fast line paints first after 0.06 to 0.24 seconds.
+
+| Press on a slow phone           | Slowest answer      |
+| ------------------------------- | ------------------- |
+| Typing in the search            | 968 to 88 ms        |
+| The arrow of the dishes at home | 328 to 88 ms        |
+| Another group of dishes at home | 240 to 144 ms       |
+| Opening the menu                | 232 to 104 ms       |
+| Filter, order window, amount    | 72 to 56 ms at most |
+
+What was wrong, and is repaired:
+
+- **One changed word styled the whole page again.** A rule such as `has-data-[width=paired]:[&>:not([data-width=paired])]:col-span-full` has `:has()` before a child without a class, tag or attribute of its own. The browser then cannot know which elements it is about and takes them all, on every page, also without a form. So a child behind `:has()` always gets a class, a tag or an attribute, and never `*` or only `:not()`.
+- **Hidden words in a sliding row made the page of a phone wide.** They are `absolute` and escaped a row that was not `relative`. Until the scripts ran, a phone laid the page out 1560 wide and 3376 high: header and order bar beyond the screen, and photos far down loaded at once. On these pages the parts below the screen now enter while scrolling, as on every other page; before they were simply there.
+- All 54 dishes of the home page got a new place at every step of the slider, also the hidden ones. Now only those near the front: 5 instead of 40 ms per step.
+- Measuring a short text put a new node in the page at each try: 0.03 instead of 0.6 ms now.
+- The fourth and fifth photo of the home page come after the page has loaded. The page is loaded 0.4 seconds earlier.
+- Photos have a width of 1080 besides 900 and 1200, for a phone that shows them over its whole width: 60 instead of 78 kB for the photo of a package.
+- The photos of the first three lines of the cart come with the page.
+
+Left as it is:
+
+- **Entering texts.** On a dish, the packages, the menu, the checkout, signing in, catering and not found, the largest paint is a text that enters from see-through, and Chrome counts it when that movement ends: 0.9 to 1.2 seconds after the first paint. Without movement both are the same moment. The movement is the owner's design.
+- **The cookie notice** is the largest text on contact and comes after the scripts, at 6.5 seconds. Lighter scripts bring it forward.
+- **Cart, empty:** the edge of the first package stands on the first screen and waits behind the scripts. Loading it early costs 32 kB before the first paint.
+- **A scope for the styles of a text** (`@scope`) saves about 10 ms on a slow phone, and a Safari before 17.4 would lose those styles. Not taken.
+- A photo is kept by the browser for 4 hours, and its address holds the name of the release, so every deploy asks for all photos again.
+- The page after ordering was not measured: it needs an order.
+
+## 28 December 2026: what the browser downloads
+
+Counted from production builds of the same day, before and after the changes below. First load of JavaScript, gzip:
+
+| Page                                      | Before   | After    |
+| ----------------------------------------- | -------- | -------- |
+| Shared by all public pages                | 268.3 kB | 251.2 kB |
+| Home                                      | 384.3 kB | 368.7 kB |
+| `[...path]`: menu, contact, cart and more | 437.9 kB | 425.7 kB |
+| Dish                                      | 407.2 kB | 391.6 kB |
+| Category, tag, diet and more              | 420.9 kB | 408.7 kB |
+| Packages                                  | 397.2 kB | 385.2 kB |
+| One package                               | 408.6 kB | 392.9 kB |
+| Search                                    | 420.7 kB | 408.7 kB |
+| Article                                   | 433.9 kB | 421.8 kB |
+| Account                                   | 391.3 kB | 375.6 kB |
+| Checkout                                  | 328.0 kB | 312.0 kB |
+| Order received                            | 386.7 kB | 371.1 kB |
+
+- The page of a broken site loaded next-intl a second time on every page: 5 kB.
+- Tag Manager comes through `next/script` instead of a package of its own: 3 kB.
+- The filters in the address are only loaded where there are filters: 4.5 kB.
+- The movement of the cookie notice comes with the notice: 3.5 kB.
+- The order window loads the form for a stock alert only for a dish that is sold out: 59 instead of 76 kB when a dish opens.
+- With reports of errors on, each visit loads 8 kB less.
+
+Since the account answers a change in the browser, its pages load 17 to 21 kB more than on `320d597c8`: [measured](../../032-kept-pages/spec.md#the-account-28-december).
+
+Left as it is: zod is 23 kB on every page, because cookies are read through a zod shape. Sentry is 95 kB, loaded after the page. The menu of the computer is 40 kB and also comes on a phone, whose search button needs it.
 
 ## How sure each number is
 
@@ -176,23 +260,40 @@ Three ways to give the pages their data:
 | **B. Cache Components, with data at the build**                               | The complete new model | Breaks the rule of a build without a database                                                                                                                                            |
 | **C. Cache Components, build without data**                                   | No new rule            | The prepared page is only a waiting look                                                                                                                                                 |
 
-**Advice: way A now**, on the pages below, and Cache Components after Payload 4 is stable. Next.js 17 makes it the standard, so it will come.
+**Chosen on 27 December: C, without the waiting look.** The language is a parameter above the root layout. When a build does not know such a parameter, Next.js never sends a half page for it: it waits for the whole page at the first visit and keeps that (`next/build/static-paths/app.js:215`, `next/build/templates/app-page-runtime.js:389,752`). So the build needs no data, and a kept page has its own status and no late part. The rules: [store-api.md](../contracts/store-api.md#pages-kept-whole).
 
-Steps for Cache Components, in order: 1. decide where the build gets its data; 2. decide about 5 minutes; 3. trial build in a separate branch with both settings on; 4. remove the two old settings; 5. repair the admin and test it by hand; 6. `instant = false` on every page; 7. repair the clock; 8. one page at a time, first the dish; 9. turn on `partialPrefetching`; 10. replace `when-made.test.ts`; 11. in the same merge as step 3, change the places under "Styles and searches that reach a left page".
+| Step                                       | State                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Where the build gets its data           | Nowhere. It knows only the language `-`, and `lib/i18n/request.ts` stops there                                                                                                                                                                                                                                                                                                                                                          |
+| 2. Five minutes in the browser             | Not needed: that limit is for `'use cache'`, and our data is kept by `unstable_cache`. A page loaded ahead still lives 30 seconds                                                                                                                                                                                                                                                                                                       |
+| 3. Trial with both settings                | Built and measured on 27 December, and again on 28 December                                                                                                                                                                                                                                                                                                                                                                             |
+| 4. Two old settings                        | Removed. The letters of the mails are read with `'use cache'` at the build                                                                                                                                                                                                                                                                                                                                                              |
+| 5. The admin                               | `instant = false` and `connection()` in the three files. To be tried by hand                                                                                                                                                                                                                                                                                                                                                            |
+| 6. `instant = false`                       | On the root layouts, which covers every page below                                                                                                                                                                                                                                                                                                                                                                                      |
+| 7. The clock                               | `lib/present-moment.ts`, as Next.js itself advises (`next/server/node-environment-extensions/date.js:8`), and `shopTime` for every date in words ([why](../contracts/store-api.md#pages-kept-whole)). Found in the trial of 27 December: the year in the footer stopped every page                                                                                                                                                      |
+| 8. One page at a time                      | Home, dish, package, article and most pages of texts are kept, not the order page and the list of the knowledge base, because they read the query. The menu reads its filter only in the browser, or it would be made at every visit                                                                                                                                                                                                    |
+| 9. `partialPrefetching`                    | Off for the whole site, and on per page for the pages that are kept ([why](../contracts/store-api.md#pages-kept-whole)). Every link waits for 80 ms of rest before it loads anything ahead                                                                                                                                                                                                                                              |
+| 10. `when-made.test.ts`                    | Replaced                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| 11. Left pages                             | `template.tsx` empties a left page, so the searches below find nothing. The bar of a page and the footer of the home page take their mark away in the same moment. Emptying comes a moment after hiding, so what searches the page while it changes skips what is hidden: `isWindowOpen` for the cookie notice and `features/dish/order-window-place.tsx`. Another query in the same address hides nothing: the page stays the same one |
+| 12. The back button and windows            | Cache Components puts the frame in an `<Activity>`, which React brings to life after the router. Our listener for Back then came second. `instrumentation-client.ts` now starts it first ([own code](../../006-design-base/spec.md))                                                                                                                                                                                                    |
+| 13. Reports of a fault                     | `Date.now()` in a log line and a random number of Sentry stop a page that is being made, and just then Medusa is silent. `apps/web/src/server/outside-page.ts` takes both outside of the page. The shared files of `packages/observability` stay as in the other projects                                                                                                                                                               |
+| 14. Typed text that asks before it is lost | Nothing to do: React cleans the effects of a hidden page, so its question, `beforeunload` and the hold on Back are gone. The same for the count of waiting buttons                                                                                                                                                                                                                                                                      |
+| 15. The age of a page                      | `expireTime` is 1 hour, as the contract says. Without it the first visitor after a quiet night saw the page of the evening before                                                                                                                                                                                                                                                                                                       |
 
 ### Styles and searches that reach a left page
 
-**Today a left page is not kept in the document.** Read in Next.js 16.5.3: one page is kept without `cacheComponents` and three with it (`next/client/components/bfcache-state-manager.js:13`), and only then a left page stays in the document, inside a hidden `<Activity>` (`next/client/components/layout-router.js:518-519`). The switch is `config.cacheComponents` (`next/build/define-env.js:55,86`). `next.config.ts` does not set it, and Payload only reads it (`@payloadcms/next/dist/withPayload/withPayload.js:26`). So nothing is wrong now.
+**Without `cacheComponents` a left page is not kept in the document.** Read in Next.js 16.5.3: one page is kept without `cacheComponents` and three with it (`next/client/components/bfcache-state-manager.js:13`), and only then a left page stays in the document, inside a hidden `<Activity>` (`next/client/components/layout-router.js:518-519`). The switch is `config.cacheComponents` (`next/build/define-env.js:55,86`). Payload only reads it (`@payloadcms/next/dist/withPayload/withPayload.js:26`). So this counts for the branch only.
+
+Two corrections. The open page always stands before the left ones (`next/client/components/bfcache-state-manager.js`), so a search for one fixed id already found the right part. And the list misses `data-messages-beside` and the colours of `components/page/panels.tsx:39-43`. All of them are solved by emptying a left page.
 
 With Cache Components these places must change in the same merge. `:has()` and `querySelector` also find what is hidden. React does run the clean-up of effects when it hides a page, so a mark that an effect sets on `<html>` and takes away again is right, as `usePageMark` of sadra.nl does.
 
 | Mark of a page              | Set in                                                                                    | Read in                                                                                                 | What goes wrong on the next page                                        |
 | --------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
 | `data-page-bar`             | `components/frame/page-bar.tsx:9`, for a dish, a package, the menu, the cart and catering | `components/frame/order-bar.tsx:70`, `packages/theme/src/tokens.css:334`                                | The order bar is missing, and messages keep room for a bar that is gone |
-| `data-no-order-bar`         | `components/frame/page-bar.tsx:13`, for the menu designs                                  | `components/frame/order-bar.tsx:70`, `components/ui/sonner.tsx:44`, `packages/theme/src/tokens.css:339` | The order bar is missing, and messages stand too low                    |
-| `data-messages-above="bar"` | `components/frame/order-bar.tsx:37`, also inside a page through `PageBar`                 | `packages/theme/src/tokens.css:339`, `lib/focus-in-view.ts:5`, `views/home/use-layers.ts:46,90`         | Room for a hidden bar, and the hidden bar is measured                   |
+| `data-no-order-bar`         | `components/frame/no-order-bar.tsx`, for the menu designs and the checkout                | `components/frame/order-bar.tsx:70`, `components/ui/sonner.tsx:44`, `packages/theme/src/tokens.css:339` | The order bar is missing, and messages stand too low                    |
+| `data-messages-above="bar"` | `components/frame/order-bar.tsx:37`, also inside a page through `PageBar`                 | `packages/theme/src/tokens.css:339`, `lib/focus-in-view.ts:5`                                           | Room for a hidden bar, and the hidden bar is measured                   |
 | `data-menu-board`           | `blocks/menu-board/menu-board.tsx:80`                                                     | `components/frame/site-footer.tsx:364`                                                                  | Too much room under the footer                                          |
-| `data-footer-layer`         | `components/frame/footer-edge.tsx:44`, for the home page                                  | `components/frame/site-footer.tsx:59-65`                                                                | The footer of every page gets the height and place of the one at home   |
 | `data-sign-in-form`         | `features/account/sign-in/sign-in-card.tsx:218`                                           | `components/frame/order-bar.tsx:70`                                                                     | The order bar is missing on a low screen                                |
 | `data-search-tips`          | `features/search/search-suggestions.tsx:293`, when the field stands in a page             | `components/frame/order-bar.tsx:70`                                                                     | The order bar is invisible                                              |
 | `data-checkout-part`        | `features/checkout/checkout-parts.tsx:111`                                                | `features/checkout/checkout-steps.tsx:126`                                                              | The steps stay above a page without them                                |
@@ -233,14 +334,14 @@ Gains are expectations until a real build is measured. Effort: S is hours, M is 
 | --- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1   | **Done**                             | `f6858d451`, `28e81fa41`: after 80 ms of rest, only public pages (`lib/i18n/link.tsx`). A page loaded ahead is used for 30 seconds (`staleTimes` in `next.config.ts`). On a phone only a touch longer than that counts: links in view load nothing ahead |
 | 2   | **Done**, about 30 kB instead of 200 | `61499fe85` for the cart, the menu, the order page, the checkout, signing in and the dishes of the home page; `17d43bf36` for what was left and worth it. See below                                                                                      |
-| 3   | **Open**                             | `connection()` still stands in the layout, and `when-made.test.ts` guards it. Way A does not fit Cache Components, so first decide about 10                                                                                                              |
+| 3   | **Replaced by 10**                   | On the branch of 10 these pages are kept after the first visit, and `connection()` is out of the layout. Without that branch it still stands there                                                                                                       |
 | 4   | **Done**                             | `4684247e6`, `cfcd8a6a9`; the owner agreed (C83)                                                                                                                                                                                                         |
 | 5   | **Done**                             | `d4cd3166a`, `1a3db8b5b`, `bfeecac77`                                                                                                                                                                                                                    |
 | 6   | **Done**                             | `113242253`                                                                                                                                                                                                                                              |
 | 7   | **Open**                             | No `loading` file or Suspense on category, packages and search. Change 1 covers a mouse and a keyboard, and hardly a finger. Cache Components asks for the same Suspense, so do it there                                                                 |
 | 8   | **Partly done, open**                | `18ea33408` sends only the shown parts of a dish, `6d0abc425` each drawing once. The structured data still stands in the page twice: as HTML and in what Next.js sends to React                                                                          |
 | 9   | **Done**                             | `ed692781f`                                                                                                                                                                                                                                              |
-| 10  | **Open**                             | On trial in the branch `t3/cache-components-on-a-branch-of-its-own`, not merged                                                                                                                                                                          |
+| 10  | **Done on 28 December**              | [P32](../../032-kept-pages/spec.md)                                                                                                                                                                                                                      |
 
 None was refused.
 
@@ -267,7 +368,7 @@ Weighed with the module graph of the analysis of 27 December 13:04 (`next analyz
 
 | Part                                                                       | Size             | Now                                                                              |
 | -------------------------------------------------------------------------- | ---------------- | -------------------------------------------------------------------------------- |
-| The layers of the home page, with the scroll code of the animation library | 12 kB            | Late, `views/home/on-demand.tsx`                                                 |
+| The layers of the home page, with the scroll code of the animation library | 12 kB            | Gone on 28 December: the parts stand still                                       |
 | Dish cards of a chosen selection and of the welcome page                   | 12 kB            | Late, `blocks/product-selection/on-demand.tsx` and `features/menu/on-demand.tsx` |
 | The sliding row, with its library                                          | 11 kB            | Late, `components/page/on-demand.tsx`                                            |
 | Search, choices and pages of the list of articles                          | 8 kB             | Stays: four parts on the first screen                                            |

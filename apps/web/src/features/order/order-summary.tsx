@@ -8,12 +8,13 @@ import {
 } from '~/features/checkout/summary-dishes';
 import { cn } from '~/lib/utils';
 
+import { isPackage } from './is-package';
 import { OrderAmounts } from './order-amounts';
 import {
-    isPackage,
     type OrderedCopies,
     type OrderedDish,
     orderEntries,
+    orderSums,
 } from './order-contents';
 
 const TITLE_ID = 'jouw-bestelling';
@@ -75,7 +76,7 @@ export function OrderSummary({
             <div className="my-space-12-14 border-b-2 border-current/22 pb-space-11-12">
                 <SummaryDishes cart={contentsOf(view)} />
             </div>
-            <OrderAmounts view={view} />
+            <OrderAmounts sums={orderSums(view)} />
         </aside>
     );
 }

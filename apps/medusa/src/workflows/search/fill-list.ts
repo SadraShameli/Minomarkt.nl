@@ -1,3 +1,5 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
+
 import type {
     Event,
     MedusaContainer,
@@ -15,10 +17,10 @@ import {
 } from '@minomarkt/shared/values/locale';
 import { z } from 'zod';
 
+import { readAhead } from '~/lib/do-each';
 import {
     type CatalogueReader,
     openCatalogue,
-    readCatalogue,
 } from '~/workflows/menu/read-catalogue';
 
 import { type ListDocument, menuDocuments } from './dish-document';
@@ -141,11 +143,21 @@ function languageOfList(list: SearchList): Locale {
     );
 }
 
+const menuOfTurn = new AsyncLocalStorage<Promise<CatalogueReader>>();
+
+export function withOneMenu<Result>(
+    scope: MedusaContainer,
+    work: () => Promise<Result>,
+): Promise<Result> {
+    return menuOfTurn.run(readAhead(openCatalogue(scope)), work);
+}
+
 async function readMenuDocuments(
     scope: MedusaContainer,
     language: Locale,
 ): Promise<ListDocument[]> {
-    return menuDocuments(await readCatalogue(scope, null, language), language);
+    const readIn = await (menuOfTurn.getStore() ?? openCatalogue(scope));
+    return menuDocuments(await readIn(language), language);
 }
 
 async function readPagesOrNothing(
@@ -166,9 +178,10 @@ async function readPagesOrNothing(
 
 async function readPagesToFill(
     language: Locale,
-    held: number,
+    counting: ReturnType<typeof readHeld>,
 ): Promise<ListDocument[]> {
-    return held > 0
+    const { count } = await counting;
+    return count > 0
         ? readPageDocuments(language)
         : ((await readPagesOrNothing(language)) ?? []);
 }
@@ -178,13 +191,12 @@ async function readDifferences(
     list: SearchList,
 ): Promise<ListChange[]> {
     const language = languageOfList(list);
-    const pages =
-        list === SearchList.Dishes ? [] : await readPagesOrNothing(language);
-    const documents = [
-        ...(await readMenuDocuments(scope, language)),
-        ...(pages ?? []),
-    ];
-    const held = await readHeld(scope, list, LARGEST_LIST);
+    const [pages, dishes, held] = await Promise.all([
+        list === SearchList.Dishes ? [] : readPagesOrNothing(language),
+        readMenuDocuments(scope, language),
+        readHeld(scope, list, LARGEST_LIST),
+    ]);
+    const documents = [...dishes, ...(pages ?? [])];
     if (held.count > held.documents.length) {
         throw new Error(`The list "${list}" holds more than can be compared.`);
     }
@@ -207,14 +219,14 @@ async function readAll(
     list: SearchList,
     lastId: string,
 ): Promise<ListChange[]> {
-    const { count } = await readHeld(scope, list, 1);
     const language = languageOfList(list);
-    const documents = [
-        ...(await readMenuDocuments(scope, language)),
-        ...(list === SearchList.Dishes
-            ? []
-            : await readPagesToFill(language, count)),
-    ];
+    const counting = readHeld(scope, list, 1);
+    const [{ count }, dishes, pages] = await Promise.all([
+        counting,
+        readMenuDocuments(scope, language),
+        list === SearchList.Dishes ? [] : readPagesToFill(language, counting),
+    ]);
+    const documents = [...dishes, ...pages];
     if (count >= SMALLEST_COMPARED_LIST && documents.length < count / 2) {
         throw Object.assign(
             new MedusaError(

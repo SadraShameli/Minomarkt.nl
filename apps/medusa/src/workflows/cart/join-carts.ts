@@ -12,7 +12,6 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import type { CartNotes, JoinCartsInput } from '@minomarkt/shared/shapes/cart';
 import { z } from 'zod';
 
-import { takeTurns } from '~/lib/do-each';
 import { withCartLock } from '~/lib/locks';
 import { throwProblem } from '~/lib/problem';
 
@@ -59,6 +58,19 @@ export async function findCartOfAccount(
     return Carts.parse(data)[0]?.id ?? null;
 }
 
+function timeOfTwo(
+    account: CartNotes,
+    guest: CartNotes,
+): Pick<CartNotes, 'pickup' | 'pickupByShop'> {
+    const isChosen = ({ pickup, pickupByShop }: CartNotes) =>
+        pickup !== null && !pickupByShop;
+    const { pickup, pickupByShop } =
+        guest.pickup === null || (isChosen(account) && !isChosen(guest))
+            ? account
+            : guest;
+    return { pickup, pickupByShop };
+}
+
 export function joinNotes(
     account: CartNotes,
     guest: CartNotes,
@@ -66,7 +78,7 @@ export function joinNotes(
 ): Omit<CartNotes, 'handledActions' | 'keptUntil'> {
     return {
         language: guest.language,
-        pickup: guest.pickup ?? account.pickup,
+        ...timeOfTwo(account, guest),
         way: guest.way ?? account.way,
         method: guest.way === null ? account.method : guest.method,
         pointsWanted: account.pointsWanted,
@@ -174,12 +186,9 @@ const planJoinedCarts = createStep(
             Pick<FoundCarts, 'cartId'>,
         { container },
     ) => {
-        const turn = takeTurns();
         const [guest, account] = await Promise.all([
-            readOpenCart(container, guestCartId, turn),
-            cartId === guestCartId
-                ? null
-                : readOpenCart(container, cartId, turn),
+            readOpenCart(container, guestCartId),
+            cartId === guestCartId ? null : readOpenCart(container, cartId),
         ]);
         requireOwnCart(guest, customerId);
         if (account !== null) {

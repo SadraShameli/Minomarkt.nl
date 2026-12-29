@@ -31,3 +31,7 @@ export function endWithoutWaiting(endsWithinMs: number): void {
     subscribe(REQUESTS, keepServer);
     for (const signal of SIGNALS) process.once(signal, end);
 }
+
+export function stopAtOnce(): never {
+    process.exit(1);
+}

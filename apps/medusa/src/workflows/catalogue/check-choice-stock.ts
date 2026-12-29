@@ -17,7 +17,7 @@ import { OrderState } from '@minomarkt/shared/values/order';
 import { subMinutes } from 'date-fns';
 import { z } from 'zod';
 
-import { doEach } from '~/lib/do-each';
+import { doEachTogether, mapTogether } from '~/lib/do-each';
 import { readProblem } from '~/lib/problem';
 import { CHOICES_MODULE } from '~/modules/choices/index';
 import type { ChoicesService } from '~/modules/choices/service';
@@ -503,17 +503,14 @@ export async function findWrongChoices(
     readonly wrongOrders: readonly string[];
 }> {
     const { forNobody, orders } = await readHoldsToCheck(scope, onlyOrder);
-    const wrongOrders: string[] = [];
-    for (const order of orders) {
+    const wrong = await mapTogether(orders, async (order) => {
         const { wrongIds } = await readRepair(scope, order);
-        if (wrongIds.length > 0) {
-            wrongOrders.push(order.orderId);
-        }
-    }
+        return wrongIds.length > 0 ? [order.orderId] : [];
+    });
     return {
         checked: orders.length,
         forNobody: forNobody.length,
-        wrongOrders,
+        wrongOrders: wrong.flat(),
     };
 }
 
@@ -524,7 +521,7 @@ export async function checkChoiceStock(
     const { forNobody, orders } = await readHoldsToCheck(scope, onlyOrder);
     let repaired = 0;
     let wrong = forNobody.length;
-    await doEach(
+    await doEachTogether(
         [
             ...forNobody.map((row) => () => tellHeldForNobody(scope, row)),
             ...orders.map((order) => async () => {

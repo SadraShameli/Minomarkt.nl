@@ -47,12 +47,12 @@ export function keyOfToldReturn(returned: ReturnToTell): string {
 const readReturn = createStep(
     'read-returned-payment',
     async ({ orderId, refundId }: ReturnToTell, { container }) => {
-        const refund = await readRefundRecord(container, refundId);
-        const { customer } = await readMessageOrder(container, orderId);
-        const [{ kinds }, way] = await Promise.all([
+        const [refund, { customer }, { kinds }] = await Promise.all([
+            readRefundRecord(container, refundId),
+            readMessageOrder(container, orderId),
             readSettings(SettingGroup.Messages),
-            readMessagesWay(container, customer.contact),
         ]);
+        const way = await readMessagesWay(container, customer.contact);
         const alert: OrderAlert = {
             kind: AlertKind.PaymentSentBack,
             subject: subjectOf({ orderId, refundId }),

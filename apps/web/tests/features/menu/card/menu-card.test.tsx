@@ -1,3 +1,4 @@
+import { WithQuery } from '@minomarkt/web/tests/with-query';
 import {
     cleanup,
     fireEvent,
@@ -17,9 +18,9 @@ import { MenuCard } from '~/features/menu/card/menu-card';
 
 import { MENU } from '../catalogue/examples';
 
-const { openWindow, searchCard, visitor } = vi.hoisted(() => ({
+const { askFoundIds, openWindow, visitor } = vi.hoisted(() => ({
+    askFoundIds: vi.fn(),
     openWindow: vi.fn(),
-    searchCard: vi.fn(),
     visitor: { mayOrder: true },
 }));
 
@@ -36,7 +37,7 @@ vi.mock('~/features/measuring', () => ({ measureTypedWord: vi.fn() }));
 vi.mock('~/features/menu/measure-lists', () => ({
     MeasureResults: () => null,
 }));
-vi.mock('~/features/menu/card/search-card-action', () => ({ searchCard }));
+vi.mock('~/features/search/found-ids', () => ({ askFoundIds }));
 vi.mock('~/features/menu/visitor', () => ({ useVisitor: () => visitor }));
 
 const [first, ...others] = cardCategories(
@@ -71,7 +72,12 @@ const scrollIntoView = vi.fn();
 const onUrlUpdate = vi.fn<(event: UrlUpdateEvent) => void>();
 
 function show(searchParams = ''): void {
-    render(<MenuCard anchor="menukaart" categories={CATEGORIES} />, {
+    const card = (
+        <WithQuery>
+            <MenuCard anchor="menukaart" categories={CATEGORIES} />
+        </WithQuery>
+    );
+    render(card, {
         wrapper: withNuqsTestingAdapter({
             hasMemory: true,
             onUrlUpdate,
@@ -178,7 +184,7 @@ describe('the way through the card', () => {
 
 describe('searching on the card', () => {
     it('keeps what fits, remembers it and can be cleared', async () => {
-        searchCard.mockResolvedValue(['cola']);
+        askFoundIds.mockResolvedValue({ ids: ['cola'] });
         show();
         typeWord('cola');
         await screen.findByText('1 gerecht');
@@ -193,7 +199,7 @@ describe('searching on the card', () => {
     });
 
     it('shows the same for a shared address', async () => {
-        searchCard.mockResolvedValue(['cola', 'wrap-kip']);
+        askFoundIds.mockResolvedValue({ ids: ['cola', 'wrap-kip'] });
         show('?zoek=kip&kenmerk=pittig');
         await screen.findByText('1 gerecht');
         expect(screen.getByRole('link', { name: 'wrap-kip' })).toBeDefined();
@@ -201,7 +207,7 @@ describe('searching on the card', () => {
     });
 
     it('asks for a word once', async () => {
-        searchCard.mockResolvedValue(['cola']);
+        askFoundIds.mockResolvedValue({ ids: ['cola'] });
         show();
         typeWord('cola');
         await screen.findByText('1 gerecht');
@@ -209,11 +215,11 @@ describe('searching on the card', () => {
         await screen.findByRole('link', { name: 'lahmacun' });
         typeWord('cola');
         await screen.findByText('1 gerecht');
-        expect(searchCard).toHaveBeenCalledExactlyOnceWith('cola');
+        expect(askFoundIds).toHaveBeenCalledTimes(1);
     });
 
     it('keeps the whole card when the search fails', async () => {
-        searchCard.mockResolvedValue(null);
+        askFoundIds.mockRejectedValue(new Error('No answer'));
         show();
         typeWord('cola');
         await screen.findByText(
@@ -224,7 +230,7 @@ describe('searching on the card', () => {
     });
 
     it('says when nothing fits', async () => {
-        searchCard.mockResolvedValue([]);
+        askFoundIds.mockResolvedValue({ ids: [] });
         show();
         typeWord('sushi');
         await screen.findByText('Geen gerechten gevonden');

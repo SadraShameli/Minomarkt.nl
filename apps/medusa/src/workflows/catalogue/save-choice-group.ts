@@ -139,13 +139,11 @@ const writeGroupStep = createStep(
     async ({ plan, variantIds }: WriteGroup, { container }) => {
         const service = container.resolve<ChoicesService>(CHOICES_MODULE);
         const { choices, group, isNew, newChoiceIds, removedIds } = plan;
-        const [stored = null] = await service.listChoiceGroups({
-            id: group.id,
-        });
-        const before = {
-            choices: await service.listChoices({ group_id: group.id }),
-            group: stored,
-        };
+        const [[stored = null], storedChoices] = await Promise.all([
+            service.listChoiceGroups({ id: group.id }),
+            service.listChoices({ group_id: group.id }),
+        ]);
+        const before = { choices: storedChoices, group: stored };
         const rows = choices.map((row) => {
             const variantId =
                 row.variant_id ?? variantIds[newChoiceIds.indexOf(row.id)];

@@ -15,6 +15,7 @@ interface Row {
     error: string | null;
     handled_at: Date | null;
     id: string;
+    number: number;
     received_at: Date;
 }
 
@@ -22,15 +23,58 @@ const NOW = new Date('2027-01-09T12:00:00.000Z');
 const lock = vi.fn((_: string, work: () => Promise<unknown>) => work());
 const handleUpdate = vi.fn<(update: object) => Promise<void>>();
 let row: Row;
+let others: Row[];
+
+interface Question {
+    readonly attempts?: number;
+    readonly id?: string;
+    readonly number?: { readonly $lt: number };
+}
 
 const telegram = {
-    listTelegramUpdates: vi.fn(async () =>
-        row.handled_at === null ? [row] : [],
+    listTelegramUpdates: vi.fn(async ({ attempts, id, number }: Question) =>
+        [...others, row]
+            .filter(
+                (one) =>
+                    one.handled_at === null &&
+                    (id === undefined || one.id === id) &&
+                    (attempts === undefined || one.attempts === attempts) &&
+                    (number === undefined || one.number < number.$lt),
+            )
+            .toSorted((one, other) => one.number - other.number),
     ),
-    updateTelegramUpdates: async (change: Partial<Row>) => {
-        Object.assign(row, change);
+    updateTelegramUpdates: async ({
+        id,
+        ...change
+    }: Partial<Row> & Pick<Row, 'id'>) => {
+        Object.assign(
+            [...others, row].find((one) => one.id === id) ?? {},
+            change,
+        );
     },
 };
+
+function pressOf(person: number, number: number, attempts = 0): Row {
+    return {
+        attempts,
+        bot: 'kitchen',
+        content: {
+            callback_query: { from: { id: person } },
+            update_id: number,
+        },
+        error: null,
+        handled_at: null,
+        id: `tgupd_of_${number}`,
+        number,
+        received_at: NOW,
+    };
+}
+
+function handledNumbers(): unknown[] {
+    return handleUpdate.mock.calls.map(([update]) =>
+        'update_id' in update ? update.update_id : null,
+    );
+}
 const scope = {
     resolve: (name: string) =>
         name === Modules.LOCKING ? { execute: lock } : telegram,
@@ -41,6 +85,7 @@ beforeEach(() => {
     vi.useFakeTimers({ now: NOW });
     handleUpdate.mockReset();
     vi.mocked(openBot).mockResolvedValue({ handleUpdate } as never);
+    others = [];
     row = {
         attempts: 0,
         bot: 'kitchen',
@@ -48,12 +93,38 @@ beforeEach(() => {
         error: null,
         handled_at: null,
         id: 'tgupd_1',
+        number: 7,
         received_at: NOW,
     };
 });
 
 afterEach(() => {
     vi.useRealTimers();
+});
+
+describe('two presses of one person', () => {
+    it('are handled in the order in which they were pressed', async () => {
+        others = [pressOf(1001, 6), pressOf(1001, 5), pressOf(1001, 8)];
+        await handleSaved(scope, row.id);
+        expect(handledNumbers()).toEqual([5, 6, 7]);
+        await handleSaved(scope, 'tgupd_of_5');
+        expect(handledNumbers()).toEqual([5, 6, 7]);
+    });
+
+    it('do not wait for one that failed, or for another person', async () => {
+        others = [pressOf(1001, 5, 1), pressOf(1002, 6)];
+        await handleSaved(scope, row.id);
+        expect(handledNumbers()).toEqual([7]);
+    });
+
+    it('go on when the first one fails', async () => {
+        others = [pressOf(1001, 6)];
+        handleUpdate.mockRejectedValueOnce(new Error('Invented fault'));
+        await handleSaved(scope, row.id);
+        expect(handledNumbers()).toEqual([6, 7]);
+        expect(others[0]).toMatchObject({ attempts: 1, handled_at: null });
+        expect(row.handled_at).toEqual(NOW);
+    });
 });
 
 describe('a saved message', () => {

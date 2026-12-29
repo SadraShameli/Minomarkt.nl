@@ -19,10 +19,10 @@ export async function loadFolder(folder: string): Promise<unknown[]> {
             (name) => PROGRAM_FILE.test(name) && !isExcludedResourceFile(name),
         )
         .toSorted();
-    const loaded: unknown[] = [];
-    for (const name of names) {
-        const file: unknown = await dynamicImport(path.join(folder, name));
-        loaded.push(LoadedFile.parse(file).default);
-    }
-    return loaded;
+    return Promise.all(
+        names.map(async (name) => {
+            const file: unknown = await dynamicImport(path.join(folder, name));
+            return LoadedFile.parse(file).default;
+        }),
+    );
 }

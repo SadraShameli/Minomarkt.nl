@@ -16,14 +16,14 @@ import { useLineFocus } from '~/features/cart/page/line-focus';
 
 import { sampleLine } from '../sample-cart';
 
-const { store } = vi.hoisted(() => ({
-    store: {
+const { cartClient } = vi.hoisted(() => ({
+    cartClient: {
         listen: vi.fn<(tell: (event: CartEvent) => void) => unknown>(),
     },
 }));
 
 vi.mock('~/features/cart/cart-provider', () => ({
-    useCart: () => ({ store }),
+    useCart: () => ({ cartClient }),
 }));
 vi.mock('~/features/cart/server/cart-actions', () => ({}));
 vi.mock('~/features/cart/page/line-controls', () => ({
@@ -57,7 +57,7 @@ function Page({ cart }: { readonly cart: CartView }) {
 }
 
 function tell(event: CartEvent): void {
-    const [listener] = store.listen.mock.lastCall ?? [];
+    const [listener] = cartClient.listen.mock.lastCall ?? [];
     assert(listener);
     act(() => {
         listener(event);
@@ -74,7 +74,7 @@ function removed(after: CartView, before: CartView, lineId: string) {
 }
 
 beforeEach(() => {
-    store.listen.mockReturnValue(() => undefined);
+    cartClient.listen.mockReturnValue(() => undefined);
     vi.stubGlobal('requestAnimationFrame', (run: () => void) => {
         run();
         return 0;

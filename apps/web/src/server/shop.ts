@@ -4,9 +4,11 @@ import { captureError } from '@minomarkt/observability/logger';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import {
     Account,
+    AccountOverview,
     ClaimedOrders,
     type DetailsInput,
     type MessageChoices,
+    OrderedBefore,
     OwnOrders,
     type OwnOrdersQuestion,
     OwnPoints,
@@ -16,9 +18,13 @@ import {
 } from '@minomarkt/shared/shapes/account';
 import {
     AddressesAnswer,
+    AddressIdsAnswer,
     type AddressInput,
     CustomerAnswer,
+    CustomerWithAddresses,
     FoundAddress,
+    MedusaAddress,
+    MedusaCustomer,
     type PostcodeQuestion,
     RemovedAddress,
 } from '@minomarkt/shared/shapes/addresses';
@@ -41,14 +47,18 @@ import {
     type SetDetailsInput,
     type SetPointsInput,
 } from '@minomarkt/shared/shapes/cart';
-import { DishReviews, Menu } from '@minomarkt/shared/shapes/catalogue';
+import {
+    DishReviews,
+    ItemsNow,
+    Menu,
+    MenuNow,
+} from '@minomarkt/shared/shapes/catalogue';
 import {
     ChangedOrder,
     CheckoutCart,
     type OrderAgainInput,
     OrderedAgain,
     OrderPassState,
-    PickupForCart,
     type ReopenCartInput,
     ReviewQuestion,
 } from '@minomarkt/shared/shapes/checkout';
@@ -111,16 +121,21 @@ import { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
 import { SpamChallenge } from '@minomarkt/shared/shapes/spam-check';
 import type { FormKind } from '@minomarkt/shared/values/requests';
 import { getLocale, getTranslations } from 'next-intl/server';
+import { io } from 'next/cache';
 import { cache } from 'react';
 import * as z from 'zod';
 
-import { environment } from '~/environment';
+import { environment, isBuilding } from '~/environment';
 import { withLocalLinks } from '~/features/addresses/menu-places';
 import type { OwnDataKind } from '~/lib/own-data-kind';
+import { PAGE_PERSON } from '~/lib/page-person';
+import { presentMoment } from '~/lib/present-moment';
 
 import { CacheName } from './cache-names';
+import { leavePageOutOfMemory } from './incomplete-page';
 import { keep } from './keep';
 import { nameCustomer } from './name-customer';
+import { ownerOfPage } from './owner-of-page';
 import { readSession } from './session';
 import { readVisitorAddress } from './visitor-address';
 
@@ -141,6 +156,18 @@ const NO_ADDRESS_PART = /^\.{0,2}$/;
 const NOT_ALLOWED_STATUS: ReadonlySet<number> = new Set([401, 403]);
 
 const PDF = ['application/pdf'] as const;
+
+function fieldsOf({ shape }: z.ZodObject): string[] {
+    return Object.entries(shape).flatMap(([name, field]) =>
+        field instanceof z.ZodArray && field.element instanceof z.ZodObject
+            ? fieldsOf(field.element).map((inner) => `${name}.${inner}`)
+            : [name],
+    );
+}
+
+const ONLY_ID = { fields: 'id' } as const;
+const ADDRESS_FIELDS = { fields: fieldsOf(MedusaAddress).join(',') };
+const CUSTOMER_FIELDS = { fields: fieldsOf(MedusaCustomer).join(',') };
 
 const Method = { Delete: 'DELETE', Get: 'GET', Post: 'POST' } as const;
 type Method = (typeof Method)[keyof typeof Method];
@@ -283,6 +310,10 @@ async function askMedusa<Result>(
             redirect: 'error',
             signal: AbortSignal.timeout(waitMs),
         });
+        const owner = response.headers.get(PAGE_PERSON);
+        if (owner !== null) {
+            await nameCustomer(owner);
+        }
         return response.ok
             ? await read(response)
             : await readRefusal(question, response);
@@ -315,6 +346,9 @@ async function askForEverybody<Shape extends z.ZodType<object>>(
     shape: Shape,
     tags: string[],
 ): ShopAnswer<z.output<Shape>> {
+    if (isBuilding()) {
+        await io();
+    }
     try {
         return await keep(
             {
@@ -337,6 +371,9 @@ async function askForEverybody<Shape extends z.ZodType<object>>(
             },
         );
     } catch (error) {
+        if (!isGone(error)) {
+            await leavePageOutOfMemory();
+        }
         if (error instanceof Refused) {
             return error.refusal;
         }
@@ -351,9 +388,11 @@ async function readAskingOfVisitor(): Promise<Asking> {
         readSession(),
         getLocale(),
     ]);
+    const owner = ownerOfPage();
     return {
         headers: {
             'x-medusa-locale': locale,
+            ...(owner !== null && { [PAGE_PERSON]: owner }),
             ...(visitor !== null && { 'x-visitor-ip': visitor }),
             ...(token !== null && { authorization: `Bearer ${token}` }),
         },
@@ -476,6 +515,17 @@ export const readSettings = cache(async (): ShopAnswer<SiteSettings> => {
     return isProblem(settings) ? settings : withCentreInWords(settings);
 });
 
+export function readMenuNow(): ShopAnswer<MenuNow> {
+    return askForVisitor({ address: `${OWN}/menu/now` }, MenuNow);
+}
+
+export function readItemsNow(ids: readonly Id[]): ShopAnswer<ItemsNow> {
+    return askForVisitor(
+        { address: `${OWN}/menu/now`, query: { ids: ids.join(',') } },
+        ItemsNow,
+    );
+}
+
 export function readDishReviews(dishId: Id): ShopAnswer<DishReviews> {
     return askForEverybody(
         { address: `${OWN}/reviews`, query: { dish: dishId } },
@@ -491,7 +541,7 @@ export const readStatus = cache(async (): ShopAnswer<ShopStatus> => {
     ]);
     return isProblem(status)
         ? status
-        : { ...status, now: new Date().toISOString() };
+        : { ...status, now: new Date(presentMoment()).toISOString() };
 });
 
 export const readCurrentStatus = cache((orderPass: string | null) =>
@@ -643,13 +693,6 @@ export function checkOrderPass(input: CodeInput) {
     return tell('/internal/order-pass', input, OrderPassState);
 }
 
-export function readPickup(cartId: Id) {
-    return askForVisitor(
-        { address: `${OWN}/pickup`, query: { cart: cartId } },
-        PickupForCart,
-    );
-}
-
 function tellOrder<Shape extends z.ZodType>(
     address: string,
     { key, number }: OrderAccess,
@@ -793,6 +836,17 @@ export async function readAccount(): ShopAnswer<Account> {
     return account;
 }
 
+export function readAccountOverview() {
+    return askForVisitor({ address: `${OWN}/me/overview` }, AccountOverview);
+}
+
+export function readOrderedBefore() {
+    return askForVisitor(
+        { address: `${OWN}/me/ordered-before` },
+        OrderedBefore,
+    );
+}
+
 export function saveDetails(input: DetailsInput) {
     return tell(`${OWN}/me`, input, Account);
 }
@@ -904,12 +958,29 @@ export function sendRefusal(input: RefusalInput) {
     return tell(`${OWN}/refusals`, input, Received);
 }
 
-export async function readCustomer(): ShopAnswer<CustomerAnswer> {
-    const own = await askForVisitor({ address: CUSTOMER }, CustomerAnswer);
+async function nameOwner<Answer extends CustomerAnswer>(
+    asking: ShopAnswer<Answer>,
+): ShopAnswer<Answer> {
+    const own = await asking;
     if (!isProblem(own)) {
         await nameCustomer(own.customer.id);
     }
     return own;
+}
+
+export function readCustomer() {
+    return nameOwner(
+        askForVisitor({ address: CUSTOMER, query: ONLY_ID }, CustomerAnswer),
+    );
+}
+
+export function readCustomerWithAddresses() {
+    return nameOwner(
+        askForVisitor(
+            { address: CUSTOMER, query: CUSTOMER_FIELDS },
+            CustomerWithAddresses,
+        ),
+    );
 }
 
 export async function readCustomerId(): Promise<Id | null> {
@@ -918,7 +989,11 @@ export async function readCustomerId(): Promise<Id | null> {
         return null;
     }
     const own = await askMedusa(
-        { address: CUSTOMER, waitMs: LONGEST_WAIT_FOR_REPORT_MS },
+        {
+            address: CUSTOMER,
+            query: ONLY_ID,
+            waitMs: LONGEST_WAIT_FOR_REPORT_MS,
+        },
         { headers: { authorization: `Bearer ${token}` } },
         readAs(CustomerAnswer),
     );
@@ -926,15 +1001,42 @@ export async function readCustomerId(): Promise<Id | null> {
 }
 
 export function readAddresses() {
-    return askForVisitor({ address: `${CUSTOMER}/addresses` }, AddressesAnswer);
+    return askForVisitor(
+        { address: `${CUSTOMER}/addresses`, query: ADDRESS_FIELDS },
+        AddressesAnswer,
+    );
+}
+
+export function readAddressIds() {
+    return askForVisitor(
+        { address: `${CUSTOMER}/addresses`, query: ONLY_ID },
+        AddressIdsAnswer,
+    );
 }
 
 export function addAddress(input: AddressInput) {
-    return tell(`${CUSTOMER}/addresses`, input, CustomerAnswer);
+    return askForVisitor(
+        {
+            address: `${CUSTOMER}/addresses`,
+            body: input,
+            method: Method.Post,
+            query: ONLY_ID,
+        },
+        CustomerAnswer,
+    );
 }
 
 export function changeAddress(id: Id, input: AddressInput) {
-    return tell(`${CUSTOMER}/addresses/:id`, input, CustomerAnswer, { id });
+    return askForVisitor(
+        {
+            address: `${CUSTOMER}/addresses/:id`,
+            body: input,
+            method: Method.Post,
+            parts: { id },
+            query: ONLY_ID,
+        },
+        CustomerAnswer,
+    );
 }
 
 export function removeAddress(id: Id) {
@@ -943,6 +1045,7 @@ export function removeAddress(id: Id) {
             address: `${CUSTOMER}/addresses/:id`,
             method: Method.Delete,
             parts: { id },
+            query: ONLY_ID,
         },
         RemovedAddress,
     );

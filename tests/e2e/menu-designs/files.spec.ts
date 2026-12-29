@@ -212,6 +212,14 @@ test('3.6 the receipt names the photo, and only that file is made again', async 
     await expect(board.receipt).toContainText(
         'de foto van Verzonnen rol laadt niet.',
     );
+    await expect(async () => {
+        await board.page
+            .getByRole('region', { name: 'Meldingen' })
+            .getByRole('button', { name: 'Sluiten' })
+            .first()
+            .click({ timeout: 1000 });
+        await expect(board.message(/./)).toHaveCount(0, { timeout: 1000 });
+    }).toPass();
 
     isPhotoThere = true;
     asked.length = 0;

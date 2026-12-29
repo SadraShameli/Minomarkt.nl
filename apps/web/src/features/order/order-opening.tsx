@@ -1,27 +1,20 @@
-import { timeOf } from '@minomarkt/shared/dates';
-import { dateText, dayWithoutYearText } from '@minomarkt/shared/format';
-import type { OrderView } from '@minomarkt/shared/shapes/order';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
-import { NamedDrawing } from '~/components/drawings/named-drawing';
 import { beatsOf, EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { PageTitle } from '~/components/page/page-title';
 import { Panel } from '~/components/page/panels';
-import { pickupClockText } from '~/lib/dutch';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
+import { OPENING_ACTIONS, OPENING_TEXT } from './opening-looks';
 import type { AskedOrder } from './order-address';
-import { OrderButtonItems, type UsableButton } from './order-buttons';
-import { OrderExtra, type OrderStateView, OrderTone } from './order-state';
-
-export const OPENING_TEXT =
-    'mt-3 max-w-[33em] text-pretty short:mt-[9px] short:text-[16px] short:leading-[1.35] smallest:mt-1.5 smallest:leading-[1.3] desktop:mt-[clamp(14px,2.5svh,22px)] desktop:text-[20px]';
-
-export const OPENING_ACTIONS =
-    'mt-[clamp(14px,3svh,26px)] flex flex-wrap items-center gap-x-space-23-28 gap-y-2 smallest:mt-[9px]';
+import { OrderButtonItems } from './order-buttons';
+import { OpeningDrawing } from './order-drawings';
+import { OrderExtra, OrderTone } from './order-kinds';
+import { OrderTiles, TileGround } from './order-tile';
+import type { ShownOrder } from './shown-order';
 
 const PANEL =
     'short:pb-[23px] smallest:pb-4 desktop:grid desktop:grid-cols-[minmax(0,1fr)_clamp(200px,31vw,440px)] desktop:items-center desktop:gap-x-6 desktop:pb-(--opening-foot) desktop:[--opening-foot:clamp(36px,8svh,72px)]';
@@ -35,9 +28,6 @@ const MOMENT =
 const DRAWING =
     'absolute end-gutter -bottom-[34px] z-1 desktop:static desktop:mb-[calc(-48px-var(--opening-foot))] desktop:grid desktop:place-items-center desktop:self-end';
 
-const PICTURE =
-    '[&>svg]:h-[62px] [&>svg]:w-auto desktop:[&>svg]:h-auto desktop:[&>svg]:w-[clamp(150px,min(19vw,32svh),280px)]';
-
 const [TITLE_BEAT, TEXT_BEAT, ACTIONS_BEAT, FACTS_BEAT, DRAWING_BEAT] = beatsOf(
     [
         EntranceEffect.Title,
@@ -49,10 +39,8 @@ const [TITLE_BEAT, TEXT_BEAT, ACTIONS_BEAT, FACTS_BEAT, DRAWING_BEAT] = beatsOf(
 );
 
 interface OrderOpeningProps {
-    readonly buttons: readonly UsableButton[];
     readonly order: AskedOrder;
-    readonly state: OrderStateView;
-    readonly view: OrderView;
+    readonly shown: ShownOrder;
 }
 
 function Fact({
@@ -81,13 +69,11 @@ function Fact({
     );
 }
 
-function Facts({ state, view }: Pick<OrderOpeningProps, 'state' | 'view'>) {
-    const { number, pickup, placedAt } = view;
-    const locale = useLocale();
+function Facts({
+    shown: { extras, number, pickup, placedAt },
+}: Pick<OrderOpeningProps, 'shown'>) {
     const t = useTranslations('order.facts');
-    const change = state.extras.find(
-        ({ kind }) => kind === OrderExtra.TimeChanged,
-    );
+    const change = extras.find(({ kind }) => kind === OrderExtra.TimeChanged);
     return (
         <Enter
             beat={FACTS_BEAT}
@@ -96,12 +82,12 @@ function Facts({ state, view }: Pick<OrderOpeningProps, 'state' | 'view'>) {
             render={<dl />}
         >
             {pickup !== null && (
-                <Fact isMoment label={state.momentLabel}>
+                <Fact isMoment label={pickup.label}>
                     <span className="inline-block first-letter:uppercase">
-                        {unbroken(dayWithoutYearText(pickup.day, locale))}
+                        {pickup.day}
                     </span>{' '}
                     <span className="inline-block whitespace-nowrap tabular-nums">
-                        {pickupClockText(pickup, locale)}
+                        {pickup.clock}
                     </span>
                     {change && (
                         <span className="mt-1 block text-[16px] leading-[1.35] font-medium tracking-normal desktop:text-[19px]">
@@ -114,20 +100,15 @@ function Facts({ state, view }: Pick<OrderOpeningProps, 'state' | 'view'>) {
                 <span dir="ltr">#{number}</span>
             </Fact>
             <Fact label={t('placedAt')}>
-                {unbroken(dateText(placedAt, locale))} ·{' '}
-                {timeOf(new Date(placedAt))}
+                {unbroken(placedAt.date)} · {placedAt.time}
             </Fact>
         </Enter>
     );
 }
 
-export function OrderOpening({
-    buttons,
-    order,
-    state,
-    view,
-}: OrderOpeningProps) {
-    const { drawing, text, title, tone } = state;
+export function OrderOpening({ order, shown }: OrderOpeningProps) {
+    const { drawing, text, title, tone } = shown;
+    const buttons = shown.buttons.filter(({ isBelow }) => !isBelow);
 
     return (
         <Panel className={PANEL} tone={tone}>
@@ -147,14 +128,17 @@ export function OrderOpening({
                         className={OPENING_ACTIONS}
                         effect={EntranceEffect.Rise}
                     >
-                        <OrderButtonItems
-                            buttons={buttons}
-                            isOnDark={tone === OrderTone.Dark}
-                            order={order}
-                        />
+                        <OrderTiles>
+                            <OrderButtonItems
+                                buttons={buttons}
+                                ground={TileGround.Panel}
+                                isOnDark={tone === OrderTone.Dark}
+                                order={order}
+                            />
+                        </OrderTiles>
                     </Enter>
                 )}
-                <Facts state={state} view={view} />
+                <Facts shown={shown} />
             </div>
             <Enter
                 aria-hidden
@@ -164,7 +148,7 @@ export function OrderOpening({
                 effect={EntranceEffect.Drawing}
                 key={drawing}
             >
-                <NamedDrawing className={PICTURE} name={drawing} />
+                <OpeningDrawing name={drawing} />
             </Enter>
         </Panel>
     );

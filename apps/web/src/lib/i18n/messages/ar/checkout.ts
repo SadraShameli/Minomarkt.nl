@@ -30,6 +30,7 @@ export const checkout: Translated<typeof source> = {
         day: 'التاريخ',
         full: '{time} (مكتمل الحجز)',
         gone: 'وقت الاستلام {time} لم يعد متاحًا. اختر وقتًا آخر.',
+        moved: 'لم يعد الاستلام في {before} ممكنًا. اخترنا لك {day}، {time}.',
         note: 'ملاحظات',
         noteExample: 'مثلًا: إزالة الدهون الزائدة، فرم خشن، إلخ.',
         noTimes: 'لا توجد أوقات استلام الآن. <link>تواصل معنا.</link>',

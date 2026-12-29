@@ -18,13 +18,25 @@ type Rules = Pick<
     'daysAhead' | 'leadMinutes' | 'orderingOn' | 'reopensAt' | 'slotMinutes'
 >;
 
+export function isOrderingOn(
+    { orderingOn, reopensAt }: Pick<ShopStatus, 'orderingOn' | 'reopensAt'>,
+    moment: Date | null,
+): boolean {
+    return (
+        orderingOn ||
+        (moment !== null && reopensAt !== null && moment >= new Date(reopensAt))
+    );
+}
+
 export function openingWithHint(
     { text, time, today, tomorrow }: OpeningNow,
-    { daysAhead, leadMinutes, orderingOn, reopensAt, slotMinutes }: Rules,
+    rules: Rules,
+    moment: Date,
     t: Translator<'opening'>,
     words: ShopWords,
 ): string {
-    if (!orderingOn) {
+    const { daysAhead, leadMinutes, reopensAt, slotMinutes } = rules;
+    if (!isOrderingOn(rules, moment)) {
         return unbroken(`${text}. ${orderingOffText(reopensAt, words)}`);
     }
     if (today === null) {

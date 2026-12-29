@@ -1,11 +1,9 @@
-import { beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-const recording = vi.hoisted(() => ({
+const recorder = {
     recordWhenAllowed: vi.fn(),
     stopBeforePrivatePage: vi.fn(),
-}));
-
-vi.mock('~/features/error-reports/recording', () => recording);
+};
 
 const PRIVATE = '/account/link/';
 const client = { addIntegration: vi.fn(), getOptions: vi.fn() };
@@ -17,53 +15,58 @@ beforeEach(() => {
     vi.clearAllMocks();
 });
 
+afterEach(() => {
+    vi.unstubAllGlobals();
+});
+
 it('follows the choice of the visitor, then looks at the page', async () => {
-    const { startRecording } = await load();
+    const { connectRecorder, startRecording } = await load();
     startRecording(client, '/menu/');
-    await vi.waitFor(() =>
-        expect(recording.recordWhenAllowed).toHaveBeenCalledWith(client),
-    );
-    expect(recording.stopBeforePrivatePage).toHaveBeenCalledExactlyOnceWith(
+    connectRecorder(recorder);
+    expect(recorder.recordWhenAllowed).toHaveBeenCalledExactlyOnceWith(client);
+    expect(recorder.stopBeforePrivatePage).toHaveBeenCalledExactlyOnceWith(
         '/menu/',
     );
-    expect(recording.stopBeforePrivatePage).toHaveBeenCalledAfter(
-        recording.recordWhenAllowed,
+    expect(recorder.stopBeforePrivatePage).toHaveBeenCalledAfter(
+        recorder.recordWhenAllowed,
     );
 });
 
-it('knows a private page that opens while the recording loads', async () => {
-    const { noteTransition, startRecording } = await load();
+it('starts once when the reports are ready after the page', async () => {
+    const { connectRecorder, startRecording } = await load();
+    connectRecorder(recorder);
+    expect(recorder.recordWhenAllowed).not.toHaveBeenCalled();
+    startRecording(client, '/menu/');
+    expect(recorder.recordWhenAllowed).toHaveBeenCalledExactlyOnceWith(client);
+});
+
+it('knows a private page that opens before the page works', async () => {
+    const { connectRecorder, noteTransition, startRecording } = await load();
     startRecording(client, '/menu/');
     noteTransition(PRIVATE);
-    expect(recording.stopBeforePrivatePage).not.toHaveBeenCalled();
-    await vi.waitFor(() =>
-        expect(recording.stopBeforePrivatePage).toHaveBeenCalledExactlyOnceWith(
-            PRIVATE,
-        ),
+    connectRecorder(recorder);
+    expect(recorder.stopBeforePrivatePage).toHaveBeenCalledExactlyOnceWith(
+        PRIVATE,
     );
 });
 
 it('stops at once before a private page after that', async () => {
-    const { noteTransition, startRecording } = await load();
+    const { connectRecorder, noteTransition, startRecording } = await load();
+    connectRecorder(recorder);
     startRecording(client, '/menu/');
-    await vi.waitFor(() =>
-        expect(recording.recordWhenAllowed).toHaveBeenCalled(),
-    );
     noteTransition(PRIVATE);
-    expect(recording.stopBeforePrivatePage).toHaveBeenLastCalledWith(PRIVATE);
+    expect(recorder.stopBeforePrivatePage).toHaveBeenLastCalledWith(PRIVATE);
 });
 
-it('reports a part that cannot be loaded', async () => {
+it('reports a recording that cannot start', async () => {
     const report = vi.fn();
     vi.stubGlobal('reportError', report);
     const fault = new Error('invented');
-    recording.recordWhenAllowed.mockImplementationOnce(() => {
+    recorder.recordWhenAllowed.mockImplementationOnce(() => {
         throw fault;
     });
-    const { startRecording } = await load();
+    const { connectRecorder, startRecording } = await load();
+    connectRecorder(recorder);
     startRecording(client, '/menu/');
-    await vi.waitFor(() =>
-        expect(report).toHaveBeenCalledExactlyOnceWith(fault),
-    );
-    vi.unstubAllGlobals();
+    expect(report).toHaveBeenCalledExactlyOnceWith(fault);
 });

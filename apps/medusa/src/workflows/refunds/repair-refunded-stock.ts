@@ -5,7 +5,7 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 
-import { doEach } from '~/lib/do-each';
+import { doEachTogether } from '~/lib/do-each';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
 import { withWholeOrder } from '~/workflows/orders/whole-order';
@@ -39,7 +39,7 @@ export async function repairRefundedStock(
             },
             { select: ['id', 'order_id'], take: null },
         );
-    return doEach(refunds, ({ id: refundId, order_id: orderId }) =>
+    return doEachTogether(refunds, ({ id: refundId, order_id: orderId }) =>
         returnRefundedStock(scope).run({ input: { orderId, refundId } }),
     );
 }

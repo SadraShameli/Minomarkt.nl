@@ -177,11 +177,7 @@ test('nothing fits a label and a word, and that is said', async ({ page }) => {
 test('a search without an answer leaves the whole card', async ({ page }) => {
     await page.goto(MENU);
     const all = await dishNames(page);
-    await page.route('**/*', async (route) => {
-        await ('next-action' in route.request().headers()
-            ? route.abort('failed')
-            : route.fallback());
-    });
+    await page.route('**/api/search/ids?*', (route) => route.abort('failed'));
     await page.getByRole('main').getByRole('searchbox').fill('proef');
     await expect(
         page.getByText('Zoeken lukt nu even niet. Probeer het zo opnieuw.'),

@@ -2,13 +2,13 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import {
     LONGEST_EMAIL,
     LONGEST_REVIEW,
     LONGEST_REVIEWER_NAME,
 } from '@minomarkt/shared/values/lengths';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Star } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { type ComponentProps, useEffect, useRef, useState } from 'react';
@@ -35,10 +35,12 @@ import { Label } from '~/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '~/components/ui/radio-group';
 import { Textarea } from '~/components/ui/textarea';
 import { measureReviewSubmit } from '~/features/measuring';
-import { answerInTime } from '~/lib/answer-in-time';
+import { useVisitor } from '~/features/menu/visitor';
+import { answered, Refused, Unanswered } from '~/lib/query/answered';
+import { KeyOwner, queryKeys } from '~/lib/query/query-keys';
 import { cn } from '~/lib/utils';
 
-import { readReviewer, submitReview } from './review-action';
+import { submitReview } from './review-action';
 import {
     CustomerEntry,
     fieldTextsOf,
@@ -104,6 +106,7 @@ function StarChoice({
                         key={star}
                     >
                         <RadioGroupItem
+                            aria-label={t('stars', { count: star })}
                             className="absolute inset-0 aspect-auto size-full cursor-pointer opacity-0 after:hidden"
                             value={star}
                         />
@@ -161,11 +164,18 @@ export function ReviewForm({ dishId, orderKey, privacyUrl }: ReviewFormProps) {
         otherCustomer: problems('otherCustomer'),
         t,
     };
-    const [reviewer, setReviewer] = useState<Id | null>(null);
-    const isSignedIn = reviewer !== null;
-    const [isSent, setIsSent] = useState(false);
+    const { customerId: reviewer, reload } = useVisitor();
+    const [asksWho, setAsksWho] = useState(false);
+    const isSignedIn = reviewer !== null && !asksWho;
     const trap = useRef<HTMLInputElement>(null);
-    const isSending = useRef(false);
+    const client = useQueryClient();
+    const mutationKey = [
+        ...(reviewer === null
+            ? [KeyOwner.Visitor]
+            : queryKeys.person(reviewer)),
+        'review',
+        dishId,
+    ];
     const schema: z.ZodType<ReviewEntry, ReviewEntry> = isSignedIn
         ? CustomerEntry
         : GuestEntry;
@@ -176,17 +186,7 @@ export function ReviewForm({ dishId, orderKey, privacyUrl }: ReviewFormProps) {
                 error: (issue) => textOfIssue(issue, texts),
             }),
         });
-    const { dirtyFields, errors, isSubmitting } = formState;
-
-    function askWho(): void {
-        readReviewer().then(setReviewer, () => {
-            setReviewer(null);
-        });
-    }
-
-    useEffect(() => {
-        askWho();
-    }, []);
+    const { dirtyFields, errors } = formState;
 
     function showProblem(problem: ShopProblem): void {
         const wrong =
@@ -201,13 +201,13 @@ export function ReviewForm({ dishId, orderKey, privacyUrl }: ReviewFormProps) {
             });
             return;
         }
-        const asksWho = wrong.some(
+        const needsWho = wrong.some(
             ({ field }) =>
                 field === ReviewField.Name || field === ReviewField.Email,
         );
-        if (asksWho) {
+        if (needsWho) {
             flushSync(() => {
-                setReviewer(null);
+                setAsksWho(true);
             });
         }
         for (const [index, { field, text }] of wrong.entries()) {
@@ -215,50 +215,57 @@ export function ReviewForm({ dishId, orderKey, privacyUrl }: ReviewFormProps) {
         }
     }
 
-    async function send(entry: ReviewEntry): Promise<void> {
-        if (isSending.current) {
-            return;
-        }
-        isSending.current = true;
-        const trapped = trap.current?.value ?? '';
-        const answer = await answerInTime(() =>
-            submitReview(
-                {
-                    ...entry,
-                    dishId,
-                    orderKey,
-                    trap: trapped,
-                },
-                reviewer,
-            ),
-        );
-        isSending.current = false;
-        if (typeof answer === 'string') {
-            showMessage({ kind: 'error', source: 'form', text: answer });
-        } else if ('code' in answer) {
-            showProblem(answer);
-            if (
-                answer.code === ProblemCode.ChangedMeanwhile &&
-                reviewer === null
-            ) {
-                askWho();
+    const { isPending, isSuccess, mutate } = useMutation({
+        mutationFn: async (entry: ReviewEntry) => {
+            const trapped = trap.current?.value ?? '';
+            const answer = await answered(() =>
+                submitReview(
+                    { ...entry, dishId, orderKey, trap: trapped },
+                    reviewer,
+                ),
+            );
+            return { answer, isTrapped: trapped !== '' };
+        },
+        mutationKey,
+        networkMode: 'always',
+        onError: (error) => {
+            if (error instanceof Unanswered) {
+                showMessage({
+                    kind: 'error',
+                    source: 'form',
+                    text: error.text,
+                });
+                return;
             }
-        } else {
-            if (trapped === '') {
+            if (!(error instanceof Refused)) {
+                throw error;
+            }
+            showProblem(error.refusal);
+            if (error.refusal.code === ProblemCode.ChangedMeanwhile) {
+                void reload();
+            }
+        },
+        onSuccess: ({ answer, isTrapped }) => {
+            if (!isTrapped) {
                 measureReviewSubmit(answer);
             }
-            setIsSent(true);
+        },
+    });
+
+    function send(entry: ReviewEntry): void {
+        if (client.isMutating({ mutationKey }) === 0) {
+            mutate(entry);
         }
     }
 
-    if (isSent) {
+    if (isSuccess) {
         return <Thanks />;
     }
 
     return (
         <Card className={cn(CARD, 'noscript:hidden')}>
             <form
-                aria-busy={isSubmitting}
+                aria-busy={isPending}
                 aria-labelledby="review-form-title"
                 className="grid gap-space-16-20"
                 method="post"
@@ -321,7 +328,7 @@ export function ReviewForm({ dishId, orderKey, privacyUrl }: ReviewFormProps) {
                 )}
                 <TrapField id="review-trap" ref={trap} />
                 <Button
-                    aria-disabled={isSubmitting}
+                    aria-disabled={isPending}
                     className="desktop:justify-self-start"
                     type="submit"
                     variant="dark"

@@ -9,6 +9,7 @@ import {
     nextMidnight,
     setAvailability,
 } from '@minomarkt/medusa/src/workflows/catalogue/set-availability';
+import { GIVES_WAY } from '@minomarkt/medusa/src/workflows/catalogue/subjects';
 import { readCatalogue } from '@minomarkt/medusa/src/workflows/menu/read-catalogue';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { ShopProblem } from '@minomarkt/shared/shapes/problem';
@@ -131,6 +132,7 @@ describe('a dish that is off until tomorrow', () => {
                     dishIds: expect.arrayContaining([id]) as unknown,
                 }) as unknown,
             }),
+            GIVES_WAY,
         );
         emit.mockClear();
         await returnAvailability(shop.scope, midnight);

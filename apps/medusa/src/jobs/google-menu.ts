@@ -1,6 +1,7 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { z } from 'zod';
 
+import { doTogether } from '~/lib/do-each';
 import { defineJob, type JobResult } from '~/lib/jobs/run-job';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
@@ -24,16 +25,14 @@ async function readLastVerdict(
     return result.success ? result.data.products.verdict : null;
 }
 
-export async function updateGoogle(scope: MedusaContainer): Promise<JobResult> {
-    const lastVerdict = await readLastVerdict(scope);
-    const [products] = await Promise.allSettled([
-        compareProducts(scope, { lastVerdict }),
-    ]);
-    const menu = await syncGoogleMenu(scope, { previewOnly: false });
-    if (products.status === 'rejected') {
-        throw products.reason;
-    }
-    return { menu, products: products.value };
+export function updateGoogle(scope: MedusaContainer): Promise<JobResult> {
+    return doTogether({
+        menu: () => syncGoogleMenu(scope, { previewOnly: false }),
+        products: async () =>
+            compareProducts(scope, {
+                lastVerdict: await readLastVerdict(scope),
+            }),
+    });
 }
 
 const googleMenu = defineJob({

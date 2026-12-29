@@ -4,6 +4,15 @@ export const PAGE_KINDS: readonly PageKind[] = [
     { name: 'home', routes: ['/[locale]'] },
     { name: 'content', routes: ['/[locale]/[...path]'] },
     {
+        name: 'content with a list',
+        routes: [
+            '/[locale]/~articles/[...path]',
+            '/[locale]/~board/[...path]',
+            '/[locale]/~list/[question]/~articles/[...path]',
+            '/[locale]/~visit/[...path]',
+        ],
+    },
+    {
         name: 'article',
         routes: ['/[locale]/kennisbank/[article]'],
     },
@@ -15,14 +24,25 @@ export const PAGE_KINDS: readonly PageKind[] = [
             '/[locale]/dieet/[term]',
             '/[locale]/ingredient/[term]',
             '/[locale]/kenmerk/[tag]',
+            '/[locale]/~list/[question]/~order/[...path]',
+            '/[locale]/~list/[question]/~place/[...path]',
+            '/[locale]/~order/[...path]',
         ],
     },
     { name: 'dish', routes: ['/[locale]/gerecht/[dish]'] },
     {
         name: 'packages',
-        routes: ['/[locale]/pakketten', '/[locale]/pakketten/[package]'],
+        routes: [
+            '/[locale]/pakketten',
+            '/[locale]/pakketten/[package]',
+            '/[locale]/~list/[question]/pakketten',
+        ],
     },
-    { name: 'search', routes: ['/[locale]/zoeken'] },
+    {
+        name: 'search',
+        routes: ['/[locale]/zoeken', '/[locale]/~list/[question]/zoeken'],
+    },
+    { name: 'cart', routes: ['/[locale]/winkelmandje'] },
     {
         name: 'checkout',
         routes: ['/[locale]/afrekenen', '/[locale]/afrekenen/betalen/[number]'],

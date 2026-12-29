@@ -21,10 +21,9 @@ const NO_ANSWER: CartAnswer = { kept: undefined, problem: BUSY };
 
 const kept = new Map<string, string>();
 const save = vi.fn<ConstructorParameters<typeof DetailsSaver>[0]['save']>();
-const onSaved = vi.fn();
 
 function openPage(owner: string | null = 'cus_1'): DetailsSaver {
-    return new DetailsSaver({ onSaved, owner, save });
+    return new DetailsSaver({ owner, save });
 }
 
 function afterReload(server = CART) {
@@ -42,7 +41,6 @@ beforeEach(() => {
         },
     });
     save.mockReset().mockResolvedValue(SAVED);
-    onSaved.mockReset();
 });
 
 afterEach(() => {
@@ -140,7 +138,6 @@ describe('DetailsSaver', () => {
             pickup: TIME,
             way: WayToPay.Online,
         });
-        expect(onSaved).toHaveBeenCalledWith(KEPT);
     });
 
     it('keeps what was typed while the same field was saved', async () => {

@@ -24,11 +24,12 @@ interface CalmChange<Value> {
 export function useCalmChange<Value>(
     wanted: Value,
     areaRef: RefObject<HTMLElement | null>,
+    isSame: (one: Value, other: Value) => boolean,
 ): CalmChange<Value> {
     const [shown, setShown] = useState(wanted);
     const [isSkipping, setSkipping] = useState(false);
     const place = useRef<number | null>(null);
-    const isChanged = shown !== wanted;
+    const isChanged = !isSame(shown, wanted);
 
     if (isChanged && isSkipping) {
         setSkipping(false);

@@ -5,7 +5,7 @@ import { TermKind } from '@minomarkt/shared/values/catalogue';
 import Papa from 'papaparse';
 import { z } from 'zod';
 
-import { mapInGroups } from '~/lib/do-each';
+import { mapTogether } from '~/lib/do-each';
 import { readProblem, throwProblem } from '~/lib/problem';
 import { readPhotoOfNow } from '~/workflows/content/ask-photos';
 
@@ -33,7 +33,6 @@ import { checkPreorder, planDish, requireFreeNumber } from './write-dish';
 
 const LARGEST_FILE = 2 * 1024 * 1024;
 const MOST_ROWS = 1000;
-const ROWS_AT_ONCE = 10;
 const ROWS_BEFORE_FIRST = 2;
 
 function stockMovedOn(inFile: string, now: string): string {
@@ -549,9 +548,8 @@ export async function planImport(
     const { books, sheets } = await readSheets(scope);
     const matched = matchRows(rows, sheets);
     const doubles = findDoubles(matched);
-    const planned = await mapInGroups(
+    const planned = await mapTogether(
         matched,
-        ROWS_AT_ONCE,
         async (row): Promise<PlannedRow> => {
             const one = await planRow(scope, row, books);
             const double = doubles.get(row.number);

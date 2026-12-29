@@ -101,7 +101,7 @@ export function planDetails(
     now: Date,
 ): CartChange {
     requireWayThatIsOn(details, ordering);
-    const { method, note, pickup, way } = details;
+    const { method, note, pickup, pickupByShop, way } = details;
     return changeOf(cart.id, {
         answer: cart.id,
         contact: contactOf(cart, details),
@@ -109,6 +109,7 @@ export function planDetails(
             method,
             note,
             pickup,
+            pickupByShop,
             way,
         }),
         refresh: refreshFor(cart, details, ordering, now),

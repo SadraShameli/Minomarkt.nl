@@ -5,7 +5,12 @@ import { test as contentTest } from '../content/content-test.ts';
 import { expect } from '../fixtures/shop.ts';
 import { LONGEST_CACHE_MS, ONE_PROJECT } from '../menu/shop-data.ts';
 import { siteAddress } from '../pages/content.ts';
-import { BoardSteps, DesignKind, test as boardTest } from './board-steps.ts';
+import {
+    BOARD,
+    BoardSteps,
+    DesignKind,
+    test as boardTest,
+} from './board-steps.ts';
 import { makeCreme } from './own-design.ts';
 
 const test = mergeTests(boardTest, contentTest);
@@ -78,16 +83,19 @@ test('1.2 a changed price is on the designs a minute later', async ({
         creme_special_categories: [category.id],
     });
     const board = new BoardSteps(page);
-    const untilItShows = (price: string): Promise<void> =>
-        expect(async () => {
-            await board.open();
-            const screen = await board.goToScreen(design, category.name);
-            await expect(screen).toContainText(dish.name, { timeout: 1000 });
-            await expect(screen).toContainText(price, { timeout: 1000 });
-        }).toPass({
-            intervals: [LOOK_AGAIN_MS],
-            timeout: LONGEST_CACHE_MS,
-        });
+    const untilItShows = async (price: string): Promise<void> => {
+        await expect(async () => {
+            const answer = await page.request.get(siteAddress(BOARD));
+            const sent = await answer.text();
+            for (const part of [design.address, dish.name, price]) {
+                expect(sent).toContain(part);
+            }
+        }).toPass({ intervals: [LOOK_AGAIN_MS], timeout: LONGEST_CACHE_MS });
+        await board.open();
+        const screen = await board.goToScreen(design, category.name);
+        await expect(screen).toContainText(dish.name);
+        await expect(screen).toContainText(price);
+    };
     await untilItShows('7,77');
     await make.change(dish.id, { price_cents: 888 });
     await untilItShows('8,88');

@@ -11,8 +11,7 @@ import {
     accountAddress,
     AccountSection,
 } from '~/features/account/frame/sections';
-
-export const PointsParameter = { Kind: 'soort', Page: 'pagina' } as const;
+import { Parameter } from '~/lib/parameters';
 
 const ENTRIES_PER_PAGE = 10;
 
@@ -31,12 +30,8 @@ const KINDS = [
 ] as const;
 
 export function askedPoints(params: SearchParams): PointsQuestion {
-    const kind = KINDS.find(
-        ({ value }) => value === params[PointsParameter.Kind],
-    );
-    const page = PointsQuestion.shape.page.safeParse(
-        params[PointsParameter.Page],
-    );
+    const kind = KINDS.find(({ value }) => value === params[Parameter.Kind]);
+    const page = PointsQuestion.shape.page.safeParse(params[Parameter.Page]);
     return { kind: kind?.kind ?? null, page: page.data ?? 1 };
 }
 
@@ -47,8 +42,8 @@ export function lastPage(total: OwnPoints['total']): number {
 export function pointsListAddress({ kind, page }: PointsQuestion): string {
     const value = KINDS.find((entry) => entry.kind === kind)?.value ?? '';
     const parameters = new URLSearchParams([
-        ...(value === '' ? [] : [[PointsParameter.Kind, value]]),
-        ...(page === 1 ? [] : [[PointsParameter.Page, String(page)]]),
+        ...(value === '' ? [] : [[Parameter.Kind, value]]),
+        ...(page === 1 ? [] : [[Parameter.Page, String(page)]]),
     ]).toString();
     const address = accountAddress(AccountSection.Points);
     return parameters === '' ? address : `${address}?${parameters}`;

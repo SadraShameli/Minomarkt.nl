@@ -1,109 +1,111 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { WithQuery } from '@minomarkt/web/tests/with-query';
+import {
+    act,
+    fireEvent,
+    render,
+    screen,
+    waitFor,
+} from '@testing-library/react';
+import type { ReactNode } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { PageOf } from '~/features/account/frame/page-owner';
 import { OrderAgainButton, OrderAgainFromLink } from '~/features/order-again';
 
-const { showMessage, submitOrderAgain } = vi.hoisted(() => ({
-    showMessage: vi.fn(),
-    submitOrderAgain: vi.fn<(sent: { readonly key: string }) => unknown>(),
+const { askAgainItems, orderAgain, push, replace } = vi.hoisted(() => ({
+    askAgainItems: vi.fn(() => Promise.resolve({ items: [] })),
+    orderAgain:
+        vi.fn<
+            (
+                wish: { readonly key: string },
+                seen: Promise<unknown>,
+                owner: string | null,
+            ) => Promise<boolean>
+        >(),
+    push: vi.fn(),
+    replace: vi.fn(),
 }));
 
-vi.mock('~/components/messages', () => ({ showMessage }));
-vi.mock('~/features/order-again/actions', () => ({ submitOrderAgain }));
+vi.mock('next/navigation', () => ({
+    usePathname: () => '/account/bestellingen/',
+    useRouter: () => ({ push, replace }),
+}));
+vi.mock('~/features/cart', () => ({
+    useCart: () => ({ cartClient: { orderAgain } }),
+}));
+vi.mock('~/features/order-again/ask-again', () => ({ askAgainItems }));
 
-const assign = vi.fn();
-const replace = vi.fn();
 const ORDER = { key: null, number: '1042' };
 
+function show(children: ReactNode, owner: string | null = null) {
+    return render(<PageOf customerId={owner}>{children}</PageOf>, {
+        wrapper: WithQuery,
+    });
+}
+
+const keys = (): string[] => orderAgain.mock.calls.map(([{ key }]) => key);
+
 beforeEach(() => {
-    vi.stubGlobal('location', { assign, replace });
+    orderAgain.mockResolvedValue(true);
 });
 
 afterEach(() => {
-    vi.unstubAllGlobals();
     vi.resetAllMocks();
     window.sessionStorage.clear();
 });
 
-it('goes to the cart, also after two presses', async () => {
-    submitOrderAgain.mockResolvedValue(true);
-    render(<OrderAgainButton order={ORDER}>Opnieuw</OrderAgainButton>);
+it('goes to the cart before the shop answers, once for two presses', () => {
+    orderAgain.mockReturnValue(new Promise(() => undefined));
+    show(<OrderAgainButton order={ORDER}>Opnieuw</OrderAgainButton>, 'cus_1');
     const button = screen.getByRole('button', { name: 'Opnieuw' });
     fireEvent.click(button);
     fireEvent.click(button);
-    await waitFor(() => expect(assign).toHaveBeenCalledWith('/winkelmandje/'));
-    expect(submitOrderAgain).toHaveBeenCalledOnce();
+    expect(push).toHaveBeenCalledExactlyOnceWith('/winkelmandje/');
+    expect(orderAgain).toHaveBeenCalledOnce();
+    expect(orderAgain.mock.lastCall?.[2]).toBe('cus_1');
 });
 
-it('uses the same key again when no answer came', async () => {
-    submitOrderAgain.mockRejectedValueOnce(new Error('No answer'));
-    submitOrderAgain.mockResolvedValueOnce(true);
-    render(<OrderAgainButton order={ORDER}>Opnieuw</OrderAgainButton>);
+it('asks for the dishes when a finger touches the button', async () => {
+    show(<OrderAgainButton order={ORDER}>Opnieuw</OrderAgainButton>);
+    fireEvent.pointerDown(screen.getByRole('button'));
+    await waitFor(() => expect(askAgainItems).toHaveBeenCalledOnce());
     fireEvent.click(screen.getByRole('button'));
-    await waitFor(() => expect(showMessage).toHaveBeenCalledOnce());
-    fireEvent.click(screen.getByRole('button'));
-    await waitFor(() => expect(assign).toHaveBeenCalledOnce());
-    const [first, second] = submitOrderAgain.mock.calls.map(
-        ([sent]) => sent.key,
-    );
-    expect(second).toBeDefined();
+    await expect(orderAgain.mock.lastCall?.[1]).resolves.toEqual({ again: [] });
+    expect(askAgainItems).toHaveBeenCalledOnce();
+});
+
+it('uses the same key until the shop answers, and then a new one', async () => {
+    orderAgain.mockResolvedValueOnce(false);
+    show(<OrderAgainButton order={ORDER}>Opnieuw</OrderAgainButton>);
+    for (let press = 0; press < 3; press += 1) {
+        await act(async () => {
+            fireEvent.click(screen.getByRole('button'));
+        });
+    }
+    const [first, second, third] = keys();
     expect(second).toBe(first);
-});
-
-it('stays on the page while it is unknown what happened', async () => {
-    const text = 'Er ging iets mis. Probeer het opnieuw.';
-    submitOrderAgain.mockResolvedValue(text);
-    render(<OrderAgainButton order={ORDER}>Opnieuw</OrderAgainButton>);
-    fireEvent.click(screen.getByRole('button'));
-    await waitFor(() =>
-        expect(showMessage).toHaveBeenCalledExactlyOnceWith({
-            kind: 'error',
-            text,
-        }),
-    );
-    expect(assign).not.toHaveBeenCalled();
+    expect(third).not.toBe(first);
 });
 
 it('takes the place of the link, so Back does not order again', async () => {
-    submitOrderAgain.mockResolvedValue(true);
-    render(<OrderAgainFromLink order={ORDER} />);
-    await waitFor(() =>
-        expect(replace).toHaveBeenCalledExactlyOnceWith('/winkelmandje/'),
-    );
-    expect(assign).not.toHaveBeenCalled();
-    expect(submitOrderAgain).toHaveBeenCalledOnce();
+    show(<OrderAgainFromLink order={ORDER} />);
+    await waitFor(() => expect(orderAgain).toHaveBeenCalledOnce());
+    expect(replace).toHaveBeenCalledExactlyOnceWith('/winkelmandje/');
+    expect(push).not.toHaveBeenCalled();
 });
 
 it('knows a link that is loaded again before the answer', async () => {
-    submitOrderAgain.mockReturnValueOnce(new Promise(() => undefined));
-    const { unmount } = render(<OrderAgainFromLink order={ORDER} />);
-    await waitFor(() => expect(submitOrderAgain).toHaveBeenCalledOnce());
-    unmount();
-
-    submitOrderAgain.mockResolvedValue(true);
-    render(<OrderAgainFromLink order={ORDER} />).unmount();
-    await waitFor(() => expect(replace).toHaveBeenCalledOnce());
-    render(<OrderAgainFromLink order={ORDER} />);
-    await waitFor(() => expect(replace).toHaveBeenCalledTimes(2));
-    const [first, second, later] = submitOrderAgain.mock.calls.map(
-        ([sent]) => sent.key,
+    orderAgain.mockReturnValueOnce(new Promise(() => undefined));
+    show(<OrderAgainFromLink order={ORDER} />).unmount();
+    show(<OrderAgainFromLink order={ORDER} />).unmount();
+    await waitFor(() =>
+        expect(
+            window.sessionStorage.getItem('mino-order-again-1042'),
+        ).toBeNull(),
     );
+    show(<OrderAgainFromLink order={ORDER} />);
+    await waitFor(() => expect(orderAgain).toHaveBeenCalledTimes(3));
+    const [first, second, later] = keys();
     expect(second).toBe(first);
     expect(later).not.toBe(first);
-});
-
-it('says whose page it stands on', async () => {
-    submitOrderAgain.mockResolvedValue(true);
-    render(
-        <PageOf customerId="cus_1">
-            <OrderAgainButton order={ORDER}>Opnieuw</OrderAgainButton>
-        </PageOf>,
-    );
-    fireEvent.click(screen.getByRole('button'));
-    await waitFor(() =>
-        expect(submitOrderAgain).toHaveBeenCalledExactlyOnceWith(
-            expect.objectContaining({ owner: 'cus_1' }),
-        ),
-    );
 });

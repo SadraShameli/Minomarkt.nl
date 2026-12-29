@@ -266,6 +266,20 @@ describe('taking an expired order again', () => {
         expect(refusal?.code ?? null).toBe(code);
     });
 
+    it('names the first coupon that is refused, in their own order', async () => {
+        const unknown = { code: 'WEG', promotionId: 'promo_2' };
+        const counts = { byPerson: 1, inTotal: 1 };
+        expect(
+            await refusalOf({ coupons: [unknown, ...coupons] }, { counts }),
+        ).toEqual({
+            code: ProblemCode.CouponUnknown,
+            values: { code: 'WEG' },
+        });
+        expect(
+            await refusalOf({ coupons: [...coupons, unknown] }, { counts }),
+        ).toEqual({ code: ProblemCode.CouponUsed, values: { code: 'TEST' } });
+    });
+
     it('refuses a welcome offer that another order used', async () => {
         requireWelcomeOffer.mockImplementationOnce(async () =>
             throwProblem(ProblemCode.CouponUsed, { code: 'TEST' }),

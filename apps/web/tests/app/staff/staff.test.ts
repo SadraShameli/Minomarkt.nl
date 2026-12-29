@@ -11,6 +11,10 @@ const { SITE, STAFF } = vi.hoisted(() => ({
     STAFF: 'https://staff.example.test',
 }));
 
+vi.mock('next/server', async (load) => ({
+    ...(await load<object>()),
+    connection: () => Promise.resolve(),
+}));
 vi.mock('~/environment', () => ({
     environment: { DASHBOARD_ADDRESS: STAFF, SITE_ADDRESS: SITE },
 }));
@@ -41,8 +45,8 @@ afterEach(() => {
 });
 
 describe('start', () => {
-    it('ties a new state to this browser for ten minutes', () => {
-        const response = startFrom();
+    it('ties a new state to this browser for ten minutes', async () => {
+        const response = await startFrom();
         const cookie = response.cookies.get('__Host-staff_state');
         expect(cookie).toMatchObject({
             httpOnly: true,
@@ -58,16 +62,16 @@ describe('start', () => {
         expect(response.headers.get('cache-control')).toBe('no-store');
     });
 
-    it('gives another state each time', () => {
-        expect(startFrom().headers.get('location')).not.toBe(
-            startFrom().headers.get('location'),
+    it('gives another state each time', async () => {
+        const [first, second] = await Promise.all([startFrom(), startFrom()]);
+        expect(first.headers.get('location')).not.toBe(
+            second.headers.get('location'),
         );
     });
 
-    it('keeps the page to come back to', () => {
-        const cookie = startFrom('?return=/menu-tv/?thema=donker').cookies.get(
-            '__Host-staff_state',
-        );
+    it('keeps the page to come back to', async () => {
+        const response = await startFrom('?return=/menu-tv/?thema=donker');
+        const cookie = response.cookies.get('__Host-staff_state');
         expect(cookie?.value.slice(43)).toBe('/menu-tv/?thema=donker');
     });
 });

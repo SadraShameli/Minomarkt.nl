@@ -2,6 +2,7 @@ import { Locale, LOCALES } from '@minomarkt/shared/values/locale';
 import { AccountPlace } from '@minomarkt/shared/values/people';
 import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { withMessages } from '@minomarkt/web/tests/with-messages';
+import { WithQuery } from '@minomarkt/web/tests/with-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -39,7 +40,9 @@ const DUTCH = /wachtwoord|bestelling|gegevens|inloggen|korting|verlanglijst/i;
 const KEY = /(?:account|signIn|problems|common)\.[a-z]|[{}]/;
 
 function show(locale: Locale, screenPart: ReactNode): string {
-    const { container } = render(withMessages(locale, screenPart));
+    const { container } = render(withMessages(locale, screenPart), {
+        wrapper: WithQuery,
+    });
     return container.textContent;
 }
 

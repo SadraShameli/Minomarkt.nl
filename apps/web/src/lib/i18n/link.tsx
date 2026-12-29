@@ -71,8 +71,6 @@ export function Link({
     const locale = useLocale();
     const move = useMove();
     const router = useRouter();
-    const isAhead =
-        prefetch === undefined && mayLoadAhead({ href, target: props.target });
     const address =
         typeof href === 'string' ? localizedPath(href, locale) : href;
 
@@ -130,7 +128,11 @@ export function Link({
                 leave();
                 onPointerLeave?.(event);
             }}
-            prefetch={isAhead ? isRested : (prefetch ?? null)}
+            prefetch={
+                prefetch ??
+                (isRested &&
+                    (mayLoadAhead({ href, target: props.target }) || null))
+            }
             replace={replace}
             scroll={scroll}
         />

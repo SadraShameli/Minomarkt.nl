@@ -11,8 +11,10 @@ import { CheckoutPage, Way } from './checkout-page.ts';
 import { OrderPage, OrderTitle } from './order-page.ts';
 
 const LONG = 420_000;
+const LOOK_MS = 200;
 const PAUSE_MS = 1000;
 const SLOW_MS = 1500;
+const TICK_MS = 10;
 
 let store: Store;
 
@@ -204,7 +206,10 @@ test('"Bestelling wijzigen" shows an order that was paid meanwhile', async ({
     await bank.goto(placed.payAddress ?? '');
     await new MolliePage(bank).answer(PaymentChoice.Paid);
     await order.button('Bestelling wijzigen').click();
-    await order.says(OrderTitle.Placed);
+    await expect(async () => {
+        await page.clock.runFor(TICK_MS);
+        await order.says(OrderTitle.Placed, LOOK_MS);
+    }).toPass({ timeout: 10_000 });
 });
 
 test('an order for the shop stays received when paying online stops', async ({

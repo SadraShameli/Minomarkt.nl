@@ -1,20 +1,23 @@
+'use client';
+
 import { lowestPackagePrice, lowestPrice } from '@minomarkt/money';
 import { amountText } from '@minomarkt/shared/amounts';
 import { isolated } from '@minomarkt/shared/isolated';
-import type { Package } from '@minomarkt/shared/shapes/catalogue';
+import type { DishCard } from '@minomarkt/shared/shapes/catalogue';
 import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
+import { type pricedPackage, useDishNow, usePackageNow } from '~/features/menu';
 import { cn } from '~/lib/utils';
 
 import type { PackedDish } from './package-contents';
 
 interface PackageReceiptProps {
     readonly children: ReactNode;
-    readonly offered: Package;
-    readonly packed: readonly PackedDish[];
+    readonly offered: ReturnType<typeof pricedPackage>;
+    readonly packed: readonly PackedDish<DishCard>[];
 }
 
 interface ReceiptLineProps {
@@ -41,13 +44,29 @@ function ReceiptLine({ amount, className, label }: ReceiptLineProps) {
     );
 }
 
+function PackedLine({ dish: shown, pieces }: Omit<PackedDish<DishCard>, 'id'>) {
+    const locale = useLocale();
+    const dish = useDishNow(shown);
+    const cents = lowestPrice(dish);
+
+    return (
+        <ReceiptLine
+            amount={
+                cents === null ? null : amountText(cents * pieces, { locale })
+            }
+            label={`${pieces}× ${dish.name}`}
+        />
+    );
+}
+
 export function PackageReceipt({
     children,
-    offered,
+    offered: shown,
     packed,
 }: PackageReceiptProps) {
     const t = useTranslations('dish.receipt');
     const locale = useLocale();
+    const offered = usePackageNow(shown);
     const { savingCents } = offered;
     const price = lowestPackagePrice(offered);
 
@@ -64,20 +83,9 @@ export function PackageReceipt({
                 {t('title')}
             </h3>
             <dl>
-                {packed.map(({ dish, id, pieces }) => {
-                    const cents = lowestPrice(dish);
-                    return (
-                        <ReceiptLine
-                            amount={
-                                cents === null
-                                    ? null
-                                    : amountText(cents * pieces, { locale })
-                            }
-                            key={id}
-                            label={`${pieces}× ${dish.name}`}
-                        />
-                    );
-                })}
+                {packed.map(({ dish, id, pieces }) => (
+                    <PackedLine dish={dish} key={id} pieces={pieces} />
+                ))}
             </dl>
             {price !== null && (
                 <dl className="mt-space-12-14 border-t-2 border-primary-300 pt-space-12-14">

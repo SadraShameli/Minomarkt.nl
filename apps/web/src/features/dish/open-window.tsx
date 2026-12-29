@@ -2,6 +2,7 @@
 
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { CartLine, CartPackage } from '@minomarkt/shared/shapes/cart';
+import { DishAvailability } from '@minomarkt/shared/values/catalogue';
 import type { ReactNode, RefObject } from 'react';
 
 import {
@@ -10,8 +11,11 @@ import {
     showMessage,
     showMissingPart,
 } from '~/components/messages';
+import { ItemsNowPlace } from '~/features/menu/menu-now';
+import type { SeenPackage } from '~/features/menu/order-actions';
 import { answerInTime } from '~/lib/answer-in-time';
 import { holdPress } from '~/lib/press-guard';
+import { currentQueryClient } from '~/lib/query/query-client';
 
 import type { RefusedDish } from './dish-form';
 import { orderWindow } from './order-window-part';
@@ -117,28 +121,39 @@ async function loadDish(
 ): Promise<Loaded> {
     const { address, again, change: line, startChoiceId } = request;
     const reopen = reopenerHere();
-    const [{ DishWindow }, { dishWindows }] = await Promise.all([
+    const [{ DishWindow }, { dishWindow }] = await Promise.all([
         import('./dish-window'),
-        import('./window-data'),
+        import('./window-queries'),
     ]);
-    const known = await answerInTime(() => dishWindows.read(address));
-    return typeof known === 'string'
-        ? faultOf(known)
-        : {
-              content: (
-                  <DishWindow
-                      {...known}
-                      again={again}
-                      change={line}
-                      onDone={closeWindow}
-                      onRefused={(refused) => {
-                          reopen({ ...request, again: refused });
-                      }}
-                      startAt={startAt}
-                      startChoiceId={startChoiceId}
-                  />
-              ),
-          };
+    const known = await answerInTime(() =>
+        currentQueryClient().query(dishWindow(address)),
+    );
+    if (typeof known === 'string') {
+        return faultOf(known);
+    }
+    const { depositMode, dish, hasStockAlert } = known;
+    if (hasStockAlert && dish.availability === DishAvailability.SoldOut) {
+        await import('./stock-alert');
+    }
+    return {
+        content: (
+            <ItemsNowPlace ids={[dish.id]}>
+                <DishWindow
+                    again={again}
+                    change={line}
+                    depositMode={depositMode}
+                    dish={dish}
+                    hasStockAlert={hasStockAlert}
+                    onDone={closeWindow}
+                    onRefused={(refused) => {
+                        reopen({ ...request, again: refused });
+                    }}
+                    startAt={startAt}
+                    startChoiceId={startChoiceId}
+                />
+            </ItemsNowPlace>
+        ),
+    };
 }
 
 async function loadPackage(
@@ -147,26 +162,32 @@ async function loadPackage(
 ): Promise<Loaded> {
     const { address, again, change: line, picture } = request;
     const reopen = reopenerHere();
-    const [{ PackageWindow }, { packageWindows }] = await Promise.all([
+    const [{ PackageWindow }, { packageWindow }] = await Promise.all([
         import('./package-window'),
-        import('./window-data'),
+        import('./window-queries'),
     ]);
-    const known = await answerInTime(() => packageWindows.read(address));
+    const known = await answerInTime(() =>
+        currentQueryClient().query(packageWindow(address)),
+    );
     return typeof known === 'string'
         ? faultOf(known)
         : {
               content: (
-                  <PackageWindow
-                      {...known}
-                      again={again}
-                      change={line}
-                      onDone={closeWindow}
-                      onRefused={(refused) => {
-                          reopen({ ...request, again: refused });
-                      }}
-                      picture={picture}
-                      startAt={startAt}
-                  />
+                  <ItemsNowPlace
+                      ids={[known.offered, ...known.dishes].map(({ id }) => id)}
+                  >
+                      <PackageWindow
+                          {...known}
+                          again={again}
+                          change={line}
+                          onDone={closeWindow}
+                          onRefused={(refused) => {
+                              reopen({ ...request, again: refused });
+                          }}
+                          picture={picture}
+                          startAt={startAt}
+                      />
+                  </ItemsNowPlace>
               ),
           };
 }
@@ -236,6 +257,11 @@ function savesData(): boolean {
     );
 }
 
+export async function seePackage(address: string): Promise<SeenPackage> {
+    const part = await import('./see-package');
+    return part.seePackage(address);
+}
+
 export async function prepareWindow(
     kind: WindowKind,
     address: string,
@@ -244,16 +270,17 @@ export async function prepareWindow(
         return;
     }
     try {
-        const [{ dishWindows, packageWindows }] = await Promise.all([
-            import('./window-data'),
+        const [{ dishWindow, packageWindow }] = await Promise.all([
+            import('./window-queries'),
             kind === WindowKind.Dish
                 ? import('./dish-window')
                 : import('./package-window'),
             orderWindow.load(),
         ]);
-        await (kind === WindowKind.Dish ? dishWindows : packageWindows).read(
-            address,
-        );
+        const client = currentQueryClient();
+        await (kind === WindowKind.Dish
+            ? client.query(dishWindow(address))
+            : client.query(packageWindow(address)));
     } catch {
         return;
     }

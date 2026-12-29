@@ -239,7 +239,9 @@ test(
         const day = await chosenDay(checkout);
         await leavePlaces(day, start, settings.pickup, 0);
         await page.evaluate(() => {
-            document.dispatchEvent(new Event('visibilitychange'));
+            document.dispatchEvent(
+                new Event('visibilitychange', { bubbles: true }),
+            );
         });
         await expect(checkout.form.getByRole('alert').first()).toContainText(
             `Je afhaalmoment van ${start}`,

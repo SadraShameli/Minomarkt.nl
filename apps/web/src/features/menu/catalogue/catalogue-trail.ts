@@ -1,3 +1,5 @@
+import type { Menu } from '@minomarkt/shared/shapes/catalogue';
+
 import {
     BreadcrumbKind,
     breadcrumbOf,
@@ -5,19 +7,23 @@ import {
     categoriesAbove,
 } from '~/features/findability';
 
-import { chosenGroup } from './category-rows';
-import type { CatalogueView } from './read-catalogue';
+import { type CategoryGroup, chosenGroup } from './category-rows';
 import {
     type CatalogueBook,
     type CataloguePlace,
     pathOfPlace,
     PlaceKind,
+    type Selection,
 } from './selection';
 
-type TrailFacts = Pick<
-    CatalogueView,
-    'book' | 'groups' | 'homeName' | 'menu' | 'orderPageName' | 'selection'
->;
+interface TrailFacts {
+    readonly book: CatalogueBook;
+    readonly groups: readonly CategoryGroup[];
+    readonly homeName: string;
+    readonly menu: Pick<Menu, 'categories'>;
+    readonly orderPageName: string;
+    readonly selection: Selection;
+}
 
 const BREADCRUMB_KINDS = {
     [PlaceKind.Allergen]: BreadcrumbKind.Term,

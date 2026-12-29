@@ -24,6 +24,7 @@ import {
     StructuredData,
     websiteNode,
 } from '~/features/findability';
+import { BUILD_ONLY } from '~/lib/build-only';
 import { pathsOfItem } from '~/lib/page-paths';
 import { routes } from '~/lib/routes';
 import { readPreviewCode } from '~/server/preview';
@@ -38,6 +39,20 @@ async function readShownDish(
     const dish =
         menu.dishes.find((placed) => placed.address === address) ?? notFound();
     return { dish, menu };
+}
+
+async function readReviewedDish(
+    params: PageProps<'/[locale]/gerecht/[dish]'>['params'],
+) {
+    const shown = await readShownDish(params);
+    const answer = await readDishReviews(shown.dish.id);
+    return { ...shown, reviews: isProblem(answer) ? [] : answer.reviews };
+}
+
+export const prefetch = 'partial';
+
+export function generateStaticParams() {
+    return [{ dish: BUILD_ONLY }];
 }
 
 export async function generateMetadata({
@@ -56,11 +71,9 @@ export async function generateMetadata({
 export default async function ShownDishPage({
     params,
 }: PageProps<'/[locale]/gerecht/[dish]'>) {
-    const [{ dish, menu }, { homeName, orderPage, privacyUrl, shop }] =
-        await Promise.all([readShownDish(params), readPageFacts()]);
+    const [{ dish, menu, reviews }, { homeName, orderPage, privacyUrl, shop }] =
+        await Promise.all([readReviewedDish(params), readPageFacts()]);
     const address = routes.dish(dish);
-    const answer = await readDishReviews(dish.id);
-    const reviews = isProblem(answer) ? [] : answer.reviews;
     const firstCategory = menu.categories.find(
         ({ id }) => id === dish.categoryIds[0],
     );

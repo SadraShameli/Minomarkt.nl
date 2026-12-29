@@ -151,7 +151,7 @@ export function GuestPoints({ cart: { points } }: PointsProps) {
 }
 
 export function MemberPoints({ cart: { points } }: PointsProps) {
-    const { isWaiting, store } = useCart();
+    const { isWaiting, cartClient } = useCart();
     const [isSending, setIsSending] = useState(false);
     const box = useRef<HTMLDivElement>(null);
 
@@ -162,7 +162,7 @@ export function MemberPoints({ cart: { points } }: PointsProps) {
     async function spend(spendable: number): Promise<void> {
         const release = holdPress();
         setIsSending(true);
-        const answer = await store.change({
+        const answer = await cartClient.change({
             kind: WishKind.SetPoints,
             points: spendable,
         });

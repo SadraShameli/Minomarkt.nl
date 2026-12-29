@@ -4,6 +4,7 @@ import {
     sampleGroup,
     samplePackage,
 } from '@minomarkt/web/tests/sample-dish';
+import { stillActions } from '@minomarkt/web/tests/still-actions';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -15,18 +16,22 @@ import {
 } from '~/features/menu/order-actions';
 import { OrderButton } from '~/features/menu/order-button';
 
-const { addDish, addPackage, openWindow, visitor } = vi.hoisted(() => ({
-    addDish: vi.fn(),
-    addPackage: vi.fn(),
-    openWindow: vi.fn(),
-    visitor: { mayOrder: true },
-}));
+const { addDish, addPackage, openWindow, seePackage, visitor } = vi.hoisted(
+    () => ({
+        addDish: vi.fn(),
+        addPackage: vi.fn(),
+        openWindow: vi.fn(),
+        seePackage: vi.fn((address: string) => ({ address })),
+        visitor: { mayOrder: true },
+    }),
+);
 
 vi.mock('~/features/dish/open-window', () => ({
     followWindow: vi.fn(),
     OPENER_MARK: 'data-order-opener',
     openWindow,
     prepareWindow: vi.fn(),
+    seePackage,
     WindowKind: { Dish: 'dish', Package: 'package' },
 }));
 vi.mock('~/features/menu/visitor', () => ({ useVisitor: () => visitor }));
@@ -57,7 +62,7 @@ const actions: OrderActions = {
 
 async function press(props: ComponentProps<typeof OrderButton>) {
     render(
-        <OrderActionsContext value={actions}>
+        <OrderActionsContext value={stillActions(actions)}>
             <OrderButton {...props} />
         </OrderActionsContext>,
     );
@@ -116,17 +121,20 @@ describe('the order button', () => {
             offered: { ...PACKAGE, available: false },
         });
         expect(openWindow).not.toHaveBeenCalled();
-        expect(addPackage).toHaveBeenCalledWith({
-            items: [{ choices: [], itemId: 'item' }],
-            packageId: 'samen',
-            pieces: 1,
-        });
+        expect(addPackage).toHaveBeenCalledWith(
+            {
+                items: [{ choices: [], itemId: 'item' }],
+                packageId: 'samen',
+                pieces: 1,
+            },
+            { address: 'samen' },
+        );
     });
 
     it('is not there while ordering is off', () => {
         visitor.mayOrder = false;
         render(
-            <OrderActionsContext value={actions}>
+            <OrderActionsContext value={stillActions(actions)}>
                 <OrderButton dish={COLA} />
             </OrderActionsContext>,
         );

@@ -2,6 +2,8 @@ import type { CartDays } from '@minomarkt/shared/cart-days';
 
 import type { LocalPaths } from '~/lib/page-paths';
 
+import type { PageReads } from './page-reads';
+
 export const AddressAnswerKind = {
     Page: 'page',
     Moved: 'moved',
@@ -33,5 +35,6 @@ export interface AddressBook {
     readonly dutch: ReadonlyMap<string, string>;
     readonly live: ReadonlySet<string>;
     readonly local: ReadonlyMap<string, LocalPaths>;
+    readonly reads: ReadonlyMap<string, PageReads>;
     readonly welcome: WelcomePage | null;
 }

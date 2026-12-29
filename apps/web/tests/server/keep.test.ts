@@ -3,8 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { forgetReadings, keep } from '~/server/keep';
 
-const { forNobody, stored, wait } = vi.hoisted(() => ({
+const { forNobody, outsidePage, stored, wait } = vi.hoisted(() => ({
     forNobody: vi.fn((work: () => unknown) => work()),
+    outsidePage: vi.fn((work: () => unknown) => work()),
     stored: new Map<string, { isOld: boolean; value: unknown }>(),
     wait: vi.fn(),
 }));
@@ -15,6 +16,8 @@ vi.mock('@minomarkt/observability/logger', async (load) => ({
     captureError: vi.fn(),
 }));
 vi.mock('node:timers/promises', () => ({ setTimeout: wait }));
+vi.mock('~/lib/present-moment', () => ({ presentMoment: () => Date.now() }));
+vi.mock('~/server/outside-page', () => ({ outsidePage }));
 vi.mock('next/cache', () => ({
     unstable_cache:
         (read: () => Promise<unknown>, name: string[]) => async () => {
@@ -39,13 +42,22 @@ const MENU = { name: ['shop', 'menu'], seconds: 60 } as const;
 const read = vi.fn<() => Promise<string>>();
 
 function letTimePass(seconds: number): void {
-    vi.setSystemTime(Date.now() + seconds * 1000);
+    vi.advanceTimersByTime(seconds * 1000);
     for (const [key, { value }] of stored) {
         stored.set(key, { isOld: seconds >= 60, value });
     }
 }
 
+function makeSamePageAgain(): void {
+    for (const [key, { value }] of stored) {
+        stored.set(key, { isOld: false, value });
+    }
+    read.mockClear();
+    wait.mockClear();
+}
+
 function expectReport(): void {
+    expect(outsidePage).toHaveBeenCalledBefore(vi.mocked(captureError));
     expect(captureError).toHaveBeenCalledExactlyOnceWith(
         expect.objectContaining({
             cause: expect.any(TypeError) as unknown,
@@ -62,6 +74,7 @@ beforeEach(async () => {
     stored.clear();
     forgetReadings();
     forNobody.mockClear();
+    outsidePage.mockClear();
     wait.mockReset().mockReturnValue(new Promise(() => undefined));
     read.mockReset().mockResolvedValueOnce('evening');
     await keep(MENU, read);
@@ -210,6 +223,40 @@ describe('what the site keeps', () => {
         forgetReadings();
         await keep(MENU, read);
         expect(read).toHaveBeenCalledTimes(3);
+    });
+
+    it('asks a silent source once for both rounds of one page', async () => {
+        letTimePass(3600);
+        read.mockRejectedValue(new TypeError('fetch failed'));
+        await keep(MENU, read);
+        makeSamePageAgain();
+        await expect(keep(MENU, read)).resolves.toBe('evening');
+        expect(read).not.toHaveBeenCalled();
+        expect(wait).not.toHaveBeenCalled();
+        expectReport();
+    });
+
+    it('stays gone in the second round of one page', async () => {
+        letTimePass(3600);
+        const gone = new Error('Gone');
+        const keeping = {
+            ...MENU,
+            endsKeeping: (error: unknown) => error === gone,
+        };
+        read.mockRejectedValue(gone);
+        await expect(keep(keeping, read)).rejects.toBe(gone);
+        makeSamePageAgain();
+        await expect(keep(keeping, read)).rejects.toBe(gone);
+        expect(read).not.toHaveBeenCalled();
+    });
+
+    it('asks again at the next page after a silent source', async () => {
+        letTimePass(3600);
+        read.mockRejectedValue(new TypeError('fetch failed'));
+        await keep(MENU, read);
+        letTimePass(60);
+        read.mockResolvedValue('back');
+        await expect(keep(MENU, read)).resolves.toBe('back');
     });
 
     it('gives the fault when nothing was kept', async () => {

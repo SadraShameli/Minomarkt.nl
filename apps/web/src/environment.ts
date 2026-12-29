@@ -5,6 +5,10 @@ import { z } from 'zod';
 
 const webAddress = z.url({ protocol: /^https?$/ });
 
+export function isBuilding(): boolean {
+    return process.env.NEXT_PHASE === PHASE_PRODUCTION_BUILD;
+}
+
 export const environment = createEnv({
     emptyStringAsUndefined: true,
     experimental__runtimeEnv: {},
@@ -23,5 +27,5 @@ export const environment = createEnv({
         SITE_KEY: z.string().min(32),
         SITE_URL: webAddress,
     },
-    skipValidation: process.env.NEXT_PHASE === PHASE_PRODUCTION_BUILD,
+    skipValidation: isBuilding(),
 });
