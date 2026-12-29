@@ -98,12 +98,14 @@ function priceOf(
     { locale, t }: InLanguage,
 ): SuggestionPrices[string] | null {
     const cents = lowestPrice(dish);
+    const wasCents = savingOf(dish)?.wasCents;
+    const isFrom = dish.priceFrom && wasCents === undefined;
     return cents === null
         ? null
         : {
-              from: dish.priceFrom ? t('price.from') : undefined,
+              from: isFrom ? t('price.from') : undefined,
               text: amountText(cents, { locale }),
-              wasCents: savingOf(dish)?.wasCents,
+              wasCents,
           };
 }
 

@@ -215,19 +215,11 @@ export function DishPrice({
                         className={leadVariants({ look })}
                         data-slot="price-lead"
                     >
-                        {dish.priceFrom && (
-                            <span
-                                className={cn(
-                                    saving &&
-                                        look === PriceLook.Card &&
-                                        'max-[350px]:sr-only',
-                                )}
-                            >
-                                {t('from')}
-                            </span>
+                        {saving ? (
+                            <OldPrice cents={saving.wasCents * pieces} />
+                        ) : (
+                            t('from')
                         )}
-                        {dish.priceFrom && saving && ' '}
-                        <OldPrice cents={saving && saving.wasCents * pieces} />
                     </span>{' '}
                 </>
             )}

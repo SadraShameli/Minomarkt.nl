@@ -87,7 +87,7 @@ describe('DishPrice', () => {
 
         expect(textOf({ requiredCents: 100 })).toBe('€10,50');
         expect(textOf({ offer, priceFrom: true, requiredCents: 100 })).toBe(
-            'vanaf Oorspronkelijke prijs: €10,50 €9,00',
+            'Oorspronkelijke prijs: €10,50 €9,00',
         );
     });
 
