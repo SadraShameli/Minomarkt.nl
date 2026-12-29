@@ -118,7 +118,9 @@ function CardDish({ dish, isWide, order, pieces, tone }: CardDishProps) {
                     <DishPhoto
                         className="w-[min(var(--card-dish),20cqi-0.8*var(--card-dish-gap))] [--photo-corner:14px] desktop:[--photo-corner:18px]"
                         order={order}
-                        photo={dish.photo}
+                        photo={
+                            dish.photo && { ...dish.photo, alternativeText: '' }
+                        }
                         sizes={PHOTO_SIZES.packageCardDish}
                     />
                     {pieces > 1 && (
