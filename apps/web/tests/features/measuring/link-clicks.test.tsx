@@ -40,6 +40,17 @@ describe('links to delivery', () => {
         expect(measureDeliveryClick.mock.calls).toEqual([[sent]]);
     });
 
+    it('counts a press that React stops on a part that does not work yet', () => {
+        const ended = new AbortController();
+        document.addEventListener('click', (event) => event.stopPropagation(), {
+            capture: true,
+            signal: ended.signal,
+        });
+        click(DELIVERY, `${DELIVERY}/menu`, 'order_bar');
+        ended.abort();
+        expect(measureDeliveryClick).toHaveBeenCalledOnce();
+    });
+
     it('leaves other links alone', () => {
         click(DELIVERY, 'https://other.example.test/', 'home');
         expect(measureDeliveryClick).not.toHaveBeenCalled();
