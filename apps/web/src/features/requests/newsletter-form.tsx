@@ -10,6 +10,7 @@ import {
     useRef,
     useState,
 } from 'react';
+import { flushSync } from 'react-dom';
 
 import { showMissingPart } from '~/components/messages';
 
@@ -46,37 +47,37 @@ export function NewsletterForm() {
         return field instanceof HTMLInputElement ? field : null;
     }
 
-    async function load(): Promise<void> {
+    function goOn(Sending: Loaded['Sending']): void {
+        const field = readField(NEWSLETTER_FIELD.name);
+        const start = {
+            email: field?.value ?? '',
+            hasFocus: field !== null && document.activeElement === field,
+            isSent: isSent.current,
+            trap: readField(TRAP_FIELD)?.value ?? '',
+        };
+        flushSync(() => setLoaded({ Sending, start }));
+    }
+
+    function load(): void {
         if (isLoading.current) {
             return;
         }
         isLoading.current = true;
-        try {
-            const { NewsletterSending } = await import('./newsletter-sending');
-            const field = readField(NEWSLETTER_FIELD.name);
-            setLoaded({
-                Sending: NewsletterSending,
-                start: {
-                    email: field?.value ?? '',
-                    hasFocus:
-                        field !== null && document.activeElement === field,
-                    isSent: isSent.current,
-                    trap: readField(TRAP_FIELD)?.value ?? '',
-                },
+        import('./newsletter-sending')
+            .then(({ NewsletterSending }) => goOn(NewsletterSending))
+            .catch((error: unknown) => {
+                reportError(error);
+                isLoading.current = false;
+                isSent.current = false;
+                setIsWaiting(false);
+                showMissingPart();
             });
-        } catch (error) {
-            reportError(error);
-            isLoading.current = false;
-            isSent.current = false;
-            setIsWaiting(false);
-            showMissingPart();
-        }
     }
 
     const followFocus = useEffectEvent(() => {
         const field = readField(NEWSLETTER_FIELD.name);
         if (field !== null && document.activeElement === field) {
-            void load();
+            load();
         }
     });
     useEffect(() => followFocus(), []);
@@ -97,13 +98,13 @@ export function NewsletterForm() {
                 hasFocus={false}
                 isSending={isWaiting}
                 onChange={setEmail}
-                onFocus={() => void load()}
-                onPointerEnter={() => void load()}
+                onFocus={load}
+                onPointerEnter={load}
                 onSubmit={(event) => {
                     event.preventDefault();
                     isSent.current = true;
                     setIsWaiting(true);
-                    void load();
+                    load();
                 }}
                 ref={line}
                 trap={null}
