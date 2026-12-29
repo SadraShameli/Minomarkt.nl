@@ -20,7 +20,7 @@ vi.mock('~/environment', () => ({
 }));
 
 const NOW = new Date('2027-01-09T12:00:00Z');
-const sent = { page: '/', proof: null, trap: '' };
+const sent = { isProven: true, page: '/', trap: '' };
 
 const ANSWERS = {
     date: '20/01/2027',

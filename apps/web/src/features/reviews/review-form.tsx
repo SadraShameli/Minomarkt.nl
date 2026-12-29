@@ -17,6 +17,10 @@ import { Controller, useForm } from 'react-hook-form';
 import type * as z from 'zod';
 
 import { ReviewDone } from '~/components/drawings/review-done';
+import {
+    HumanCheck,
+    type HumanCheckHandle,
+} from '~/components/human-check/human-check';
 import { FormField, FormTextField } from '~/components/form-fields';
 import { LeaveQuestion } from '~/components/leave-question';
 import { showMessage } from '~/components/messages/messages';
@@ -36,6 +40,7 @@ import { RadioGroup, RadioGroupItem } from '~/components/ui/radio-group';
 import { Textarea } from '~/components/ui/textarea';
 import { measureReviewSubmit } from '~/features/measuring';
 import { useVisitor } from '~/features/menu/visitor';
+import { HumanAction } from '~/lib/human-action';
 import { answered, Refused, Unanswered } from '~/lib/query/answered';
 import { KeyOwner, queryKeys } from '~/lib/query/query-keys';
 import { cn } from '~/lib/utils';
@@ -161,6 +166,7 @@ export function ReviewForm({ dishId, orderKey, privacyUrl }: ReviewFormProps) {
     const texts: ReviewTexts = {
         fault: faults('general'),
         invalidEmail: common('invalidEmail'),
+        notVerified: faults('notVerified'),
         otherCustomer: problems('otherCustomer'),
         t,
     };
@@ -169,6 +175,7 @@ export function ReviewForm({ dishId, orderKey, privacyUrl }: ReviewFormProps) {
     const isSignedIn = reviewer !== null && !asksWho;
     const trap = useRef<HTMLInputElement>(null);
     const client = useQueryClient();
+    const humanCheck = useRef<HumanCheckHandle>(null);
     const mutationKey = [
         ...(reviewer === null
             ? [KeyOwner.Visitor]
@@ -218,10 +225,12 @@ export function ReviewForm({ dishId, orderKey, privacyUrl }: ReviewFormProps) {
     const { isPending, isSuccess, mutate } = useMutation({
         mutationFn: async (entry: ReviewEntry) => {
             const trapped = trap.current?.value ?? '';
+            const token = (await humanCheck.current?.takeToken()) ?? null;
             const answer = await answered(() =>
                 submitReview(
                     { ...entry, dishId, orderKey, trap: trapped },
                     reviewer,
+                    token,
                 ),
             );
             return { answer, isTrapped: trapped !== '' };
@@ -270,6 +279,7 @@ export function ReviewForm({ dishId, orderKey, privacyUrl }: ReviewFormProps) {
                 className="grid gap-space-16-20"
                 method="post"
                 noValidate
+                onFocus={() => humanCheck.current?.start()}
                 onSubmit={(event) => {
                     void handleSubmit(send)(event);
                 }}
@@ -327,6 +337,7 @@ export function ReviewForm({ dishId, orderKey, privacyUrl }: ReviewFormProps) {
                     </div>
                 )}
                 <TrapField id="review-trap" ref={trap} />
+                <HumanCheck action={HumanAction.Review} ref={humanCheck} />
                 <Button
                     aria-disabled={isPending}
                     className="desktop:justify-self-start"

@@ -78,7 +78,7 @@ const contact = {
     },
     page: '/contact/',
     trap: '',
-    proof: null,
+    isProven: true,
 };
 
 describe('CouponConditions', () => {

@@ -37,7 +37,6 @@
         "@t3-oss/env-core": "0.13.11",
         "@tanstack/react-query": "catalog:",
         "algoliasearch": "catalog:",
-        "altcha-lib": "catalog:",
         "chalk": "6.0.1",
         "citty": "0.2.2",
         "cron-parser": "5.10.4",

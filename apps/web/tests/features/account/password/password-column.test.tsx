@@ -13,6 +13,10 @@ const { showMessage, submitNewPassword, submitPasswordLink } = vi.hoisted(
     }),
 );
 
+vi.mock(
+    '~/components/human-check/human-check',
+    () => import('@minomarkt/web/tests/stubs/human-check'),
+);
 vi.mock('~/components/messages', () => ({
     MessageSource: { Page: 'page' },
     showMessage,
@@ -50,9 +54,10 @@ describe('asking a link', () => {
         fill(/E\u2011mailadres/, EMAIL);
         press('Stuur de link');
         await screen.findByText(/Misschien is er geen account/);
-        expect(submitPasswordLink).toHaveBeenCalledExactlyOnceWith({
-            email: EMAIL,
-        });
+        expect(submitPasswordLink).toHaveBeenCalledExactlyOnceWith(
+            { email: EMAIL },
+            'token',
+        );
     });
 
     it('asks an address of somebody who types a name', async () => {

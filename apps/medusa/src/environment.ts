@@ -28,7 +28,6 @@ function pretend(service: string) {
 }
 
 const SETTINGS = {
-    ALTCHA_SECRET: key,
     BREVO_API_ROOT: pretend('Brevo'),
     COOKIE_SECRET: key,
     DASHBOARD: z.enum(Dashboard).default(Dashboard.On),

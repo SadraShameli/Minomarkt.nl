@@ -44,6 +44,10 @@ const { addDish, visitor } = vi.hoisted(() => ({
     },
 }));
 
+vi.mock(
+    '~/components/human-check/human-check',
+    () => import('@minomarkt/web/tests/stubs/human-check'),
+);
 vi.mock('~/features/menu/visitor', () => ({ useVisitor: () => visitor }));
 vi.mock('~/components/frame/page-bar', () => ({
     PageBar: (props: ComponentProps<'div'>) => <div role="group" {...props} />,

@@ -23,7 +23,7 @@ import {
     PartTitle,
     SaveRow,
 } from '~/features/account/account-part';
-import { submitPasswordLink } from '~/features/account/password/actions';
+import { submitOwnPasswordLink } from '~/features/account/password/actions';
 import { LEAST_LETTERS } from '~/features/account/password/schema';
 import { submitPasswordChange } from '~/features/account/server/actions';
 import { useOwnChange } from '~/features/account/use-own-change';
@@ -31,14 +31,11 @@ import { queryKeys } from '~/lib/query/query-keys';
 
 import { type PasswordChange, passwordChange } from './schema';
 
-function usePasswordLink({
-    customerId,
-    email,
-}: Pick<Account, 'customerId' | 'email'>) {
+function usePasswordLink({ customerId }: Pick<Account, 'customerId'>) {
     const t = useTranslations('account.details.password');
 
     return useOwnChange({
-        ask: () => submitPasswordLink({ email }),
+        ask: () => submitOwnPasswordLink(),
         moment: AccountMoment.SetPassword,
         name: 'password-link',
         onDone: () => {
@@ -64,7 +61,7 @@ function usePasswordLink({
 
 type PasswordFormProps = Pick<Account, 'customerId' | 'email' | 'hasPassword'>;
 
-function FirstPassword(person: Pick<Account, 'customerId' | 'email'>) {
+function FirstPassword(person: Pick<Account, 'customerId'>) {
     const t = useTranslations('account.details.password');
     const { change, isBusy } = usePasswordLink(person);
 
@@ -90,7 +87,7 @@ function OtherPassword({ customerId, email }: PasswordFormProps) {
     const signIn = useTranslations('signIn');
     const t = useTranslations('account.details');
     const schema = useMemo(() => passwordChange(signIn), [signIn]);
-    const link = usePasswordLink({ customerId, email });
+    const link = usePasswordLink({ customerId });
     const { formState, handleSubmit, register, reset, setError } =
         useForm<PasswordChange>({
             defaultValues: { currentPassword: '', password: '', repeated: '' },

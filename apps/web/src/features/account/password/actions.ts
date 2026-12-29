@@ -13,17 +13,33 @@ import {
     readLinkCode,
 } from '~/features/account/link/link-cookie';
 import { enterSession } from '~/features/account/server/start-session';
-import { askPasswordLink, setPassword } from '~/server/shop';
+import { HumanAction } from '~/lib/human-action';
+import { checkHuman, HumanState } from '~/server/human-check';
+import { askPasswordLink, readAccount, setPassword } from '~/server/shop';
 
 export async function submitPasswordLink(
     entry: PasswordLinkInput,
+    token: string | null,
 ): Promise<Received | Refusal> {
     const input = PasswordLinkInput.safeParse(entry);
     if (!input.success) {
         return { code: ProblemCode.InvalidEmail, values: {} };
     }
+    const state = await checkHuman(token, HumanAction.PasswordLink);
+    if (state === HumanState.Refused) {
+        return { code: ProblemCode.NotVerified, values: {} };
+    }
     await clearLinkCode();
     return askPasswordLink(input.data);
+}
+
+export async function submitOwnPasswordLink(): Promise<Received | Refusal> {
+    const account = await readAccount();
+    if (isProblem(account)) {
+        return account;
+    }
+    await clearLinkCode();
+    return askPasswordLink({ email: account.email });
 }
 
 export async function submitNewPassword(

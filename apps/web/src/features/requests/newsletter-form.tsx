@@ -15,7 +15,6 @@ import { flushSync } from 'react-dom';
 import { showMissingPart } from '~/components/messages';
 
 import { NEWSLETTER_ANCHOR, NOTHING_SENT, TRAP_FIELD } from './form-names';
-import { StartWithoutScripts } from './hidden-parts';
 import { NewsletterLine } from './newsletter-line';
 import type { NewsletterStart } from './newsletter-sending';
 import { submitWithoutScripts } from './send-request';
@@ -110,7 +109,6 @@ export function NewsletterForm() {
                 trap={null}
                 value={email}
             />
-            <StartWithoutScripts />
         </>
     );
 }

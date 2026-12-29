@@ -9,6 +9,8 @@ import * as z from 'zod';
 
 import { STAFF_SESSION } from '~/content/sign-in/cookies';
 import { OTHER_OWNER, readOwnCustomer } from '~/features/account/server/own';
+import { HumanAction } from '~/lib/human-action';
+import { checkHuman, HumanState } from '~/server/human-check';
 import { sendReview } from '~/server/shop';
 
 import {
@@ -29,6 +31,7 @@ export type ReviewAnswer = Refusal | SentReviewAnswer;
 export async function submitReview(
     form: ReviewForm,
     owner: Id | null,
+    token: string | null,
 ): Promise<ReviewAnswer> {
     const own = await readOwnCustomer();
     if (isProblem(own) && own.code !== ProblemCode.NotAllowed) {
@@ -45,6 +48,10 @@ export async function submitReview(
             code: ProblemCode.DetailsMissing,
             values: { fields: review.error.issues.map(missingDetailOf) },
         };
+    }
+    const state = await checkHuman(token, HumanAction.Review);
+    if (state === HumanState.Refused) {
+        return { code: ProblemCode.NotVerified, values: {} };
     }
     const answer = await sendReview(review.data);
     if ('code' in answer) {

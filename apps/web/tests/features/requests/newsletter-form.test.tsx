@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { NewsletterForm } from '~/features/requests';
 import { TRAP_FIELD } from '~/features/requests/form-names';
-import type { SpamCheckHandle } from '~/features/requests/spam-check';
+import type { HumanCheckHandle } from '~/components/human-check/human-check';
 
 const mocks = vi.hoisted(() => ({
     measureFormError: vi.fn(),
@@ -28,11 +28,11 @@ vi.mock('~/features/requests/send-request', () => ({
     submitRequest: mocks.submitRequest,
     submitWithoutScripts: vi.fn(),
 }));
-vi.mock('~/features/requests/spam-check', () => ({
-    SpamCheck: ({ ref }: { ref: Ref<SpamCheckHandle> }) => {
+vi.mock('~/components/human-check/human-check', () => ({
+    HumanCheck: ({ ref }: { ref: Ref<HumanCheckHandle> }) => {
         useImperativeHandle(ref, () => ({
             start: () => undefined,
-            takeProof: async () => 'proof',
+            takeToken: async () => 'proof',
         }));
         return null;
     },

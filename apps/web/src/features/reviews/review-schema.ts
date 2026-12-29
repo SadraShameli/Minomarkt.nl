@@ -48,6 +48,7 @@ export type SentReview = z.infer<typeof SignedInReview>;
 export interface ReviewTexts {
     readonly fault: string;
     readonly invalidEmail: string;
+    readonly notVerified: string;
     readonly otherCustomer: string;
     readonly t: Translator<'dish.reviews'>;
 }
@@ -113,11 +114,14 @@ export function textOfIssue(issue: ReviewIssue, texts: ReviewTexts): string {
 
 export function textOfProblem(
     { code }: Pick<ShopProblem, 'code'>,
-    { fault, otherCustomer, t }: ReviewTexts,
+    { fault, notVerified, otherCustomer, t }: ReviewTexts,
 ): string {
     switch (code) {
         case ProblemCode.ChangedMeanwhile: {
             return otherCustomer;
+        }
+        case ProblemCode.NotVerified: {
+            return notVerified;
         }
         case ProblemCode.TooManyAttempts: {
             return t('tooMany');

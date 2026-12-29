@@ -30,6 +30,7 @@ export const ProblemCode = {
     TooManyOfDish: 'too_many_of_dish',
     TooHeavy: 'too_heavy',
     TooManyAttempts: 'too_many_attempts',
+    NotVerified: 'not_verified',
     CouponUnknown: 'coupon_unknown',
     CouponExpired: 'coupon_expired',
     CouponMinimum: 'coupon_minimum',

@@ -36,7 +36,6 @@ x-medusa: &medusa
     pull_policy: never
 
 x-app-environment: &app-environment
-    ALTCHA_SECRET: ${ALTCHA_SECRET:?set a random secret of at least 32 characters}
     DASHBOARD_ADDRESS: https://${DASHBOARD_HOST:?set the host name for staff, such as staff.example.org}
     REDIS_URL: redis://redis:6379
     RENDER_URL: http://render:4000
@@ -122,6 +121,8 @@ services:
         image: localhost/${APP_NAME}/web:current
         environment:
             <<: [*app-environment, *answer-environment, *web-environment]
+            TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
+            TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
         tmpfs:
             - /tmp:size=64m
         volumes:

@@ -4,11 +4,13 @@ import type { faults as source } from '~/lib/i18n/messages/nl/faults';
 
 export const faults: Translated<typeof source> = {
     call: 'Ara: {phone}',
+    confirmHuman: 'Robot olmadığınızı onaylayın.',
     general: 'Bir şeyler ters gitti. Tekrar dene.',
     leaveAnyway: 'Yine de ayrıl',
     leaveTitle: 'Bu sayfadan ayrılmak istiyor musun?',
     missingPart: 'Bu bölüm yüklenemedi.',
     noInternet: 'İnternet bağlantın yok. Birazdan tekrar dene.',
+    notVerified: 'Robot olmadığınızı doğrulayamadık. Lütfen tekrar deneyin.',
     number: 'Hata numarası:',
     outdated: 'Site az önce yenilendi. Sayfayı yenile ve tekrar dene.',
     page: 'Bu sayfa açılamadı. Tekrar dene ya da bizi ara.',

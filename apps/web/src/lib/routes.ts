@@ -101,6 +101,7 @@ export const routes = {
 const ACCOUNT = `${folders.api}/account` as const;
 
 export const apiRoutes = {
+    humanCheck: `${folders.api}/human-check`,
     account: {
         addresses: `${ACCOUNT}/addresses`,
         details: `${ACCOUNT}/details`,
@@ -130,8 +131,6 @@ export const apiRoutes = {
     orderAgain: (number: string) =>
         `${folders.api}/orders/${encodeURIComponent(number)}/again` as const,
     refusal: `${folders.api}/measuring/refusal`,
-    requestChallenge: `${folders.api}/requests/challenge`,
-    requestStart: `${folders.api}/requests/start`,
     searchResults: `${folders.api}/search/results`,
     stopMessages: `${folders.api}/afmelden`,
 } as const;

@@ -21,6 +21,7 @@ export const OutsideService = {
     GoogleSignIn: 'google-sign-in',
     AddressLookup: 'address-lookup',
     ErrorReports: 'error-reports',
+    HumanCheck: 'human-check',
 } as const;
 
 export type OutsideService =
@@ -105,6 +106,11 @@ const PERMISSIONS: Readonly<
         live: Permission.Always,
     },
     'address-lookup': {
+        local: Permission.Never,
+        test: Permission.Always,
+        live: Permission.Always,
+    },
+    'human-check': {
         local: Permission.Never,
         test: Permission.Always,
         live: Permission.Always,

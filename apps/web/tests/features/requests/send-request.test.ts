@@ -10,7 +10,8 @@ import {
 } from '~/features/requests/send-request';
 import { outcomeOf } from '~/features/requests/texts';
 
-const { page, sendRequest, signUpForNewsletter } = vi.hoisted(() => ({
+const { checkHuman, page, sendRequest, signUpForNewsletter } = vi.hoisted(() => ({
+    checkHuman: vi.fn(),
     page: { address: '' },
     sendRequest: vi.fn(),
     signUpForNewsletter: vi.fn(),
@@ -20,6 +21,10 @@ vi.mock('next/headers', () => ({
     headers: async () => new Headers({ referer: page.address }),
 }));
 vi.mock('~/server/shop', () => ({ sendRequest, signUpForNewsletter }));
+vi.mock('~/server/human-check', () => ({
+    checkHuman,
+    HumanState: { NotAsked: 'not-asked', Passed: 'passed' },
+}));
 
 const ANSWERS = {
     email: 'gast@example.test',
@@ -40,6 +45,7 @@ beforeEach(() => {
     vi.useFakeTimers({ now: new Date('2027-01-09T12:00:00Z') });
     page.address = 'https://shop.example.test/contact/?bron=mail';
     sendRequest.mockResolvedValue({ received: true });
+    checkHuman.mockResolvedValue('passed');
     signUpForNewsletter.mockResolvedValue({ state: SignupState.Confirming });
 });
 
@@ -53,10 +59,21 @@ const t = translatorIn(Locale.Dutch, 'requests');
 describe('sending a request', () => {
     it('passes it on with the page, without its question part', async () => {
         expect(await submitRequest(contact)).toEqual({ received: true });
+        const { proof, ...filled } = contact;
+        expect(checkHuman).toHaveBeenCalledWith(proof, FormKind.Contact);
         expect(sendRequest).toHaveBeenCalledWith({
-            ...contact,
+            ...filled,
+            isProven: true,
             page: '/contact/',
         });
+    });
+
+    it('passes on one that the captcha did not prove, unproven', async () => {
+        checkHuman.mockResolvedValue('unreachable');
+        await submitRequest(contact);
+        expect(sendRequest).toHaveBeenCalledWith(
+            expect.objectContaining({ isProven: false }),
+        );
     });
 
     it('sends nothing with a mistake in it', async () => {
@@ -91,7 +108,7 @@ describe('sending a request', () => {
             answers: ANSWERS,
         });
         expect(sendRequest).toHaveBeenCalledWith(
-            expect.objectContaining({ proof: null, trap: 'filled' }),
+            expect.objectContaining({ trap: 'filled' }),
         );
     });
 });

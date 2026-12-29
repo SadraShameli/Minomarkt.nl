@@ -351,7 +351,6 @@ The names are the ones in the code. The last column is what happens when the cou
 | Checkout submit           | 5 in 30 minutes   | Let through     |
 | Product review            | 5 in 1 hour       | Let through     |
 | Site form                 | 5 in 15 minutes   | Let through     |
-| Form start                | 120 in 10 minutes | Let through     |
 | Form mail total           | 30 in 1 day       | Refuse          |
 | Doubtful form mail        | 10 in 1 day       | Refuse          |
 | Doubtful newsletter entry | 20 in 1 day       | Let through     |

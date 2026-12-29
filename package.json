@@ -21,7 +21,6 @@
             "@types/react": "19.3.4",
             "@types/react-dom": "19.3.0",
             "algoliasearch": "5.68.0",
-            "altcha-lib": "2.10.0",
             "date-fns": "4.4.0",
             "iconv-lite": "0.7.3",
             "libphonenumber-js": "1.13.19",

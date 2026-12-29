@@ -43,6 +43,7 @@ const testCases: readonly Case[] = [
     [OutsideService.KeyCheck, undefined, true],
     [OutsideService.GoogleSignIn, undefined, true],
     [OutsideService.AddressLookup, undefined, true],
+    [OutsideService.HumanCheck, undefined, true],
     [OutsideService.ErrorReports, undefined, false],
     [OutsideService.ErrorReports, 'http://a@127.0.0.1/1', false],
 ];

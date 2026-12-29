@@ -38,6 +38,8 @@ export const CALLERS: Readonly<Record<string, Reach>> = {
     'apps/medusa/src/workflows/messages/test-mail.ts': OWN_PROGRAM,
     'apps/medusa/src/workflows/settings/ask-service.ts':
         OutsideService.KeyCheck,
+    'apps/web/src/components/human-check/human-check.tsx': OWN_PROGRAM,
+    'apps/web/src/server/human-check.ts': OutsideService.HumanCheck,
     'apps/web/src/components/frame/keep-presses.ts': OWN_PROGRAM,
     'apps/web/src/components/map/started-map.tsx': OutsideService.Google,
     'apps/web/src/content/hooks/refresh.ts': OWN_PROGRAM,
@@ -52,7 +54,6 @@ export const CALLERS: Readonly<Record<string, Reach>> = {
     'apps/web/src/features/menu-designs/files/ask-file.ts': OWN_PROGRAM,
     'apps/web/src/features/menu-designs/files/make-file.ts': OWN_PROGRAM,
     'apps/web/src/features/order/pay/mollie-script.ts': OutsideService.Mollie,
-    'apps/web/src/features/requests/spam-check.tsx': OWN_PROGRAM,
     'apps/web/src/features/search/search-clicks.ts': OutsideService.Statistics,
     'apps/web/src/features/search/search-client.ts': OutsideService.Algolia,
     'apps/web/src/features/search/server/search-algolia.ts':

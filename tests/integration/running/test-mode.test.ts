@@ -360,6 +360,11 @@ const CASES: Readonly<Record<OutsideService, () => Promise<void>>> = {
         );
         await expectNobody();
     },
+    [OutsideService.HumanCheck]: async () => {
+        vi.stubEnv('SHOP_MODE', ShopMode.Local);
+        expect(mayLeave(OutsideService.HumanCheck)).toBe(false);
+        await expectNobody();
+    },
     [OutsideService.Sms]: async () => {
         const sms = new BirdService();
         await expectOnlyTesters(Host.Bird, (to) =>

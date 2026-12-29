@@ -17,6 +17,10 @@ const mocks = vi.hoisted(() => ({
     showSignIn: vi.fn(),
 }));
 
+vi.mock(
+    '~/components/human-check/human-check',
+    () => import('@minomarkt/web/tests/stubs/human-check'),
+);
 vi.mock('next-intl/server', () => ({
     getLocale: () => Promise.resolve('nl'),
     getTranslations: mocks.getTranslations,

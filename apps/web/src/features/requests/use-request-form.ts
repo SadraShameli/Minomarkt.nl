@@ -15,6 +15,7 @@ import {
     replaceMessages,
     showMessage,
 } from '~/components/messages';
+import type { HumanCheckHandle } from '~/components/human-check/human-check';
 import { measureFormError, measureGenerateLead } from '~/features/measuring';
 import { answerInTime } from '~/lib/answer-in-time';
 import { holdPress } from '~/lib/press-guard';
@@ -22,7 +23,6 @@ import { holdPress } from '~/lib/press-guard';
 import { NOTHING_SENT } from './form-names';
 import { focusQuietly } from './quiet-focus';
 import { submitRequest, submitWithoutScripts } from './send-request';
-import type { SpamCheckHandle } from './spam-check';
 import {
     type FaultTexts,
     faultTexts,
@@ -78,7 +78,7 @@ export function useRequestForm({
     const [ownOutcome, setOwnOutcome] = useState<RequestOutcome | null>(null);
     const [hasOwnTurn, setHasOwnTurn] = useState(false);
     const isSending = useRef(false);
-    const spamCheck = useRef<SpamCheckHandle>(null);
+    const humanCheck = useRef<HumanCheckHandle>(null);
     const trap = useRef<HTMLInputElement>(null);
     const elements = useRef(new Map<string, HTMLElement>());
     const { control, formState, handleSubmit, setError } =
@@ -159,7 +159,7 @@ export function useRequestForm({
     }
 
     async function send(answers: RequestEntry): Promise<void> {
-        const proof = (await spamCheck.current?.takeProof()) ?? null;
+        const proof = (await humanCheck.current?.takeToken()) ?? null;
         const answer = await answerInTime(() =>
             submitRequest({
                 answers,
@@ -224,9 +224,9 @@ export function useRequestForm({
             }
         },
         outcome,
-        spamCheck,
+        humanCheck,
         startCheck: () => {
-            spamCheck.current?.start();
+            humanCheck.current?.start();
             void loadFaultCheck(form);
         },
         submit,

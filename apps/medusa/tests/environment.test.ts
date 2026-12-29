@@ -19,7 +19,6 @@ const complete = {
     JWT_SECRET: KEY,
     COOKIE_SECRET: KEY,
     MFA_ENCRYPTION_KEY: KEY,
-    ALTCHA_SECRET: KEY,
 };
 
 const names = Object.keys(complete);

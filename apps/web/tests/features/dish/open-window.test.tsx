@@ -24,6 +24,10 @@ const { read, shown } = vi.hoisted(() => ({
     shown: vi.fn<(props: Shown) => void>(),
 }));
 
+vi.mock(
+    '~/components/human-check/human-check',
+    () => import('@minomarkt/web/tests/stubs/human-check'),
+);
 vi.mock('~/components/messages', () => ({
     MessageSource: {},
     MessageType: {},

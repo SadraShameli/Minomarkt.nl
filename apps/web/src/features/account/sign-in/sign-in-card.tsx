@@ -18,6 +18,10 @@ import { Controller, useForm } from 'react-hook-form';
 import type * as z from 'zod/mini';
 
 import { FormEmailField, FormPasswordField } from '~/components/form-fields';
+import {
+    HumanCheck,
+    type HumanCheckHandle,
+} from '~/components/human-check/human-check';
 import { wholeEmailWord } from '~/components/page/title-measure';
 import {
     AccountMoment,
@@ -29,6 +33,7 @@ import { Checkbox } from '~/components/ui/checkbox';
 import { Field, FieldLabel } from '~/components/ui/field';
 import { returnAddress } from '~/features/account/frame/sections';
 import { answerInTime } from '~/lib/answer-in-time';
+import { HumanAction } from '~/lib/human-action';
 import { Link } from '~/lib/i18n/navigation';
 import { openAddress } from '~/lib/i18n/open-address';
 import { neverChanges } from '~/lib/never-changes';
@@ -106,7 +111,13 @@ function useSignInFault(): (problem: Refusal) => SignInFault {
     return (problem) => ({
         field: problem.code === ProblemCode.SignInFailed ? 'password' : 'email',
         text:
-            accountProblemText(problems, problem, AccountMoment.SignIn) ??
+            (problem.code === ProblemCode.NotVerified
+                ? faults('notVerified')
+                : accountProblemText(
+                      problems,
+                      problem,
+                      AccountMoment.SignIn,
+                  )) ??
             (problem.code === ProblemCode.InvalidEmail
                 ? common('invalidEmail')
                 : faults('general')),
@@ -141,6 +152,7 @@ export function SignInCard({
     const t = useTranslations('signIn');
     const signInFault = useSignInFault();
     const form = useRef<HTMLFormElement>(null);
+    const humanCheck = useRef<HumanCheckHandle>(null);
     const isFilledIn = useSyncExternalStore(
         neverChanges,
         () => holdsPassword(form.current),
@@ -189,10 +201,11 @@ export function SignInCard({
 
     const send = async (entry: SignInEntry): Promise<void> => {
         const { email, password, staySignedIn } = entry;
+        const token = (await humanCheck.current?.takeToken()) ?? null;
         const answer = await answerInTime(() =>
             isPasswordShown
-                ? submitPassword({ email, password, staySignedIn })
-                : submitSignInLink({ email, returnTo }),
+                ? submitPassword({ email, password, staySignedIn }, token)
+                : submitSignInLink({ email, returnTo }, token),
         );
         if (typeof answer === 'string') {
             setError('email', { message: answer }, { shouldFocus: true });
@@ -226,6 +239,7 @@ export function SignInCard({
                 data-sign-in-form=""
                 method="post"
                 noValidate
+                onFocus={() => humanCheck.current?.start()}
                 onSubmit={(event) => {
                     if (isSubmitting) {
                         event.preventDefault();
@@ -235,6 +249,7 @@ export function SignInCard({
                 }}
                 ref={form}
             >
+                <HumanCheck action={HumanAction.SignIn} ref={humanCheck} />
                 <CardPart>
                     <FormEmailField
                         {...register('email')}

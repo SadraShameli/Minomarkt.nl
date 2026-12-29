@@ -164,6 +164,7 @@ const OF_OTHER_PARTS: readonly ProblemCode[] = [
     'too_many_of_dish',
     'too_heavy',
     'too_many_attempts',
+    'not_verified',
     'coupon_unknown',
     'coupon_expired',
     'coupon_minimum',

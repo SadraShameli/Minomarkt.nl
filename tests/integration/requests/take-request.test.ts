@@ -4,7 +4,6 @@ import type { RequestsService } from '@minomarkt/medusa/src/modules/requests/ser
 import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
 import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
 import { forgetSettings } from '@minomarkt/medusa/src/modules/system/settings/read';
-import { noteStart } from '@minomarkt/medusa/src/workflows/requests/judge';
 import { readRequest } from '@minomarkt/medusa/src/workflows/requests/read-requests';
 import { takeRequest } from '@minomarkt/medusa/src/workflows/requests/take-request';
 import { LimitName } from '@minomarkt/shared/limits';
@@ -34,9 +33,6 @@ import {
 
 import { type StartedShop, startShop } from '../start.ts';
 
-const REAL_VISITOR = '192.0.2.1';
-const NEW_VISITOR = '192.0.2.2';
-
 let shop: StartedShop;
 let requests: RequestsService;
 let number = 0;
@@ -50,8 +46,8 @@ function contact(changes: Partial<RequestInput> = {}): RequestInput {
             name: 'Verzonnen Gast',
         },
         form: FormKind.Contact,
+        isProven: true,
         page: '/contact/?bron=mail#formulier',
-        proof: null,
         trap: '',
         ...changes,
     } as RequestInput;
@@ -59,11 +55,10 @@ function contact(changes: Partial<RequestInput> = {}): RequestInput {
 
 async function take(
     input: RequestInput,
-    visitor = REAL_VISITOR,
     language: Locale = Locale.Dutch,
 ) {
     const { result } = await takeRequest(shop.scope).run({
-        input: { input, language, visitor },
+        input: { input, language },
     });
     return result;
 }
@@ -97,11 +92,6 @@ beforeAll(async () => {
         person: null,
     });
     forgetSettings(SettingGroup.Messages);
-    await noteStart(REAL_VISITOR);
-    await withRedis(async (redis) => {
-        const [key = ''] = await redis.keys('request-start:*');
-        await redis.set(key, String(Date.now() - 60_000));
-    });
 });
 
 afterAll(async () => {
@@ -135,7 +125,7 @@ describe('taking a request', () => {
         const input = contact();
         await take(input);
         expect(await rowsOf(input)).toMatchObject([{ language: 'nl' }]);
-        await take(input, REAL_VISITOR, Locale.Turkish);
+        await take(input, Locale.Turkish);
         expect(await rowsOf(input)).toMatchObject([{ language: 'tr' }]);
     });
 
@@ -148,8 +138,8 @@ describe('taking a request', () => {
     });
 
     it('keeps a doubtful one without a receipt', async () => {
-        const input = contact();
-        await take(input, NEW_VISITOR);
+        const input = contact({ isProven: false });
+        await take(input);
         const [row] = await rowsOf(input);
         expect(row?.box).toBe(RequestBox.Doubtful);
         expect(await historyOf(row?.id)).toContain(
@@ -162,11 +152,11 @@ describe('taking a request', () => {
     });
 
     it('moves a doubtful one to the inbox without a second mail', async () => {
-        const input = contact();
-        await take(input, NEW_VISITOR);
+        const input = contact({ isProven: false });
+        await take(input);
         const [first] = await rowsOf(input);
         const before = await messagesAbout(first?.id);
-        await take(input);
+        await take({ ...input, isProven: true });
         const rows = await rowsOf(input);
         expect(rows).toHaveLength(1);
         expect(rows[0]).toMatchObject({ box: RequestBox.Active, revision: 2 });

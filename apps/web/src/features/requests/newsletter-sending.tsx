@@ -6,13 +6,12 @@ import { ExclamationMark } from 'lucide-react';
 import { useEffect, useEffectEvent, useRef } from 'react';
 import { Controller } from 'react-hook-form';
 
+import { HumanCheck } from '~/components/human-check/human-check';
 import { Alert, AlertContent } from '~/components/ui/alert';
 
 import { NEWSLETTER_ANCHOR } from './form-names';
-import { StartWithoutScripts } from './hidden-parts';
 import { NewsletterLine } from './newsletter-line';
 import { RequestThanks } from './request-thanks';
-import { SpamCheck } from './spam-check';
 import { Outcome } from './texts';
 import { useRequestForm } from './use-request-form';
 
@@ -39,7 +38,7 @@ export function NewsletterSending({
         isSending,
         keepElement,
         outcome,
-        spamCheck,
+        humanCheck,
         startCheck,
         submit,
         submitAction,
@@ -108,8 +107,7 @@ export function NewsletterSending({
                     />
                 )}
             />
-            <SpamCheck ref={spamCheck} />
-            <StartWithoutScripts />
+            <HumanCheck action={FormKind.Newsletter} ref={humanCheck} />
         </>
     );
 }
