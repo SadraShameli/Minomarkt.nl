@@ -238,7 +238,7 @@ describe('our own search in pages and articles', () => {
         ['kip', ['4', '3'], ['2', '1']],
         ['kip halal', ['3'], ['1']],
         ['DÖNER', [], ['1']],
-        ['doner', [], []],
+        ['doner', [], ['1']],
     ])(
         'finds every word of "%s", in any part and by title',
         async (word, articleIds, pageIds) => {

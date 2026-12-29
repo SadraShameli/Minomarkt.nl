@@ -72,6 +72,7 @@ This file says what the part does and which states it has. It points to the over
 ## Edge cases
 
 - Only signs and no letters or numbers: no question is sent, and there are no results.
+- Our own search knows pages and articles without their accents and capitals: "doner" finds "Döner", and "iletisim" finds "İletişim".
 - A word of more than 100 signs, or one of its words above 30: our own search gives no results instead of a slow question.
 - Words with code in them are shown as text only.
 - A result whose dish no longer exists in the shop is left out, and the number counts only what is shown.
