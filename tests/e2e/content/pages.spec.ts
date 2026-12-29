@@ -101,14 +101,17 @@ test('an earlier version comes back, and the newer one is kept', async ({
     );
     await content.open(`/collections/pages/${id}/versions/${old?.id}`);
     const { page } = content;
-    await page
-        .getByRole('button', { name: /^Herstel/ })
-        .first()
-        .click();
-    await page
+    const agree = page
         .getByRole('dialog')
-        .getByRole('button', { name: /Bevestig/ })
-        .click();
+        .getByRole('button', { name: /Bevestig/ });
+    await expect(async () => {
+        await page
+            .getByRole('button', { name: /^Herstel/ })
+            .first()
+            .click({ timeout: 1000 });
+        await expect(agree).toBeVisible({ timeout: 1000 });
+    }).toPass();
+    await agree.click();
     await expect
         .poll(async () => (await content.find('pages', 'id', `${id}`)).title)
         .toBe(before);
