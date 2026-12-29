@@ -162,6 +162,9 @@ export async function printOrder(
     page: Page,
     { id: orderId }: ShownOrder,
 ): Promise<string> {
+    await expect
+        .poll(async () => (await readJobs(page, orderId)).length)
+        .toBeGreaterThan(0);
     await endJobs(page, orderId);
     const { id } = Made.parse(
         await post(page, `${PRINTING}/jobs`, {

@@ -30,6 +30,7 @@ export async function loseInternet(
 ): Promise<void> {
     await openReady(page, address);
     await loadMessages(page);
+    await page.waitForLoadState('networkidle');
     await page.context().setOffline(true);
     if (!(await wordField(page).isVisible())) {
         await page

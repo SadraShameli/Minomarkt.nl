@@ -4,6 +4,7 @@ import type { BrowserContext, Locator, Page } from '@playwright/test';
 
 import { AccountPage } from '../account/account-page.ts';
 import type { KeptMessages } from '../fixtures/messages.ts';
+import { openReady } from '../fixtures/ready.ts';
 import { readSetting } from '../fixtures/settings.ts';
 import { dishPage } from '../menu/shop-data.ts';
 import { expect, type PretendServices } from './measuring-test.ts';
@@ -135,7 +136,7 @@ export async function addDish(
     dish: Dish,
     pieces = 1,
 ): Promise<void> {
-    await page.goto(dishPage(dish));
+    await openReady(page, dishPage(dish));
     const more = page.getByRole('button', { name: 'Verhogen' });
     const form = page
         .getByRole('main')
