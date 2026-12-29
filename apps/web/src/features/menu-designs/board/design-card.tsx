@@ -294,7 +294,7 @@ export function DesignCard({
                 <div className="mt-auto flex flex-wrap items-center gap-x-space-16-18 gap-y-1 pt-space-12-14">
                     <Button
                         className={cn(
-                            'px-space-16-20',
+                            'h-auto min-h-size-44-48 shrink px-space-16-20 py-1.5 text-center leading-[1.15] whitespace-normal',
                             isWhole && 'hover:bg-primary-200',
                         )}
                         onClick={() =>
