@@ -43,7 +43,7 @@ const PRESSABLE =
 const OF_ANOTHER_TEST = '/verzonnen-';
 const WATCHED_MS = 2000;
 const MOST_MOVEMENT = 3;
-const RISING = '[data-enter=card], [data-enter=form]';
+const RISING = '[data-enter=card], [data-enter=form], [data-page-bar]';
 const RISE = 48;
 
 async function followPressables(page: Page): Promise<void> {

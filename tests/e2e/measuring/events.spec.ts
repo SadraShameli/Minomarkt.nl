@@ -282,7 +282,7 @@ const MOMENTS: Readonly<
         return [{}];
     },
     [BrowserEventName.Search]: async ({ page, services }) => {
-        await page.goto('/menu/');
+        await openReady(page, '/menu/');
         const field = page
             .getByRole('main')
             .getByRole('searchbox', { name: 'Waar ben je naar op zoek?' });
