@@ -302,6 +302,7 @@ export function DishShow({
                                         slide.order < reach
                                     }
                                     isFirst={order === 0}
+                                    isSmall={reach === 0 && order !== place}
                                 />
                             )}
                         </CarouselItem>
