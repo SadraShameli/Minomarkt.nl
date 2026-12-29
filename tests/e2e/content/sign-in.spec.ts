@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import type { Page } from '@playwright/test';
 
 import { readSetting } from '../fixtures/settings.ts';
-import { ContentAdmin, siteAddress } from '../pages/content.ts';
+import { ContentAdmin, editorAddress } from '../pages/content.ts';
 import { expect, test } from './content-test.ts';
 import { ExtraOwner } from './extra-owner.ts';
 
@@ -19,7 +19,7 @@ async function holdCode(page: Page): Promise<string> {
     const asked = page.waitForEvent('requestfailed', (request) =>
         request.url().includes(CALLBACK),
     );
-    await page.goto(siteAddress('/admin'));
+    await page.goto(editorAddress('/'));
     const address = (await asked).url();
     await page.unrouteAll({ behavior: 'wait' });
     return address;
@@ -40,7 +40,7 @@ async function secondsLeft(address: string): Promise<number> {
 test('someone without a session goes to the staff address', async ({
     page,
 }) => {
-    await page.goto('/admin');
+    await page.goto(editorAddress('/'));
     await page.waitForURL(
         (address) =>
             address.origin === new URL(readSetting('DASHBOARD_ADDRESS')).origin,
@@ -49,7 +49,7 @@ test('someone without a session goes to the staff address', async ({
 });
 
 test('the owner comes back signed in', async ({ content }) => {
-    await expect(content.page).toHaveURL(siteAddress('/admin'));
+    await expect(content.page).toHaveURL(editorAddress('/'));
     const answer = await content.ask('GET', '/users/me');
     expect(await answer.json()).toMatchObject({
         strategy: 'medusa-staff',
@@ -69,7 +69,7 @@ test('a code works once and in its own browser only', async ({
     ).toBeVisible();
     const again = await ownerPage.goto(address);
     expect(again?.status()).toBe(200);
-    await expect(ownerPage).toHaveURL(siteAddress('/admin'));
+    await expect(ownerPage).toHaveURL(editorAddress('/'));
     const used = await ownerPage.goto(address);
     expect(used?.status()).toBe(401);
 });
@@ -89,7 +89,7 @@ test('a code ends after a minute', async ({ ownerPage }) => {
 test('staff read that only the owner can change the content', async ({
     staffPage,
 }) => {
-    await staffPage.goto(siteAddress('/admin'));
+    await staffPage.goto(editorAddress('/'));
     await expect(
         staffPage.getByRole('heading', { name: ONLY_OWNERS }),
     ).toBeVisible();
@@ -110,7 +110,7 @@ test.describe('another owner', () => {
         await content.signIn();
         await extra.becomeStaff();
         expect((await content.ask('GET', '/pages')).status()).toBe(403);
-        await page.goto(siteAddress('/admin/collections/pages'));
+        await page.goto(editorAddress('/collections/pages'));
         await expect(page.locator('input[type="password"]')).toBeVisible();
         await page.context().close();
         await extra.remove();

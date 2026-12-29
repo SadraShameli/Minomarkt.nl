@@ -13,6 +13,7 @@ import { MADE_PER_VISIT } from './src/lib/made-per-visit.ts';
 
 const {
     NEXT_PUBLIC_SENTRY_DSN: reportsTo = '',
+    CMS_ADDRESS: editorAddress = 'http://localhost',
     SITE_ADDRESS: siteAddress = 'http://localhost',
 } = process.env;
 
@@ -47,6 +48,7 @@ const config: NextConfig = {
     }),
     ...(!isProduction && {
         allowedDevOrigins: [
+            new URL(editorAddress).hostname,
             new URL(siteAddress).hostname,
             ...developmentHosts(),
         ],

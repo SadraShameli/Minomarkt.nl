@@ -19,7 +19,6 @@ const CLOSED_ADDRESSES = [
     ...LOCALES.flatMap((locale) =>
         CLOSED_PAGES.map((address) => localizedPath(address, locale)),
     ),
-    folders.admin,
     `${folders.api}/`,
     `${folders.preview}/`,
 ];

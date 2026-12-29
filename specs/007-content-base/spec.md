@@ -14,10 +14,10 @@ This file repeats no rule. Where it is shorter than the overall spec, the overal
 
 ### Signing in
 
-1. **Given** someone without a session, **When** they open `/admin`, **Then** they go to the staff address, sign in there with the second step, and come back signed in.
+1. **Given** someone without a session, **When** they open the host of Payload (`CMS_HOST`), **Then** they go to the staff address, sign in there with the second step, and come back signed in.
 2. **Given** a code that was used, is older than 60 seconds, or is opened in another browser, **When** it is sent, **Then** it is refused.
 3. **Given** a signed-in owner who is removed or becomes staff, **When** they click anything in Payload, **Then** it is refused at that click.
-4. **Given** a member of staff who is not an owner, **When** they open `/admin`, **Then** they read that only the owner can change the content, and see no content.
+4. **Given** a member of staff who is not an owner, **When** they open the host of Payload (`CMS_HOST`), **Then** they read that only the owner can change the content, and see no content.
 5. **Given** two owners who use one browser after each other, **When** the second one signs in, **Then** Payload shows the second person.
 6. **Given** another website that sends a request with the owner's cookie, **When** it arrives, **Then** it is refused.
 

@@ -25,7 +25,7 @@ The shop is one Compose service in Dokploy, set up as sadra.nl. Dokploy builds t
     | Setting                                                                                           | Holds                                                                                                                                                                                     |
     | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
     | `SHOP_MODE`                                                                                       | Exactly `test` or `live`. Another word stops the programs                                                                                                                                 |
-    | `SITE_HOST`, `DASHBOARD_HOST`                                                                     | Host names without `https://`, of the shop and for staff. The shop builds its links and redirects with them                                                                               |
+    | `SITE_HOST`, `DASHBOARD_HOST`, `CMS_HOST`                                                         | Host names without `https://`, of the shop, for staff and of the page editor, each its own. The shop builds its links and redirects with them                                             |
     | `EMAIL_FROM`                                                                                      | The address that mails come from, on the domain that is verified at Lettermint                                                                                                            |
     | `POSTGRES_PASSWORD`                                                                               | `openssl rand -hex 32`, for `minomarkt`, the owner of both databases. Only `migrate`, the backups and a restore use it. The database keeps the first one                                  |
     | `SITE_DATABASE_PASSWORD`                                                                          | `openssl rand -hex 32`, for `site`, with which the site reads and writes the rows of `payload`. `migrate` sets it at every run                                                            |
@@ -39,11 +39,12 @@ The shop is one Compose service in Dokploy, set up as sadra.nl. Dokploy builds t
 
 5. "Domains", one row each, all for the service `web`, container port `3000`, path `/`, with "HTTPS" on and the certificate "Let's Encrypt". "Middlewares" takes the names one by one, in this order, with the name of the app in the place of `<app>`. Each host leads to the server.
 
-    | Host          | Middlewares                                 | Does     |
-    | ------------- | ------------------------------------------- | -------- |
-    | `<SITE_HOST>` | `<app>-strict`, `<app>-pack`, `<app>-plain` | The shop |
+    | Host          | Middlewares                                 | Does            |
+    | ------------- | ------------------------------------------- | --------------- |
+    | `<SITE_HOST>` | `<app>-strict`, `<app>-pack`, `<app>-plain` | The shop        |
+    | `<CMS_HOST>`  | `<app>-strict`, `<app>-pack`, `<app>-plain` | The page editor |
 
-    A row without its middlewares has no `Strict-Transport-Security`. No other host is the shop's: `www.` and the second domain are sent on at Cloudflare's edge, and Payload is at `<SITE_HOST>/admin`. **Never add a row for `DASHBOARD_HOST`**, on any service: it would open all of that program to the internet. Its rules are labels of `medusa` in the production file, so only the paths of staff pass, and the dashboard is at `https://<DASHBOARD_HOST>/app`. A change takes effect at the next "Deploy". Another `SITE_HOST` also goes in "Environment".
+    A row without its middlewares has no `Strict-Transport-Security`. No other host is the shop's: `www.` and the second domain are sent on at Cloudflare's edge, and Payload is at `https://<CMS_HOST>/`: the same program as the shop, which looks at the host that was asked. There the shop's pages are not found, and at `<SITE_HOST>` there is no `/admin` and no API of Payload but a file by its name. **Never add a row for `DASHBOARD_HOST`**, on any service: it would open all of that program to the internet. Its rules are labels of `medusa` in the production file, so only the paths of staff pass, and the dashboard is at `https://<DASHBOARD_HOST>/app`. A change takes effect at the next "Deploy". Another `SITE_HOST` also goes in "Environment".
 
 6. The certificates, when the addresses do not lead to this server yet: see "Certificates before the address records change".
 7. "Deploy". An empty shop starts green. Then the data goes in, see "Restore".

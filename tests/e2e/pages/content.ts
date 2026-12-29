@@ -37,6 +37,10 @@ export function siteAddress(path: string): string {
     return new URL(path, readSetting('SITE_ADDRESS')).href;
 }
 
+export function editorAddress(path: string): string {
+    return new URL(path, readSetting('CMS_ADDRESS')).href;
+}
+
 export async function refusalOf(answer: APIResponse): Promise<string> {
     const { errors } = Refused.parse(await answer.json());
     return errors
@@ -53,8 +57,8 @@ export class ContentAdmin {
     public constructor(public readonly page: Page) {}
 
     public async signIn(): Promise<void> {
-        await this.page.goto(siteAddress('/admin'));
-        await this.page.waitForURL(siteAddress('/admin'), {
+        await this.page.goto(editorAddress('/'));
+        await this.page.waitForURL(editorAddress('/'), {
             timeout: LONGEST_SIGN_IN,
         });
         await expect(
@@ -63,7 +67,7 @@ export class ContentAdmin {
     }
 
     public async open(path: string): Promise<void> {
-        await this.page.goto(siteAddress(`/admin${path}`), {
+        await this.page.goto(editorAddress(path), {
             waitUntil: 'networkidle',
         });
     }
@@ -73,7 +77,7 @@ export class ContentAdmin {
         path: string,
         data?: object,
     ): Promise<APIResponse> {
-        return this.page.request.fetch(siteAddress(`/api${path}`), {
+        return this.page.request.fetch(editorAddress(`/api${path}`), {
             data,
             headers: this.ownOrigin(),
             method,
@@ -167,7 +171,7 @@ export class ContentAdmin {
         file: NewFile,
         data: object,
     ): Promise<APIResponse> {
-        return this.page.request.fetch(siteAddress(`/api${path}`), {
+        return this.page.request.fetch(editorAddress(`/api${path}`), {
             headers: this.ownOrigin(),
             method,
             multipart: { _payload: JSON.stringify(data), file },

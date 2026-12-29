@@ -36,6 +36,7 @@ x-medusa: &medusa
     pull_policy: never
 
 x-app-environment: &app-environment
+    CMS_ADDRESS: https://${CMS_HOST:?set the host name of the page editor, such as cms.example.org}
     DASHBOARD_ADDRESS: https://${DASHBOARD_HOST:?set the host name for staff, such as staff.example.org}
     REDIS_URL: redis://redis:6379
     RENDER_URL: http://render:4000

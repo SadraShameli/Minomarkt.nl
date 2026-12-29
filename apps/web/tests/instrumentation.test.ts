@@ -12,6 +12,7 @@ const ADDRESS = 'https://shop.example.test';
 const DSN = 'https://invented@errors.example.test/1';
 
 const settings = {
+    CMS_ADDRESS: 'https://cms.example.test',
     DASHBOARD_ADDRESS: ADDRESS,
     MEDUSA_PUBLISHABLE_KEY: 'pk_invented',
     MEDUSA_URL: ADDRESS,

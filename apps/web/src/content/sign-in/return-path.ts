@@ -1,4 +1,4 @@
-import { folders } from '~/lib/routes';
+import { routes } from '~/lib/routes';
 
 const STATE_LENGTH = 43;
 const LONGEST_IN_COOKIE = 3000;
@@ -11,7 +11,7 @@ export function readReturnPath(asked: null | string | undefined): string {
             : URL.parse(asked, ANY_SITE);
     return target?.origin === ANY_SITE && !target.pathname.startsWith('//')
         ? `${target.pathname}${target.search}`
-        : folders.admin;
+        : routes.home;
 }
 
 export function keepState(state: string, path: string): string {

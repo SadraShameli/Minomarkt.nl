@@ -108,7 +108,7 @@ export async function readAllContent(
     draft: boolean,
     req?: PayloadRequest,
 ): Promise<ContentPlace[]> {
-    const { collections, globals, routes } = payload.config;
+    const { collections, globals } = payload.config;
     const places: ContentPlace[] = [];
     for (const { admin, fields, slug } of collections) {
         if (
@@ -130,7 +130,7 @@ export async function readAllContent(
             places.push({
                 data,
                 fields,
-                link: `${routes.admin}/collections/${slug}/${data.id}`,
+                link: `/collections/${slug}/${data.id}`,
                 name:
                     typeof name === 'string' && name !== ''
                         ? name
@@ -147,7 +147,7 @@ export async function readAllContent(
                 slug,
             }),
             fields,
-            link: `${routes.admin}/globals/${slug}`,
+            link: `/globals/${slug}`,
             name: typeof label === 'string' ? label : slug,
         });
     }
