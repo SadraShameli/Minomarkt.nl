@@ -1,25 +1,16 @@
 'use client';
 
-import { Popover } from '@base-ui/react/popover';
 import { dayOfTyped, firstRequestDay } from '@minomarkt/shared/request-days';
 import type { Day } from '@minomarkt/shared/shapes/basics';
-import { format, parseISO } from 'date-fns';
 import { CalendarIcon } from 'lucide-react';
 import { type ComponentProps, useRef, useState } from 'react';
 
 import { Input } from '~/components/ui/input';
 import { onDemand, useLatePart } from '~/lib/on-demand';
-import { cn } from '~/lib/utils';
 
 import { isQuietFocus } from './quiet-focus';
 
-const calendar = onDemand(() => import('~/components/ui/calendar'));
-
-const popoverStyle =
-    'origin-(--transform-origin) rounded-corner-24-28 bg-popover text-16-17 font-medium text-popover-foreground shadow-popover outline-none transition-opacity duration-200 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0';
-
-const GAP = 8;
-const EDGE = 12;
+const dateWindow = onDemand(() => import('./date-window'));
 
 export interface DateFieldProps extends Omit<
     ComponentProps<typeof Input>,
@@ -28,10 +19,6 @@ export interface DateFieldProps extends Omit<
     readonly label: string;
     readonly onChange: (typed: string) => void;
     readonly value: string;
-}
-
-function dateOf(day: Day): Date {
-    return parseISO(day);
 }
 
 function shownDay(typed: string, first: Day): Day {
@@ -49,16 +36,15 @@ export function DateField({
     const popup = useRef<HTMLDivElement>(null);
     const isReturning = useRef(false);
     const [first, setFirst] = useState<Day | null>(null);
-    const [month, setMonth] = useState<Date>();
+    const [month, setMonth] = useState<Day | null>(null);
     const [isOpen, setIsOpen] = useState(false);
-    const typedDay = dayOfTyped(value);
-    const late = useLatePart(calendar, true);
+    const late = useLatePart(dateWindow, true);
 
     function open(): void {
         const firstDay = firstRequestDay();
         setFirst(firstDay);
         if (!isOpen) {
-            setMonth(dateOf(shownDay(value, firstDay)));
+            setMonth(shownDay(value, firstDay));
             setIsOpen(true);
         }
     }
@@ -66,7 +52,7 @@ export function DateField({
     function type(typed: string): void {
         onChange(typed);
         if (first !== null && dayOfTyped(typed) !== null) {
-            setMonth(dateOf(shownDay(typed, first)));
+            setMonth(shownDay(typed, first));
         }
     }
 
@@ -77,8 +63,8 @@ export function DateField({
         setIsOpen(false);
     }
 
-    function choose(date: Date): void {
-        onChange(format(date, 'dd/MM/yyyy'));
+    function choose(typed: string): void {
+        onChange(typed);
         closeToField();
     }
 
@@ -104,19 +90,7 @@ export function DateField({
     }
 
     return (
-        <Popover.Root
-            onOpenChange={(next, { event, reason }) => {
-                if (next) {
-                    return;
-                }
-                if (reason === 'escape-key') {
-                    closeToField();
-                } else if (!holds(event.target)) {
-                    setIsOpen(false);
-                }
-            }}
-            open={isOpen && late !== null}
-        >
+        <>
             <div className="relative">
                 <Input
                     {...input}
@@ -166,54 +140,25 @@ export function DateField({
                 />
                 <CalendarIcon className="pointer-events-none absolute end-3 top-[calc((var(--field-height,var(--spacing-size-52-60))-var(--spacing-size-20-22))/2)] size-size-20-22 desktop:end-space-16-18" />
             </div>
-            <Popover.Portal>
-                <Popover.Positioner
-                    align="start"
-                    anchor={field}
-                    className="isolate z-50"
-                    collisionPadding={EDGE}
-                    side="bottom"
-                    sideOffset={({ side }) => {
-                        const box = field.current;
-                        const labelTop =
-                            box?.labels?.[0]?.getBoundingClientRect().top;
-                        return side === 'top' && box && labelTop !== undefined
-                            ? box.getBoundingClientRect().top - labelTop + GAP
-                            : GAP;
+            {late && first !== null && month !== null && (
+                <late.DateWindow
+                    field={field}
+                    first={first}
+                    isOpen={isOpen}
+                    label={label}
+                    month={month}
+                    onChoose={choose}
+                    onClose={closeToField}
+                    onLeave={(target) => {
+                        if (!holds(target)) {
+                            setIsOpen(false);
+                        }
                     }}
-                >
-                    <Popover.Popup
-                        aria-label={label}
-                        className={cn(
-                            popoverStyle,
-                            'overflow-hidden overscroll-contain',
-                        )}
-                        finalFocus={false}
-                        initialFocus={false}
-                        ref={popup}
-                    >
-                        {first !== null && late && (
-                            <late.Calendar
-                                {...(month && { month })}
-                                disabled={{ before: dateOf(first) }}
-                                mode="single"
-                                onDayClick={(date, { disabled }) => {
-                                    if (!disabled) {
-                                        choose(date);
-                                    }
-                                }}
-                                onMonthChange={setMonth}
-                                selected={
-                                    typedDay === null
-                                        ? undefined
-                                        : dateOf(typedDay)
-                                }
-                                startMonth={dateOf(first)}
-                            />
-                        )}
-                    </Popover.Popup>
-                </Popover.Positioner>
-            </Popover.Portal>
-        </Popover.Root>
+                    onMonth={setMonth}
+                    popup={popup}
+                    selected={dayOfTyped(value)}
+                />
+            )}
+        </>
     );
 }
