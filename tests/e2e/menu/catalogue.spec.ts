@@ -193,6 +193,7 @@ test('without any search a category can still be chosen', async ({
     await useUpOwnSearch(visitor);
     const steps = new CatalogueSteps(await context.newPage());
     await openReady(steps.page, `${ORDER_PAGE}?zoek=qqzzxx`);
+    await steps.page.waitForLoadState('networkidle');
     await expect(
         steps.page.getByRole('heading', { name: 'Zoeken lukt nu even niet' }),
     ).toBeVisible();
