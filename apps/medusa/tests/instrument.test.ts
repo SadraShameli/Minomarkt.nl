@@ -11,7 +11,7 @@ vi.mock('@minomarkt/observability/sentry', () => ({ startReports }));
 it('keeps a quiet connection as long as it is told', async () => {
     vi.stubEnv('KEEP_ALIVE_TIMEOUT', '95000');
     await import('@minomarkt/medusa/instrument.mjs');
-    const seen = vi.fn();
+    const seen = vi.fn<(address: unknown) => void>();
     const server = createServer(({ headers }) =>
         seen(headers['x-forwarded-for']),
     );

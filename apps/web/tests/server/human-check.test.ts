@@ -7,14 +7,20 @@ import {
     HumanState,
 } from '~/server/human-check';
 
-const { captureError, settings } = vi.hoisted(() => ({
-    captureError: vi.fn(),
-    settings: {
+interface Settings {
+    readonly SITE_ADDRESS: string;
+    TURNSTILE_SECRET_KEY: string | undefined;
+    TURNSTILE_SITE_KEY: string | undefined;
+}
+
+const { captureError, settings } = vi.hoisted(() => {
+    const shopSettings: Settings = {
         SITE_ADDRESS: 'https://shop.example.test',
-        TURNSTILE_SECRET_KEY: 'invented-secret' as string | undefined,
-        TURNSTILE_SITE_KEY: 'invented-site-key' as string | undefined,
-    },
-}));
+        TURNSTILE_SECRET_KEY: 'invented-secret',
+        TURNSTILE_SITE_KEY: 'invented-site-key',
+    };
+    return { captureError: vi.fn(), settings: shopSettings };
+});
 
 vi.mock('@minomarkt/observability/logger', () => ({ captureError }));
 vi.mock('~/environment', () => ({ environment: settings }));
@@ -54,8 +60,12 @@ describe('the check of a human', () => {
     it('passes a token of this host and this form', async () => {
         await expect(check()).resolves.toBe(HumanState.Passed);
         const [, sent] = ask.mock.calls[0] ?? [];
-        expect(String(sent?.body)).toBe(
-            'response=token&secret=invented-secret&remoteip=192.0.2.1',
+        expect(sent?.body).toEqual(
+            new URLSearchParams({
+                response: 'token',
+                secret: 'invented-secret',
+                remoteip: '192.0.2.1',
+            }),
         );
     });
 

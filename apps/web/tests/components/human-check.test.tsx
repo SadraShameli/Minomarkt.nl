@@ -11,8 +11,8 @@ import {
 import { HumanAction } from '~/lib/human-action';
 
 vi.mock('next/script', () => ({
-    default: function Script({ onReady }: { readonly onReady: () => void }) {
-        useEffect(() => onReady(), []);
+    default: function useScript({ onReady }: { readonly onReady: () => void }) {
+        useEffect(() => onReady(), [onReady]);
         return null;
     },
 }));
