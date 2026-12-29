@@ -109,6 +109,10 @@ test.describe('a press on a card that still comes in', () => {
         await cash.evaluate((element) => {
             element.scrollIntoView({ behavior: 'instant', block: 'center' });
         });
+        await expect(cash.locator(CARD)).toHaveAttribute(
+            'data-entered',
+            MOVING,
+        );
         const { x, y } = await centreOf(cash);
         await page.mouse.move(x, y);
         await page.mouse.down();
