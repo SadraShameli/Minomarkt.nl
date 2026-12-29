@@ -186,6 +186,7 @@ test('another page starts at the top with the focus on a result', async ({
     page,
 }) => {
     await openReady(page, DISHES);
+    await page.waitForLoadState('networkidle');
     const second = page.getByRole('link', { exact: true, name: 'Pagina 2' });
     await second.click();
     await expect(second).toHaveAttribute('aria-current', 'page');
