@@ -11,7 +11,7 @@ export const menuStarts: Translated<typeof source> = {
     coverIntro:
         'Pizza, döner, kapsalon i dania na talerzu. Codziennie przygotowujemy je na świeżo. Mięso, w tym kurczak, jest w 100% halal.',
     coverTitle: 'Świeżo z grilla.',
-    deliveryNote: 'Szukaj: Mino Grill & Toast',
+    deliveryNote: 'Szukaj: Mino Grill',
     donerBox: 'Box z dönerem',
     everyDay: 'Co dzień',
     everyDayAccent: 'świeże.',

@@ -190,7 +190,7 @@ export const pages: Translated<typeof source> = {
                 use: 'Sometimes records how a page works, so we can find faults. All text and everything you fill in is hidden. Only starts after your consent. Fault reports and speed measurements can also go to Sentry without consent. Our privacy policy tells you what they contain.',
             },
             shop: {
-                name: 'Mino Grill & Toast',
+                name: 'Mino Grill & Pizza',
                 use: 'Your cart, ordering, signing in to your account and your cookie choice.',
             },
             staff: {

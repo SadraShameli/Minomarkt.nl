@@ -183,7 +183,7 @@ export const pages = {
                 use: 'Neemt soms op hoe een pagina werkt, zodat we fouten vinden. Alle tekst en alles wat je invult, is verborgen. Start pas na je toestemming. Foutmeldingen en metingen van de snelheid kunnen ook zonder toestemming naar Sentry gaan. Wat daarin staat, lees je in ons privacybeleid.',
             },
             shop: {
-                name: 'Mino Grill & Toast',
+                name: 'Mino Grill & Pizza',
                 use: 'Winkelmandje, bestellen, inloggen in je account en je keuze voor cookies.',
             },
             staff: {

@@ -187,7 +187,7 @@ export const pages: Translated<typeof source> = {
                 use: 'Czasem nagrywa, jak działa strona, żebyśmy mogli znaleźć błędy. Cały tekst i wszystko, co wpisujesz, jest ukryte. Rusza dopiero po Twojej zgodzie. Zgłoszenia błędów i pomiary szybkości mogą trafiać do Sentry także bez zgody. Co zawierają, przeczytasz w naszej polityce prywatności.',
             },
             shop: {
-                name: 'Mino Grill & Toast',
+                name: 'Mino Grill & Pizza',
                 use: 'Koszyk, zamawianie, logowanie do konta i Twój wybór plików cookie.',
             },
             staff: {

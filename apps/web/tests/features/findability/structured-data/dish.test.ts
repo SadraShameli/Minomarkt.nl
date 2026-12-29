@@ -103,7 +103,7 @@ describe('a dish for search engines', () => {
         expect(nodeOf({})).toEqual({
             '@id': `${SITE}${ADDRESS}#product`,
             '@type': 'Product',
-            brand: { '@type': 'Brand', name: 'Mino Grill & Toast' },
+            brand: { '@type': 'Brand', name: 'Mino Grill & Pizza' },
             category: 'Pizza’s',
             description: 'Met kaas',
             image: [

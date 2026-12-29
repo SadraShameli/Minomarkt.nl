@@ -187,7 +187,7 @@ describe('the metadata of a public page', () => {
         expect(metadata.openGraph).toMatchObject({
             description: metadata.description,
             locale: 'nl_NL',
-            siteName: 'Mino Grill & Toast',
+            siteName: 'Mino Grill & Pizza',
             title: text,
             url: `${SITE}${address}`,
         });
@@ -208,10 +208,10 @@ describe('the metadata of a public page', () => {
     it('makes the texts of a dish by the rules of today', () => {
         expect(dishMetadata(dish, facts)).toMatchObject({
             description:
-                'Pizza Test. Bestel online bij Mino Grill & Toast in winkelcentrum Voorbeeld, Voorbeeldstad en haal je eten op.',
+                'Pizza Test. Bestel online bij Mino Grill & Pizza in winkelcentrum Voorbeeld, Voorbeeldstad en haal je eten op.',
             title: {
                 absolute:
-                    'Pizza Test bestellen in Voorbeeldstad | Mino Grill & Toast',
+                    'Pizza Test bestellen in Voorbeeldstad | Mino Grill & Pizza',
             },
         });
     });
@@ -221,7 +221,7 @@ describe('the metadata of a public page', () => {
             alternates: {
                 canonical: `${SITE}/categorie/kapsalon/?pagina=2`,
             },
-            title: { absolute: 'Kapsalon | Mino Grill & Toast | Pagina 2' },
+            title: { absolute: 'Kapsalon | Mino Grill & Pizza | Pagina 2' },
         });
     });
 
@@ -298,7 +298,7 @@ describe('the metadata in another language', () => {
             inLanguage(Locale.German),
         );
         expect(metadata.title).toEqual({
-            absolute: 'Scharf | Mino Grill & Toast',
+            absolute: 'Scharf | Mino Grill & Pizza',
         });
     });
 
@@ -310,7 +310,7 @@ describe('the metadata in another language', () => {
             ).openGraph?.images,
         ].flat();
         expect(shown).toMatchObject({
-            alt: 'Pizza Test takeaway in Voorbeeldstad | Mino Grill & Toast',
+            alt: 'Pizza Test takeaway in Voorbeeldstad | Mino Grill & Pizza',
         });
     });
 });

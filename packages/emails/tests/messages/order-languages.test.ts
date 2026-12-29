@@ -34,7 +34,7 @@ const WITHOUT_LANGUAGE = /^\/(?:_next|api|mail)\//;
 const CODE_IN_TEXT = /[{}]|<\/?link>|\b(?:order|orders|payments|receipts)\.\w/;
 const OTHER_LETTERS: ReadonlySet<Locale> = new Set(['ar', 'fa', 'uk']);
 
-const shop = { ...example, name: 'Mino Grill & Toast' };
+const shop = { ...example, name: 'Mino Grill & Pizza' };
 const translated = LOCALES.filter((locale) => locale !== DEFAULT_LOCALE);
 
 const kinds = new Set<string>([

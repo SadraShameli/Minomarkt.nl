@@ -28,11 +28,11 @@ function wordsIn(locale: Locale) {
 }
 
 const dutch = wordsIn(Locale.Dutch);
-const SUFFIX = ' | Mino Grill & Toast';
+const SUFFIX = ' | Mino Grill & Pizza';
 const TOWN = { city: 'Stad' };
 const place = { city: 'Voorbeeldstad', locality: 'winkelcentrum Voorbeeld' };
 const PICKUP =
-    'Bestel online bij Mino Grill & Toast in winkelcentrum Voorbeeld, Voorbeeldstad en haal je eten op.';
+    'Bestel online bij Mino Grill & Pizza in winkelcentrum Voorbeeld, Voorbeeldstad en haal je eten op.';
 
 const dish = {
     description: '',
@@ -218,7 +218,7 @@ describe('other descriptions', () => {
 
     it('has a sentence for a category without a text', () => {
         expect(categoryDescription(category, place, dutch)).toBe(
-            'Bekijk ons assortiment Turkse pizza. Bestel online en haal je bestelling op bij Mino Grill & Toast in Voorbeeldstad.',
+            'Bekijk ons assortiment Turkse pizza. Bestel online en haal je bestelling op bij Mino Grill & Pizza in Voorbeeldstad.',
         );
         expect(
             categoryDescription({ ...category, name: 'Salades' }, place, dutch),

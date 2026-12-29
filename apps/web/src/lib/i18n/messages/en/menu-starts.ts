@@ -11,7 +11,7 @@ export const menuStarts: Translated<typeof source> = {
     coverIntro:
         'Pizza, döner, kapsalon and platters. Freshly made every day with 100% halal meat and chicken.',
     coverTitle: 'Fresh off the grill.',
-    deliveryNote: 'Search for Mino Grill & Toast',
+    deliveryNote: 'Search for Mino Grill',
     donerBox: 'Döner box',
     everyDay: 'Fresh',
     everyDayAccent: 'daily.',

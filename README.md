@@ -1,4 +1,4 @@
-# Mino Grill & Toast
+# Mino Grill & Pizza
 
 The web shop of a restaurant in Alkmaar: the site for customers (Next.js, with Payload for the pages) and the shop system behind it (Medusa, with its dashboard for staff). Everything runs on Bun.
 

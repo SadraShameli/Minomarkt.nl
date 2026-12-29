@@ -11,7 +11,7 @@ import {
 import { OrderState } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
-const shop: ShopDetails = { ...example, name: 'Mino Grill & Toast' };
+const shop: ShopDetails = { ...example, name: 'Mino Grill & Pizza' };
 
 const LONG_LINK =
     '/afrekenen/bestelling-ontvangen/104200/?code=order_voorbeeldvoorbeeldvoorbeeld';
@@ -128,7 +128,7 @@ describe('the SMS texts', () => {
 
     it('sends a short note as it is', () => {
         expect(write(MessageKind.OrderNoteSms)).toBe(
-            'Bericht van Mino Grill & Toast over bestelling 1042: We maken je pizza zonder ui.',
+            'Bericht van Mino Grill & Pizza over bestelling 1042: We maken je pizza zonder ui.',
         );
     });
 });

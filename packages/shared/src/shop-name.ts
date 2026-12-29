@@ -1,1 +1,1 @@
-export const SHOP_NAME = 'Mino Grill & Toast';
+export const SHOP_NAME = 'Mino Grill & Pizza';
