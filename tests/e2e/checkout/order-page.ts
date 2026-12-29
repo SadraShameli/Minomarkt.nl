@@ -41,7 +41,11 @@ export class OrderPage {
 
     public async says(title: OrderTitle, timeout?: number): Promise<void> {
         await expect(
-            this.page.getByRole('heading', { level: 1, name: title }),
+            this.page.getByRole('heading', {
+                exact: true,
+                level: 1,
+                name: title,
+            }),
         ).toBeVisible(timeout === undefined ? {} : { timeout });
     }
 
