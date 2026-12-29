@@ -14,6 +14,7 @@ import type { Metadata } from 'next';
 
 import type { PhotoView } from '~/content/utilities/photo-from-media';
 import { isPrivateAddress } from '~/features/measuring';
+import { NO_OWN_LINKS } from '~/lib/no-own-links';
 import { addressIn, type PagePaths } from '~/lib/page-paths';
 import { Parameter } from '~/lib/parameters';
 import { routes } from '~/lib/routes';
@@ -163,6 +164,7 @@ export function siteMetadata({
     siteAddress,
 }: Pick<MetadataFacts, 'site' | 'siteAddress'>): Metadata {
     return {
+        formatDetection: NO_OWN_LINKS,
         icons:
             icon === null
                 ? undefined
