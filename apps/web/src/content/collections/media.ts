@@ -13,6 +13,7 @@ import { markChange, passOnChange } from '~/content/hooks/photo-changed';
 import { refuseUsedPhoto } from '~/content/hooks/photo-in-use';
 import { refuseInDutch } from '~/content/hooks/refuse-file';
 import { onlyOpenSafeKinds } from '~/content/utilities/file-headers';
+import { answerMissingFile } from '~/content/utilities/missing-file';
 import { isShownKind } from '~/content/utilities/photo-kinds';
 import { environment } from '~/environment';
 
@@ -105,6 +106,7 @@ export const media: CollectionConfig = {
         crop: false,
         displayPreview: true,
         formatOptions: { format: 'webp', options: { quality: 95 } },
+        handlers: [answerMissingFile],
         modifyResponseHeaders: onlyOpenSafeKinds,
         pasteURL: false,
         resizeOptions: {

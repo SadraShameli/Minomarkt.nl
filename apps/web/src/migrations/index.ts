@@ -8,6 +8,7 @@ import * as migration_20261227_124100_addresses_per_language from './20261227_12
 import * as migration_20261227_135500_no_redirects from './20261227_135500_no_redirects';
 import * as migration_20261227_140600_menu_design_words from './20261227_140600_menu_design_words';
 import * as migration_20261229_180000_privacy_cloudflare from './20261229_180000_privacy_cloudflare';
+import * as migration_20261230_090000_privacy_measuring from './20261230_090000_privacy_measuring';
 
 export const migrations = [
   {
@@ -59,5 +60,10 @@ export const migrations = [
     up: migration_20261229_180000_privacy_cloudflare.up,
     down: migration_20261229_180000_privacy_cloudflare.down,
     name: '20261229_180000_privacy_cloudflare',
+  },
+  {
+    up: migration_20261230_090000_privacy_measuring.up,
+    down: migration_20261230_090000_privacy_measuring.down,
+    name: '20261230_090000_privacy_measuring',
   },
 ];

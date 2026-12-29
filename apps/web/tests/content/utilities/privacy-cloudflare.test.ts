@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-    addCloudflare,
-    PrivacyOutcome,
-} from '~/content/utilities/privacy-cloudflare';
+import { addCloudflare } from '~/content/utilities/privacy-cloudflare';
+import { PrivacyOutcome } from '~/content/utilities/privacy-text';
 
 const NOW = new Date('2027-01-09T12:00:00Z');
 
@@ -43,11 +41,11 @@ function added(stored: unknown) {
 
 describe('the paragraph about Cloudflare', () => {
     it('stands before Backblaze, and only the date at the top changes', () => {
-        const { document, hasDate } = added(PAGE);
+        const { document, warnings } = added(PAGE);
         const [top, list, after] = document.root.children;
         const items = list?.children ?? [];
 
-        expect(hasDate).toBe(true);
+        expect(warnings).toEqual([]);
         expect(top).toEqual(
             block(
                 'paragraph',
@@ -97,10 +95,8 @@ describe('the paragraph about Cloudflare', () => {
 
     it('is added without a date where none stands at the top', () => {
         const top = block('paragraph', words('Ons privacybeleid.'));
-        const { document, hasDate } = added(
-            page(top, block('list', BACKUPS)),
-        );
-        expect(hasDate).toBe(false);
+        const { document, warnings } = added(page(top, block('list', BACKUPS)));
+        expect(warnings).toEqual(['No date was found at the top']);
         expect(document.root.children[0]).toEqual(top);
     });
 });
