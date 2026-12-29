@@ -1,51 +1,16 @@
 import { amountText } from '@minomarkt/shared/amounts';
 import { PriceRule } from '@minomarkt/shared/values/catalogue';
-import type { Page, Route } from '@playwright/test';
-import { z } from 'zod';
+import type { Page } from '@playwright/test';
 
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import { OrderSteps } from './order-steps.ts';
+import { giveOtherChoices } from './other-choices.ts';
 import { CENTS, expect, test } from './own-menu.ts';
 import { LONGEST_CACHE_MS, packagePage } from './shop-data.ts';
 
 const LOOK_AGAIN_MS = 3000;
 const ONE_PACKAGE = 1;
 const THIN_CENTS = CENTS.Pizza + CENTS.Other - CENTS.Discount;
-
-const WindowAnswer = z.looseObject({
-    dishes: z.array(
-        z.looseObject({
-            choiceGroups: z.array(
-                z.looseObject({
-                    choices: z.array(z.looseObject({})),
-                    title: z.string(),
-                }),
-            ),
-        }),
-    ),
-});
-
-async function withoutStartAnswer(route: Route): Promise<void> {
-    const response = await route.fetch();
-    const answer = WindowAnswer.parse(await response.json());
-    const dishes = answer.dishes.map((dish) => ({
-        ...dish,
-        choiceGroups: dish.choiceGroups.map((group) =>
-            group.title === 'Bodem'
-                ? {
-                      ...group,
-                      choices: group.choices.map((choice) => ({
-                          ...choice,
-                          ingredientId: null,
-                          startAnswer: false,
-                      })),
-                      kind: 'multiple',
-                  }
-                : group,
-        ),
-    }));
-    await route.fulfill({ json: { ...answer, dishes }, response });
-}
 
 function stepButton(page: Page, name: string) {
     return new OrderSteps(page).window.getByRole('button', { name });
@@ -99,7 +64,18 @@ test('a jump over an unfinished dish goes back to it', async ({
     own,
     page,
 }) => {
-    await page.route('**/api/menu/packages/*', withoutStartAnswer);
+    await giveOtherChoices(page, {
+        change: ({ choices }) => ({
+            choices: choices.map((choice) => ({
+                ...choice,
+                ingredientId: null,
+                startAnswer: false,
+            })),
+            kind: 'multiple',
+        }),
+        title: 'Bodem',
+        window: `/api/menu/packages/${own.pair.address}`,
+    });
     const steps = new OrderSteps(page);
     await steps.open(packagePage(own.pair));
     await stepButton(page, own.otherPizza.name).click();

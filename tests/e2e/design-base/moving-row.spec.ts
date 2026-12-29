@@ -103,6 +103,11 @@ for (const address of ['/', '/winkelmandje/', '/winkel/']) {
     }) => {
         await page.setViewportSize({ height: 844, width: 390 });
         await page.goto(address);
+        await page
+            .getByRole('main')
+            .locator('[data-slot=carousel-content]')
+            .last()
+            .scrollIntoViewIfNeeded();
         const row = page
             .locator('[data-slot=carousel]')
             .filter({ has: page.locator('[data-entered]') })

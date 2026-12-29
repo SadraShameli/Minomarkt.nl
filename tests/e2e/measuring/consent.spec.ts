@@ -21,6 +21,7 @@ import {
     orderAndPayLater,
     press,
     searchInHeader,
+    showOpener,
     YEAR_SECONDS,
 } from './visit.ts';
 
@@ -189,8 +190,7 @@ test.describe('the notice', () => {
     }) => {
         await chooseBefore(context, { marketing: false, statistics: true });
         await page.goto(PRIVACY_PAGE);
-        const opener = page.locator('[data-consent-open]').first();
-        await opener.scrollIntoViewIfNeeded();
+        const opener = await showOpener(page);
         await opener.press('Enter');
         const card = cardOf(page);
         await expect(card).toContainText('Je keuze');
@@ -293,7 +293,7 @@ test.describe('what is loaded', () => {
         await page.goto(PRIVACY_PAGE);
         await press(cardOf(page), 'Accepteren');
         await expect.poll(() => services.recordings).toBeGreaterThan(1);
-        await page.locator('[data-consent-open]').first().press('Enter');
+        await (await showOpener(page)).press('Enter');
         const told = page.waitForRequest('**/api/measuring/refusal');
         await press(cardOf(page), 'Weiger');
         expect((await told).postDataJSON()).toEqual({
@@ -332,7 +332,7 @@ test.describe('what is loaded', () => {
         await expect(page).toHaveURL(PRIVACY_PAGE);
         await letTimePass(page, services);
         expect(services.hits).toEqual([]);
-        await page.locator('[data-consent-open]').first().press('Enter');
+        await (await showOpener(page)).press('Enter');
         await press(cardOf(page), 'Accepteren');
         await expect
             .poll(() => services.detailsOf('page_view'))

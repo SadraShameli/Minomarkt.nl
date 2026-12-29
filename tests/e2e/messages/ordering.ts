@@ -78,7 +78,10 @@ async function placeOrder(
     }).toPass({ timeout: LONGEST_CACHE_MS });
     await order.click();
     await expect(
-        page.getByText(`${dish.name} toegevoegd aan winkelmandje`).first(),
+        page
+            .getByText(`${dish.name} toegevoegd aan winkelmandje`)
+            .filter({ visible: true })
+            .first(),
     ).toBeVisible();
     await page.goto('/afrekenen/');
     await page.getByLabel('Voornaam').fill(firstName);

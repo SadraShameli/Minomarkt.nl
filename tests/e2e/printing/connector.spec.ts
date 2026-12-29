@@ -107,10 +107,10 @@ test('a broken connection leaves an uncertain job, and staff must look first (sc
     );
     await question.getByRole('button', { name: 'Opnieuw proberen' }).click();
     await expect(question).toBeHidden();
+    const newest = async () => (await readJobs(staffPage, order.id))[0]?.state;
+    await expect.poll(newest).toBe(JobState.Queued);
     await printer.connect(station);
-    await expect
-        .poll(async () => (await readJobs(staffPage, order.id))[0]?.state)
-        .toBe(JobState.Submitted);
+    await expect.poll(newest).toBe(JobState.Submitted);
 });
 
 test('an order that changed is not printed (scenario 4)', async ({

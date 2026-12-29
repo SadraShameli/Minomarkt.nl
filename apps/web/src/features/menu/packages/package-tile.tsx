@@ -52,7 +52,7 @@ const ICON =
     'size-[1.15em] transition-[translate] duration-250 ease-soft motion-safe:group-hover/button:translate-x-1 motion-safe:rtl:group-hover/button:-translate-x-1 max-[380px]:hidden';
 
 const SMALL_BUY =
-    'max-desktop:flex-col max-desktop:items-stretch max-desktop:[&>button]:px-1.5';
+    'max-desktop:flex-col max-desktop:items-stretch max-desktop:[&>button]:px-1.5 max-[349px]:[&>button]:h-auto max-[349px]:[&>button]:min-h-touch max-[349px]:[&>button]:shrink max-[349px]:[&>button]:py-1.5 max-[349px]:[&>button]:leading-[1.15] max-[349px]:[&>button]:whitespace-normal max-[349px]:[&>button]:hyphens-auto max-[349px]:[&>button]:wrap-anywhere';
 
 const SMALL_PHOTO =
     'aspect-square desktop:aspect-auto desktop:min-h-[200px] desktop:flex-1';
@@ -173,11 +173,11 @@ export function PackageTile({
                     />
                 </Link>
                 <span
-                    className="pointer-events-none absolute start-1.5 top-1.5 desktop:start-2.5 desktop:top-2.5"
+                    className="pointer-events-none absolute start-1.5 top-1.5 max-w-[calc(100%-12px)] desktop:start-2.5 desktop:top-2.5"
                     data-saving=""
                 >
                     <PackageSaving
-                        className="h-auto gap-1.5 bg-primary-950 py-[5px] text-[14px] leading-[1.2] font-semibold text-white has-[>svg]:ps-2 has-[>svg]:pe-[9px] max-[380px]:has-[>svg]:px-[7px] desktop:py-[7px] desktop:text-[15px] desktop:has-[>svg]:ps-[11px] desktop:has-[>svg]:pe-3.5 max-[380px]:[&>svg]:hidden"
+                        className="h-auto gap-1.5 bg-primary-950 py-[5px] text-[14px] leading-[1.2] font-semibold text-white has-[>svg]:ps-2 has-[>svg]:pe-[9px] max-[380px]:has-[>svg]:px-[7px] max-[349px]:shrink max-[349px]:text-[13px] max-[349px]:whitespace-normal max-[349px]:has-[>svg]:px-1.5 desktop:py-[7px] desktop:text-[15px] desktop:has-[>svg]:ps-[11px] desktop:has-[>svg]:pe-3.5 max-[380px]:[&>svg]:hidden"
                         icon={<Tag />}
                         offered={priced}
                     />

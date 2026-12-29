@@ -34,7 +34,9 @@ test('1.1 a message and the number in the header follow a new dish', async ({
     const cart = new CartPage(page);
     const dish = await menu.dish();
     const { name } = dish;
-    await cart.addDish(dish);
+    await openReady(page, dishPage(dish));
+    await new OrderSteps(page).orderButton().click();
+    await cart.holds(1);
     const message = cart.message(`${name} toegevoegd aan winkelmandje`);
     await expect(message).toBeVisible();
     await expect(page.locator('header a[href="/winkelmandje/"]')).toContainText(
@@ -76,10 +78,9 @@ test('1.3 quick presses show at once and go out as one change', async ({
     await more.click();
     await cart.holds(2);
     const changes = cart.countChanges();
-    await more.evaluate(async (button: HTMLButtonElement) => {
+    await more.evaluate((button: HTMLButtonElement) => {
         for (let press = 0; press < 4; press += 1) {
             button.click();
-            await new Promise(requestAnimationFrame);
         }
     });
     await expect(cart.amount(line)).toHaveValue('6');
@@ -313,6 +314,37 @@ test('an unknown cart is a new empty one', async ({ context, page }) => {
     await expect(cart.message(/ging iets mis/)).toHaveCount(0);
 });
 
+test('a press while the cart is read again counts once it is there', async ({
+    context,
+    menu,
+    page,
+}) => {
+    const dish = await menu.dish();
+    const own = new CartPage(page);
+    await own.addDish(dish);
+    const other = new CartPage(await context.newPage());
+    await other.open();
+    const { promise, resolve } = Promise.withResolvers<undefined>();
+    await other.page.route('**/api/cart', async (route) => {
+        await promise;
+        await route.fallback();
+    });
+    await own.addDish(dish);
+    await other.page.evaluate(() => {
+        window.dispatchEvent(new Event('focus'));
+    });
+    await expect(
+        other.page.locator('[data-holds-presses]').first(),
+    ).toBeVisible();
+    await other
+        .line(dish.name)
+        .getByRole('button', { name: 'Verhogen' })
+        .click();
+    resolve(undefined);
+    await expect(other.amount(other.line(dish.name))).toHaveValue('3');
+    await other.holds(3);
+});
+
 test('a visitor without scripts reads the cart', async ({
     browser,
     context,
@@ -325,6 +357,7 @@ test('a visitor without scripts reads the cart', async ({
         baseURL: readSetting('SITE_ADDRESS'),
         ignoreHTTPSErrors: true,
         javaScriptEnabled: false,
+        reducedMotion: 'reduce',
         storageState: await context.storageState(),
     });
     const cart = new CartPage(await still.newPage());

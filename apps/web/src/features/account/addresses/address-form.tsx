@@ -182,6 +182,7 @@ export function AddressForm({ address, hasSearch, owner }: AddressFormProps) {
                             render={({ field: { onChange, value } }) => (
                                 <Field orientation="horizontal" width="wide">
                                     <Checkbox
+                                        aria-label={t('addresses.useAsDefault')}
                                         checked={value}
                                         onCheckedChange={onChange}
                                     />

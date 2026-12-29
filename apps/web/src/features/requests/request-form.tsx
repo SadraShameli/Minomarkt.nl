@@ -4,7 +4,7 @@ import { RequestForms } from '@minomarkt/shared/request-forms';
 import type { FormKind } from '@minomarkt/shared/values/requests';
 import { ExclamationMark } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { type ReactNode, useId } from 'react';
+import { type ComponentProps, type ReactNode, useId } from 'react';
 import { Controller } from 'react-hook-form';
 
 import { LeaveQuestion } from '~/components/leave-question';
@@ -21,7 +21,10 @@ import { SpamCheck } from './spam-check';
 import { Outcome, type RequestEntry } from './texts';
 import { useRequestForm } from './use-request-form';
 
-interface RequestFormProps {
+export interface RequestFormProps extends Pick<
+    ComponentProps<typeof RequestField>,
+    'dateField'
+> {
     readonly form: Exclude<FormKind, typeof FormKind.Newsletter>;
     readonly privacyUrl: string;
     readonly start?: RequestEntry;
@@ -29,6 +32,7 @@ interface RequestFormProps {
 }
 
 export function RequestForm({
+    dateField,
     form,
     privacyUrl,
     start,
@@ -91,6 +95,7 @@ export function RequestForm({
                                 field: { onBlur, onChange, value },
                             }) => (
                                 <RequestField
+                                    dateField={dateField}
                                     error={errorOf(field.name)}
                                     field={field}
                                     fieldRef={(element) => {

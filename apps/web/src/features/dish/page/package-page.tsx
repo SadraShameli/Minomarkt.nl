@@ -74,7 +74,7 @@ const PHOTO =
     'relative aspect-square min-h-0 w-auto flex-[0_1_calc(100vw-2*var(--spacing-gutter))] self-start max-desktop:mb-3.5 beside:mb-0 beside:h-auto beside:w-full beside:self-center [--photo-corner:24px] desktop:size-(--photo-size) desktop:[--photo-corner:44px] upright:self-center';
 
 const DRAWINGS_ROW =
-    'group/drawings mt-3 flex gap-2 short:mt-2 short:flex-wrap short:justify-start! short:gap-x-3 short:gap-y-0.5 max-desktop:has-[>:nth-child(5)]:justify-between desktop:mt-[clamp(16px,3.6svh,36px)] desktop:flex-wrap desktop:gap-x-[clamp(14px,1.7vw,28px)] desktop:gap-y-4 narrow:flex-nowrap narrow:gap-3.5 narrow:has-[>:nth-child(5)]:justify-between narrow:has-[>:nth-child(5)]:gap-2';
+    'group/drawings mt-3 flex gap-2 short:mt-2 short:flex-wrap short:justify-start! short:gap-x-3 short:gap-y-0.5 max-[349px]:flex-wrap max-[349px]:justify-start! max-[349px]:gap-x-4 max-desktop:has-[>:nth-child(5)]:justify-between desktop:mt-[clamp(16px,3.6svh,36px)] desktop:flex-wrap desktop:gap-x-[clamp(14px,1.7vw,28px)] desktop:gap-y-4 narrow:flex-nowrap narrow:gap-3.5 narrow:has-[>:nth-child(5)]:justify-between narrow:has-[>:nth-child(5)]:gap-2';
 
 const DRAWN_DISH =
     'flex w-min min-w-[76px] flex-none flex-col items-center gap-1.5 text-center text-[14px] leading-[1.15] font-bold group-has-[>:nth-child(4)]/drawings:min-w-0 short:w-auto desktop:w-auto desktop:gap-2.5 desktop:text-[17px] narrow:w-min narrow:text-[14px]';
@@ -262,7 +262,7 @@ export function PackagePage({
                             packed={cards}
                         >
                             <PackageOrder
-                                className="mt-space-18-22 w-full"
+                                className="mt-space-18-22 w-full max-[349px]:h-auto max-[349px]:min-h-size-52-60 max-[349px]:px-3 max-[349px]:py-1.5 max-[349px]:text-center max-[349px]:leading-[1.15] max-[349px]:whitespace-normal"
                                 offered={toOrder}
                             />
                         </PackageReceipt>

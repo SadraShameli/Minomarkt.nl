@@ -7,6 +7,7 @@ import { expect, ownName, test } from './content-test.ts';
 
 const GONE_DISH = 'prod_verdwenen';
 const PLANNED_WITHIN_MS = 180_000;
+const SOON_MS = 120_000;
 
 const DAY_IN_WORDS = new Intl.DateTimeFormat('nl-NL', {
     day: 'numeric',
@@ -56,11 +57,13 @@ test('a planned page goes live by itself', async ({ content, newVisitor }) => {
     await content.open(`/collections/pages/${made.id}`);
     const { page } = content;
     await page.locator('#action-save-popup button').click();
-    await page.getByText('Publicatie plannen').click();
+    await page
+        .getByRole('button', { name: 'Publicatie plannen' })
+        .press('Enter');
     const panel = page
         .locator('.drawer')
         .filter({ has: page.locator('#scheduled-publish-save') });
-    const moment = new Date(Date.now() + 60_000);
+    const moment = new Date(Date.now() + SOON_MS);
     await panel
         .locator('.react-datepicker__input-container input')
         .fill(`${DAY_IN_WORDS.format(moment)} ${TIME.format(moment)}`);
@@ -101,14 +104,17 @@ test('an earlier version comes back, and the newer one is kept', async ({
     );
     await content.open(`/collections/pages/${id}/versions/${old?.id}`);
     const { page } = content;
-    await page
-        .getByRole('button', { name: /^Herstel/ })
-        .first()
-        .click();
-    await page
+    const agree = page
         .getByRole('dialog')
-        .getByRole('button', { name: /Bevestig/ })
-        .click();
+        .getByRole('button', { name: /Bevestig/ });
+    await expect(async () => {
+        await page
+            .getByRole('button', { name: /^Herstel/ })
+            .first()
+            .click({ timeout: 1000 });
+        await expect(agree).toBeVisible({ timeout: 1000 });
+    }).toPass();
+    await agree.click();
     await expect
         .poll(async () => (await content.find('pages', 'id', `${id}`)).title)
         .toBe(before);

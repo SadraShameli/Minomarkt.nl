@@ -3,21 +3,16 @@
 import type { RequestField as FieldSettings } from '@minomarkt/shared/newsletter-field';
 import { RequestFieldKind } from '@minomarkt/shared/values/requests';
 import { useTranslations } from 'next-intl';
-import dynamic from 'next/dynamic';
-import { type RefCallback, Suspense } from 'react';
+import type { ComponentType, RefCallback } from 'react';
 
 import { FormField } from '~/components/form-fields';
-import { askedAgain } from '~/components/late-part';
 import { Input } from '~/components/ui/input';
 import { Textarea } from '~/components/ui/textarea';
 import type { Translator } from '~/lib/i18n/translator';
 import { cn } from '~/lib/utils';
 
+import type { DateFieldProps } from './date-field';
 import type { FieldName } from './texts';
-
-const DateField = dynamic(
-    askedAgain(async () => (await import('./date-field')).DateField),
-);
 
 const LONGEST_LINE = 200;
 
@@ -65,6 +60,7 @@ function hintOf(
 }
 
 interface RequestFieldProps {
+    readonly dateField?: ComponentType<DateFieldProps> | undefined;
     readonly error: string | undefined;
     readonly field: FieldContent;
     readonly fieldRef: RefCallback<HTMLElement>;
@@ -76,6 +72,7 @@ interface RequestFieldProps {
 }
 
 export function RequestField({
+    dateField: DateField,
     error,
     field,
     fieldRef,
@@ -124,10 +121,8 @@ export function RequestField({
                     }}
                 />
             )}
-            {kind === RequestFieldKind.Date && (
-                <Suspense>
-                    <DateField {...shared} label={label} onChange={onChange} />
-                </Suspense>
+            {kind === RequestFieldKind.Date && DateField && (
+                <DateField {...shared} label={label} onChange={onChange} />
             )}
             {kind !== RequestFieldKind.Textarea &&
                 kind !== RequestFieldKind.Date && (

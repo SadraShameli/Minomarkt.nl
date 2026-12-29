@@ -1,4 +1,5 @@
 import type { OpenHours } from '@minomarkt/shared/pickup-steps';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Day } from '@minomarkt/shared/shapes/basics';
 import type { Role } from '@minomarkt/shared/values/people';
 import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
@@ -62,18 +63,28 @@ export async function readGroup(
     return Stored.parse(await answer.json());
 }
 
+const Overtaken = z.object({
+    code: z.literal(ProblemCode.ConfirmationExpired),
+});
+
 export async function sendConfirmed(
     page: Asker,
     path: string,
     data: object,
 ): Promise<void> {
     const address = dashboard(path);
-    let answer = await page.request.post(address, { data });
-    const question = Question.safeParse(await answer.json());
-    if (question.success) {
-        answer = await page.request.post(address, {
-            data: { confirmation: question.data.values.code },
-        });
+    const askAndConfirm = async () => {
+        const answer = await page.request.post(address, { data });
+        const question = Question.safeParse(await answer.json());
+        return question.success
+            ? page.request.post(address, {
+                  data: { confirmation: question.data.values.code },
+              })
+            : answer;
+    };
+    let answer = await askAndConfirm();
+    while (Overtaken.safeParse(await answer.json()).success) {
+        answer = await askAndConfirm();
     }
     expect(
         answer.ok(),

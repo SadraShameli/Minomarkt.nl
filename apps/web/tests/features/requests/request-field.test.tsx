@@ -4,6 +4,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { DateField } from '~/features/requests/date-field';
 import { focusQuietly } from '~/features/requests/quiet-focus';
 import { RequestField } from '~/features/requests/request-field';
 
@@ -14,6 +15,7 @@ function DateExample() {
     return (
         <RequestField
             error={undefined}
+            dateField={DateField}
             field={date}
             fieldRef={() => undefined}
             hasFocus={false}

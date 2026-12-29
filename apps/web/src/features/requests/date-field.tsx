@@ -7,11 +7,13 @@ import { format, parseISO } from 'date-fns';
 import { CalendarIcon } from 'lucide-react';
 import { type ComponentProps, useRef, useState } from 'react';
 
-import { Calendar } from '~/components/ui/calendar';
 import { Input } from '~/components/ui/input';
+import { onDemand, useLatePart } from '~/lib/on-demand';
 import { cn } from '~/lib/utils';
 
 import { isQuietFocus } from './quiet-focus';
+
+const calendar = onDemand(() => import('~/components/ui/calendar'));
 
 const popoverStyle =
     'origin-(--transform-origin) rounded-corner-24-28 bg-popover text-16-17 font-medium text-popover-foreground shadow-popover outline-none transition-opacity duration-200 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0';
@@ -19,7 +21,7 @@ const popoverStyle =
 const GAP = 8;
 const EDGE = 12;
 
-interface DateFieldProps extends Omit<
+export interface DateFieldProps extends Omit<
     ComponentProps<typeof Input>,
     'onChange' | 'value'
 > {
@@ -50,6 +52,7 @@ export function DateField({
     const [month, setMonth] = useState<Date>();
     const [isOpen, setIsOpen] = useState(false);
     const typedDay = dayOfTyped(value);
+    const late = useLatePart(calendar, true);
 
     function open(): void {
         const firstDay = firstRequestDay();
@@ -112,7 +115,7 @@ export function DateField({
                     setIsOpen(false);
                 }
             }}
-            open={isOpen}
+            open={isOpen && late !== null}
         >
             <div className="relative">
                 <Input
@@ -189,8 +192,8 @@ export function DateField({
                         initialFocus={false}
                         ref={popup}
                     >
-                        {first !== null && (
-                            <Calendar
+                        {first !== null && late && (
+                            <late.Calendar
                                 {...(month && { month })}
                                 disabled={{ before: dateOf(first) }}
                                 mode="single"

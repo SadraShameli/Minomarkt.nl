@@ -195,7 +195,7 @@ const MOMENTS: Readonly<
         return [{}];
     },
     [BrowserEventName.DeliveryClick]: async ({ page }) => {
-        await page.goto('/producten/');
+        await openReady(page, '/producten/');
         const opened = page.context().waitForEvent('page');
         await page
             .locator('[data-delivery-place="catalogue"]')
@@ -282,7 +282,7 @@ const MOMENTS: Readonly<
         return [{}];
     },
     [BrowserEventName.Search]: async ({ page, services }) => {
-        await page.goto('/menu/');
+        await openReady(page, '/menu/');
         const field = page
             .getByRole('main')
             .getByRole('searchbox', { name: 'Waar ben je naar op zoek?' });
@@ -295,7 +295,7 @@ const MOMENTS: Readonly<
         return [{ search_term: 'burger' }];
     },
     [BrowserEventName.SelectItem]: async ({ dish, page }) => {
-        await page.goto(searchPage(dish));
+        await openReady(page, searchPage(dish));
         await cardOf(page, dish)
             .getByRole('link', { exact: true, name: dish.name })
             .click();
@@ -470,7 +470,10 @@ test('5.2 a package is one item with its own number', async ({
     if (!(await next.isVisible())) {
         await opener.click();
     }
-    const added = page.getByText(/toegevoegd aan winkelmandje/).first();
+    const added = page
+        .getByText(/toegevoegd aan winkelmandje/)
+        .filter({ visible: true })
+        .first();
     await expect(async () => {
         if (!(await added.isVisible()) && (await next.isVisible())) {
             await next.press('Enter');

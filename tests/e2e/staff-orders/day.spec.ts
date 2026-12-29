@@ -459,6 +459,9 @@ test('without internet every open page says from when it is', async ({
     for (const path of paths) {
         const page = await context.newPage();
         await open(page, path);
+        const main = page.locator('main').first();
+        await expect(main.getByRole('heading').first()).toBeVisible();
+        await expect(main.locator('[aria-busy=true]')).toHaveCount(0);
         await page.waitForLoadState('networkidle');
         pages.push(page);
     }

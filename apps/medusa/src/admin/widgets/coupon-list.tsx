@@ -5,9 +5,9 @@ import { amountText } from '@minomarkt/shared/amounts';
 import { dateText, dayText } from '@minomarkt/shared/format';
 import { CouponState } from '@minomarkt/shared/values/order';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 import { OwnerOnly } from '~/admin/components/access/owner-only';
 import { CouponDrawer } from '~/admin/components/coupons/form';
@@ -22,6 +22,7 @@ import { NotRead } from '~/admin/components/not-read';
 import { useQuestion } from '~/admin/components/reports/use-question';
 import { wasNeverRead } from '~/admin/lib/fresh';
 import { askedOf, FIRST_PAGE, PER_PAGE } from '~/admin/lib/list-question';
+import { hideSearchIcon } from '~/admin/lib/search-icon';
 
 const column = createDataTableColumnHelper<CouponForStaff>();
 
@@ -36,7 +37,12 @@ function useColumns() {
             column.display({
                 cell: ({ row }) => (
                     <Text size="small" weight="plus">
-                        {row.original.coupon.code}
+                        <Link
+                            onClick={(event) => event.stopPropagation()}
+                            to={pageOf(row.original.id)}
+                        >
+                            {row.original.coupon.code}
+                        </Link>
                     </Text>
                 ),
                 header: t('columns.code'),
@@ -114,12 +120,17 @@ function Coupons() {
         queryKey: [...COUPONS_KEY, 'list', question.toString()],
     });
     const { data, isError, isPending, isPlaceholderData } = query;
+    const isLoading = isPending || (isPlaceholderData && wasNeverRead(query));
+    const place = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        hideSearchIcon(place.current);
+    }, [isLoading]);
     const empty = isError
         ? { custom: <NotRead className="px-6 py-4" query={query} /> }
         : { heading: t('empty') };
 
     return (
-        <Container className="p-0">
+        <Container className="p-0" ref={place}>
             <DataTable
                 action={{
                     label: t('actions.make'),
@@ -143,9 +154,7 @@ function Coupons() {
                 }
                 getRowId={({ id }) => id}
                 heading={t('title')}
-                isLoading={
-                    isPending || (isPlaceholderData && wasNeverRead(query))
-                }
+                isLoading={isLoading}
                 pageSize={PER_PAGE}
                 rowCount={data?.total}
                 rowHref={({ id }) => pageOf(id)}

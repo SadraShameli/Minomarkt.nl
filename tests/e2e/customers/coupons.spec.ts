@@ -6,6 +6,7 @@ import type { Page } from '@playwright/test';
 import { z } from 'zod';
 
 import { dashboard, doConfirmed, inDatabase } from '../access/own-staff.ts';
+import { expectAccessible } from '../fixtures/accessibility.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import { openStore, OWN_COUPON } from '../fixtures/store.ts';
 import { signInAs } from '../settings/settings-page.ts';
@@ -68,6 +69,9 @@ test('scenario 17: a coupon only for one category and not with offers', async ({
     );
     const name = category?.name ?? '';
     await page.goto(dashboard('/app/promotions'));
+    const known = page.getByRole('row').getByRole('link').first();
+    await expect(known).toBeVisible();
+    await expectAccessible(page, { within: 'main' });
     await page.getByRole('button', { name: 'Nieuwe kortingscode' }).click();
     const form = page.getByRole('dialog');
     await form.getByLabel('Code', { exact: true }).fill(code);
@@ -77,7 +81,10 @@ test('scenario 17: a coupon only for one category and not with offers', async ({
     await categories.click();
     await categories.fill(name);
     await page.getByRole('option', { name }).first().click();
-    await page.keyboard.press('Escape');
+    await form.getByLabel('Code', { exact: true }).click();
+    await expect(
+        page.locator('[role=option]').filter({ visible: true }),
+    ).toHaveCount(0);
     await form.getByRole('button', { name: 'Verder', exact: true }).click();
 
     await expect(question(page)).toContainText(`Code: ${code}.`);

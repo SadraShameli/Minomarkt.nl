@@ -83,6 +83,7 @@ export function DishShow({
     const isBack = useRef(false);
     const lastLocation = useRef(0);
     const lastStep = useRef<null | number>(null);
+    const grabbed = useRef({ location: 0, place: 0 });
     useTrackpad(api);
 
     const slides = groups.flatMap((group) =>
@@ -188,18 +189,26 @@ export function DishShow({
         putBack();
         stand(api.selectedScrollSnap());
     });
+    const grab = useEffectEvent(() => {
+        if (api) {
+            const location = api.internalEngine().location.get();
+            grabbed.current = { location, place };
+        }
+    });
     const letGo = useEffectEvent(() => {
-        const slide = api?.slideNodes()[place];
-        if (!api || !slide || api.selectedScrollSnap() !== place) {
+        const { location, place: from } = grabbed.current;
+        const slide = api?.slideNodes()[from];
+        if (!api || !slide) {
             return;
         }
-        const { location, scrollSnaps } = api.internalEngine();
-        const pulled =
-            (location.get() - (scrollSnaps[place] ?? 0)) / slide.offsetWidth;
-        if (pulled < -ENOUGH) {
-            api.scrollNext(hasReducedMotion());
-        } else if (pulled > ENOUGH) {
-            api.scrollPrev(hasReducedMotion());
+        const engine = api.internalEngine();
+        const pulled = (engine.location.get() - location) / slide.offsetWidth;
+        const wasMoving =
+            Math.abs(location - (engine.scrollSnaps[from] ?? 0)) > 1;
+        if (Math.abs(pulled) > ENOUGH) {
+            api.scrollTo(from - Math.sign(pulled), hasReducedMotion());
+        } else if (wasMoving) {
+            api.scrollTo(from, hasReducedMotion());
         }
     });
     const paint = useEffectEvent(draw);
@@ -218,14 +227,17 @@ export function DishShow({
             rest();
             paint();
         };
+        const pointerDown = () => grab();
         const pointerUp = () => letGo();
         paint();
+        api?.on('pointerDown', pointerDown);
         api?.on('pointerUp', pointerUp);
         api?.on('select', select);
         api?.on('scroll', scroll);
         api?.on('settle', settle);
         api?.on('reInit', begin);
         return () => {
+            api?.off('pointerDown', pointerDown);
             api?.off('pointerUp', pointerUp);
             api?.off('select', select);
             api?.off('scroll', scroll);

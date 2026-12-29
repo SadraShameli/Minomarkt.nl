@@ -258,6 +258,40 @@ describe('a page that moves under a press', () => {
         expect(done).not.toHaveBeenCalled();
     });
 
+    it('counts a touch after the cart is read again', () => {
+        const cart = part(
+            '<div id="cart"><button id="more" type="button">+</button></div>',
+        );
+        const more = cart.querySelector('button') ?? cart;
+        makeReady();
+        touch(more);
+        cart.setAttribute('aria-busy', 'true');
+        cart.dataset.holdsPresses = '';
+        press(document.body, spot);
+        vi.advanceTimersByTime(500);
+        expect(done).not.toHaveBeenCalled();
+        cart.removeAttribute('aria-busy');
+        delete cart.dataset.holdsPresses;
+        vi.advanceTimersByTime(500);
+        expect(done).toHaveBeenCalledOnce();
+    });
+
+    it('counts every press on a cart that is read again, also much later', () => {
+        const cart = part(
+            '<div data-slot="button-group" id="cart"><button id="more" type="button">+</button></div>',
+        );
+        const more = cart.querySelector('button') ?? cart;
+        makeReady();
+        vi.advanceTimersByTime(2 * LONGEST_WAIT);
+        cart.dataset.holdsPresses = '';
+        expect(press(more).defaultPrevented).toBe(true);
+        press(more);
+        expect(done).not.toHaveBeenCalled();
+        delete cart.dataset.holdsPresses;
+        vi.advanceTimersByTime(500);
+        expect(done).toHaveBeenCalledTimes(2);
+    });
+
     it('leaves a press alone that somebody slid away on purpose', () => {
         const [one, two] = twoLinks();
         makeReady();

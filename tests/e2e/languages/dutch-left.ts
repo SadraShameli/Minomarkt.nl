@@ -23,6 +23,8 @@ const NAMES = [
     'iDEAL | Wero',
     'De Mare',
     'Mollie',
+    'patat oorlog',
+    'patat speciaal',
     'Sentry',
     'Thuisbezorgd',
 ] as const;
@@ -45,10 +47,12 @@ export function namesThatStay(
     dutch: Menu,
     translated: Menu,
     { company: { address, email, legalName } }: SiteSettings,
+    people: readonly string[],
 ): readonly string[] {
     const other = new Set(namesInMenu(translated));
     return [
         ...NAMES,
+        ...people,
         ...namesInMenu(dutch).filter((name) => other.has(name)),
         address.locality,
         address.street,

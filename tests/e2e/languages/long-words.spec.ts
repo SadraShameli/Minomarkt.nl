@@ -3,7 +3,7 @@ import { Locale } from '@minomarkt/shared/values/locale';
 import { expect, test } from '../fixtures/shop.ts';
 import { expectNothingSideways } from '../fixtures/sideways.ts';
 import { chooseBefore, NOTHING, noticeOf } from '../measuring/visit.ts';
-import { ONE_PROJECT } from '../menu/shop-data.ts';
+import { ONE_PROJECT, packagePage } from '../menu/shop-data.ts';
 import {
     hasWholeWords,
     openIn,
@@ -12,6 +12,7 @@ import {
 } from './in-language.ts';
 
 const LONGEST_MS = 600_000;
+const NARROW_AND_HIGH = { height: 844, width: 320 };
 const SCREENS = [
     { height: 568, width: 320 },
     { height: 844, width: 390 },
@@ -65,3 +66,21 @@ for (const locale of [Locale.German, Locale.Ukrainian, Locale.Polish]) {
         });
     }
 }
+
+test.describe('a narrow and high phone', () => {
+    test.use({ viewport: NARROW_AND_HIGH });
+
+    test('the package with the most dishes fits in every language', async ({
+        menu,
+        page,
+    }) => {
+        const { packages } = await menu.read();
+        const [largest = await menu.package()] = packages.toSorted(
+            (one, other) => other.items.length - one.items.length,
+        );
+        for (const locale of Object.values(Locale)) {
+            await openIn(page, locale, packagePage(largest));
+            await expectNothingSideways(page);
+        }
+    });
+});
