@@ -1,105 +1,14 @@
-import { LOCALES } from '@minomarkt/shared/values/locale';
-import {
-    type MigrateDownArgs,
-    type MigrateUpArgs,
-    sql,
-} from '@payloadcms/db-postgres';
-import * as z from 'zod';
+import type { MigrateDownArgs, MigrateUpArgs } from '@payloadcms/db-postgres';
 
-import {
-    addCloudflare,
-    PrivacyOutcome,
-} from '~/content/utilities/privacy-cloudflare';
-import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
+import { editPrivacyPage } from '~/content/utilities/edit-privacy-page';
+import { addCloudflare } from '~/content/utilities/privacy-cloudflare';
 
-const Id = z.number().int();
-const Pages = z.object({ rows: z.array(z.object({ id: Id.nullable() })) });
-const Rows = z.object({
-    rows: z.array(
-        z.object({
-            _locale: z.enum(LOCALES),
-            id: Id,
-            parent: Id,
-            text: z.unknown(),
-        }),
-    ),
-});
-
-async function findPrivacyPage(
-    db: MigrateUpArgs['db'],
-): Promise<number | null> {
-    const address = USUAL_ADDRESSES.privacy.replaceAll('/', '');
-    const { rows } = Pages.parse(
-        await db.execute(sql`
-            SELECT COALESCE(
-                (SELECT "privacy_id" FROM "page_links" LIMIT 1),
-                (SELECT "_parent_id" FROM "pages_locales"
-                    WHERE "_locale" = 'nl' AND "address" = ${address} LIMIT 1)
-            ) AS "id"`),
-    );
-    return rows[0]?.id ?? null;
-}
-
-export async function up({ db, payload }: MigrateUpArgs): Promise<void> {
-    const page = await findPrivacyPage(db);
-    if (page === null) {
-        payload.logger.warn(
-            'Cloudflare not added: there is no privacy page. Add the paragraph by hand.',
-        );
-        return;
-    }
-    const now = new Date();
-    const shown = Rows.parse(
-        await db.execute(sql`
-            SELECT "id", "_locale", "_parent_id" AS "parent", "text"
-            FROM "pages_locales" WHERE "_parent_id" = ${page}`),
-    ).rows.map((row) => ({ ...row, isVersion: false }));
-    const edited = Rows.parse(
-        await db.execute(sql`
-            SELECT "l"."id", "l"."_locale", "l"."_parent_id" AS "parent",
-                "l"."version_text" AS "text"
-            FROM "_pages_v_locales" "l"
-            JOIN "_pages_v" "v" ON "v"."id" = "l"."_parent_id"
-            WHERE "v"."parent_id" = ${page} AND "v"."latest"`),
-    ).rows.map((row) => ({ ...row, isVersion: true }));
-
-    for (const { _locale, id, isVersion, parent, text } of [
-        ...shown,
-        ...edited,
-    ]) {
-        const place = `the privacy page in "${_locale}"${isVersion ? ', in the editor' : ''}`;
-        const change = addCloudflare(text, _locale, now);
-        if (change.outcome !== PrivacyOutcome.Added) {
-            if (change.outcome === PrivacyOutcome.Present) {
-                payload.logger.info(`Cloudflare is already on ${place}.`);
-            } else {
-                payload.logger.warn(
-                    `Cloudflare not added to ${place}: the list with Backblaze was not found. Add the paragraph by hand.`,
-                );
-            }
-            continue;
-        }
-        const written = JSON.stringify(change.document);
-        const moment = now.toISOString();
-        if (isVersion) {
-            await db.execute(sql`
-                UPDATE "_pages_v_locales" SET "version_text" = ${written}::jsonb
-                WHERE "id" = ${id}`);
-            await db.execute(sql`
-                UPDATE "_pages_v" SET "version_updated_at" = ${moment}
-                WHERE "id" = ${parent}`);
-        } else {
-            await db.execute(sql`
-                UPDATE "pages_locales" SET "text" = ${written}::jsonb
-                WHERE "id" = ${id}`);
-            await db.execute(sql`
-                UPDATE "pages" SET "updated_at" = ${moment}
-                WHERE "id" = ${parent}`);
-        }
-        payload.logger.info(
-            `Cloudflare added to ${place}${change.hasDate ? '' : ', without a new date: none was found at the top'}.`,
-        );
-    }
+export async function up(args: MigrateUpArgs): Promise<void> {
+    await editPrivacyPage(args, {
+        add: addCloudflare,
+        missing: 'the list with Backblaze',
+        what: 'Cloudflare',
+    });
 }
 
 export async function down({ payload }: MigrateDownArgs): Promise<void> {

@@ -1,55 +1,20 @@
-import { dateText } from '@minomarkt/shared/format';
 import type { Locale } from '@minomarkt/shared/values/locale';
-import * as z from 'zod';
 
 import { CLOUDFLARE_WORDS } from './cloudflare-words';
+import {
+    datedToday,
+    Document,
+    plainText,
+    type PrivacyChange,
+    PrivacyOutcome,
+    type TextNode,
+    wordsOf,
+} from './privacy-text';
 
 const POLICY = 'https://www.cloudflare.com/privacypolicy/';
 const TURNSTILE_POLICY = 'https://www.cloudflare.com/turnstile-privacy-policy/';
 const COMPANY = 'Cloudflare';
 const NEXT_TO = 'Backblaze';
-const BOLD = 1;
-const WRITTEN_DATE = /\d{1,2}\.? \p{L}+ \d{4}/u;
-
-export const PrivacyOutcome = {
-    Added: 'added',
-    Present: 'present',
-    NoSection: 'no-section',
-} as const;
-
-interface TextNode {
-    readonly children?: TextNode[] | undefined;
-    readonly text?: string | undefined;
-    readonly type: string;
-    readonly [key: string]: unknown;
-}
-
-const TextNode: z.ZodType<TextNode> = z.looseObject({
-    get children() {
-        return z.array(TextNode).optional();
-    },
-    text: z.string().optional(),
-    type: z.string(),
-});
-
-const Document = z.looseObject({
-    root: z.looseObject({ children: z.array(TextNode), type: z.string() }),
-});
-
-export type PrivacyChange =
-    | {
-          readonly document: z.infer<typeof Document>;
-          readonly hasDate: boolean;
-          readonly outcome: typeof PrivacyOutcome.Added;
-      }
-    | {
-          readonly outcome:
-              typeof PrivacyOutcome.NoSection | typeof PrivacyOutcome.Present;
-      };
-
-function wordsOf({ children = [], text = '' }: TextNode): string {
-    return `${text}${children.map(wordsOf).join('')}`;
-}
 
 function namesItem(name: string) {
     return (item: TextNode) => wordsOf(item).trimStart().startsWith(name);
@@ -63,21 +28,9 @@ function hasItemOf(nodes: readonly TextNode[], name: string): boolean {
     );
 }
 
-function text(words: string, format = 0): TextNode {
-    return {
-        detail: 0,
-        format,
-        mode: 'normal',
-        style: '',
-        text: words,
-        type: 'text',
-        version: 1,
-    };
-}
-
 function link(url: string, words: string): TextNode {
     return {
-        children: [text(words)],
+        children: [plainText(words)],
         direction: null,
         fields: { linkType: 'custom', newTab: false, url },
         format: '',
@@ -92,12 +45,12 @@ function itemIn(locale: Locale): TextNode {
         CLOUDFLARE_WORDS[locale];
     return {
         children: [
-            text(COMPANY, BOLD),
-            text(beforeTurnstile),
+            plainText(COMPANY, true),
+            plainText(beforeTurnstile),
             link(TURNSTILE_POLICY, 'Cloudflare Turnstile'),
-            text(beforePolicy),
+            plainText(beforePolicy),
             link(POLICY, policy),
-            text(end),
+            plainText(end),
         ],
         direction: null,
         format: '',
@@ -105,18 +58,6 @@ function itemIn(locale: Locale): TextNode {
         type: 'listitem',
         value: 1,
         version: 1,
-    };
-}
-
-function dated(node: TextNode, today: string): TextNode {
-    return {
-        ...node,
-        ...(node.text !== undefined && {
-            text: node.text.replace(WRITTEN_DATE, today),
-        }),
-        ...(node.children && {
-            children: node.children.map((child) => dated(child, today)),
-        }),
     };
 }
 
@@ -146,18 +87,13 @@ export function addCloudflare(
         0,
         itemIn(locale),
     );
-    const [first] = root.children;
-    const hasDate = first !== undefined && WRITTEN_DATE.test(wordsOf(first));
     const children = root.children.with(at, {
         ...list,
         children: items.map((item, index) => ({ ...item, value: index + 1 })),
     });
-    if (first && hasDate) {
-        children[0] = dated(first, dateText(now, locale));
-    }
-    return {
-        document: { ...parsed.data, root: { ...root, children } },
-        hasDate,
-        outcome: PrivacyOutcome.Added,
-    };
+    return datedToday(
+        { ...parsed.data, root: { ...root, children } },
+        locale,
+        now,
+    );
 }
