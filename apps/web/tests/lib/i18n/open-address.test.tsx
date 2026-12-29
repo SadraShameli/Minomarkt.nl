@@ -5,10 +5,10 @@ import {
     openOutside,
     replaceAddress,
 } from '~/lib/i18n/open-address';
+import { isPageLeaving } from '~/lib/page-leaving';
 
 const assign = vi.fn();
 const replace = vi.fn();
-const { dataset } = document.documentElement;
 
 beforeEach(() => {
     vi.stubGlobal('location', { assign, replace });
@@ -17,15 +17,14 @@ beforeEach(() => {
 afterEach(() => {
     vi.unstubAllGlobals();
     vi.clearAllMocks();
-    delete dataset.pageLeaving;
 });
 
 it.each([
     ['another page', openAddress, assign, '/winkelmandje/'],
     ['another page without a step', replaceAddress, replace, '/winkelmandje/'],
     ['another site', openOutside, assign, 'https://google.example.test/'],
-])('fades the page until %s is there', (_name, open, go, address) => {
+])('knows that the page is left for %s', (_name, open, go, address) => {
     open(address);
     expect(go).toHaveBeenCalledExactlyOnceWith(address);
-    expect(dataset.pageLeaving).toBe('');
+    expect(isPageLeaving()).toBe(true);
 });
