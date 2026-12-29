@@ -426,8 +426,11 @@ function categoryIdsOf(
     { categories: own }: StoredProduct,
     categories: StoredCatalogue['categories'],
 ): string[] {
+    const placeOf = (category: (typeof categories)[number]): number =>
+        category.metadata?.kind ? 0 : 1;
     return categories
         .filter(({ id }) => own.some((category) => category.id === id))
+        .toSorted((one, other) => placeOf(one) - placeOf(other))
         .map(({ id }) => id);
 }
 

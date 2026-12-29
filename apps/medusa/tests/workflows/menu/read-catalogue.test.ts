@@ -1,5 +1,6 @@
 import { type Dish, ItemsNow } from '@minomarkt/shared/shapes/catalogue';
 import {
+    CategoryKind,
     ChoiceKind,
     DishAvailability,
     DishLabel,
@@ -573,6 +574,44 @@ describe('the last change', () => {
         expect(categories.map(({ updatedAt }) => updatedAt)).toEqual([
             YESTERDAY.toISOString(),
             LONG_AGO.toISOString(),
+        ]);
+    });
+});
+
+describe('the categories of a dish', () => {
+    it('start with its own kind, before a collection that stands higher', () => {
+        const collection = {
+            description: '',
+            handle: 'doner',
+            id: 'collection',
+            metadata: null,
+            name: 'Döner',
+            parent_category_id: null,
+            rank: 0,
+            updated_at: LONG_AGO,
+        };
+        const kapsalon = {
+            ...collection,
+            id: 'kapsalon',
+            metadata: { kind: CategoryKind.Kapsalon },
+            rank: 1,
+        };
+        const { categories, dishes } = assembleCatalogue(
+            {
+                ...ONE_DISH,
+                categories: [collection, kapsalon],
+                dishes: [
+                    makeProduct('dish', {
+                        categories: [{ id: 'collection' }, { id: 'kapsalon' }],
+                    }),
+                ],
+            },
+            NOW,
+        );
+        expect(dishes[0]?.categoryIds).toEqual(['kapsalon', 'collection']);
+        expect(categories.map(({ id }) => id)).toEqual([
+            'collection',
+            'kapsalon',
         ]);
     });
 });
