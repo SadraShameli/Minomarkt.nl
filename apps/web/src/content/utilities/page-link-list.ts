@@ -1,7 +1,12 @@
+import { STORE_NAME } from '@minomarkt/shared/shop-name';
+
 export const PageLink = {
     Order: 'order',
     Menu: 'menu',
     Shop: 'shop',
+    Butcher: 'butcher',
+    Bread: 'bread',
+    Parcels: 'parcels',
     About: 'about',
     Contact: 'contact',
     Catering: 'catering',
@@ -12,6 +17,13 @@ export const PageLink = {
 } as const;
 
 export type PageLink = (typeof PageLink)[keyof typeof PageLink];
+
+export const STORE_PAGES = [
+    PageLink.Shop,
+    PageLink.Butcher,
+    PageLink.Bread,
+    PageLink.Parcels,
+] as const;
 
 export const PAGE_LINKS: Readonly<
     Record<
@@ -33,6 +45,18 @@ export const PAGE_LINKS: Readonly<
     [PageLink.Shop]: {
         help: 'Deze pagina krijgt het ontwerp van Winkel. Je mag de pagina een ander adres geven.',
         label: 'Winkelpagina',
+    },
+    [PageLink.Butcher]: {
+        help: `Google leest op deze pagina de openingstijden van ${STORE_NAME}, en de route gaat naar de winkel.`,
+        label: 'Pagina van de slager',
+    },
+    [PageLink.Bread]: {
+        help: `Google leest op deze pagina de openingstijden van ${STORE_NAME}, en de route gaat naar de winkel.`,
+        label: 'Pagina over brood',
+    },
+    [PageLink.Parcels]: {
+        help: `Google leest op deze pagina de openingstijden van ${STORE_NAME}, en de route gaat naar de winkel.`,
+        label: 'Pagina van het pakketpunt',
     },
     [PageLink.About]: {
         help: 'Deze pagina krijgt het ontwerp van Over ons. Je mag de pagina een ander adres geven.',

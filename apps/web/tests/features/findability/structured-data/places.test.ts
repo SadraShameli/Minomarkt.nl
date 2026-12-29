@@ -43,7 +43,7 @@ describe('the identity of each node', () => {
         [organizationNode(facts), 'schema-publishing-organization'],
         [websiteNode(facts), 'schema-website'],
         [restaurantNode(facts), 'restaurant'],
-        [storeNode(facts, page), 'store'],
+        [storeNode(facts), 'store'],
         [cateringNode(facts, page), 'catering'],
     ])('stays as it is today', (node, name) => {
         expect(node['@id']).toBe(`${SITE}/#${name}`);
@@ -167,6 +167,13 @@ describe('the restaurant', () => {
         const node = restaurantNode(facts);
         expect(node).toMatchObject({
             acceptsReservations: false,
+            alternateName: [
+                'Mino Grill & Toast',
+                'Mino Markt & Grill',
+                'Voorbeeldgrill',
+            ],
+            description:
+                'Mino Grill & Pizza in winkelcentrum Voorbeeld, Voorbeeldstad: halal pizza’s, döner, burgers, kapsalons en schotels van de grill om af te halen.',
             address: {
                 '@type': 'PostalAddress',
                 addressCountry: 'NL',
@@ -289,12 +296,25 @@ describe('the shop and catering', () => {
         ]);
         expect(storeNode(facts, page)).toMatchObject({
             description: page.description,
+            hasMap: 'https://www.google.com/maps/search/?api=1&query=Mino+Markt&query_place_id=example-store',
             image: `${SITE}/api/media/file/zaak.webp`,
             name: 'Mino Markt',
             openingHoursSpecification: hours,
             priceRange: '€',
             url: `${SITE}/winkel/`,
         });
+    });
+
+    it('keeps the page of the shop, and names no place it does not have', () => {
+        const node = storeNode(
+            withSettings({ keys: { shopGoogleMapsPlaceId: '' } }),
+        );
+        expect(node.url).toBe(`${SITE}/winkel/`);
+        expect(node).not.toHaveProperty('description');
+        expect(node).not.toHaveProperty('hasMap');
+        expect(storeNode({ ...facts, storeAddress: null })).not.toHaveProperty(
+            'url',
+        );
     });
 
     it('offers catering by the restaurant', () => {

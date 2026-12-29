@@ -2,7 +2,7 @@ import * as z from 'zod';
 
 import { DrawingName } from '~/components/drawings/names';
 
-import { Words } from './block-values';
+import { LinkValue, Words } from './block-values';
 
 export const FactValues = z.array(
     z.object({
@@ -10,6 +10,7 @@ export const FactValues = z.array(
         drawing: z.enum(DrawingName).nullable(),
         id: z.string(),
         label: Words,
+        link: LinkValue.optional(),
     }),
 );
 

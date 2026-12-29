@@ -18,6 +18,7 @@ const { readSettings, readStatus } = vi.hoisted(() => ({
 
 vi.mock('~/server/shop', () => ({ readSettings, readStatus }));
 vi.mock('~/components/map/shop-map', () => ({ ShopMap: () => null }));
+vi.mock('~/server/content/page-links', () => ({}));
 
 async function show(switches: Readonly<Record<string, boolean>>) {
     const visit = await readVisit(

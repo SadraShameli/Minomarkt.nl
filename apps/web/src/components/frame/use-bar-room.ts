@@ -230,7 +230,7 @@ export function useBarRoom(
                 stop();
             }
         };
-    }, [pathname]);
+    }, [holds, pathname]);
 
     return isShown ?? (isInBrowser ? false : null);
 }

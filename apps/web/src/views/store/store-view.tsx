@@ -183,7 +183,7 @@ function VisitPanel({
             )}
             {visit.hasMap && (
                 <div className="col-span-full">
-                    <ShopMap />
+                    <ShopMap isStore />
                 </div>
             )}
         </Panel>

@@ -17,6 +17,8 @@ export {
     EVERYTHING,
     inCategories,
 } from './catalogue/selection';
+export { CartLinkAbove } from './cart-link';
+export { CartLinkBar } from './cart-link-bar';
 export { DirectOrderField } from './direct-order-field';
 export { DishCard } from './dish-card';
 export { DishLabels } from './dish-labels';

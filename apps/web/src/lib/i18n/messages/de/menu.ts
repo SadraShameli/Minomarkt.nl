@@ -54,7 +54,6 @@ export const menu: Translated<typeof source> = {
         show: '{results} zeigen',
         showResults: 'Ergebnisse zeigen',
         side: 'Suchen und auswählen',
-        toCart: 'Zum Warenkorb',
     },
     headings: {
         allergen: 'Gerichte mit eingetragenem Allergen: {name}',

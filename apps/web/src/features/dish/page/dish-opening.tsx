@@ -6,12 +6,13 @@ import { useLocale, useTranslations } from 'next-intl';
 import { beatsOf, EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import type { TrailLink } from '~/components/page/trail';
-import { ingredientsOf } from '~/features/dish/ingredients';
+import { ingredientsOf, isHalal } from '~/features/dish/ingredients';
 import { DishAllergens, DishLabels, DishNotices } from '~/features/menu';
 import { RatingStars, scoreText } from '~/features/reviews';
 
 import { DishBar, DishOrder, DishPieces, PagePrice } from './direct-order';
 import { DishPhotos } from './dish-photos';
+import { HALAL_LINE, HalalLine } from './halal-line';
 import { pageDishOf } from './page-dish';
 import { PageStockAlert } from './page-stock-alert';
 import { PhotoOpening } from './photo-opening';
@@ -152,6 +153,16 @@ export function DishOpening({
                     )}
                     <DishAllergens dish={shown} />
                 </Enter>
+                {isHalal(dish) && (
+                    <Enter
+                        beat={factsBeat}
+                        className={`${HALAL_LINE} mt-3 desktop:mt-[clamp(14px,2.2svh,24px)]`}
+                        effect={Rise}
+                        render={<p />}
+                    >
+                        <HalalLine />
+                    </Enter>
+                )}
                 <Enter beat={orderBeat} className={ORDER} effect={Rise}>
                     <PagePrice depositMode={depositMode} dish={shown} />
                     <DishOrder

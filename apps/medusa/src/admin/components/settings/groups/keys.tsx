@@ -81,6 +81,7 @@ export function KeysGroup() {
                 <KeyField name="googleMapsKey" />
                 <TextField name="googleMapsPlaceId" />
                 <TextField name="googleMapsPlaceName" />
+                <TextField name="shopGoogleMapsPlaceId" />
             </Block>
             <AddressesBlock />
         </SettingsForm>

@@ -15,6 +15,7 @@ const actions: OrderActions = {
     addPackage: vi.fn(),
     changePackage: vi.fn(),
     setAmount: vi.fn(),
+    totalOf: () => ({ cents: null, isWaiting: false }),
     amountOf: () => 2,
     countOf: () => 3,
     isBusy: () => false,

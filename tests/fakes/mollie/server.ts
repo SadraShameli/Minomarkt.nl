@@ -285,7 +285,7 @@ export function startMollie(settings: Settings): PretendMollie {
             method: applePay ? PaymentMethod.Card : payment.method,
             metadata: payment.metadata,
             status: payment.status,
-            isCancelable: isOpen,
+            isCancelable: store.isCancelable(payment),
             details:
                 applePay && payment.status === PaymentStatus.Paid
                     ? { wallet: PaymentMethod.ApplePay }

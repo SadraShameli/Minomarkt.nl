@@ -52,7 +52,6 @@ export const menu: Translated<typeof source> = {
         show: 'Show {results}',
         showResults: 'Show results',
         side: 'Search and choose',
-        toCart: 'View cart',
     },
     headings: {
         allergen: 'Dishes listing {name} as an allergen',

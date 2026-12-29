@@ -19,6 +19,8 @@ export const findability: Translated<typeof source> = {
     structured: {
         menu: 'منوی {shop}',
         parking: 'پارکینگ رایگان',
+        restaurant:
+            '{shop} {town}: پیتزا، دونر، برگر، کاپسالون و بشقاب‌های گریل حلال برای تحویل حضوری.',
         summary:
             '{shop} {town}: پیتزا، برگر و کاپسالون حلال برای تحویل حضوری، به‌همراه سوپرمارکت و خواربارفروشی ترکی و ایرانی با قصابی حلال.',
     },

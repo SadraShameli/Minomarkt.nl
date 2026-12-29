@@ -2,6 +2,7 @@ export const order = {
     actions: {
         again: 'Opnieuw bestellen',
         cancel: 'Bestelling annuleren',
+        cashOrOther: 'Contant of anders betalen',
         change: 'Bestelling wijzigen',
         contact: 'Contact',
         continuePaying: 'Verder met betalen',
@@ -115,6 +116,8 @@ export const order = {
     press: {
         bankChecks:
             'Je betaling wordt nog gecontroleerd. Wacht even, of annuleer eerst.',
+        changed:
+            'Je vorige bestelling is geannuleerd. Reken opnieuw af om te bestellen.',
     },
     questions: {
         cancel: {
@@ -164,6 +167,7 @@ export const order = {
         gonePoints:
             'Betalen kan niet: je punten zijn niet meer beschikbaar. Bestel opnieuw.',
         held: 'We houden je afhaalmoment vast tot {time}.',
+        justPaid: 'Net betaald? Wacht dan even.',
         moneyBack: 'Het bedrag van deze bestelling is terugbetaald.',
         moneyOnItsWay:
             'Deze bestelling wordt niet klaargemaakt. Je krijgt {amount} terug. Dat staat meestal binnen een paar werkdagen op je rekening.',
@@ -181,6 +185,9 @@ export const order = {
         paidWhenFull:
             'Je betaling is binnen, maar je afhaalmoment was intussen vol. We bellen je voor een ander moment. Wil je liever je geld terug? Bel ons op {phone}.',
         payAtPickup: 'Je betaalt {amount} als je je bestelling ophaalt.',
+        payCash: 'Je kunt contant betalen bij het afhalen.',
+        payOn: 'Je kunt nu verder betalen.',
+        payOnOrCash: 'Betaal verder, of kies contant betalen bij het afhalen.',
         pickedUp: 'Eet smakelijk!',
         preparing: 'We zijn je bestelling aan het klaarmaken.',
         ready: 'Goed nieuws: je bestelling staat klaar om opgehaald te worden. We zien je graag in de winkel.',
@@ -203,6 +210,7 @@ export const order = {
         notConfirmed: 'Betaling niet bevestigd',
         notPaid: 'Niet betaald',
         notPickedUp: 'Niet opgehaald',
+        open: 'Betaling nog niet ontvangen',
         paymentReceived: 'Betaling ontvangen',
         pickedUp: 'Opgehaald',
         placed: 'Bestelling geplaatst!',

@@ -1,6 +1,6 @@
 import { localizedPath } from '@minomarkt/shared/locale-path';
 import type { Menu } from '@minomarkt/shared/shapes/catalogue';
-import { SHOP_NAME } from '@minomarkt/shared/shop-name';
+import { SHOP_NAME, STORE_NAME } from '@minomarkt/shared/shop-name';
 import {
     DEFAULT_LOCALE,
     LANGUAGES,
@@ -11,7 +11,9 @@ import {
     type FactSettings,
     type InLanguage,
     orderingFacts,
+    storeHours,
 } from '~/blocks/ordering-facts/facts-from-settings';
+import { withoutLinks } from '~/lib/link-in-text';
 import { routes } from '~/lib/routes';
 
 const MOST_ARTICLES = 50;
@@ -36,6 +38,7 @@ export interface AiTextFacts {
     readonly menuAddress: string;
     readonly settings: FactSettings;
     readonly siteAddress: string;
+    readonly storePages: readonly NamedAddress[];
 }
 
 function oneLine(text: string): string {
@@ -43,8 +46,15 @@ function oneLine(text: string): string {
 }
 
 export function aiText(facts: AiTextFacts): string {
-    const { articles, articlesPage, language, menu, menuAddress, settings } =
-        facts;
+    const {
+        articles,
+        articlesPage,
+        language,
+        menu,
+        menuAddress,
+        settings,
+        storePages,
+    } = facts;
     const { city, locality } = settings.company.address;
     const link = (title: string, address: string, note = ''): string => {
         const line = `- [${oneLine(title)}](${new URL(address, facts.siteAddress).href})`;
@@ -53,6 +63,11 @@ export function aiText(facts: AiTextFacts): string {
     const filled = menu.categories.filter(({ id }) =>
         menu.dishes.some(({ categoryIds }) => categoryIds.includes(id)),
     );
+    const openHours = storeHours(settings, language);
+    const storeLines = [
+        ...(openHours === '' ? [] : [`- Openingstijden: ${openHours}`]),
+        ...storePages.map(({ address, name }) => link(name, address)),
+    ];
     const articleLines =
         articlesPage === null || articles.length === 0
             ? []
@@ -76,12 +91,15 @@ export function aiText(facts: AiTextFacts): string {
         ...orderingFacts(settings, language).map(
             ({ label, text }) => `- ${label}: ${oneLine(text)}`,
         ),
+        ...(storeLines.length === 0
+            ? []
+            : ['', `## ${STORE_NAME}`, '', ...storeLines]),
         '',
         '## Menu',
         '',
         link('Volledig menu met prijzen', menuAddress),
         ...filled.map(({ address, name, text }) =>
-            link(name, routes.category({ address }), text),
+            link(name, routes.category({ address }), withoutLinks(text)),
         ),
         ...articleLines,
         '',

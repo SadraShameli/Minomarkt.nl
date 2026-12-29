@@ -69,6 +69,15 @@ beforeEach(() => {
 });
 
 describe('the first card', () => {
+    it('says in one sentence what runs before and after the choice', () => {
+        show();
+        expect(
+            screen.getByText(
+                'Google Analytics loopt tot je weigert, marketing pas na je ja.',
+            ),
+        ).toBeDefined();
+    });
+
     it('refuses and accepts in one click, with the same look', () => {
         show();
         const refuse = screen.getByText('Weiger');

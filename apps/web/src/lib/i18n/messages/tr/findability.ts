@@ -19,6 +19,8 @@ export const findability: Translated<typeof source> = {
     structured: {
         menu: '{shop} menüsü',
         parking: 'Ücretsiz otopark',
+        restaurant:
+            '{town} {shop}: gel al için helal pizza, döner, burger, kapsalon ve ızgara tabakları.',
         summary:
             '{town} {shop}: gel al için helal pizza, burger ve kapsalon; ayrıca helal kasabı olan bir Türk ve İran süpermarketi.',
     },

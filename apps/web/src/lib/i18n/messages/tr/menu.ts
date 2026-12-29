@@ -52,7 +52,6 @@ export const menu: Translated<typeof source> = {
         show: '{results} göster',
         showResults: 'Sonuçları göster',
         side: 'Ara ve seç',
-        toCart: 'Sepeti gör',
     },
     headings: {
         allergen: 'Kayıtlı alerjen içeren yemekler: {name}',

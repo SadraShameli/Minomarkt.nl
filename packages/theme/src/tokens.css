@@ -66,8 +66,10 @@
     --spacing-gutter: max(36px, (100vw - 1360px) / 2);
     --spacing-panel: 88px;
     --spacing-touch: 44px;
+    --spacing-cart-link: 0px;
     --spacing-above-bar: calc(
-        104px + max(24px, env(safe-area-inset-bottom, 0px))
+        104px + max(24px, env(safe-area-inset-bottom, 0px)) +
+            var(--spacing-cart-link)
     );
 
     --spacing-space-8-9: 9px;
@@ -337,18 +339,28 @@
         --text-37-44: 37px;
         --text-40-48: 40px;
         --spacing-above-bar: calc(
-            84px + max(16px, env(safe-area-inset-bottom, 0px))
+            84px + max(16px, env(safe-area-inset-bottom, 0px)) +
+                var(--spacing-cart-link)
         );
     }
 
     @media (width <= 310px) {
         --spacing-above-bar: calc(
-            128px + max(16px, env(safe-area-inset-bottom, 0px))
+            128px + max(16px, env(safe-area-inset-bottom, 0px)) +
+                var(--spacing-cart-link)
         );
     }
 
+    @media (width <= 1000px) {
+        &:has([data-cart-link-above]) {
+            --spacing-cart-link: 64px;
+        }
+    }
+
     @media (max-height: 480px) and (min-aspect-ratio: 1/2) {
-        --spacing-above-bar: calc(92px + env(safe-area-inset-bottom, 0px));
+        --spacing-above-bar: calc(
+            92px + env(safe-area-inset-bottom, 0px) + var(--spacing-cart-link)
+        );
     }
 }
 

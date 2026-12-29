@@ -8,6 +8,7 @@ import { PayMethod, WayToPay } from '@minomarkt/shared/values/order';
 import { getLocale, getTranslations } from 'next-intl/server';
 import * as z from 'zod';
 
+import { PassedFor, passMessages } from '~/components/messages/pass-messages';
 import { readShopWords } from '~/components/problem-text/read-shop-words';
 import { refusalForOther } from '~/features/account/server/own';
 import { refusalText } from '~/features/cart/cart-texts';
@@ -122,6 +123,11 @@ export async function submitChange(sent: OrderPress): Promise<PressAnswer> {
         return LOOK_AGAIN;
     }
     await keepCart(answer.cartId, answer.cart);
+    const t = await getTranslations('order.press');
+    await passMessages(
+        [{ kind: 'info', text: t('changed') }],
+        PassedFor.NextVisit,
+    );
     return { after: AfterPress.ToCart };
 }
 

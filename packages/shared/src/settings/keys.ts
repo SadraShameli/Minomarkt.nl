@@ -10,6 +10,7 @@ const BirdSender = z.union([
 export const KeysSettings = z.object({
     googleMapsPlaceId: ShortText.default(''),
     googleMapsPlaceName: ShortText.default(''),
+    shopGoogleMapsPlaceId: ShortText.default(''),
     birdSender: BirdSender.default('MinoMarkt'),
     smsEnabled: z.boolean().default(false),
     mollieProfileId: orEmpty(z.string().regex(/^pfl_[A-Za-z0-9]+$/)),

@@ -10,7 +10,7 @@ export const consent: Translated<typeof source> = {
     chosenTitle: 'Deine Auswahl',
     close: 'Schließen',
     explanation:
-        'Bis du ablehnst, nutzen wir Google Analytics und erfassen, woher die Bestellungen kommen. Weitere Statistiken und Marketing starten erst, wenn du zustimmst, außer der Messung von Cloudflare ohne Cookies. Du kannst das jederzeit ändern.',
+        'Google Analytics läuft, bis du ablehnst, Marketing erst nach deiner Zustimmung.',
     kinds: {
         functional: {
             text: 'Nötig, damit die Seite funktioniert, zum Beispiel dein Warenkorb.',

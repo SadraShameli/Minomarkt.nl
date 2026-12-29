@@ -19,6 +19,8 @@ export const findability: Translated<typeof source> = {
     structured: {
         menu: 'قائمة طعام {shop}',
         parking: 'موقف سيارات مجاني',
+        restaurant:
+            '{shop} {town}: بيتزا ودونر وبرغر وكابسالون وأطباق مشاوي حلال للاستلام.',
         summary:
             '{shop} {town}: بيتزا وبرغر وكابسالون حلال للاستلام، وسوبرماركت وبقالة للمنتجات التركية والفارسية مع قسم للحوم الحلال.',
     },

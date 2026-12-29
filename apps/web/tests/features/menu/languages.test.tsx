@@ -42,6 +42,7 @@ const actions: OrderActions = {
     isBusy: () => false,
     piecesPerDish: () => new Map(),
     setAmount: vi.fn(),
+    totalOf: () => ({ cents: null, isWaiting: false }),
 };
 
 describe.each(LOCALES)('in %s', (locale) => {

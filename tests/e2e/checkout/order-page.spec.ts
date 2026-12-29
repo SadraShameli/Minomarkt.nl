@@ -141,7 +141,7 @@ test('the order stays without the key in the address', async ({ page }) => {
     const key = keyOf(placed.address);
     const order = new OrderPage(page);
     await order.open(placed);
-    await order.says(OrderTitle.Waiting);
+    await order.says(OrderTitle.Open);
     const takeKeyOut = () =>
         page.evaluate((kept) => {
             window.history.replaceState(
@@ -153,7 +153,7 @@ test('the order stays without the key in the address', async ({ page }) => {
     await takeKeyOut();
     expect(page.url()).not.toContain(key);
     await page.reload();
-    await order.says(OrderTitle.Waiting);
+    await order.says(OrderTitle.Open);
 
     await takeKeyOut();
     await order.cancel();
@@ -171,7 +171,7 @@ test('a customer who says no does not cancel', async ({ page }) => {
         .click();
     await expect(page.getByRole('alertdialog')).toHaveCount(0);
     await page.reload();
-    await order.says(OrderTitle.Waiting);
+    await order.says(OrderTitle.Open);
 });
 
 test.describe('without scripts', () => {
@@ -193,7 +193,7 @@ test.describe('without scripts', () => {
     test('an unpaid order is cancelled after a question', async ({ page }) => {
         const order = new OrderPage(page);
         await order.open(await store.order(WayToPay.Online));
-        await order.says(OrderTitle.Waiting);
+        await order.says(OrderTitle.Open);
         const question = order.main.getByText('je afhaalmoment komt vrij');
         await expect(question).toBeHidden();
         await order.main
@@ -228,6 +228,9 @@ test.describe('without scripts', () => {
         await order.open(placed);
         await order.button('Bestelling wijzigen').click();
         await page.waitForURL('**/winkelmandje/');
+        await expect(page.locator('body')).toContainText(
+            'Je vorige bestelling is geannuleerd.',
+        );
         await expect.poll(() => new OrderSteps(page).count()).toBe(1);
         await order.open(placed);
         await order.says(OrderTitle.Cancelled);
@@ -242,7 +245,7 @@ for (const viewport of NARROW) {
             const placed = await store.order(WayToPay.Online);
             const order = new OrderPage(page);
             await order.open(placed);
-            await order.says(OrderTitle.Waiting);
+            await order.says(OrderTitle.Open);
             await order.fitsOnScreen();
             await order.namesEverything();
             await order.open({

@@ -1,5 +1,7 @@
 'use client';
 
+import { useState } from 'react';
+
 import { ArrowLink, linkTarget } from '~/components/page/arrow-link';
 import {
     NavigationMenuAction,
@@ -40,7 +42,13 @@ const DARK_LAYOUTS: ReadonlySet<PanelLayout> = new Set([
 const DARK =
     'bg-primary-950 text-primary-200 [--focus-ring:var(--color-primary-200)]';
 
-export function HeaderPanel({ item }: { readonly item: NavigationItem }) {
+export function HeaderPanel({
+    isOpen,
+    item,
+}: {
+    readonly isOpen: boolean;
+    readonly item: NavigationItem;
+}) {
     const pathname = usePathname();
     const { layout, links, overview } = item;
     const photos = [
@@ -51,6 +59,10 @@ export function HeaderPanel({ item }: { readonly item: NavigationItem }) {
         ).values(),
     ];
     const { follow, startIn } = usePanelPictures(photos[0]?.id ?? null);
+    const [showsPhotos, setShowsPhotos] = useState(isOpen);
+    if (isOpen && !showsPhotos) {
+        setShowsPhotos(true);
+    }
 
     return (
         <NavigationMenuContent
@@ -60,6 +72,7 @@ export function HeaderPanel({ item }: { readonly item: NavigationItem }) {
                 DARK_LAYOUTS.has(layout) && DARK,
             )}
             data-layout={layout}
+            keepMounted
             render={<nav aria-label={item.title} />}
         >
             <div className="grid min-h-[max(var(--picture-size),calc(9*(1.05*var(--menu-letter)+10px)+68px))] grid-cols-[minmax(0,1fr)_var(--picture-size)] items-center gap-space-33-40 [--menu-letter:clamp(18px,calc(2.4vw-7px),27px)] [--picture-size:min(46svh,34vw,430px)]">
@@ -109,7 +122,7 @@ export function HeaderPanel({ item }: { readonly item: NavigationItem }) {
                     </div>
                 </div>
                 <div>
-                    {photos.length > 0 && (
+                    {showsPhotos && photos.length > 0 && (
                         <PanelPictures photos={photos} startIn={startIn} />
                     )}
                 </div>

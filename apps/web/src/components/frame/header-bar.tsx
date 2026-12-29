@@ -103,7 +103,13 @@ function openHere(
     }
 }
 
-function MainItem({ item }: { readonly item: NavigationItem }) {
+function MainItem({
+    isOpen,
+    item,
+}: {
+    readonly isOpen: boolean;
+    readonly item: NavigationItem;
+}) {
     const locale = useLocale();
     const title = unbroken(item.title);
     if (item.links.length === 0) {
@@ -135,7 +141,7 @@ function MainItem({ item }: { readonly item: NavigationItem }) {
             >
                 {title}
             </NavigationMenuTrigger>
-            <HeaderPanel item={item} />
+            <HeaderPanel isOpen={isOpen} item={item} />
         </NavigationMenuItem>
     );
 }
@@ -325,7 +331,11 @@ export function HeaderBar({
                         >
                             <NavigationMenuList>
                                 {items.map((item) => (
-                                    <MainItem item={item} key={item.id} />
+                                    <MainItem
+                                        isOpen={panel === item.id}
+                                        item={item}
+                                        key={item.id}
+                                    />
                                 ))}
                             </NavigationMenuList>
                         </nav>

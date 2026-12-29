@@ -193,8 +193,16 @@ describe('a payment', () => {
         });
     });
 
+    it('cannot be closed when it is iDEAL', async () => {
+        const { id } = valueOf(await pay());
+
+        expect(await closePayment(id)).toMatchObject({
+            result: MollieResult.Refused,
+        });
+    });
+
     it('can be closed until it is paid', async () => {
-        const open = valueOf(await pay('molpay_1'));
+        const open = valueOf(await pay('molpay_1', PayMethod.ApplePay));
         const done = await paid('molpay_2');
 
         expect(valueOf(await closePayment(open.id)).status).toBe('canceled');

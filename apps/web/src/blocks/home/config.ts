@@ -71,7 +71,7 @@ export const home: Block = {
                     description:
                         'De grote foto. Leeg: de tekst gebruikt de hele breedte.',
                 }),
-                facts(),
+                facts({ hasLinks: true }),
             ],
             label: 'Onze winkel',
             name: 'shop',

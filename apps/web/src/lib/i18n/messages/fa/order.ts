@@ -6,6 +6,7 @@ export const order: Translated<typeof source> = {
     actions: {
         again: 'سفارش دوباره',
         cancel: 'لغو سفارش',
+        cashOrOther: 'پرداخت نقدی یا روش دیگر',
         change: 'تغییر سفارش',
         contact: 'تماس',
         continuePaying: 'ادامه پرداخت',
@@ -119,6 +120,8 @@ export const order: Translated<typeof source> = {
     press: {
         bankChecks:
             'پرداخت شما هنوز در حال بررسی است. کمی صبر کنید یا اول سفارش را لغو کنید.',
+        changed:
+            'سفارش قبلی شما لغو شد. برای ثبت سفارش، تسویه‌حساب را دوباره انجام دهید.',
     },
     questions: {
         cancel: {
@@ -168,6 +171,7 @@ export const order: Translated<typeof source> = {
         gonePoints:
             'پرداخت ممکن نیست: امتیازهای شما دیگر در دسترس نیست. دوباره سفارش دهید.',
         held: 'زمان تحویل شما را تا ساعت {time} نگه می‌داریم.',
+        justPaid: 'همین حالا پرداخت کردید؟ کمی صبر کنید.',
         moneyBack: 'مبلغ این سفارش بازپرداخت شد.',
         moneyOnItsWay:
             'این سفارش آماده نمی‌شود. ⁦{amount}⁩ به شما برمی‌گردد. پول معمولاً ظرف چند روز کاری به حسابتان می‌رسد.',
@@ -185,6 +189,10 @@ export const order: Translated<typeof source> = {
         paidWhenFull:
             'پرداخت شما رسید، اما زمان تحویلتان در این فاصله پر شد. برای زمان دیگری به شما زنگ می‌زنیم. ترجیح می‌دهید پولتان برگردد؟ با ما تماس بگیرید: ⁦{phone}⁩.',
         payAtPickup: '⁦{amount}⁩ را هنگام تحویل سفارش می‌پردازید.',
+        payCash: 'می‌توانید هنگام تحویل نقدی پرداخت کنید.',
+        payOn: 'اکنون می‌توانید پرداخت را ادامه دهید.',
+        payOnOrCash:
+            'پرداخت را ادامه دهید، یا پرداخت نقدی هنگام تحویل را انتخاب کنید.',
         pickedUp: 'نوش جان!',
         preparing: 'داریم سفارش شما را آماده می‌کنیم.',
         ready: 'خبر خوب: سفارش شما آماده تحویل است. منتظرتان هستیم!',
@@ -206,6 +214,7 @@ export const order: Translated<typeof source> = {
         notConfirmed: 'پرداخت تأیید نشد',
         notPaid: 'پرداخت نشده',
         notPickedUp: 'تحویل گرفته نشد',
+        open: 'پرداخت هنوز دریافت نشده',
         paymentReceived: 'مبلغ پرداختی دریافت شد',
         pickedUp: 'تحویل گرفته شد',
         placed: 'سفارش ثبت شد!',

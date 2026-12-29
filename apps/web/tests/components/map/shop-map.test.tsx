@@ -4,18 +4,21 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { MapCanvas } from '~/components/map/map-canvas';
 import { MAP_STYLES } from '~/components/map/map-colors';
-import { routeAddress } from '~/components/map/shop-map';
+import { routeAddress, ShopMap } from '~/components/map/shop-map';
 
-const { allowMap, browser, google, showMissingPart } = vi.hoisted(() => ({
-    allowMap: vi.fn(),
-    browser: { isAllowed: false, isNear: false },
-    google: {
-        drawn: undefined as (() => void) | undefined,
-        failed: undefined as (() => void) | undefined,
-        isBroken: false,
-    },
-    showMissingPart: vi.fn(),
-}));
+const { allowMap, browser, google, readSettings, showMissingPart } = vi.hoisted(
+    () => ({
+        readSettings: vi.fn(),
+        allowMap: vi.fn(),
+        browser: { isAllowed: false, isNear: false },
+        google: {
+            drawn: undefined as (() => void) | undefined,
+            failed: undefined as (() => void) | undefined,
+            isBroken: false,
+        },
+        showMissingPart: vi.fn(),
+    }),
+);
 
 vi.mock('@vis.gl/react-google-maps', () => ({
     APIProvider: ({
@@ -41,13 +44,15 @@ vi.mock('~/lib/on-demand', async () => {
 });
 vi.mock('motion/react', () => ({ useInView: () => browser.isNear }));
 vi.mock('~/components/messages', () => ({ showMissingPart }));
-vi.mock('~/components/motion/enter', () => ({ Enter: () => null }));
+vi.mock('~/components/motion/enter', () => ({
+    Enter: ({ children }: PropsWithChildren) => children,
+}));
 vi.mock('~/features/consent', () => ({
     allowMap,
     isMapAllowed: () => browser.isAllowed,
     useConsent: () => null,
 }));
-vi.mock('~/server/shop', () => ({ readSettings: vi.fn() }));
+vi.mock('~/server/shop', () => ({ readSettings }));
 
 const PLACE = { lat: 52.1, lng: 4.9 };
 
@@ -211,4 +216,30 @@ describe('the look and the route', () => {
             destination_place_id: 'invented-place',
         });
     });
+
+    it.each([
+        [true, 'invented-store', 'Mino Markt', 'invented-store'],
+        [true, '', 'Verzonnen grill', 'invented-grill'],
+        [false, 'invented-store', 'Verzonnen grill', 'invented-grill'],
+    ])(
+        'for the store %s with its place "%s" goes to %s',
+        async (isStore, shopGoogleMapsPlaceId, name, place) => {
+            readSettings.mockResolvedValue({
+                company: { address: { latitude: null, longitude: null } },
+                keys: {
+                    googleMapsKey: '',
+                    googleMapsPlaceId: 'invented-grill',
+                    googleMapsPlaceName: 'Verzonnen grill',
+                    shopGoogleMapsPlaceId,
+                },
+            });
+            render(await ShopMap({ isStore }));
+            const link = screen.getByRole('link', {
+                name: /Routebeschrijving/,
+            });
+            const { searchParams } = new URL(link.getAttribute('href') ?? '');
+            expect(searchParams.get('destination')).toBe(name);
+            expect(searchParams.get('destination_place_id')).toBe(place);
+        },
+    );
 });

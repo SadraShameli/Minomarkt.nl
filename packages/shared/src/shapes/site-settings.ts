@@ -188,6 +188,7 @@ export const SiteSettings = z.object({
         googleMapsKey: z.string(),
         googleMapsPlaceId: z.string(),
         googleMapsPlaceName: z.string(),
+        shopGoogleMapsPlaceId: z.string().default(''),
         mollieProfileId: z.string(),
         mollieTestMode: z.boolean(),
     }),

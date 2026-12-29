@@ -10,6 +10,7 @@ export const OrderTitle = {
     Expired: 'Niet betaald',
     Failed: 'Betaling niet gelukt',
     Hidden: 'Bestelling niet te zien',
+    Open: 'Betaling nog niet ontvangen',
     Placed: 'Bestelling geplaatst!',
     Ready: 'Klaar voor afhalen',
     Waiting: 'We wachten op je betaling',
@@ -40,7 +41,11 @@ export class OrderPage {
 
     public async says(title: OrderTitle, timeout?: number): Promise<void> {
         await expect(
-            this.page.getByRole('heading', { level: 1, name: title }),
+            this.page.getByRole('heading', {
+                exact: true,
+                level: 1,
+                name: title,
+            }),
         ).toBeVisible(timeout === undefined ? {} : { timeout });
     }
 

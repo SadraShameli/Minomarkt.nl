@@ -6,7 +6,7 @@ export const consent = {
     chosenTitle: 'Je keuze',
     close: 'Sluiten',
     explanation:
-        'Google Analytics en de herkomst van bestellingen lopen tot je weigert. Andere statistieken en marketing starten pas na je ja, behalve de meting van Cloudflare zonder cookies. Wijzigen kan altijd.',
+        'Google Analytics loopt tot je weigert, marketing pas na je ja.',
     kinds: {
         functional: {
             text: 'Nodig om de site te laten werken, zoals je winkelmandje.',

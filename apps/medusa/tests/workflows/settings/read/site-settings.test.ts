@@ -169,6 +169,7 @@ describe('what leaves through the address of the site', () => {
                 'googleMapsPlaceName',
                 'mollieProfileId',
                 'mollieTestMode',
+                'shopGoogleMapsPlaceId',
             ],
             services: ['addressSearch', 'sms'],
         });

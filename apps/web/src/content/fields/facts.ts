@@ -1,8 +1,21 @@
-import type { ArrayField } from 'payload';
+import type { ArrayField, GroupField } from 'payload';
 
 import { FACT_DRAWING_OPTIONS } from '~/views/parts/drawing-choices';
 
-export function facts(): ArrayField {
+import { FieldView, linkTarget } from './link';
+
+const wordLink: GroupField = {
+    admin: { description: 'Waar het woord heen gaat. Leeg: geen link.' },
+    custom: { view: FieldView.Link },
+    fields: linkTarget(false),
+    label: 'Link',
+    name: 'link',
+    type: 'group',
+};
+
+export function facts({
+    hasLinks = false,
+}: { readonly hasLinks?: boolean } = {}): ArrayField {
     return {
         admin: {
             description:
@@ -39,6 +52,7 @@ export function facts(): ArrayField {
                 name: 'description',
                 type: 'text',
             },
+            ...(hasLinks ? [wordLink] : []),
         ],
         label: 'Korte weetjes',
         labels: { plural: 'Weetjes', singular: 'Weetje' },
