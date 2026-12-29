@@ -6,6 +6,7 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import { repairOrders } from '@minomarkt/medusa/src/jobs/repair-orders';
+import { withOrderLock } from '@minomarkt/medusa/src/lib/locks';
 import { LEDGER_MODULE } from '@minomarkt/medusa/src/modules/ledger/index';
 import type { LedgerService } from '@minomarkt/medusa/src/modules/ledger/service';
 import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
@@ -24,6 +25,7 @@ import {
 import { changePickupDay } from '@minomarkt/medusa/src/workflows/orders/change-pickup-day';
 import { delayOrder } from '@minomarkt/medusa/src/workflows/orders/delay-order';
 import { moveOrder } from '@minomarkt/medusa/src/workflows/orders/move-order';
+import { checkedOrderId } from '@minomarkt/medusa/src/workflows/orders/staff-step';
 import {
     startOrdering,
     stopOrdering,
@@ -73,8 +75,10 @@ const fault = createStep('fault-after-move', async () => {
 const moveAndFail = createWorkflow(
     'move-order-and-fail',
     (input: WorkflowData<MoveOrderInput>) => {
-        moveOrder.runAsStep({ input });
-        fault();
+        withOrderLock(checkedOrderId(input), () => {
+            moveOrder.runAsStep({ input });
+            fault();
+        });
         return new WorkflowResponse(input);
     },
 );
