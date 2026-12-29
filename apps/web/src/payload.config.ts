@@ -38,12 +38,13 @@ import {
 import { globals } from '~/content/lists/globals';
 import { refresh } from '~/content/plugins/refresh';
 import { seo } from '~/content/plugins/seo';
+import {
+    LARGEST_FILE_BYTES,
+    TOO_LARGE_FILE,
+} from '~/content/utilities/upload-size';
 import { CONTENT_CONNECTIONS } from '~/database-pool';
 import { environment } from '~/environment';
 import { routes } from '~/lib/routes';
-
-const LARGEST_FILE_MEGABYTES = 100;
-const LARGEST_FILE_BYTES = LARGEST_FILE_MEGABYTES * 1024 * 1024;
 
 const TO_STAFF_ADDRESS = '/content/admin/to-staff-address#ToStaffAddress';
 
@@ -53,6 +54,7 @@ const built = buildConfig({
     admin: {
         avatar: 'default',
         components: {
+            providers: ['/content/admin/refuse-large-files#RefuseLargeFiles'],
             beforeDashboard: [
                 '/content/admin/missing-shop-items#MissingShopItems',
             ],
@@ -163,7 +165,7 @@ const built = buildConfig({
         abortOnLimit: true,
         limits: { fileSize: LARGEST_FILE_BYTES + 1 },
         requestSizeLimit: 2 * LARGEST_FILE_BYTES,
-        responseOnLimit: `Dit bestand is te groot. Een bestand mag hoogstens ${LARGEST_FILE_MEGABYTES} MB zijn.`,
+        responseOnLimit: TOO_LARGE_FILE,
     },
 });
 
