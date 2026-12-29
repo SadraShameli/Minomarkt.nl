@@ -74,3 +74,61 @@ for (const address of LEFT) {
         ).toBe(true);
     });
 }
+
+const HOME = '/';
+const CART = '/winkelmandje/';
+const PRESSES = 8;
+const PRESS_GAPS_MS = [100, 250, 400] as const;
+
+test('a page that returns is never empty first', async ({ page }) => {
+    await openReady(page, HOME);
+    for (const address of [CART, HOME]) {
+        await page
+            .getByRole('banner')
+            .locator(`a[href="${address}"]`)
+            .filter({ visible: true })
+            .first()
+            .click();
+        await expect(page).toHaveURL(address);
+        await hasMoved(page);
+    }
+
+    const { lowest, pressed } = await page.evaluate(
+        async ({ addresses, gaps, presses }) => {
+            const content = document.querySelector('#content');
+            const seen = { lowest: Infinity, pressed: 0 };
+            let isWatching = true;
+            const watch = (): void => {
+                const height = content?.clientHeight ?? 0;
+                seen.lowest = Math.min(seen.lowest, height);
+                if (isWatching) {
+                    requestAnimationFrame(watch);
+                }
+            };
+            watch();
+            for (const gap of gaps) {
+                for (let press = 0; press < presses; press += 1) {
+                    const address = addresses[press % addresses.length];
+                    const link = [
+                        ...document.querySelectorAll<HTMLElement>(
+                            `header a[href="${address}"]`,
+                        ),
+                    ].find(({ offsetParent }) => offsetParent !== null);
+                    if (link) {
+                        link.click();
+                        seen.pressed += 1;
+                    }
+                    await new Promise((resolve) => {
+                        setTimeout(resolve, gap);
+                    });
+                }
+            }
+            isWatching = false;
+            return seen;
+        },
+        { addresses: [CART, HOME], gaps: PRESS_GAPS_MS, presses: PRESSES },
+    );
+    expect(pressed).toBe(PRESSES * PRESS_GAPS_MS.length);
+    expect(lowest).toBeGreaterThan(0);
+    await expect(page).toHaveURL(HOME);
+});

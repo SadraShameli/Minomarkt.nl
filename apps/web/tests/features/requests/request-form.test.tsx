@@ -4,8 +4,8 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { type PropsWithChildren, type Ref, useImperativeHandle } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { RequestForm } from '~/features/requests/request-form';
 import type { HumanCheckHandle } from '~/components/human-check/human-check';
+import { RequestForm } from '~/features/requests/request-form';
 
 const mocks = vi.hoisted(() => ({
     measureFormError: vi.fn(),

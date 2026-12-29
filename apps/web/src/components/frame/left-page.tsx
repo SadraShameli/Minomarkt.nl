@@ -1,26 +1,11 @@
 'use client';
 
-import { type ReactNode, useCallback, useEffect, useState } from 'react';
+import { useSelectedLayoutSegment } from 'next/navigation';
+import { type ReactNode, useState } from 'react';
 
 export function LeftPage({ children }: { readonly children: ReactNode }) {
-    const [isLeft, setIsLeft] = useState(false);
-    const show = useCallback((mark: HTMLSpanElement | null) => {
-        if (mark !== null) {
-            setIsLeft(false);
-        }
-    }, []);
+    const openSegment = useSelectedLayoutSegment();
+    const [ownSegment] = useState(openSegment);
 
-    useEffect(
-        () => () => {
-            setIsLeft(true);
-        },
-        [],
-    );
-
-    return (
-        <>
-            {!isLeft && children}
-            <span hidden ref={show} />
-        </>
-    );
+    return openSegment === ownSegment && children;
 }

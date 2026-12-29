@@ -27,9 +27,7 @@ export function addMeasuring(
     now: Date,
 ): PageChange {
     const { added, after, before } = MEASURING_WORDS[locale];
-    let hasParagraph = false;
-    let isPresent = false;
-    let isCorrected = false;
+    const found = { hasParagraph: false, isCorrected: false, isPresent: false };
 
     const edited = everyNode(stored, (node) => {
         const item = Item.safeParse(node);
@@ -37,30 +35,30 @@ export function addMeasuring(
             item.success &&
             wordsOf(item.data).trimStart().startsWith(PARAGRAPH)
         ) {
-            hasParagraph = true;
-            isPresent ||= wordsOf(item.data).includes(added);
+            found.hasParagraph = true;
+            found.isPresent ||= wordsOf(item.data).includes(added);
             return {
                 ...node,
                 children: [...item.data.children, plainText(` ${added}`)],
             };
         }
         if (typeof node.text === 'string' && node.text.includes(before)) {
-            isCorrected = true;
+            found.isCorrected = true;
             return { ...node, text: node.text.replace(before, after) };
         }
         return node;
     });
     const parsed = Document.safeParse(edited);
-    if (!parsed.success || !hasParagraph) {
+    if (!parsed.success || !found.hasParagraph) {
         return { outcome: PageOutcome.NoSection };
     }
-    if (isPresent) {
+    if (found.isPresent) {
         return { outcome: PageOutcome.Present };
     }
     return datedToday(
         parsed.data,
         locale,
         now,
-        isCorrected ? [] : [NOT_CORRECTED],
+        found.isCorrected ? [] : [NOT_CORRECTED],
     );
 }

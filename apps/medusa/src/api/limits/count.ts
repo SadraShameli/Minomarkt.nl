@@ -28,7 +28,7 @@ const counters = new LimitCounters(() => ({
     prefix: 'limit',
 }));
 
-export function keyOf(name: LimitName, subject: string | undefined): string {
+function keyOf(name: LimitName, subject: string | undefined): string {
     const isShared = LIMITS[name].subject === LimitSubject.Everybody;
     if (subject === undefined && !isShared) {
         throw new Error(`The limit ${name} needs to know who is counted`);

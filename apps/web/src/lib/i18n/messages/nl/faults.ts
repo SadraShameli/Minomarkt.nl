@@ -6,7 +6,8 @@ export const faults = {
     leaveTitle: 'Weet je zeker dat je weg wilt?',
     missingPart: 'Dit onderdeel kon niet worden geladen.',
     noInternet: 'Er is geen internet. Probeer het zo nog eens.',
-    notVerified: 'We konden niet controleren of je geen robot bent. Probeer het opnieuw.',
+    notVerified:
+        'We konden niet controleren of je geen robot bent. Probeer het opnieuw.',
     number: 'Foutnummer:',
     outdated:
         'De winkel is net vernieuwd. Laad de pagina opnieuw en probeer het nog een keer.',

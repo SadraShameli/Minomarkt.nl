@@ -19,9 +19,7 @@ function chosenIn(event: Event): FileList | null | undefined {
             ? event.clipboardData.files
             : null;
     }
-    return event.target instanceof HTMLInputElement
-        ? event.target.files
-        : null;
+    return event.target instanceof HTMLInputElement ? event.target.files : null;
 }
 
 function refuse(event: Event): void {

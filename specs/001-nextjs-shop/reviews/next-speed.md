@@ -122,12 +122,12 @@ Paths starting with `next/` are in `node_modules/next/dist/`, and `docs/` is `ne
 
 ### When pages are made
 
-| Fact                                                       | Evidence                                        |
-| ---------------------------------------------------------- | ----------------------------------------------- |
-| Only the font for mails and two error pages are made ahead | Read: `prerender-manifest.json` of the build    |
-| Every page of the site waits for a visitor                 | `app/(site)/layout.tsx:12,24`                   |
-| The checkout reads a header for its nonce                  | `app/(checkout)/layout.tsx:23`                  |
-| This was chosen, and a test guards it                      | `apps/web/tests/app/when-made.test.ts:23-83`    |
+| Fact                                                       | Evidence                                                   |
+| ---------------------------------------------------------- | ---------------------------------------------------------- |
+| Only the font for mails and two error pages are made ahead | Read: `prerender-manifest.json` of the build               |
+| Every page of the site waits for a visitor                 | `app/(site)/layout.tsx:12,24`                              |
+| The checkout reads a header for its nonce                  | `app/(checkout)/layout.tsx:23`                             |
+| This was chosen, and a test guards it                      | `apps/web/tests/app/when-made.test.ts:23-83`               |
 | The reason: a build has no database and no Medusa          | `specs/002-base/spec.md:21`, `docker/app/Dockerfile:42-44` |
 
 ### Per route

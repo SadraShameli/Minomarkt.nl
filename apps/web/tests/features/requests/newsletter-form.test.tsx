@@ -3,9 +3,9 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { type Ref, useImperativeHandle } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { HumanCheckHandle } from '~/components/human-check/human-check';
 import { NewsletterForm } from '~/features/requests';
 import { TRAP_FIELD } from '~/features/requests/form-names';
-import type { HumanCheckHandle } from '~/components/human-check/human-check';
 
 const mocks = vi.hoisted(() => ({
     measureFormError: vi.fn(),

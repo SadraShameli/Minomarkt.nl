@@ -107,8 +107,7 @@ export async function checkHuman(
             readMode() !== ShopMode.Live;
         const isOurs =
             isTrial ||
-            (verified.hostname ===
-                new URL(environment.SITE_ADDRESS).hostname &&
+            (verified.hostname === new URL(environment.SITE_ADDRESS).hostname &&
                 verified.action === action);
         return verified.success && isOurs
             ? HumanState.Passed

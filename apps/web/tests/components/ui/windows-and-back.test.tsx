@@ -20,6 +20,13 @@ const PAGE = '/menu/';
 const NEXT = '/contact/';
 const CROSS = 'Sluiten';
 
+const place = vi.hoisted(() => ({ segment: '' }));
+
+vi.mock('next/navigation', async (original) => ({
+    ...(await original<object>()),
+    useSelectedLayoutSegment: () => place.segment,
+}));
+
 interface WindowProps {
     readonly children: ReactNode;
     readonly isOpen: boolean;
@@ -186,7 +193,9 @@ describe.each(Object.keys(WINDOWS))('the history after a %s', (name) => {
                 </LeftPage>
             </Activity>
         );
+        place.segment = 'menu';
         const { rerender } = render(pageWith('visible'));
+        place.segment = 'contact';
         window.history.pushState({}, '', NEXT);
         rerender(pageWith('hidden'));
         expect(back).not.toHaveBeenCalled();

@@ -2,7 +2,7 @@ import { type Locale, LOCALES } from '@minomarkt/shared/values/locale';
 import { type MigrateUpArgs, sql } from '@payloadcms/db-postgres';
 import * as z from 'zod';
 
-import { PageLink } from './page-link-list';
+import type { PageLink } from './page-link-list';
 import { type PageChange, PageOutcome } from './page-text';
 import { USUAL_ADDRESSES } from './usual-addresses';
 

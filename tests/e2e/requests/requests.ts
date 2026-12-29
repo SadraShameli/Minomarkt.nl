@@ -1,9 +1,6 @@
 import type { Page } from '@playwright/test';
 
-import {
-    forgetSharedLimits,
-    withLocalRedis,
-} from '../fixtures/limits.ts';
+import { forgetSharedLimits, withLocalRedis } from '../fixtures/limits.ts';
 import { openReady } from '../fixtures/ready.ts';
 import { expect } from '../fixtures/shop.ts';
 

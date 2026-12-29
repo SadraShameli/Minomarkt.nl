@@ -51,25 +51,24 @@ export function addCookieMeasuring(
     now: Date,
 ): PageChange {
     const { after, before } = COOKIE_WORDS[locale];
-    let isPresent = false;
-    let isCorrected = false;
+    const found = { isCorrected: false, isPresent: false };
 
     const edited = everyNode(stored, (node) => {
         if (typeof node.text !== 'string') {
             return node;
         }
-        isPresent ||= node.text.includes(after);
+        found.isPresent ||= node.text.includes(after);
         if (!node.text.includes(before)) {
             return node;
         }
-        isCorrected = true;
+        found.isCorrected = true;
         return { ...node, text: node.text.replace(before, after) };
     });
     const parsed = Document.safeParse(edited);
-    if (isPresent) {
+    if (found.isPresent) {
         return { outcome: PageOutcome.Present };
     }
-    if (!parsed.success || !isCorrected) {
+    if (!parsed.success || !found.isCorrected) {
         return { outcome: PageOutcome.NoSection };
     }
     return datedToday(parsed.data, locale, now);

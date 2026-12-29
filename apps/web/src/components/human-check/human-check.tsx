@@ -48,14 +48,14 @@ interface Slot {
 }
 
 function emptySlot(): Slot {
-    let resolve: Slot['give'] = () => undefined;
-    const token = new Promise<string | null>((done) => {
-        resolve = done;
+    let give: Slot['give'] = () => undefined;
+    const token = new Promise<string | null>((resolve) => {
+        give = resolve;
     });
     const slot: Slot = {
         give: (given) => {
             slot.isGiven = true;
-            resolve(given);
+            give(given);
         },
         isGiven: false,
         token,
