@@ -13,10 +13,12 @@ import {
     type RequestAction,
     SignupState,
 } from '@minomarkt/shared/values/requests';
-import { type ReactNode, useMemo, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 
 import { PER_PAGE } from '~/admin/lib/list-question';
+import { hideSearchIcon } from '~/admin/lib/search-icon';
 import {
     MANY_ACTIONS,
     type RequestView,
@@ -59,6 +61,10 @@ export function RequestStatus({
 }
 
 const column = createDataTableColumnHelper<RequestForStaff>();
+
+function pageOf({ id }: Pick<RequestForStaff, 'id'>): string {
+    return `/aanvragen/${encodeURIComponent(id)}`;
+}
 
 interface RequestsTableProps {
     readonly filters: ReactNode;
@@ -117,7 +123,12 @@ function useColumns(isOwner: boolean) {
                         {!request.read && (
                             <span className="sr-only">{t('unreadMark')}: </span>
                         )}
-                        <bdi>{senderOf(request) ?? t('unknownSender')}</bdi>
+                        <Link
+                            onClick={(event) => event.stopPropagation()}
+                            to={pageOf(request)}
+                        >
+                            <bdi>{senderOf(request) ?? t('unknownSender')}</bdi>
+                        </Link>
                     </Text>
                 ),
                 header: t('columns.sender'),
@@ -165,6 +176,11 @@ export function RequestsTable({
 }: RequestsTableProps) {
     const { t } = useTranslation('requests');
     const [selection, setSelection] = useState<DataTableRowSelectionState>({});
+    const place = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        hideSearchIcon(place.current);
+    }, [isLoading]);
 
     const chosen = requests.filter(({ id }) => selection[id]);
 
@@ -177,23 +193,25 @@ export function RequestsTable({
 
     return (
         <>
-            <DataTable
-                columns={useColumns(isOwner)}
-                data={[...requests]}
-                emptyState={{ empty, filtered: empty }}
-                filterBarContent={filters}
-                getRowId={({ id }) => id}
-                isLoading={isLoading}
-                pageSize={PER_PAGE}
-                rowCount={total}
-                rowHref={({ id }) => `/aanvragen/${encodeURIComponent(id)}`}
-                rowSelection={{
-                    onRowSelectionChange: setSelection,
-                    state: Object.fromEntries(
-                        chosen.map(({ id }) => [id, true]),
-                    ),
-                }}
-            />
+            <div ref={place}>
+                <DataTable
+                    columns={useColumns(isOwner)}
+                    data={[...requests]}
+                    emptyState={{ empty, filtered: empty }}
+                    filterBarContent={filters}
+                    getRowId={({ id }) => id}
+                    isLoading={isLoading}
+                    pageSize={PER_PAGE}
+                    rowCount={total}
+                    rowHref={pageOf}
+                    rowSelection={{
+                        onRowSelectionChange: setSelection,
+                        state: Object.fromEntries(
+                            chosen.map(({ id }) => [id, true]),
+                        ),
+                    }}
+                />
+            </div>
             <CommandBar open={chosen.length > 0}>
                 <CommandBar.Bar className="max-w-[calc(100vw-1rem)] flex-wrap justify-center rounded-2xl sm:flex-nowrap sm:rounded-full">
                     <CommandBar.Value>

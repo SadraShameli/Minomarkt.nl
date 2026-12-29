@@ -7,6 +7,7 @@ import { expect, ownName, test } from './content-test.ts';
 
 const GONE_DISH = 'prod_verdwenen';
 const PLANNED_WITHIN_MS = 180_000;
+const SOON_MS = 120_000;
 
 const DAY_IN_WORDS = new Intl.DateTimeFormat('nl-NL', {
     day: 'numeric',
@@ -62,7 +63,7 @@ test('a planned page goes live by itself', async ({ content, newVisitor }) => {
     const panel = page
         .locator('.drawer')
         .filter({ has: page.locator('#scheduled-publish-save') });
-    const moment = new Date(Date.now() + 60_000);
+    const moment = new Date(Date.now() + SOON_MS);
     await panel
         .locator('.react-datepicker__input-container input')
         .fill(`${DAY_IN_WORDS.format(moment)} ${TIME.format(moment)}`);

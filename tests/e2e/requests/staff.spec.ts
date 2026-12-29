@@ -21,9 +21,13 @@ async function press(page: Page, action: string): Promise<void> {
     await expect(page.getByRole('alertdialog')).toBeHidden();
 }
 
-test('4.1 the page shows six views with a number', async ({ staffPage }) => {
+test('4.1 the page shows six views with a number', async ({
+    page,
+    staffPage,
+}) => {
+    const name = inventName();
+    await sendContact(page, { name });
     await openList(staffPage, {});
-    await expectAccessible(staffPage, { within: 'main' });
     for (const view of [
         'Inbox',
         'Ongelezen',
@@ -38,6 +42,11 @@ test('4.1 the page shows six views with a number', async ({ staffPage }) => {
             }),
         ).toBeVisible();
     }
+    const request = staffPage.getByRole('link', { name });
+    await expect(request).toBeVisible();
+    await expectAccessible(staffPage, { within: 'main' });
+    await request.press('Enter');
+    await expect(staffPage).toHaveURL(/\/aanvragen\/formreq_/);
 });
 
 test('4.2 and 4.6 opening counts as reading, and staff see no buttons', async ({
