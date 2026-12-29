@@ -93,6 +93,7 @@ const actions: OrderActions = {
     isBusy: () => false,
     piecesPerDish: () => new Map(),
     setAmount,
+    totalOf: () => ({ cents: null, isWaiting: false }),
 };
 
 function show(

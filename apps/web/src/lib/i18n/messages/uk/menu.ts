@@ -53,7 +53,6 @@ export const menu: Translated<typeof source> = {
         show: 'Показати {results}',
         showResults: 'Показати результати',
         side: 'Пошук і вибір',
-        toCart: 'Переглянути кошик',
     },
     headings: {
         allergen: 'Страви із зареєстрованим алергеном: {name}',

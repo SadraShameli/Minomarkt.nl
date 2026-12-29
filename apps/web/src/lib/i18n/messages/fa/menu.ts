@@ -51,7 +51,6 @@ export const menu: Translated<typeof source> = {
         show: 'نمایش {results}',
         showResults: 'نمایش نتیجه‌ها',
         side: 'جست‌وجو و انتخاب',
-        toCart: 'مشاهده سبد خرید',
     },
     headings: {
         allergen: 'غذاهای دارای ماده حساسیت‌زای ثبت‌شده: {name}',

@@ -65,6 +65,7 @@ function orderActionsOf({
     cartClient,
     count,
     shown,
+    waitsForTotal,
 }: Cart): OrderActions {
     return {
         addDish: (order, dish) =>
@@ -100,6 +101,10 @@ function orderActionsOf({
         piecesPerDish: () => piecesPerDish(amounts, shown),
         setAmount: (dish, amount) =>
             cartClient.wantDish(dish.id, amount, { dish }),
+        totalOf: () => ({
+            cents: shown?.amounts.total.netCents ?? null,
+            isWaiting: waitsForTotal,
+        }),
     };
 }
 

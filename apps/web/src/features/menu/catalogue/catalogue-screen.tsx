@@ -11,6 +11,7 @@ import { PAGE_IN_WORDS } from '~/components/page/page-in-words';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import { PartMessages } from '~/components/part-messages';
 import { Photo } from '~/components/photo/photo';
+import { CartLinkBar } from '~/features/menu/cart-link-bar';
 import { DishPhoto } from '~/features/menu/dish-photo';
 import { packageCardFacts } from '~/features/menu/package-card-facts';
 import { PHOTO_SIZES } from '~/features/menu/photo-sizes';
@@ -18,7 +19,6 @@ import { RowTitle } from '~/features/menu/row-title';
 import { withoutLinks } from '~/lib/link-in-text';
 import { readSettings, readStatus } from '~/server/shop';
 
-import { CartLinkBar } from './cart-link-bar';
 import { CatalogueOpening } from './catalogue-opening';
 import { aboutPhoto, fittingPackages, splitText } from './catalogue-texts';
 import { catalogueBreadcrumb } from './catalogue-trail';
@@ -291,7 +291,7 @@ export async function CatalogueScreen({
                     )}
                     {children}
                 </Panels>
-                <CartLinkBar />
+                <CartLinkBar className="max-[1000px]:hidden" />
             </CatalogueHere>
         </PartMessages>
     );

@@ -52,7 +52,6 @@ export const menu: Translated<typeof source> = {
         show: 'عرض {results}',
         showResults: 'عرض النتائج',
         side: 'البحث والاختيار',
-        toCart: 'عرض السلة',
     },
     headings: {
         allergen: 'أطباق فيها مسبب حساسية مسجّل: {name}',

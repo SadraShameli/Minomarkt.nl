@@ -48,7 +48,6 @@ export const menu = {
         show: 'Toon {results}',
         showResults: 'Toon resultaten',
         side: 'Zoeken en kiezen',
-        toCart: 'Winkelmandje bekijken',
     },
     headings: {
         allergen: 'Gerechten met geregistreerd allergeen: {name}',

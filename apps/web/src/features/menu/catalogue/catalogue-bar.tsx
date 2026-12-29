@@ -6,6 +6,7 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 import { PageBar } from '~/components/frame/page-bar';
 import { Button } from '~/components/ui/button';
+import { CartLinkAbove } from '~/features/menu/cart-link';
 import { cn } from '~/lib/utils';
 
 import { showListStart, useCatalogueWish } from './catalogue-wish';
@@ -81,6 +82,7 @@ export function CatalogueBar({ drawing, rows }: CatalogueBarProps) {
                 )}
                 role="navigation"
             >
+                <CartLinkAbove />
                 <div className="contents" inert={isSearching}>
                     <Button
                         aria-expanded={isListOpen}
