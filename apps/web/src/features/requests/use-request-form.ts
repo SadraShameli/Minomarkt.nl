@@ -9,13 +9,13 @@ import { useTranslations } from 'next-intl';
 import { type SubmitEvent, useActionState, useRef, useState } from 'react';
 import { type FieldErrors, useForm } from 'react-hook-form';
 
+import type { HumanCheckHandle } from '~/components/human-check/human-check';
 import {
     MessageSource,
     MessageType,
     replaceMessages,
     showMessage,
 } from '~/components/messages';
-import type { HumanCheckHandle } from '~/components/human-check/human-check';
 import { measureFormError, measureGenerateLead } from '~/features/measuring';
 import { answerInTime } from '~/lib/answer-in-time';
 import { holdPress } from '~/lib/press-guard';

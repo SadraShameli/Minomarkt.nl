@@ -34,7 +34,7 @@ function ask(filename: string, search = ''): Promise<Response> {
 
 beforeAll(async () => {
     const { writeFile } = await import('node:fs/promises');
-    const path = await import('node:path');
+    const { default: path } = await import('node:path');
     await writeFile(path.join(folder, 'prijslijst.txt'), 'Friet');
 });
 

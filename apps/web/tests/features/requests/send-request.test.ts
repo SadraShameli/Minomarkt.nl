@@ -10,12 +10,14 @@ import {
 } from '~/features/requests/send-request';
 import { outcomeOf } from '~/features/requests/texts';
 
-const { checkHuman, page, sendRequest, signUpForNewsletter } = vi.hoisted(() => ({
-    checkHuman: vi.fn(),
-    page: { address: '' },
-    sendRequest: vi.fn(),
-    signUpForNewsletter: vi.fn(),
-}));
+const { checkHuman, page, sendRequest, signUpForNewsletter } = vi.hoisted(
+    () => ({
+        checkHuman: vi.fn(),
+        page: { address: '' },
+        sendRequest: vi.fn(),
+        signUpForNewsletter: vi.fn(),
+    }),
+);
 
 vi.mock('next/headers', () => ({
     headers: async () => new Headers({ referer: page.address }),
