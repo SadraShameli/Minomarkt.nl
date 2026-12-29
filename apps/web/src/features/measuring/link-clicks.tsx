@@ -8,6 +8,7 @@ import { urlOf } from '~/lib/url-of';
 import { measureDeliveryClick } from './events';
 import { DELIVERY_PLACE_MARK } from './page-types';
 
+const BEFORE_REACT = { capture: true } as const;
 const DELIVERY_PLACE = `[${DELIVERY_PLACE_MARK}]`;
 
 type Props = {
@@ -40,8 +41,9 @@ export function LinkClicks({ deliveryUrl }: Props) {
                 measureDeliveryClick(placeOf(link));
             }
         };
-        document.addEventListener('click', noteClick);
-        return () => document.removeEventListener('click', noteClick);
+        window.addEventListener('click', noteClick, BEFORE_REACT);
+        return () =>
+            window.removeEventListener('click', noteClick, BEFORE_REACT);
     }, [deliveryUrl]);
 
     return null;

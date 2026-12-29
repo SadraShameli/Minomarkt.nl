@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 import { CartPage } from '../cart/cart-page.ts';
 import { CheckoutPage } from '../checkout/checkout-page.ts';
@@ -8,6 +8,7 @@ import { formWith, inDays } from '../requests/requests.ts';
 
 const SCRIPTS = '**/_next/static/**/*.js*';
 const PIECES = 3;
+const TYPED = 'kip';
 
 async function holdScripts(page: Page): Promise<() => void> {
     const { promise, resolve } = Promise.withResolvers<undefined>();
@@ -19,6 +20,37 @@ async function holdScripts(page: Page): Promise<() => void> {
         resolve(undefined);
     };
 }
+
+function noteLostFocus(): void {
+    let last: EventTarget | null = null;
+    document.addEventListener('focusin', ({ target }) => {
+        last = target;
+    });
+    new MutationObserver(() => {
+        if (
+            last instanceof HTMLInputElement &&
+            !last.isConnected &&
+            document.activeElement === document.body
+        ) {
+            document.documentElement.dataset.lostFocus = last.name;
+        }
+    }).observe(document, { childList: true, subtree: true });
+}
+
+const SWAPPED_FIELDS = [
+    {
+        address: '/zoeken/',
+        fieldOn: (page: Page): Locator =>
+            page.getByRole('main').locator('input[type=search]'),
+        name: 'search field',
+    },
+    {
+        address: '/contact/',
+        fieldOn: (page: Page): Locator =>
+            page.getByRole('contentinfo').getByLabel('E-mailadres'),
+        name: 'newsletter field',
+    },
+] as const;
 
 test.beforeEach(async ({ context }) => {
     await chooseBefore(context, NOTHING);
@@ -99,3 +131,23 @@ test('a date that was typed before the form works stays', async ({ page }) => {
     await expect(date).toHaveValue(day);
     await expect(form.getByText('Datum is een verplicht veld.')).toHaveCount(0);
 });
+
+for (const { address, fieldOn, name } of SWAPPED_FIELDS) {
+    test(`the ${name} keeps the focus when the rest of it arrives`, async ({
+        page,
+    }) => {
+        await page.addInitScript(noteLostFocus);
+        await page.goto(address);
+        const field = fieldOn(page);
+        const plain = await field.elementHandle();
+        await field.focus();
+        await expect
+            .poll(() => plain.evaluate((element) => element.isConnected))
+            .toBe(false);
+        await expect(page.locator('html')).not.toHaveAttribute(
+            'data-lost-focus',
+        );
+        await page.keyboard.type(TYPED);
+        await expect(field).toHaveValue(TYPED);
+    });
+}

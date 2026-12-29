@@ -25,6 +25,28 @@ async function centreOf(part: Locator) {
     return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
+async function holdDown(
+    page: Page,
+    point: { readonly x: number; readonly y: number },
+    hasTouch: boolean,
+): Promise<() => Promise<unknown>> {
+    if (!hasTouch) {
+        await page.mouse.move(point.x, point.y);
+        await page.mouse.down();
+        return () => page.mouse.up();
+    }
+    const session = await page.context().newCDPSession(page);
+    await session.send('Input.dispatchTouchEvent', {
+        touchPoints: [point],
+        type: 'touchStart',
+    });
+    return () =>
+        session.send('Input.dispatchTouchEvent', {
+            touchPoints: [],
+            type: 'touchEnd',
+        });
+}
+
 async function pressWhileMoving(
     page: Page,
     part: Locator,
@@ -103,6 +125,7 @@ test.describe('a press on a card that still comes in', () => {
     });
 
     test('lands when something appears above it before the release', async ({
+        hasTouch,
         page,
     }) => {
         const cash = checkout.ways.getByRole('radio', { name: Way.Cash });
@@ -114,14 +137,13 @@ test.describe('a press on a card that still comes in', () => {
             MOVING,
         );
         const { x, y } = await centreOf(cash);
-        await page.mouse.move(x, y);
-        await page.mouse.down();
+        const letGo = await holdDown(page, { x, y }, hasTouch);
         await checkout.ways.evaluate((element, height) => {
             const notice = document.createElement('div');
             notice.style.height = `${height}px`;
             element.prepend(notice);
         }, ROOM);
-        await page.mouse.up();
+        await letGo();
         await expect(cash).toBeChecked();
     });
 });

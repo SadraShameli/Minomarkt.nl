@@ -86,6 +86,7 @@ test('a jump over an unfinished dish goes back to it', async ({
     await expect(steps.group('Bodem')).toContainText(
         'Maak nog een keuze bij Bodem.',
     );
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
 });
 
 test('a package without required choices goes straight into the cart', async ({

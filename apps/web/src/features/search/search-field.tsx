@@ -8,6 +8,7 @@ import {
     useRef,
     useState,
 } from 'react';
+import { flushSync } from 'react-dom';
 
 import { showMissingPart } from '~/components/messages';
 import type { MotionStyle } from '~/components/motion/timing';
@@ -55,10 +56,12 @@ export function SearchField({
         isLoading.current = true;
         try {
             const { SearchSuggestions } = await import('./search-suggestions');
-            setLoaded({
-                hasFocus: document.activeElement === input.current,
-                Suggestions: SearchSuggestions,
-                word: input.current?.value ?? '',
+            flushSync(() => {
+                setLoaded({
+                    hasFocus: document.activeElement === input.current,
+                    Suggestions: SearchSuggestions,
+                    word: input.current?.value ?? '',
+                });
             });
         } catch (error) {
             reportError(error);

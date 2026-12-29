@@ -294,8 +294,13 @@ const MOMENTS: Readonly<
         await letTimePass(page, services);
         return [{ search_term: 'burger' }];
     },
-    [BrowserEventName.SelectItem]: async ({ dish, page }) => {
+    [BrowserEventName.SelectItem]: async ({ dish, page, services }) => {
         await openReady(page, searchPage(dish));
+        await expect
+            .poll(() => services.detailsOf(BrowserEventName.ViewItemList))
+            .toContainEqual(
+                listDetails(expect.arrayContaining([listedItem(dish)])),
+            );
         await cardOf(page, dish)
             .getByRole('link', { exact: true, name: dish.name })
             .click();
