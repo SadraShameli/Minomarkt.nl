@@ -4,6 +4,7 @@ import { CartPage } from '../cart/cart-page.ts';
 import { CheckoutPage } from '../checkout/checkout-page.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import { chooseBefore, NOTHING } from '../measuring/visit.ts';
+import { formWith, inDays } from '../requests/requests.ts';
 
 const SCRIPTS = '**/_next/static/**/*.js*';
 const PIECES = 3;
@@ -83,4 +84,18 @@ test('a time and a name from before the page works stay', async ({
     await expect(checkout.time).toHaveValue(start ?? '');
     await page.reload();
     await expect(checkout.time).toHaveValue(start ?? '');
+});
+
+test('a date that was typed before the form works stays', async ({ page }) => {
+    const letGo = await holdScripts(page);
+    await page.goto('/catering/', { waitUntil: 'commit' });
+    const form = formWith(page, 'Aanvraag versturen');
+    const date = form.getByLabel('Datum');
+    const day = inDays(10);
+    await date.fill(day);
+    letGo();
+    await form.getByRole('button', { name: 'Aanvraag versturen' }).click();
+    await expect(form.getByText('Naam is een verplicht veld.')).toBeVisible();
+    await expect(date).toHaveValue(day);
+    await expect(form.getByText('Datum is een verplicht veld.')).toHaveCount(0);
 });

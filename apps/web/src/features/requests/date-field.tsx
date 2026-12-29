@@ -19,7 +19,7 @@ const popoverStyle =
 const GAP = 8;
 const EDGE = 12;
 
-interface DateFieldProps extends Omit<
+export interface DateFieldProps extends Omit<
     ComponentProps<typeof Input>,
     'onChange' | 'value'
 > {
