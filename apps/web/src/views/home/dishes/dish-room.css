@@ -12,6 +12,7 @@
         --front: 76px;
         --surface: 24px;
         --row-edge: 6px;
+        --sign-drop: 16px;
         --dish-room: calc(1.5 * var(--draw) + 6px);
         --counter-room: calc(var(--front) + var(--surface) + var(--dish-room));
         --bars: calc(100lvh - 100svh);
@@ -185,7 +186,7 @@
             --dish-room: 62px;
             --title-gap: 32px;
             --text-lines: 3;
-            --photo-least: 56vw;
+            --photo-least: 50vw;
             --stage-height: max(
                 var(--screen-room),
                 var(--photo-base) + var(--photo-least) + var(--copy-room) +
@@ -199,6 +200,12 @@
 
         @media (max-width: 310px) {
             --text-lines: 7;
+        }
+
+        @media (max-width: 600px) and (max-aspect-ratio: 799/1000) and (max-height: 640px) {
+            --text-lines: 0;
+            --photo-least: 45vw;
+            --sign-drop: 0px;
         }
 
         @media (min-width: 901px) and (min-height: 501px) {
@@ -291,6 +298,12 @@
 
 .home-dishes {
     box-shadow: var(--shadow-counter);
+}
+
+@media (max-width: 600px) and (max-aspect-ratio: 799/1000) and (max-height: 640px) {
+    .home-dishes-about > p {
+        display: none;
+    }
 }
 
 .home-dishes [data-dish-stage] {
@@ -426,7 +439,11 @@
     outline-offset: -4px;
     padding: calc(
             var(--counter-room) - var(--front) + 7px +
-                (var(--front) + min(var(--behind-bar), 16px) - 7px - 34px) / 2
+                (
+                    var(--front) + min(var(--behind-bar), var(--sign-drop)) -
+                        7px - 34px
+                ) /
+                2
         )
         4px 0;
     position: relative;
