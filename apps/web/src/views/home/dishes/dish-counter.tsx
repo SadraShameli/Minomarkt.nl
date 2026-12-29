@@ -32,7 +32,7 @@ export function DishCounter({
 }) {
     const t = useTranslations('common.views');
     const row = useRef<HTMLDivElement>(null);
-    const lastPlace = useRef({ x: 0, y: 0 });
+    const lastPlace = useRef<Pick<MouseEvent, 'clientX' | 'clientY'>>(null);
 
     const bringToMiddle = (button: HTMLElement | null | undefined): void => {
         const list = row.current;
@@ -54,13 +54,23 @@ export function DishCounter({
         showChosen();
     }, [chosen]);
 
+    useEffect(() => {
+        const follow = ({ clientX, clientY }: MouseEvent): void => {
+            lastPlace.current = { clientX, clientY };
+        };
+        window.addEventListener('pointermove', follow, { passive: true });
+        return () => window.removeEventListener('pointermove', follow);
+    }, []);
+
     const pointAt = (
         { clientX, clientY, pointerType }: PointerEvent,
         key: string,
     ): void => {
-        const { x, y } = lastPlace.current;
-        lastPlace.current = { x: clientX, y: clientY };
-        if (pointerType === MOUSE && (x !== clientX || y !== clientY)) {
+        const last = lastPlace.current;
+        const hasMoved =
+            last !== null &&
+            (last.clientX !== clientX || last.clientY !== clientY);
+        if (pointerType === MOUSE && hasMoved) {
             onChoose(key);
         }
     };
