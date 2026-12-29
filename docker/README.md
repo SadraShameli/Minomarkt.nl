@@ -11,7 +11,7 @@
 | `app/Dockerfile`                  | The images of `web` and of `medusa`, `worker` and `migrate`                                                 |
 | `render/Dockerfile`               | The image of `render`                                                                                       |
 | `preview.env`                     | The settings of `make preview`                                                                              |
-| `deploy-command-243c1ab8b66d.env` | Stops a command of Dokploy that is no longer this one                                                       |
+| `deploy-command-4be4e55d2b8b.env` | Stops a command of Dokploy that is no longer this one                                                       |
 
 The build context is the root of the repository. Compose takes relative paths from this folder, the folder of the first file.
 
@@ -36,18 +36,19 @@ The server holds more projects, so every name carries `<app>`, the name that Dok
 In Dokploy: the GitHub App as source with the branch `release`, "Compose Path" `./docker/docker-compose.dokploy.yml`, "Isolated Deployments" on, "Randomize" off and no suffix. Dokploy writes the settings to `docker/.env`. Under "Advanced", "Command", with the name of the app in the place of `<app>`:
 
 ```
-compose -p <app> --env-file docker/deploy-command-243c1ab8b66d.env --env-file docker/.env -f docker/docker-compose.production.yml -f docker/docker-compose.dokploy.yml build && docker compose -p <app> --env-file docker/.env -f docker/docker-compose.production.yml -f docker/docker-compose.dokploy.yml up -d --wait --wait-timeout 300 --no-recreate database redis && docker compose -p <app> --env-file docker/.env -f docker/docker-compose.production.yml -f docker/docker-compose.dokploy.yml run --rm --no-deps -T migrate && docker compose -p <app> --env-file docker/.env -f docker/docker-compose.production.yml -f docker/docker-compose.dokploy.yml up -d --wait --wait-timeout 600 --remove-orphans
+compose -p <app> --env-file docker/deploy-command-4be4e55d2b8b.env --env-file docker/.env -f docker/docker-compose.production.yml -f docker/docker-compose.dokploy.yml build && docker compose -p <app> --env-file docker/.env -f docker/docker-compose.production.yml -f docker/docker-compose.dokploy.yml up -d --wait --wait-timeout 300 --no-recreate database redis && docker compose -p <app> --env-file docker/.env -f docker/docker-compose.production.yml -f docker/docker-compose.dokploy.yml run --rm --no-deps -T migrate && docker compose -p <app> --env-file docker/.env -f docker/docker-compose.production.yml -f docker/docker-compose.dokploy.yml stop web worker && docker compose -p <app> --env-file docker/.env -f docker/docker-compose.production.yml -f docker/docker-compose.dokploy.yml up -d --wait --wait-timeout 600 --remove-orphans
 ```
 
 Dokploy keeps the command in its own database and nothing renews it there. So its first step names a file with a digest of all steps. When they change, an old command stops at once with "couldn't find env file", and the shop keeps running. Then paste the new line just before the merge.
 
 ## Steps
 
-| Step                      | Does                                                                                                                                    |
-| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `build`                   | Builds the images                                                                                                                       |
-| `up ... database redis`   | Starts both when they do not run, as at the first deploy. `--no-recreate`: it never replaces them under the running shop                |
-| `run ... migrate`         | Changes the tables and gives the logins their rights. `--no-deps`: without it Compose would replace a changed database or Redis first   |
-| `up ... --remove-orphans` | Replaces everything that changed, also the database and Redis, and starts it. Never `migrate`, so the shop is away for about 10 seconds |
+| Step                      | Does                                                                                                                                     |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `build`                   | Builds the images                                                                                                                        |
+| `up ... database redis`   | Starts both when they do not run, as at the first deploy. `--no-recreate`: it never replaces them under the running shop                 |
+| `run ... migrate`         | Changes the tables and gives the logins their rights. `--no-deps`: without it Compose would replace a changed database or Redis first    |
+| `stop web worker`         | Both ask `medusa`, which the next step replaces. They finish their work first, within their time to stop, and the shop is away from here |
+| `up ... --remove-orphans` | Replaces everything that changed, also the database and Redis, and starts it, also `web` and `worker`. Never `migrate`                   |
 
 Setting up, releasing and restoring: [deployment.md](../docs/deployment.md).

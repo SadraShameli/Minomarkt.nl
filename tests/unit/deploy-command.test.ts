@@ -87,10 +87,21 @@ describe('the command of a deploy', () => {
     it('is one that Dokploy accepts', () => {
         const [, ...later] = command.split(' && ');
         expect(command).not.toMatch(/[;|`$(){}\\]/u);
-        expect(later).toHaveLength(3);
+        expect(later).toHaveLength(4);
         for (const step of later) {
             expect(step).toMatch(/^docker compose -p <app> --env-file /u);
         }
+    });
+
+    it('stops who asks Medusa only once the tables are changed', () => {
+        const done = command
+            .split(' && ')
+            .map((step) => step.split('.dokploy.yml ')[1]);
+        expect(done.slice(2)).toEqual([
+            'run --rm --no-deps -T migrate',
+            'stop web worker',
+            'up -d --wait --wait-timeout 600 --remove-orphans',
+        ]);
     });
 
     it('reads the settings and both files at every step', () => {
