@@ -34,7 +34,6 @@ interface FileKind<T> {
 type Handler = (request: Request) => Promise<Response> | Response;
 
 const server = Bun.serve({
-    hostname: environment.host,
     idleTimeout: (RENDER_LIMITS.milliseconds / 1000) * 2,
     maxRequestBodySize: RENDER_LIMITS.requestBytes,
     port: environment.port,

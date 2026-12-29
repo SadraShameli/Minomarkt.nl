@@ -2,7 +2,6 @@ import { z } from 'zod';
 
 const environmentSchema = z.object({
     CHROMIUM_PATH: z.string().default(''),
-    RENDER_HOST: z.string().default('127.0.0.1'),
     RENDER_PORT: z.coerce.number().int().min(1).max(65_535),
     SITE_KEY: z.string().min(32),
     SITE_URL: z.url({ protocol: /^https?$/ }),
@@ -10,7 +9,6 @@ const environmentSchema = z.object({
 
 export interface RenderEnvironment {
     chromiumPath: string | null;
-    host: string;
     port: number;
     siteKey: string;
     siteUrl: URL;
@@ -28,7 +26,6 @@ export function readEnvironment(
     }
     return {
         chromiumPath: result.data.CHROMIUM_PATH || null,
-        host: result.data.RENDER_HOST,
         port: result.data.RENDER_PORT,
         siteKey: result.data.SITE_KEY,
         siteUrl: new URL(result.data.SITE_URL),

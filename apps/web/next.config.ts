@@ -7,6 +7,7 @@ import createNextIntlPlugin from 'next-intl/plugin';
 import { HTML_LIMITED_BOT_UA_RE } from 'next/dist/shared/lib/router/utils/html-bots.js';
 
 import { PHOTO_SETTINGS } from './src/content/utilities/photo-settings.ts';
+import { developmentHosts } from './src/development-hosts.ts';
 import { LONGEST_KEPT_MS } from './src/lib/longest-kept.ts';
 import { MADE_PER_VISIT } from './src/lib/made-per-visit.ts';
 
@@ -45,7 +46,10 @@ const config: NextConfig = {
         output: 'standalone' as const,
     }),
     ...(!isProduction && {
-        allowedDevOrigins: [new URL(siteAddress).hostname],
+        allowedDevOrigins: [
+            new URL(siteAddress).hostname,
+            ...developmentHosts(),
+        ],
         logging: { browserToTerminal: true },
     }),
     cacheComponents: true,
