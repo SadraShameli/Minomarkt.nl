@@ -425,6 +425,9 @@ describe('which scripts may run', () => {
         expect(SITE_POLICY).toContain("object-src 'none'");
         expect(SITE_POLICY).not.toMatch(/ https:(?: |;|$)/);
         expect(SITE_POLICY).not.toContain('mollie');
+        expect(SITE_POLICY).toMatch(
+            / https:\/\/static\.cloudflareinsights\.com[ ;]/,
+        );
     });
 
     it('stands next to asking for https', async () => {
