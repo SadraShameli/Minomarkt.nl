@@ -40,6 +40,7 @@ const MENU = '/admin/shop/google/menu';
 const NOT_FOUND = 404;
 const DISHES = '/admin/shop/dishes';
 const PENDING = 'google-connection:*';
+const GOOGLE_ALERTS = '^alert:(google_failed|keys_unreadable:google):';
 
 const Start = z.object({ address: z.url() });
 
@@ -162,7 +163,8 @@ async function forgetSent(): Promise<void> {
     );
     await inDatabase(async (sql) => {
         await sql`delete from "outside_copy" where "service" in (${OutsideCopyService.BusinessProfile}, ${OutsideCopyService.Merchant})`;
-        await sql`delete from "message" where "key" like 'alert:google_failed:%' or "key" like 'alert:keys_unreadable:google:%'`;
+        await sql`delete from "message" where "key" ~ ${GOOGLE_ALERTS}`;
+        await sql`delete from "notification" where "idempotency_key" ~ ${GOOGLE_ALERTS}`;
     });
 }
 
@@ -303,7 +305,7 @@ export class GoogleShop {
         return inDatabase(async (sql) => {
             const rows = await sql<
                 unknown[]
-            >`select "id" from "message" where "kind" = ${kind} and "key" like ${`alert:${kind}:%`} and "place" = 'dashboard'`;
+            >`select "id" from "message" where "kind" = ${kind} and "key" ~ ${GOOGLE_ALERTS} and "place" = 'dashboard'`;
             return rows.length;
         });
     }

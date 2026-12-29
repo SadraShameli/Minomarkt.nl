@@ -1,5 +1,6 @@
 import { inDatabase } from '../access/own-staff.ts';
 import { putKeyBack } from './mollie-key.ts';
+import { putNewsletterFormBack } from './newsletter-form.ts';
 import { readSetting } from './settings.ts';
 import { OWN_COUPON } from './store.ts';
 
@@ -33,6 +34,7 @@ async function removeFromContent(): Promise<void> {
 
 export default async function leaveAsFound(): Promise<void> {
     await putKeyBack();
+    await putNewsletterFormBack();
     await removeFromShop();
     await removeFromContent();
 }
