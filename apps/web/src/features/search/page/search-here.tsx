@@ -243,8 +243,8 @@ export function SearchHere({
             <List
                 answeredHere={{ waitsFor }}
                 className={LIST_IS_PANELS}
-                data-slot="panels"
                 hasFailed={hasFailed || isUnanswered}
+                isPanels
             >
                 <MenuNowPlace>
                     <SearchOpening

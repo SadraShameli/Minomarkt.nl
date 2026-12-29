@@ -11,9 +11,13 @@
         --draw: 54px;
         --front: 76px;
         --surface: 24px;
-        --counter-room: calc(
-            var(--front) + var(--surface) + 1.5 * var(--draw) + 6px
-        );
+        --dish-room: calc(1.5 * var(--draw) + 6px);
+        --counter-room: calc(var(--front) + var(--surface) + var(--dish-room));
+        --bars: calc(100lvh - 100svh);
+        --under-bars: 0px;
+        --behind-bar: calc(var(--bars) + var(--under-bars));
+        --counter-height: calc(var(--counter-room) + var(--behind-bar));
+        --wood: calc(var(--front) + var(--behind-bar));
         --screen-room: calc(100svh - var(--panel-peek) - var(--counter-room));
         --stage-height: var(--screen-room);
         --price-size: calc(40px * var(--title-scale));
@@ -28,6 +32,10 @@
                 var(--words-line) + var(--order-top) + var(--price-line)
         );
         --step-size: var(--spacing-size-44-52);
+
+        @supports (-webkit-touch-callout: none) and (anchor-name: --any) {
+            --under-bars: min(100px, 10 * var(--bars));
+        }
 
         @media (max-width: 900px), (max-height: 500px) {
             --edge: var(--spacing-gutter);
@@ -101,7 +109,6 @@
         @media (max-width: 310px) {
             --bar-room: 12px;
             --order-room: calc(2 * var(--price-line) + var(--price-gap));
-            --text-lines: 7;
         }
 
         @media (min-width: 601px) and (max-width: 900px) and (max-aspect-ratio: 799/1000) {
@@ -171,11 +178,25 @@
         }
 
         @media (max-width: 600px) and (max-aspect-ratio: 799/1000) {
-            --photo-width: var(--photo-side);
+            --draw: 48px;
+            --front: 56px;
+            --dish-room: 62px;
+            --title-gap: 32px;
+            --text-lines: 3;
+            --photo-least: 56vw;
             --stage-height: max(
                 var(--screen-room),
-                var(--photo-base) + var(--photo-side) + var(--copy-room) + 12px
+                var(--photo-base) + var(--photo-least) + var(--copy-room) +
+                    var(--bar-room)
             );
+        }
+
+        @media (max-width: 359px) and (max-aspect-ratio: 799/1000) {
+            --text-lines: 4;
+        }
+
+        @media (max-width: 310px) {
+            --text-lines: 7;
         }
 
         @media (min-width: 901px) and (min-height: 501px) {
@@ -275,8 +296,8 @@
 
     > [data-slot='carousel-content'] {
         container-type: inline-size;
-        margin-bottom: calc(-1 * var(--counter-room));
-        padding-bottom: var(--counter-room);
+        margin-bottom: calc(-1 * var(--counter-height));
+        padding-bottom: var(--counter-height);
     }
 }
 
@@ -329,8 +350,8 @@
 }
 
 .home-counter-row {
-    --edge-place: calc(100% - var(--front) + 7px);
-    --top-place: calc(100% - var(--front));
+    --edge-place: calc(100% - var(--wood) + 7px);
+    --top-place: calc(100% - var(--wood));
 
     background-attachment: local;
     background-image:
@@ -371,19 +392,19 @@
         100% var(--surface),
         100% var(--surface),
         100% var(--surface),
-        100% var(--front),
-        100% var(--front),
-        100% var(--front),
-        100% var(--front);
+        100% var(--wood),
+        100% var(--wood),
+        100% var(--wood),
+        100% var(--wood);
     display: flex;
-    height: var(--counter-room);
+    height: var(--counter-height);
     justify-content: safe center;
     overflow: auto hidden;
     padding-inline: 6px;
 }
 
 .home-counter-dish.home-counter-dish {
-    --floor: calc(var(--front) + var(--surface) * 0.42);
+    --floor: calc(var(--wood) + var(--surface) * 0.42);
     --size: calc(0.86 + 0.42 * var(--near, 0));
     --tilt: -2deg;
 

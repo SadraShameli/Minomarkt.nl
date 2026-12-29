@@ -2,6 +2,8 @@ import type { ComponentProps } from 'react';
 
 import { cn } from '~/lib/utils';
 
+import { PanelRoom } from './panel-room';
+
 export const PanelTone = {
     Dark: 'dark',
     Light: 'light',
@@ -44,14 +46,22 @@ export const LAST_PANEL_COLOR = [
     '[:has([data-slot=panels]>[data-tone=light]+[data-tone=sand]:last-child)~&]:[--last-panel:var(--color-white)]',
 ].join(' ');
 
+export const FIRST_PANEL_COLOR = [
+    'has-[[data-panels-shown]>[data-tone=dark]:first-child]:bg-primary-950',
+    'has-[[data-panels-shown]>[data-tone=light]:first-child]:bg-primary-100',
+    'has-[[data-panels-shown]>[data-tone=sand]:first-child:not(:last-child)]:bg-primary-200',
+    'has-[[data-panels-shown]>[data-tone=sand]:only-child]:bg-primary-100',
+    'has-[[data-panels-shown]>[data-tone=terra]:first-child]:bg-primary-700',
+    'has-[[data-panels-shown]>[data-tone=warm]:first-child]:bg-primary-300',
+].join(' ');
+
 export function Panels({ className, ...props }: ComponentProps<'div'>) {
     return (
-        <div
+        <PanelRoom
             className={cn(
                 '[--panel-peek:20px] desktop:[--panel-peek:30px]',
                 className,
             )}
-            data-slot="panels"
             {...props}
         />
     );

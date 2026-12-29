@@ -7,6 +7,7 @@ import { getLocale, getMessages } from 'next-intl/server';
 import type { ReactNode } from 'react';
 
 import { MessagesPlace } from '~/components/messages/messages-place';
+import { FIRST_PANEL_COLOR } from '~/components/page/panels';
 import { PhotoFades } from '~/components/photo/photo-fades';
 import { CartMessagesPlace } from '~/features/cart/cart-messages-place';
 import { CartPlace } from '~/features/cart/cart-place';
@@ -52,7 +53,7 @@ export async function PageBase({
                 <EarlyPresses nonce={nonce} />
                 <PhotoFades nonce={nonce} />
             </head>
-            <body className="overflow-x-visible">
+            <body className={cn('overflow-x-visible', FIRST_PANEL_COLOR)}>
                 <NextIntlClientProvider messages={messages}>
                     <HoldFaults />
                     <DirectionProvider direction={direction}>
