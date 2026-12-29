@@ -77,7 +77,12 @@ test('scenario 17: a coupon only for one category and not with offers', async ({
     await categories.click();
     await categories.fill(name);
     await page.getByRole('option', { name }).first().click();
-    await page.keyboard.press('Escape');
+    await expect(async () => {
+        await page.keyboard.press('Escape');
+        await expect(page.getByRole('option')).toHaveCount(0, {
+            timeout: 500,
+        });
+    }).toPass();
     await form.getByRole('button', { name: 'Verder', exact: true }).click();
 
     await expect(question(page)).toContainText(`Code: ${code}.`);
