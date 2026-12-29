@@ -10,7 +10,6 @@ const complete = {
     MEDUSA_DATABASE_URL: 'postgres://medusa:invented@127.0.0.1:5432/medusa',
     REDIS_URL: 'redis://127.0.0.1:6379',
     SITE_ADDRESS: 'https://site.example.test',
-    CMS_ADDRESS: 'https://cms.example.test',
     DASHBOARD_ADDRESS: 'https://dashboard.example.test',
     SITE_URL: 'http://127.0.0.1:3000',
     RENDER_URL: 'http://127.0.0.1:4000',

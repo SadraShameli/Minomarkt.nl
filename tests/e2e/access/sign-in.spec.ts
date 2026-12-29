@@ -192,7 +192,7 @@ test('the content admin opens for the owner, in this browser only', async ({
     newVisitor,
     request,
 }) => {
-    const content = new URL('/', readSetting('CMS_ADDRESS')).href;
+    const content = new URL('/admin', readSetting('SITE_ADDRESS')).href;
     const page = await newVisitor();
     await signInByCall(page, await makePerson(request, Role.Owner));
     const returned = page.waitForRequest(/\/staff\/callback\?/);

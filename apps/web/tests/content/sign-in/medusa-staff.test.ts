@@ -1,12 +1,10 @@
 import { captureError } from '@minomarkt/observability/logger';
-import { ContentPlace } from '@minomarkt/shared/values/content-place';
 import { Role } from '@minomarkt/shared/values/people';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { exchangeCode, readStaff } from '~/content/sign-in/medusa-staff';
 
-const { CMS, SITE, SITE_KEY } = vi.hoisted(() => ({
-    CMS: 'https://cms.example.test',
+const { SITE, SITE_KEY } = vi.hoisted(() => ({
     SITE: 'https://shop.example.test',
     SITE_KEY: 'invented-key-of-this-test-only-1',
 }));
@@ -17,7 +15,6 @@ vi.mock('@minomarkt/observability/logger', async (load) => ({
 }));
 vi.mock('~/environment', () => ({
     environment: {
-        CMS_ADDRESS: `${CMS}/`,
         MEDUSA_PUBLISHABLE_KEY: 'pk_invented',
         MEDUSA_URL: 'http://medusa.example.test:9000',
         SITE_ADDRESS: `${SITE}/`,
@@ -69,7 +66,7 @@ describe('readStaff', () => {
             'http://medusa.example.test:9000/internal/staff/check',
         );
         expect(options).toMatchObject({
-            body: JSON.stringify({ handle: HANDLE, place: ContentPlace.Shop }),
+            body: JSON.stringify({ handle: HANDLE }),
             cache: 'no-store',
             headers: { 'x-site-key': SITE_KEY },
             method: 'POST',
@@ -193,40 +190,12 @@ describe('where a request comes from', () => {
     });
 });
 
-describe('readStaff at the page editor', () => {
-    const atEditor = (origin: string) =>
-        headersOf({ host: 'cms.example.test', origin });
-
-    it('accepts its own origin and says which host it is', async () => {
-        await expect(readStaff(atEditor(CMS), 'POST')).resolves.toEqual(PERSON);
-        expect(ask.mock.calls[0]?.[1]?.body).toBe(
-            JSON.stringify({ handle: HANDLE, place: ContentPlace.Editor }),
-        );
-    });
-
-    it('refuses the shop, though it is the same site', async () => {
-        await expect(readStaff(atEditor(SITE), 'POST')).resolves.toBeNull();
-        expect(ask).not.toHaveBeenCalled();
-    });
-
-    it('is not refused to the editor at the shop', async () => {
-        const headers = headersOf({ host: 'shop.example.test', origin: CMS });
-        await expect(readStaff(headers, 'POST')).resolves.toBeNull();
-    });
-});
-
 describe('exchangeCode', () => {
     it('gives the handle for a code and its state', async () => {
         ask.mockResolvedValue(Response.json({ handle: HANDLE }));
-        await expect(
-            exchangeCode('code', STATE, ContentPlace.Editor),
-        ).resolves.toBe(HANDLE);
+        await expect(exchangeCode('code', STATE)).resolves.toBe(HANDLE);
         expect(ask.mock.calls[0]?.[1]?.body).toBe(
-            JSON.stringify({
-                code: 'code',
-                place: ContentPlace.Editor,
-                state: STATE,
-            }),
+            JSON.stringify({ code: 'code', state: STATE }),
         );
     });
 
@@ -235,8 +204,6 @@ describe('exchangeCode', () => {
         ['a handle that is no handle', Response.json({ handle: 'a; b' })],
     ])('gives nothing after %s', async (_, answer) => {
         ask.mockResolvedValue(answer);
-        await expect(
-            exchangeCode('code', STATE, ContentPlace.Shop),
-        ).resolves.toBeNull();
+        await expect(exchangeCode('code', STATE)).resolves.toBeNull();
     });
 });

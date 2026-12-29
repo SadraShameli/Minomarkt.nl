@@ -65,7 +65,6 @@ import {
 import {
     type ContentCodeInput,
     ContentHandle,
-    type ContentHandleInput,
     ContentPerson,
 } from '@minomarkt/shared/shapes/content-staff';
 import { NewsletterAnswer } from '@minomarkt/shared/shapes/newsletter';
@@ -459,7 +458,7 @@ export function exchangeContentCode(input: ContentCodeInput) {
     return askAboutStaff('/internal/staff/exchange', input, ContentHandle);
 }
 
-export function checkContentPerson(input: ContentHandleInput) {
+export function checkContentPerson(input: ContentHandle) {
     return askAboutStaff('/internal/staff/check', input, ContentPerson);
 }
 

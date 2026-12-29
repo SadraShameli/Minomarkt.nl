@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const SECRET = 'invented-secret-of-this-test-only';
 
 const settings = {
-    CMS_ADDRESS: 'https://cms.example.test',
     DASHBOARD_ADDRESS: 'https://staff.example.test',
     MEDUSA_PUBLISHABLE_KEY: 'pk_invented',
     MEDUSA_URL: 'http://medusa.example.test:9000',
@@ -77,14 +76,6 @@ describe('environment', () => {
         vi.stubEnv('TURNSTILE_SITE_KEY', 'invented');
         await expect(loadEnvironment()).resolves.toBeDefined();
     });
-
-    it.each(['https://shop.example.test', 'https://staff.example.test'])(
-        'refuses %s as the host of the page editor',
-        async (address) => {
-            vi.stubEnv('CMS_ADDRESS', address);
-            await expect(loadEnvironment()).rejects.toThrow();
-        },
-    );
 
     it('needs no settings while the image is built', async () => {
         for (const name of Object.keys(settings)) {

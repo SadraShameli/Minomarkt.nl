@@ -54,7 +54,6 @@ export const REPORTS_DSN = dsnAt(portOf('reports'));
 export const REPORTS_ADDRESS = new URL(REPORTS_DSN).origin;
 
 export const OWN_ADDRESSES = {
-    CMS_ADDRESS: addressOf('site').replace(/\/\/[^:/]+/, '//cms.localhost'),
     DASHBOARD_ADDRESS: addressOf('medusa'),
     MEDUSA_URL: addressOf('medusa'),
     RENDER_PORT: portOf('render'),

@@ -11,38 +11,33 @@ const LINK = '/admin/shop/content-link';
 const Link = z.object({ address: z.url({ protocol: /^https?$/ }) });
 
 interface OpenContentProps {
-    readonly asked?: string;
+    readonly state?: string;
 }
 
-function bodyOf(asked: string) {
-    const [state, place] = asked.split('~');
-    return { place, state };
-}
-
-async function openContent(asked: string | undefined): Promise<boolean> {
+async function openContent(state: string | undefined): Promise<boolean> {
     try {
-        const body = asked === undefined ? undefined : bodyOf(asked);
-        const answered = await askShop(LINK, { body });
-        if (answered.isDone) {
-            window.location.replace(Link.parse(answered.answer).address);
+        const body = state === undefined ? undefined : { state };
+        const asked = await askShop(LINK, { body });
+        if (asked.isDone) {
+            window.location.replace(Link.parse(asked.answer).address);
         }
-        return answered.isDone;
+        return asked.isDone;
     } catch {
         return false;
     }
 }
 
-function Opening({ asked }: OpenContentProps) {
+function Opening({ state }: OpenContentProps) {
     const [hasFailed, setHasFailed] = useState(false);
     const { t } = useTranslation('access');
 
     useEffect(() => {
-        void openContent(asked).then((isOpened) => setHasFailed(!isOpened));
-    }, [asked]);
+        void openContent(state).then((isOpened) => setHasFailed(!isOpened));
+    }, [state]);
 
     async function retry(): Promise<void> {
         setHasFailed(false);
-        setHasFailed(!(await openContent(asked)));
+        setHasFailed(!(await openContent(state)));
     }
 
     return hasFailed ? (
@@ -57,17 +52,17 @@ function Opening({ asked }: OpenContentProps) {
     );
 }
 
-export function OpenContent({ asked }: OpenContentProps) {
+export function OpenContent({ state }: OpenContentProps) {
     const { t } = useTranslation('access');
     return (
         <Container className="flex flex-col gap-y-4">
             <Heading>{t('content.title')}</Heading>
-            {asked === undefined ? (
+            {state === undefined ? (
                 <OwnerOnly instead={<Text>{t('content.ownerOnly')}</Text>}>
                     <Opening />
                 </OwnerOnly>
             ) : (
-                <Opening asked={asked} key={asked} />
+                <Opening key={state} state={state} />
             )}
         </Container>
     );

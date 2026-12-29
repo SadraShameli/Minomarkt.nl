@@ -1,6 +1,6 @@
 import type { APIResponse, Page } from '@playwright/test';
 
-import { editorAddress, siteAddress } from '../pages/content.ts';
+import { siteAddress } from '../pages/content.ts';
 import { expect, ownName, test } from './content-test.ts';
 import { drawPhoto } from './own-photos.ts';
 
@@ -41,7 +41,7 @@ function askWithoutSession(
     method: string,
     path: string,
 ): Promise<APIResponse> {
-    return page.request.fetch(editorAddress(`/api${path}`), {
+    return page.request.fetch(siteAddress(`/api${path}`), {
         data: method === 'GET' ? undefined : { title: 'Van buiten' },
         headers: { origin: siteAddress('/').replace(/\/$/, '') },
         method,
@@ -138,7 +138,7 @@ test("another website cannot use the owner's cookie", async ({ content }) => {
     ];
     for (const headers of sent) {
         const answer = await content.page.request.post(
-            editorAddress('/api/pages'),
+            siteAddress('/api/pages'),
             { data: { _status: 'published', title }, headers },
         );
         expect(answer.status(), JSON.stringify(headers)).toBe(403);
