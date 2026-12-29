@@ -37,25 +37,6 @@ export async function loadMessages(page: Page): Promise<void> {
     }).toPass();
 }
 
-export async function standsStill(page: Page): Promise<void> {
-    await expect
-        .poll(() =>
-            page.evaluate(
-                (entering) =>
-                    document
-                        .getAnimations()
-                        .filter(
-                            ({ effect, playState }) =>
-                                playState === 'running' &&
-                                effect instanceof KeyframeEffect &&
-                                effect.target?.closest(entering),
-                        ).length,
-                ENTERING,
-            ),
-        )
-        .toBe(0);
-}
-
 export async function isDrawn(page: Page): Promise<void> {
     await page.evaluate(
         () =>
