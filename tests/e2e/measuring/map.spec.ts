@@ -31,7 +31,9 @@ function buttonOf(page: Page): Locator {
 
 async function openShopPage(page: Page): Promise<void> {
     await openReady(page, '/winkel/');
-    await mapOf(page).scrollIntoViewIfNeeded();
+    await expect(async () => {
+        await mapOf(page).scrollIntoViewIfNeeded();
+    }).toPass();
 }
 
 function optionsOf(page: Page) {

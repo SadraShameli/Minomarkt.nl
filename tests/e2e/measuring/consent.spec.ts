@@ -25,6 +25,7 @@ import {
 } from './visit.ts';
 
 const COOKIE_PAGE = '/cookiebeleid/';
+const PLAIN_PAGE = '/over-ons/';
 const PRIVACY_PAGE = '/privacybeleid/';
 const LONGEST_PATIENCE_MS = 4000;
 const CHOICE_COOKIE = 'mino_cookies';
@@ -188,7 +189,7 @@ test.describe('the notice', () => {
         page,
     }) => {
         await chooseBefore(context, { marketing: false, statistics: true });
-        await page.goto(PRIVACY_PAGE);
+        await page.goto(PLAIN_PAGE);
         const opener = page.locator('[data-consent-open]').first();
         await opener.scrollIntoViewIfNeeded();
         await opener.press('Enter');
@@ -290,7 +291,7 @@ test.describe('what is loaded', () => {
         services,
     }) => {
         await page.clock.install();
-        await page.goto(PRIVACY_PAGE);
+        await page.goto(PLAIN_PAGE);
         await press(cardOf(page), 'Accepteren');
         await expect.poll(() => services.recordings).toBeGreaterThan(1);
         await page.locator('[data-consent-open]').first().press('Enter');

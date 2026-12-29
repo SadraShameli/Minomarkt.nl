@@ -88,7 +88,7 @@ test('a withdrawn yes stops the counting at once', async ({
     const dish = await menu.dish();
     const algolia = new InventedAlgolia(page, toRecords([dish]));
     await algolia.start();
-    await page.goto('/privacybeleid/');
+    await page.goto('/over-ons/');
     await answerNotice(page, 'Accepteren');
     await answerNotice(page, 'Beheer toestemming');
     await answerNotice(page, 'Weiger');

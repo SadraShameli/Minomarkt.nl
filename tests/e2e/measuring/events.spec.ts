@@ -195,7 +195,7 @@ const MOMENTS: Readonly<
         return [{}];
     },
     [BrowserEventName.DeliveryClick]: async ({ page }) => {
-        await page.goto('/producten/');
+        await openReady(page, '/producten/');
         const opened = page.context().waitForEvent('page');
         await page
             .locator('[data-delivery-place="catalogue"]')
@@ -295,7 +295,7 @@ const MOMENTS: Readonly<
         return [{ search_term: 'burger' }];
     },
     [BrowserEventName.SelectItem]: async ({ dish, page }) => {
-        await page.goto(searchPage(dish));
+        await openReady(page, searchPage(dish));
         await cardOf(page, dish)
             .getByRole('link', { exact: true, name: dish.name })
             .click();

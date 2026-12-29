@@ -118,6 +118,7 @@ export function Contents({
     const chosen = useRef<string | null>(null);
     const landing = useRef(0);
     const [isOpen, setIsOpen] = useState(false);
+    const [foldsAtOnce, setFoldsAtOnce] = useState(false);
     const [{ activeId, isLeaving }, setReading] = useState<Reading>({
         activeId: sections[0]?.id ?? '',
         isLeaving: false,
@@ -178,6 +179,7 @@ export function Contents({
     }
 
     const choose = (id: string): void => {
+        setFoldsAtOnce(true);
         setIsOpen(false);
         chosen.current = id;
         window.clearTimeout(landing.current);
@@ -197,7 +199,13 @@ export function Contents({
             ref={contents}
             render={<aside />}
         >
-            <Collapsible onOpenChange={setIsOpen} open={isOpen}>
+            <Collapsible
+                onOpenChange={(opens) => {
+                    setFoldsAtOnce(false);
+                    setIsOpen(opens);
+                }}
+                open={isOpen}
+            >
                 <p className="p-3 text-20-22 leading-[1.45] font-extrabold tracking-[-0.02em] max-desktop:not-noscript:hidden desktop:px-4 desktop:pt-0 desktop:pb-2.5 low:pb-1">
                     {title}
                 </p>
@@ -205,7 +213,12 @@ export function Contents({
                     {title}
                     <ChevronDown />
                 </CollapsibleTrigger>
-                <CollapsibleContent className="desktop:block! desktop:h-auto! desktop:overflow-visible desktop:[content-visibility:visible]!">
+                <CollapsibleContent
+                    className={cn(
+                        'desktop:block! desktop:h-auto! desktop:overflow-visible desktop:[content-visibility:visible]!',
+                        foldsAtOnce && 'transition-none',
+                    )}
+                >
                     <nav
                         aria-label={title}
                         className="relative pb-2 desktop:z-0 desktop:pb-0"

@@ -46,6 +46,12 @@ async function topOf(part: Locator): Promise<number> {
     return Math.round((await part.boundingBox())?.y ?? NaN);
 }
 
+async function placeOnPage(part: Locator): Promise<number> {
+    return part.evaluate((element) =>
+        Math.round(element.getBoundingClientRect().top + window.scrollY),
+    );
+}
+
 async function wordsOf(page: Page) {
     return activeOf(page)
         .locator('[data-dish-words]')
@@ -118,11 +124,11 @@ test('pointing at a dish on the counter chooses it', async ({
 
 test('the name of every dish starts at the same place', async ({ page }) => {
     const name = activeOf(page).getByRole('heading');
-    const before = await topOf(name);
+    const before = await placeOnPage(name);
     for (const category of await categoriesOf(page).all()) {
         await category.click();
         await shows(page, 1);
-        await expect.poll(() => topOf(name)).toBe(before);
+        await expect.poll(() => placeOnPage(name)).toBe(before);
     }
 });
 
@@ -139,13 +145,16 @@ test('another category starts at its first dish', async ({ page }) => {
 });
 
 test('the arrows stay in place in every category', async ({ page }) => {
-    const before = [await topOf(previousOf(page)), await topOf(nextOf(page))];
+    const before = [
+        await placeOnPage(previousOf(page)),
+        await placeOnPage(nextOf(page)),
+    ];
     for (const category of await categoriesOf(page).all()) {
         await category.click();
         await shows(page, 1);
         expect([
-            await topOf(previousOf(page)),
-            await topOf(nextOf(page)),
+            await placeOnPage(previousOf(page)),
+            await placeOnPage(nextOf(page)),
         ]).toEqual(before);
     }
 });
