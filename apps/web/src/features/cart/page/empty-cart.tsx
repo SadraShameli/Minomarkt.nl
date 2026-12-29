@@ -60,14 +60,14 @@ export function EmptyCart({ orderUrl }: { readonly orderUrl: string }) {
             <Enter
                 aria-hidden
                 beat={DRAWING_BEAT}
-                className="absolute end-0 -bottom-14 mb-0 w-[110px] rotate-5 desktop:relative desktop:bottom-auto desktop:me-[clamp(0px,6vw,96px)] desktop:mb-[calc(-40px-var(--spacing-panel))] desktop:w-[clamp(220px,min(26vw,42svh),380px)] desktop:self-end"
+                className="absolute end-0 -bottom-14 mb-0 w-[110px] rotate-5 drop-shadow-[0_10px_9px] drop-shadow-primary-950/26 desktop:relative desktop:bottom-auto desktop:me-[clamp(0px,6vw,96px)] desktop:mb-[calc(-40px-var(--spacing-panel))] desktop:w-[clamp(220px,min(26vw,42svh),380px)] desktop:self-end"
                 data-drawing-area=""
                 effect={EntranceEffect.Drawing}
                 render={<EmptyMedia />}
             >
                 <div data-drawing="">
                     <MovingDrawing
-                        className="block [&_svg]:h-auto [&_svg]:w-full"
+                        className="block [&_svg]:h-auto [&_svg]:w-full [&_svg]:drop-shadow-none"
                         movement={MovementName.Takeaway}
                     >
                         <Takeaway />

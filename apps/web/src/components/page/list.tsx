@@ -16,6 +16,7 @@ import {
     useTransition,
 } from 'react';
 
+import { useShownMark } from '~/components/frame/use-shown-mark';
 import {
     MessageSource,
     MessageType,
@@ -95,6 +96,7 @@ export interface AnsweredHere {
 export interface ListProps extends ComponentProps<'div'> {
     readonly answeredHere?: AnsweredHere;
     readonly hasFailed?: boolean;
+    readonly isPanels?: boolean;
 }
 
 export function List({
@@ -102,6 +104,7 @@ export function List({
     children,
     className,
     hasFailed = false,
+    isPanels = false,
     ...props
 }: ListProps) {
     const t = useTranslations('common.list');
@@ -109,6 +112,7 @@ export function List({
     const locale = useLocale();
     const router = useRouter();
     const root = useRef<HTMLDivElement>(null);
+    useShownMark(root, 'data-panels-shown', isPanels ? '' : null);
     const owesStep = useRef(false);
     const opensResults = useRef(false);
     const turnsPage = useRef(false);
@@ -263,7 +267,8 @@ export function List({
                     'scroll-mt-[90px] desktop:scroll-mt-29',
                     className,
                 )}
-                data-slot="list"
+                data-panels-shown={isPanels ? '' : undefined}
+                data-slot={isPanels ? 'panels' : 'list'}
                 ref={root}
                 {...props}
             >

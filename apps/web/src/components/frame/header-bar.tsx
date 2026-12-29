@@ -304,7 +304,7 @@ export function HeaderBar({
                 >
                     <div
                         className={cn(
-                            'flex min-h-14 w-full items-center rounded-pill bg-white ps-4 pe-1.5 shadow-float desktop:min-h-19 desktop:gap-1.5 desktop:ps-[26px] desktop:pe-3 large-text:flex-wrap large-text:justify-end large-text:rounded-[28px] large-text:p-1.5',
+                            'flex min-h-14 w-full items-center rounded-pill bg-white ps-4 pe-1.5 shadow-below desktop:min-h-19 desktop:gap-1.5 desktop:ps-[26px] desktop:pe-3 desktop:shadow-float large-text:flex-wrap large-text:justify-end large-text:rounded-[28px] large-text:p-1.5',
                             isMenuOpen && '[anchor-name:--header-bar]',
                             isOpen && 'overflow-hidden overscroll-contain',
                         )}
