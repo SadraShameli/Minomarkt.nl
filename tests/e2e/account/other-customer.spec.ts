@@ -93,13 +93,16 @@ test('what one customer typed at the checkout is not shown to another', async ({
     const checkout = new CheckoutPage(page);
     const dish = await menu.dish();
     await checkout.start(dish);
+    let isAway = true;
     await page.route(CHECKOUT, (route) =>
-        route.request().method() === 'POST' ? route.abort() : route.fallback(),
+        isAway && route.request().method() === 'POST'
+            ? route.abort()
+            : route.fallback(),
     );
     await checkout.firstName.fill('Noor');
     await checkout.note.fill('Zonder ui');
     await letSomebodyElseIn(account, messages);
-    await page.unroute(CHECKOUT);
+    isAway = false;
     await checkout.start(dish);
     await checkout.choose(Way.Cash);
     await expect(checkout.firstName).not.toHaveValue('Noor');

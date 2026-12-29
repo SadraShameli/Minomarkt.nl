@@ -470,7 +470,10 @@ test('5.2 a package is one item with its own number', async ({
     if (!(await next.isVisible())) {
         await opener.click();
     }
-    const added = page.getByText(/toegevoegd aan winkelmandje/).first();
+    const added = page
+        .getByText(/toegevoegd aan winkelmandje/)
+        .filter({ visible: true })
+        .first();
     await expect(async () => {
         if (!(await added.isVisible()) && (await next.isVisible())) {
             await next.press('Enter');
