@@ -227,8 +227,12 @@ export const fields = {
             hint: 'Deze sleutel is zichtbaar op de site. Laat hem bij Google alleen werken op het adres van de winkel.',
             label: 'Google Maps-sleutel',
         },
-        googleMapsPlaceId: { label: 'Google Maps-plaats-ID' },
-        googleMapsPlaceName: { label: 'Naam op Google Maps' },
+        googleMapsPlaceId: {
+            label: 'Google Maps-plaats-ID van Mino Grill & Pizza',
+        },
+        googleMapsPlaceName: {
+            label: 'Naam van Mino Grill & Pizza op Google Maps',
+        },
         lettermintKey: {
             fault: 'Lettermint weigert deze sleutel.',
             label: 'Lettermint-sleutel',
@@ -255,6 +259,10 @@ export const fields = {
         postcodeSecret: {
             fault: 'Postcode.eu weigert deze sleutel en dit geheim.',
             label: 'Postcode.eu-geheim',
+        },
+        shopGoogleMapsPlaceId: {
+            hint: 'Voor de route op de pagina’s van de winkel, de slager, het brood en het pakketpunt. Leeg: die van Mino Grill & Pizza.',
+            label: 'Google Maps-plaats-ID van Mino Markt',
         },
         smsEnabled: { label: 'Sms naar klanten' },
     },

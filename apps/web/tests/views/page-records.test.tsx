@@ -20,7 +20,10 @@ const { door, shop } = vi.hoisted(() => ({
 vi.mock('~/environment', () => ({
     environment: { SITE_ADDRESS: 'https://shop.example.test' },
 }));
-vi.mock('~/server/content/page-links', () => door);
+vi.mock('~/server/content/page-links', async (original) => ({
+    ...(await original<object>()),
+    readPageLinks: door.readPageLinks,
+}));
 vi.mock('~/server/content/pages', () => door);
 vi.mock('~/server/content/questions', () => door);
 vi.mock('~/server/content/search-pages', () => door);
@@ -34,9 +37,12 @@ interface Shown {
 const LINKS = {
     about: { address: '/over-ons/', id: 'about', name: 'Over ons' },
     articles: { address: '/kennisbank/', id: 'articles', name: 'Kennisbank' },
+    bread: { address: '/turks-brood/', id: 'bread', name: 'Brood' },
+    butcher: { address: '/halal-slager/', id: 'butcher', name: 'Slager' },
     catering: { address: '/catering/', id: 'catering', name: 'Catering' },
     contact: { address: '/contact/', id: 'contact', name: 'Contact' },
     order: { address: '/producten/', id: 'order', name: 'Eten bestellen' },
+    parcels: { address: '/pakketpunt/', id: 'parcels', name: 'Pakketpunt' },
     privacy: { address: '/privacybeleid/', id: 'privacy', name: 'Privacy' },
     shop: { address: '/winkel/', id: 'shop', name: 'Winkel' },
 };
@@ -79,6 +85,9 @@ describe('the records of a page', () => {
         ['2', ['contact'], ['Restaurant', 'ContactPage']],
         ['plain', [], ['Restaurant']],
         ['shop', [], ['GroceryStore']],
+        ['butcher', [], ['GroceryStore']],
+        ['bread', [], ['GroceryStore']],
+        ['parcels', [], ['GroceryStore']],
     ])('fit the page %s with the blocks %j', async (id, slugs, own) => {
         const blocks = slugs.map((slug) =>
             blockOf(slug, { questions: { isShown: false } }),

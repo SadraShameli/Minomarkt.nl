@@ -5,7 +5,7 @@ import {
     type SiteSettings,
     SocialIcon,
 } from '@minomarkt/shared/shapes/site-settings';
-import { SHOP_NAME } from '@minomarkt/shared/shop-name';
+import { SHOP_NAME, STORE_NAME } from '@minomarkt/shared/shop-name';
 import type {
     GeoCoordinates,
     IdReference,
@@ -17,20 +17,19 @@ import type { PhotoView } from '~/content/utilities/photo-from-media';
 import { atPlace, type InLanguage } from '~/features/findability/in-language';
 import { routes } from '~/lib/routes';
 
-export const STORE_NAME = 'Mino Markt';
 export const CURRENCY = 'EUR';
 export const COUNTRY = 'NL';
 
 const REGION = 'Noord-Holland';
 
-const OTHER_NAMES = [
-    'Mino Grill & Toast',
-    'Mino Markt & Grill',
+const FORMER_NAMES = ['Mino Grill & Toast', 'Mino Markt & Grill'] as const;
+
+const STORE_NAMES: readonly string[] = [
     STORE_NAME,
     'Minomarkt',
     'Mino Market',
     'Mino Markt De Mare',
-] as const;
+];
 
 const MAPS_SEARCH = 'https://www.google.com/maps/search/';
 
@@ -68,28 +67,47 @@ export function homeAddress({
 
 export function otherNames({ settings }: ShopFacts): readonly string[] {
     return [
-        ...new Set([...OTHER_NAMES, ...settings.restaurant.alternateNames]),
+        ...new Set([
+            ...FORMER_NAMES,
+            ...STORE_NAMES,
+            ...settings.restaurant.alternateNames,
+        ]),
     ].filter((name) => name !== '' && name !== SHOP_NAME);
 }
 
-export function summary(facts: ShopFacts): string {
-    return facts.t('structured.summary', {
+export function namesOfRestaurant(facts: ShopFacts): readonly string[] {
+    return otherNames(facts).filter((name) => !STORE_NAMES.includes(name));
+}
+
+export function summary(
+    facts: ShopFacts,
+    of: 'restaurant' | 'summary' = 'summary',
+): string {
+    return facts.t(`structured.${of}`, {
         shop: SHOP_NAME,
         town: atPlace(facts.settings.company.address, facts),
     });
 }
 
-export function mapsAddress({ settings }: ShopFacts): string | null {
-    const { googleMapsPlaceId, googleMapsPlaceName } = settings.keys;
-    if (googleMapsPlaceId === '') {
+function addressOnMaps(name: string, placeId: string): string | null {
+    if (placeId === '') {
         return null;
     }
     const question = new URLSearchParams({
         api: '1',
-        query: googleMapsPlaceName === '' ? SHOP_NAME : googleMapsPlaceName,
-        query_place_id: googleMapsPlaceId,
+        query: name,
+        query_place_id: placeId,
     });
     return `${MAPS_SEARCH}?${question.toString()}`;
+}
+
+export function mapsAddress({ settings }: ShopFacts): string | null {
+    const { googleMapsPlaceId, googleMapsPlaceName } = settings.keys;
+    return addressOnMaps(googleMapsPlaceName || SHOP_NAME, googleMapsPlaceId);
+}
+
+export function storeMapsAddress({ settings }: ShopFacts): string | null {
+    return addressOnMaps(STORE_NAME, settings.keys.shopGoogleMapsPlaceId);
 }
 
 export function profiles(facts: ShopFacts): readonly string[] {

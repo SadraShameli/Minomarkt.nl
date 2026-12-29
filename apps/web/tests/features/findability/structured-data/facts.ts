@@ -51,6 +51,7 @@ const settings = {
         googleMapsKey: '',
         googleMapsPlaceId: 'example-place',
         googleMapsPlaceName: 'Voorbeeld & Zoon',
+        shopGoogleMapsPlaceId: 'example-store',
         mollieProfileId: '',
         mollieTestMode: true,
     },

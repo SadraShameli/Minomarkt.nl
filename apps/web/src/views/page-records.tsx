@@ -27,7 +27,7 @@ import { cardCategories } from '~/features/menu/card';
 import { plainText } from '~/server/content-parts';
 import type { ContentBlock, ContentValues } from '~/server/content-view';
 import type { ArticleView } from '~/server/content/article';
-import { readPageLinks } from '~/server/content/page-links';
+import { isStorePage, readPageLinks } from '~/server/content/page-links';
 import { type OpenPage, readPage } from '~/server/content/pages';
 import { readSite } from '~/server/content/site';
 import { readMenu } from '~/server/shop';
@@ -136,9 +136,12 @@ async function ownNodes(page: OpenPage, shop: ShopFacts): Promise<Thing[]> {
             return [restaurantNode(shop), contactPageNode(information, shop)];
         }
         case ViewName.Store: {
-            return [storeNode(shop, { address, description, photo, title })];
+            return [storeNode(shop, { description, photo })];
         }
         default: {
+            if (isStorePage(page.id, links)) {
+                return [storeNode(shop)];
+            }
             const book = menuBookOf(page);
             return book === null
                 ? [restaurantNode(shop)]

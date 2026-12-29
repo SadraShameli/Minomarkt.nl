@@ -8,9 +8,9 @@ import {
     homeAddress,
     localBusiness,
     mapsAddress,
+    namesOfRestaurant,
     nodeId,
     NodeName,
-    otherNames,
     photoAddress,
     profiles,
     type ShopFacts,
@@ -37,10 +37,10 @@ export function restaurantNode(
         '@type': 'Restaurant',
         ...localBusiness(facts),
         acceptsReservations: restaurant.acceptsReservations,
-        alternateName: otherNames(facts),
+        alternateName: namesOfRestaurant(facts),
         areaServed: restaurant.areaServed,
         currenciesAccepted: CURRENCY,
-        description: summary(facts),
+        description: summary(facts, 'restaurant'),
         hasMap: mapsAddress(facts),
         hasMenu:
             menuNodeId === null

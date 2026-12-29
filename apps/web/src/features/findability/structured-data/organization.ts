@@ -1,4 +1,4 @@
-import { SHOP_NAME } from '@minomarkt/shared/shop-name';
+import { SHOP_NAME, STORE_NAME } from '@minomarkt/shared/shop-name';
 import type { OrganizationLeaf } from 'schema-dts';
 
 import {
@@ -11,7 +11,6 @@ import {
     pictureNode,
     profiles,
     type ShopFacts,
-    STORE_NAME,
     summary,
     withoutEmpty,
 } from './shop-facts';

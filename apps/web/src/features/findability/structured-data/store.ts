@@ -1,3 +1,4 @@
+import { STORE_NAME } from '@minomarkt/shared/shop-name';
 import type { GroceryStoreLeaf } from 'schema-dts';
 
 import type { PhotoView } from '~/content/utilities/photo-from-media';
@@ -11,7 +12,7 @@ import {
     NodeName,
     photoAddress,
     type ShopFacts,
-    STORE_NAME,
+    storeMapsAddress,
     withoutEmpty,
 } from './shop-facts';
 
@@ -26,20 +27,21 @@ export interface DescribedPage {
 
 export function storeNode(
     facts: ShopFacts,
-    { address, description, photo }: DescribedPage,
+    words: null | Pick<DescribedPage, 'description' | 'photo'> = null,
 ): GroceryStoreLeaf {
-    const { settings, siteAddress, status } = facts;
+    const { settings, siteAddress, status, storeAddress } = facts;
     return withoutEmpty({
         '@id': nodeId(NodeName.Store, siteAddress),
         '@type': 'GroceryStore',
         ...localBusiness(facts),
         currenciesAccepted: CURRENCY,
-        description,
-        image: photoAddress(photo ?? settings.restaurant.photo, facts),
+        description: words?.description ?? null,
+        hasMap: storeMapsAddress(facts),
+        image: photoAddress(words?.photo ?? settings.restaurant.photo, facts),
         name: STORE_NAME,
         openingHoursSpecification: weekHours(status.shopHours),
         paymentAccepted: settings.restaurant.paymentAccepted,
         priceRange: PRICE_RANGE,
-        url: fullAddress(address, facts),
+        url: storeAddress === null ? null : fullAddress(storeAddress, facts),
     });
 }

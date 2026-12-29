@@ -3,7 +3,7 @@ import 'server-only';
 import { mayLeave, OutsideService } from '@minomarkt/shared/mode';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
-import { SHOP_NAME } from '@minomarkt/shared/shop-name';
+import { SHOP_NAME, STORE_NAME } from '@minomarkt/shared/shop-name';
 import { getTranslations } from 'next-intl/server';
 
 import { EntranceEffect } from '~/components/motion/effects';
@@ -19,17 +19,32 @@ const USUAL_ZOOM = 17;
 
 type Props = {
     readonly className?: string | undefined;
+    readonly isStore?: boolean;
     readonly waitsForScroll?: boolean;
     readonly zoom?: number;
 };
 
+interface PlaceOnMaps {
+    readonly googleMapsPlaceId: string;
+    readonly googleMapsPlaceName: string;
+}
+
+function placeOf(
+    keys: PlaceOnMaps & Pick<SiteSettings['keys'], 'shopGoogleMapsPlaceId'>,
+    isStore: boolean,
+): PlaceOnMaps {
+    return isStore && keys.shopGoogleMapsPlaceId !== ''
+        ? {
+              googleMapsPlaceId: keys.shopGoogleMapsPlaceId,
+              googleMapsPlaceName: STORE_NAME,
+          }
+        : keys;
+}
+
 export function routeAddress({
     googleMapsPlaceId,
     googleMapsPlaceName,
-}: Pick<
-    SiteSettings['keys'],
-    'googleMapsPlaceId' | 'googleMapsPlaceName'
->): string {
+}: PlaceOnMaps): string {
     const address = new URL(ROUTE_ADDRESS);
     address.searchParams.set('api', '1');
     if (googleMapsPlaceName !== '') {
@@ -43,6 +58,7 @@ export function routeAddress({
 
 export async function ShopMap({
     className,
+    isStore = false,
     waitsForScroll = false,
     zoom = USUAL_ZOOM,
 }: Props) {
@@ -55,6 +71,7 @@ export async function ShopMap({
     }
     const { company, keys } = settings;
     const { latitude, longitude } = company.address;
+    const place = placeOf(keys, isStore);
 
     return (
         <Enter
@@ -73,8 +90,8 @@ export async function ShopMap({
                         ? null
                         : { lat: latitude, lng: longitude }
                 }
-                name={SHOP_NAME}
-                placeId={keys.googleMapsPlaceId}
+                name={isStore ? STORE_NAME : SHOP_NAME}
+                placeId={place.googleMapsPlaceId}
                 waitsForScroll={waitsForScroll}
                 zoom={zoom}
             />
@@ -84,7 +101,7 @@ export async function ShopMap({
                 link={{
                     opensNewTab: true,
                     title: t('route'),
-                    url: routeAddress(keys),
+                    url: routeAddress(place),
                 }}
             />
         </Enter>

@@ -11,7 +11,9 @@ type Switches = Readonly<Record<string, boolean>>;
 const { readSettings } = vi.hoisted(() => ({ readSettings: vi.fn() }));
 
 vi.mock('~/components/map/shop-map', () => ({
-    ShopMap: () => <p>De kaart</p>,
+    ShopMap: ({ isStore }: { readonly isStore: boolean }) => (
+        <p>{isStore ? 'De kaart van de winkel' : 'De kaart'}</p>
+    ),
 }));
 vi.mock('~/components/page/opening-hours', () => ({
     OpeningHours: ({
@@ -20,6 +22,10 @@ vi.mock('~/components/page/opening-hours', () => ({
     }: Record<'pickupHours' | 'shopHours', { opens: string }[]>) => (
         <p>{`Tijden ${pickupHours[0]?.opens} ${shopHours[0]?.opens}`}</p>
     ),
+}));
+vi.mock('~/server/content/page-links', () => ({
+    isStorePage: (id: string) => id === 'butcher',
+    readPageLinks: vi.fn(),
 }));
 vi.mock('~/server/shop', () => ({ readSettings }));
 
@@ -90,6 +96,19 @@ describe('the block with the map', () => {
             hidden.every((part) => part !== name),
         );
         expect(await shownWith(switches)).toEqual(expected);
+    });
+
+    it('leads to the store from a page of the store', async () => {
+        const block = blockOf('google-map', { text: null });
+        render(
+            await GoogleMap({
+                block,
+                page: openPage({ blocks: [block], id: 'butcher' }),
+                place: BlockPlace.Part,
+                searchParams: NO_SEARCH,
+            }),
+        );
+        expect(screen.getByText('De kaart van de winkel')).toBeDefined();
     });
 
     it('keeps the last good page when the shop gives no answer', async () => {

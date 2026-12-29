@@ -15,6 +15,8 @@ export const findability = {
     structured: {
         menu: 'Menu van {shop}',
         parking: 'Gratis parkeren',
+        restaurant:
+            '{shop} {town}: halal pizza’s, döner, burgers, kapsalons en schotels van de grill om af te halen.',
         summary:
             '{shop} {town}: halal pizza’s, burgers en kapsalons om af te halen, en een Turkse en Perzische supermarkt en toko met een halal slager.',
     },

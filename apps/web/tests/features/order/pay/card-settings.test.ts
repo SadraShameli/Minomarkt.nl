@@ -7,6 +7,7 @@ const KEYS = {
     googleMapsKey: '',
     googleMapsPlaceId: '',
     googleMapsPlaceName: '',
+    shopGoogleMapsPlaceId: '',
     mollieProfileId: 'pfl_example',
     mollieTestMode: true,
 };

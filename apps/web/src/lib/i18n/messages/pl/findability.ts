@@ -19,6 +19,8 @@ export const findability: Translated<typeof source> = {
     structured: {
         menu: 'Menu {shop}',
         parking: 'Bezpłatny parking',
+        restaurant:
+            '{shop} {town}: pizze, döner, burgery, kapsalony i dania z grilla halal na wynos.',
         summary:
             '{shop} {town}: pizze, burgery i kapsalony halal na wynos oraz turecki i perski supermarket ze stoiskiem mięsnym halal.',
     },

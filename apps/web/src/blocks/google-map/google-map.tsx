@@ -4,6 +4,7 @@ import { ShopMap } from '~/components/map/shop-map';
 import { ContactDetails, ContactPart } from '~/components/page/contact-details';
 import { OpeningHours } from '~/components/page/opening-hours';
 import { presentMoment } from '~/lib/present-moment';
+import { isStorePage, readPageLinks } from '~/server/content/page-links';
 import { readSettings } from '~/server/shop';
 import { TextValue, Words } from '~/views/parts/block-values';
 import { answerOrNull } from '~/views/parts/shop-answer';
@@ -39,8 +40,12 @@ export function contactPartsOf(block: MapValues): ContactPart[] {
         .map(({ part }) => part);
 }
 
-export async function GoogleMap({ block }: BlockProps) {
-    const known = answerOrNull(await readSettings());
+export async function GoogleMap({ block, page }: BlockProps) {
+    const [settings, links] = await Promise.all([
+        readSettings(),
+        readPageLinks(),
+    ]);
+    const known = answerOrNull(settings);
     const values = MapValues.parse(block);
     const parts = contactPartsOf(values);
     const hoursOf = (isPickup: boolean) =>
@@ -77,7 +82,10 @@ export async function GoogleMap({ block }: BlockProps) {
                     />
                 )}
                 {values.showMap !== false && (
-                    <ShopMap className="h-105 desktop:h-105 narrow:h-105" />
+                    <ShopMap
+                        className="h-105 desktop:h-105 narrow:h-105"
+                        isStore={isStorePage(page.id, links)}
+                    />
                 )}
             </div>
         </div>

@@ -19,6 +19,8 @@ export const findability: Translated<typeof source> = {
     structured: {
         menu: 'Speisekarte von {shop}',
         parking: 'Kostenlos parken',
+        restaurant:
+            '{shop} {town}: Halal-Pizzen, Döner, Burger, Kapsalons und Grillteller zum Abholen.',
         summary:
             '{shop} {town}: Halal-Pizzen, Burger und Kapsalons zum Abholen sowie ein türkischer und persischer Supermarkt mit Spezialitäten und Halal-Metzger.',
     },
