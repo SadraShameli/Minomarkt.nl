@@ -80,6 +80,7 @@ export function CatalogueBar({ drawing, rows }: CatalogueBarProps) {
                     'inset-x-3 bottom-[calc(max(16px,env(safe-area-inset-bottom,0px))+var(--keyboard,0px))] max-w-[calc(100%-24px)] items-center gap-1.5 [--bar-button:var(--spacing-size-46-54)] desktop:bottom-[calc(max(16px,env(safe-area-inset-bottom,0px))+var(--keyboard,0px))] min-[1001px]:hidden large-text:flex-row large-text:flex-wrap large-text:gap-1.5 large-text:rounded-[32px] [@media(scripting:none)]:hidden',
                     isLong && 'max-[411px]:[--bar-button:56px]',
                 )}
+                data-catalogue-bar=""
                 role="navigation"
             >
                 <CartLinkAbove />

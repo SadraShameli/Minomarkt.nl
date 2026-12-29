@@ -27,6 +27,7 @@ import {
     categoryDescription,
     dishDescription,
     packageDescription,
+    pickupSentence,
     tagDescription,
     termDescription,
     textDescription,
@@ -337,7 +338,7 @@ export function tagMetadata(
 ): Metadata {
     return describe(
         {
-            description: tagDescription(name, facts),
+            description: `${tagDescription(name, facts)} ${pickupSentence(facts.place, facts)}`,
             pageNumber,
             paths,
             photos: [],

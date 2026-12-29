@@ -9,6 +9,13 @@ import { routes } from '~/lib/routes';
 import { cn } from '~/lib/utils';
 
 import { useOrderActions } from './order-actions';
+import { useVisitor } from './visitor';
+
+export function useFilledCart(): boolean {
+    const { countOf } = useOrderActions();
+    const { mayOrder } = useVisitor();
+    return mayOrder && countOf() > 0;
+}
 
 export function CartLink({ className }: { readonly className?: string }) {
     const t = useTranslations('common.cart');
@@ -52,10 +59,8 @@ export function CartLink({ className }: { readonly className?: string }) {
 }
 
 export function CartLinkAbove({ className }: { readonly className?: string }) {
-    const { countOf } = useOrderActions();
-
     return (
-        countOf() > 0 && (
+        useFilledCart() && (
             <div
                 className={cn(
                     'absolute inset-x-0 bottom-full mb-2 flex justify-center',
