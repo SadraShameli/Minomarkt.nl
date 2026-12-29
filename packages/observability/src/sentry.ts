@@ -3,6 +3,7 @@ import { expressIntegration, httpIntegration, init } from '@sentry/bun';
 
 import { CHOICES } from './choices.ts';
 import { reportOptions } from './scrub.ts';
+import { visitorAddress } from './visitor-address.ts';
 
 const VISITOR_HEADER = 'x-visitor-ip';
 
@@ -25,6 +26,7 @@ export function startReports(
                 httpIntegration({ sessions: false }),
             ],
             program,
+            readAddress: visitorAddress,
         }),
     );
 }

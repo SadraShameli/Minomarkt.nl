@@ -16,7 +16,8 @@
         "./sentry": "./src/sentry.ts",
         "./server-sentry": "./src/server-sentry.ts",
         "./tunnel": "./src/tunnel.ts",
-        "./visitor": "./src/visitor.ts"
+        "./visitor": "./src/visitor.ts",
+        "./visitor-address": "./src/visitor-address.ts"
     },
     "scripts": {
         "typecheck": "bun check --no-script --no-pretty"

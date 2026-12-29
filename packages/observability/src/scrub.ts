@@ -43,6 +43,7 @@ interface Cleaning {
     readonly addressHeader?: string;
     readonly addressWords?: readonly string[];
     readonly hasWords: boolean;
+    readonly readAddress?: (forwarded?: null | string) => null | string;
 }
 
 interface Limit {
@@ -297,7 +298,7 @@ export function cleanReport(
     report: ErrorReport,
     cleaning: Cleaning,
 ): ErrorReport {
-    const { addressHeader = FORWARDED, addressWords, hasWords } = cleaning;
+    const { addressWords, hasWords } = cleaning;
     const {
         debug_meta: meta,
         exception,
@@ -319,7 +320,7 @@ export function cleanReport(
         ]),
         ...cleanSampling(report),
         contexts: cleanContexts(report),
-        user: cleanPerson(report, addressHeader),
+        user: cleanPerson(report, cleaning),
         ...(meta?.images && {
             debug_meta: {
                 images: meta.images.slice(0, MOST_IMAGES).flatMap((image) => {
@@ -434,11 +435,6 @@ export function placesOf(thrown: unknown): string[] {
                 PLACE.test(line) &&
                 !said.has(line.trim()),
         );
-}
-
-export function visitorAddress(forwarded?: null | string): null | string {
-    const address = forwarded?.split(',').at(-1)?.trim() ?? '';
-    return address === '' ? null : address;
 }
 
 export function cleanLogLine(line: string): string {
@@ -626,10 +622,10 @@ function cleanFailure(
 
 function cleanPerson(
     { sdkProcessingMetadata, user }: ErrorReport,
-    addressHeader: string,
+    { addressHeader = FORWARDED, readAddress }: Cleaning,
 ): Person {
     const { headers = {} } = sdkProcessingMetadata?.normalizedRequest ?? {};
-    const address = visitorAddress(headers[addressHeader]);
+    const address = readAddress?.(headers[addressHeader]) ?? null;
     return {
         ...(user?.id !== undefined && { id: user.id }),
         ...(address !== null && { ip_address: address }),

@@ -11,9 +11,9 @@ import {
     holdsData,
     limitOf,
     reportOptions,
-    visitorAddress,
     withAbsoluteFilename,
 } from '../src/scrub.ts';
+import { visitorAddress } from '../src/visitor-address.ts';
 
 type SpanReport = Parameters<NonNullable<BunOptions['beforeSendSpan']>>[0];
 
@@ -213,7 +213,8 @@ describe('a report', () => {
     });
 
     it('knows a person by the account and the address, and by nothing else', () => {
-        expect(cleanReport(FULL, { hasWords: true }).user).toEqual({
+        const asked = { hasWords: true, readAddress: visitorAddress };
+        expect(cleanReport(FULL, asked).user).toEqual({
             id: 'k3Jx0Zq',
             ip_address: VISITOR,
         });
@@ -233,7 +234,11 @@ describe('a report', () => {
                     },
                 },
             },
-            { addressHeader: 'x-visitor-ip', hasWords: true },
+            {
+                addressHeader: 'x-visitor-ip',
+                hasWords: true,
+                readAddress: visitorAddress,
+            },
         );
 
         expect(user?.ip_address).toBe(VISITOR);
@@ -621,18 +626,6 @@ describe('an address', () => {
                 WORDS,
             ),
         ).toBe('No /*/* or /*/*');
-    });
-});
-
-describe('the address of a visitor', () => {
-    it.each([
-        [VISITOR, VISITOR],
-        [`198.51.100.1, ${VISITOR}`, VISITOR],
-        ['', null],
-        [null, null],
-        [undefined, null],
-    ])('is the last one the proxy names: %s', (forwarded, address) => {
-        expect(visitorAddress(forwarded)).toBe(address);
     });
 });
 
