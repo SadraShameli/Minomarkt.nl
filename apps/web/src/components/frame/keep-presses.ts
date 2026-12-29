@@ -54,6 +54,7 @@ export function keepPresses({
     const SITE_FILES = '/_next/';
     const STYLES = `link[rel="stylesheet"][href*="${SITE_FILES}"]`;
     const WAITING = '[aria-busy="true"]';
+    const HOLDING = '[data-holds-presses]';
     const LONGEST_WAIT = 20_000;
     const LONGEST_SENDING = 30_000;
     const UNTIL_CLICK = 100;
@@ -111,6 +112,12 @@ export function keepPresses({
 
         return hasArrived;
     };
+
+    const isHeldBack = (control: Element): boolean =>
+        control.closest(HOLDING) !== null;
+
+    const isBeingSent = (control: Element): boolean =>
+        control.closest(WAITING)?.matches(HOLDING) === false;
 
     const press = (control: Element): void => {
         if (control instanceof HTMLElement && control.isConnected) {
@@ -212,7 +219,9 @@ export function keepPresses({
             return;
         }
         const isWaiting = kept.some(
-            (control) => control.isConnected && !isAnswering(control),
+            (control) =>
+                control.isConnected &&
+                (isHeldBack(control) || !isAnswering(control)),
         );
         if (!isWaiting) {
             const opener = kept.findLast((control) => control.matches(OPENERS));
@@ -286,7 +295,7 @@ export function keepPresses({
         }
         if (missed) {
             stop(event);
-            if (!missed.isConnected || missed.closest(WAITING)) {
+            if (!missed.isConnected || isBeingSent(missed)) {
                 return;
             }
         }
@@ -298,7 +307,11 @@ export function keepPresses({
 
             return;
         }
-        if (isReady && (performance.now() > endsAt || isAnswering(control))) {
+        const now = performance.now();
+        const isHeld = isReady && isHeldBack(control);
+        if (isHeld) {
+            endsAt = Math.max(endsAt, now + LONGEST_WAIT);
+        } else if (isReady && (now > endsAt || isAnswering(control))) {
             if (control.matches(OPENERS)) {
                 kept = kept.filter((earlier) => !earlier.matches(OPENERS));
             }

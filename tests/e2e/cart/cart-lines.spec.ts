@@ -314,6 +314,37 @@ test('an unknown cart is a new empty one', async ({ context, page }) => {
     await expect(cart.message(/ging iets mis/)).toHaveCount(0);
 });
 
+test('a press while the cart is read again counts once it is there', async ({
+    context,
+    menu,
+    page,
+}) => {
+    const dish = await menu.dish();
+    const own = new CartPage(page);
+    await own.addDish(dish);
+    const other = new CartPage(await context.newPage());
+    await other.open();
+    const { promise, resolve } = Promise.withResolvers<undefined>();
+    await other.page.route('**/api/cart', async (route) => {
+        await promise;
+        await route.fallback();
+    });
+    await own.addDish(dish);
+    await other.page.evaluate(() => {
+        window.dispatchEvent(new Event('focus'));
+    });
+    await expect(
+        other.page.locator('[data-holds-presses]').first(),
+    ).toBeVisible();
+    await other
+        .line(dish.name)
+        .getByRole('button', { name: 'Verhogen' })
+        .click();
+    resolve(undefined);
+    await expect(other.amount(other.line(dish.name))).toHaveValue('3');
+    await other.holds(3);
+});
+
 test('a visitor without scripts reads the cart', async ({
     browser,
     context,

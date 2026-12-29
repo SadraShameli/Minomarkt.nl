@@ -141,6 +141,8 @@ function joinBeat({ animationName, target }: AnimationEvent): void {
     }
 }
 
+const HOLDS_PRESSES = 'data-holds-presses';
+
 export interface WaitingProps extends useRender.ComponentProps<'div'> {
     readonly isWaiting: boolean;
     readonly longest?: WaitingLimit | undefined;
@@ -164,10 +166,9 @@ export function Waiting({
                 'aria-busy': isShown,
                 className: cn(
                     fades && ['transition-opacity', FADES],
-                    fades &&
-                        isShown &&
-                        'pointer-events-none opacity-45 duration-180 [&_nav]:pointer-events-auto',
+                    fades && isShown && 'opacity-45 duration-180',
                 ),
+                ...(fades && isShown && { [HOLDS_PRESSES]: '' }),
                 onAnimationStart: joinBeat,
             },
             props,
