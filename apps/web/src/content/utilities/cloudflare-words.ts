@@ -22,7 +22,7 @@ export const CLOUDFLARE_WORDS: Readonly<Record<Locale, CloudflareWords>> = {
         beforePolicy:
             ' checks that you are not a robot. It looks at your IP address, your browser and technical features of your connection, among other things; Cloudflare also uses these to improve this check. Cloudflare is based in the United States and has servers all over the world. For data outside the European Economic Area it relies on the EU-U.S. Data Privacy Framework and the European Commission’s Standard Contractual Clauses. Read ',
         policy: 'Cloudflare’s privacy policy',
-        end: '.',
+        end: ' (in English).',
     },
     de: {
         beforeTurnstile:
@@ -34,11 +34,11 @@ export const CLOUDFLARE_WORDS: Readonly<Record<Locale, CloudflareWords>> = {
     },
     tr: {
         beforeTurnstile:
-            ' (koruma ve hız): Sitemize gelen ve sitemizden giden tüm trafik Cloudflare üzerinden geçer. Mağazanın veritabanı, siparişleri ve yedekleri oldukları yerde kalır; Cloudflare yalnızca trafiği iletir. Cloudflare bu sırada IP adresinizi, tarayıcı bilgilerinizi, istediğiniz sayfaları ve formlara yazdıklarınız dahil gönderdiklerinizi alır. Bu, siteyi saldırılara ve kötüye kullanıma karşı korumak ve hızlandırmak için gereklidir. Formlarda ',
+            ' (koruma ve hız): Sitemize gelen ve sitemizden giden tüm trafik Cloudflare üzerinden geçer. Mağazanın veritabanı, siparişleri ve yedekleri oldukları yerde kalır; Cloudflare yalnızca trafiği iletir. Cloudflare bu sırada IP adresini, tarayıcı bilgilerini, istediğin sayfaları ve formlara yazdıkların dahil gönderdiklerini alır. Bu, siteyi saldırılara ve kötüye kullanıma karşı korumak ve hızlandırmak için gereklidir. Formlarda ',
         beforePolicy:
-            ' robot olmadığınızı kontrol eder. Bunun için diğer şeylerin yanı sıra IP adresinize, tarayıcınıza ve bağlantınızın teknik özelliklerine bakar; Cloudflare bunları bu kontrolü geliştirmek için de kullanır. Cloudflare’in merkezi Amerika Birleşik Devletleri’ndedir ve dünyanın her yerinde sunucuları vardır. Avrupa Ekonomik Alanı dışındaki veriler için AB-ABD Veri Gizliliği Çerçevesi’ne ve Avrupa Komisyonu’nun standart sözleşme maddelerine dayanır. Okuyun: ',
-        policy: 'Cloudflare gizlilik politikası',
-        end: ' (İngilizce).',
+            ' robot olmadığını kontrol eder. Bunun için diğer şeylerin yanı sıra IP adresine, tarayıcına ve bağlantının teknik özelliklerine bakar; Cloudflare bunları bu kontrolü geliştirmek için de kullanır. Cloudflare’in merkezi Amerika Birleşik Devletleri’ndedir ve dünyanın her yerinde sunucuları vardır. Avrupa Ekonomik Alanı dışındaki veriler için AB-ABD Veri Gizliliği Çerçevesi’ne ve Avrupa Komisyonu’nun standart sözleşme maddelerine dayanır. ',
+        policy: 'Cloudflare’in gizlilik bildirimini',
+        end: ' oku (İngilizce).',
     },
     pl: {
         beforeTurnstile:

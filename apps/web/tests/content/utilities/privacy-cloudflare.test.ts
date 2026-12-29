@@ -1,4 +1,3 @@
-import { LOCALES } from '@minomarkt/shared/values/locale';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -71,11 +70,19 @@ describe('the paragraph about Cloudflare', () => {
         });
     });
 
-    it.each(LOCALES)('says in %s that the data stays', (locale) => {
-        const change = addCloudflare(PAGE, locale, NOW);
-        expect(JSON.stringify(change)).toContain(
-            'https://www.cloudflare.com/privacypolicy/',
-        );
+    it.each([
+        ['nl', 'Cloudflare geeft alleen het verkeer door.'],
+        ['en', 'Cloudflare only passes the traffic on.'],
+        ['de', 'Cloudflare leitet nur den Datenverkehr weiter.'],
+        ['tr', 'Cloudflare yalnızca trafiği iletir.'],
+        ['pl', 'Cloudflare tylko przekazuje ruch.'],
+        ['uk', 'Cloudflare лише передає трафік.'],
+        ['ar', 'Cloudflare تمرر حركة البيانات فقط.'],
+        ['fa', 'Cloudflare فقط ترافیک را عبور می‌دهد.'],
+    ] as const)('says in %s that the data stays', (locale, sentence) => {
+        const change = JSON.stringify(addCloudflare(PAGE, locale, NOW));
+        expect(change).toContain(sentence);
+        expect(change).toContain('https://www.cloudflare.com/privacypolicy/');
     });
 
     it.each([

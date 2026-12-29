@@ -50,11 +50,11 @@ export function RefuseLargeFiles({
 }) {
     useEffect(() => {
         for (const type of CHOOSING) {
-            document.addEventListener(type, refuse, true);
+            window.addEventListener(type, refuse, true);
         }
         return () => {
             for (const type of CHOOSING) {
-                document.removeEventListener(type, refuse, true);
+                window.removeEventListener(type, refuse, true);
             }
         };
     }, []);

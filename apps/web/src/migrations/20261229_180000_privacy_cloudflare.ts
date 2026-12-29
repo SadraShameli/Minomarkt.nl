@@ -4,7 +4,6 @@ import {
     type MigrateUpArgs,
     sql,
 } from '@payloadcms/db-postgres';
-import type { Payload, PayloadRequest } from 'payload';
 import * as z from 'zod';
 
 import {
@@ -14,7 +13,7 @@ import {
 import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
 
 const Id = z.number().int();
-const Links = z.object({ privacy: Id.nullish() });
+const Pages = z.object({ rows: z.array(z.object({ id: Id.nullable() })) });
 const Rows = z.object({
     rows: z.array(
         z.object({
@@ -27,34 +26,22 @@ const Rows = z.object({
 });
 
 async function findPrivacyPage(
-    payload: Payload,
-    req: PayloadRequest,
+    db: MigrateUpArgs['db'],
 ): Promise<number | null> {
-    const chosen = Links.parse(
-        await payload.findGlobal({ depth: 0, req, slug: 'page-links' }),
-    ).privacy;
-    if (chosen) {
-        return chosen;
-    }
-    const { docs } = await payload.find({
-        collection: 'pages',
-        depth: 0,
-        limit: 1,
-        locale: 'nl',
-        req,
-        where: {
-            address: { equals: USUAL_ADDRESSES.privacy.replaceAll('/', '') },
-        },
-    });
-    return docs[0] ? Id.parse(docs[0].id) : null;
+    const address = USUAL_ADDRESSES.privacy.replaceAll('/', '');
+    const { rows } = Pages.parse(
+        await db.execute(sql`
+            SELECT COALESCE(
+                (SELECT "privacy_id" FROM "page_links" LIMIT 1),
+                (SELECT "_parent_id" FROM "pages_locales"
+                    WHERE "_locale" = 'nl' AND "address" = ${address} LIMIT 1)
+            ) AS "id"`),
+    );
+    return rows[0]?.id ?? null;
 }
 
-export async function up({
-    db,
-    payload,
-    req,
-}: MigrateUpArgs): Promise<void> {
-    const page = await findPrivacyPage(payload, req);
+export async function up({ db, payload }: MigrateUpArgs): Promise<void> {
+    const page = await findPrivacyPage(db);
     if (page === null) {
         payload.logger.warn(
             'Cloudflare not added: there is no privacy page. Add the paragraph by hand.',
