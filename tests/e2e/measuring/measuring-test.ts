@@ -31,6 +31,7 @@ export interface FoundDish {
     readonly url: string;
 }
 
+export const MAP_PAGE = '/winkel/';
 export const SEARCH_LIST = 'proef_gerechten';
 
 const SITE = new URL(readSetting('SITE_ADDRESS')).origin;
@@ -77,7 +78,8 @@ interface AskedService {
     readonly service: Outside;
 }
 
-function asIfLive(text: string): string {
+function asIfLive(text: string, address: string): string {
+    const hasMapKey = new URL(address).pathname === MAP_PAGE;
     return text
         .replaceAll(
             CONSENT_SETTINGS,
@@ -86,7 +88,9 @@ function asIfLive(text: string): string {
         )
         .replaceAll(
             MAP_SETTINGS,
-            '$1apiKey$1:$1verzonnen-sleutel$1,$1coordinates$1',
+            hasMapKey
+                ? '$1apiKey$1:$1verzonnen-sleutel$1,$1coordinates$1'
+                : '$&',
         )
         .replaceAll(
             SEARCH_SETTINGS,
@@ -104,7 +108,7 @@ function pageAsIfLive(html: string, address: string): string {
     if (whole.search(CONSENT_SETTINGS) === -1 || !EARLY_SETTINGS.test(whole)) {
         throw new Error(`${address} has no settings for measuring.`);
     }
-    return asIfLive(whole).replace(
+    return asIfLive(whole, address).replace(
         EARLY_SETTINGS,
         () => `"measurementId":"${MEASUREMENT_ID}","privateParameters"`,
     );
@@ -318,7 +322,7 @@ export class PretendServices {
         delete headers['content-encoding'];
         delete headers['content-length'];
         await route.fulfill({
-            body: isHtml ? pageAsIfLive(text, request.url()) : asIfLive(text),
+            body: (isHtml ? pageAsIfLive : asIfLive)(text, request.url()),
             headers: { ...headers, 'content-type': type },
             status: response.status(),
         });
