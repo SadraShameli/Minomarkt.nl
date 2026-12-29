@@ -5,6 +5,7 @@ import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 const FOLDER = path.join(import.meta.dirname, '../../docker');
+const FILES = '-f docker-compose.production.yml -f docker-compose.dokploy.yml';
 const NAMED = /--env-file docker\/deploy-command-\w+\.env --env-file \.env /u;
 
 describe('the command of a deploy', () => {
@@ -36,5 +37,20 @@ describe('the command of a deploy', () => {
         for (const step of later) {
             expect(step).toMatch(/^docker compose -p <app> -f /u);
         }
+    });
+
+    it('reads both files at every step', () => {
+        for (const step of command.split(' && ')) {
+            expect(step).toContain(` ${FILES} `);
+        }
+    });
+
+    it('leaves the file of Dokploy unable to start anything alone', async () => {
+        const stub = await readFile(
+            path.join(FOLDER, '../docker-compose.dokploy.yml'),
+            'utf8',
+        );
+        expect(stub).toContain('labels: []');
+        expect(stub).not.toMatch(/\b(?:image|build|include|extends):/u);
     });
 });
