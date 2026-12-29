@@ -8,6 +8,7 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
+import { withOrderLock } from '@minomarkt/medusa/src/lib/locks';
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
 import { PAYMENTS_MODULE } from '@minomarkt/medusa/src/modules/payments/index';
@@ -16,6 +17,7 @@ import { PICKUP_MODULE } from '@minomarkt/medusa/src/modules/pickup/index';
 import type { PickupService } from '@minomarkt/medusa/src/modules/pickup/service';
 import { handOver } from '@minomarkt/medusa/src/workflows/orders/hand-over';
 import { notPickedUp } from '@minomarkt/medusa/src/workflows/orders/not-picked-up';
+import { checkedOrderId } from '@minomarkt/medusa/src/workflows/orders/staff-step';
 import { recordCash } from '@minomarkt/medusa/src/workflows/payments/cash-payment';
 import { startPayment } from '@minomarkt/medusa/src/workflows/payments/start-payment';
 import { readOrderMoney } from '@minomarkt/medusa/src/workflows/place/read-order-money';
@@ -57,8 +59,10 @@ const fault = createStep('fault-after-cash', async () => {
 const recordAndFail = createWorkflow(
     'record-cash-and-fail',
     (input: WorkflowData<{ actor: Person; orderId: string }>) => {
-        recordCash.runAsStep({ input });
-        fault();
+        withOrderLock(checkedOrderId(input), () => {
+            recordCash.runAsStep({ input });
+            fault();
+        });
         return new WorkflowResponse(input);
     },
 );
