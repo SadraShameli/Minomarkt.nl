@@ -230,7 +230,7 @@ All 646 lines of [inventory.md](../001-nextjs-shop/inventory.md) were laid next 
 | 731 | Pages per diet, next to the ones per allergen and ingredient                                      | `W/app/[locale]/(site)/dieet/[term]/page.tsx`                       | look   |
 | 733 | Search that keeps working when Algolia is down                                                    | `W/features/search/server/search-fallback.ts`, `M/search/dishes.ts` | look   |
 | 735 | Light and dark choice on the menu board                                                           | `W/blocks/menu-board/menu-board.tsx`                                | look   |
-| 736 | The second domain of the owner that sends visitors to the shop, for now with a temporary redirect | `docker-compose.production.yml`                                     | look   |
+| 736 | The second domain of the owner that sends visitors to the shop, for now with a temporary redirect | `docker/docker-compose.production.yml`                                 | look   |
 
 ## Measured events
 

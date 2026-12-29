@@ -216,7 +216,7 @@ time ssh "$OLD" "wp --path='$OLD_SITE' eval-file - --skip-wordpress" < "$PRIVATE
 
 ### By hand on the new server
 
-Once, before the first deploy, with the owner's word. The names are those of `docker-compose.production.yml`, and [deployment.md](../../docs/deployment.md#set-up) has the same four lines:
+Once, before the first deploy, with the owner's word. The names are those of `docker/docker-compose.production.yml`, and [deployment.md](../../docs/deployment.md#set-up) has the same four lines:
 
 ```bash
 ssh "$NEW" bash -e <<EOF

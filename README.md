@@ -25,14 +25,14 @@ A phone on the same Wi-Fi opens the site at the address of this computer, such a
 
 **Paying with test money.** Mollie refuses `localhost`, and the cart and signing in on a phone need https as well. Put an https address that leads to this computer in `.env` as `SITE_ADDRESS`, with `SHOP_MODE=test` and the four pretend addresses empty, and a test key of Mollie in the dashboard under "Instellingen".
 
-**The shop as it goes live.** `make preview` builds the images of [docker-compose.production.yml](docker-compose.production.yml) and starts them in the steps of a deploy, with a copy of the local databases. [docker-compose.preview.yml](docker-compose.preview.yml) and [preview.env](docker/preview.env) hold all that differs. Docker needs 8 GB of memory for the build.
+**The shop as it goes live.** `make preview` builds the images of [docker-compose.production.yml](docker/docker-compose.production.yml) and starts them in the steps of a deploy, with a copy of the local databases. [docker-compose.preview.yml](docker/docker-compose.preview.yml) and [preview.env](docker/preview.env) hold all that differs. Docker needs 8 GB of memory for the build.
 
 **A checkout from before the database was renamed** takes its data along once, before the first `make dev`. Without this the databases are empty:
 
 ```sh
-docker compose --profile tools down --remove-orphans
-docker compose create database
-docker compose run --rm --no-deps --volume minomarkt_postgres_data:/from:ro --entrypoint cp database -a /from/. /var/lib/postgresql/
+bun run compose --profile tools down --remove-orphans
+bun run compose create database
+bun run compose run --rm --no-deps --volume minomarkt_postgres_data:/from:ro --entrypoint cp database -a /from/. /var/lib/postgresql/
 ```
 
 With an own `COMPOSE_PROJECT_NAME`, that name stands in the place of `minomarkt`.
@@ -71,6 +71,7 @@ A version that two packages use stands once, in `catalog` of the root `package.j
 | [AGENTS.md](AGENTS.md)                   | The rules for the code                |
 | [plan.md](specs/001-nextjs-shop/plan.md) | How it fits together, and the folders |
 | [deployment.md](docs/deployment.md)      | Deploy, certificates, restore         |
+| [docker/README.md](docker/README.md)     | The Docker files, names and command   |
 | [measuring.md](docs/measuring.md)        | Google Analytics and Tag Manager      |
 | [mail-records.md](docs/mail-records.md)  | The DNS records for the shop's mail   |
 

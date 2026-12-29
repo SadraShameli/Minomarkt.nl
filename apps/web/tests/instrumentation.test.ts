@@ -45,7 +45,7 @@ vi.mock('~/server/stopping', () => stopping);
 
 const COMPOSE_FILE = path.join(
     WEB_FOLDER,
-    '../../docker-compose.production.yml',
+    '../../docker/docker-compose.production.yml',
 );
 const SECOND_MS = 1000;
 

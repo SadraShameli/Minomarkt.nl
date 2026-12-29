@@ -19,8 +19,7 @@
 .github
 .specify
 .vscode
-**/Dockerfile
-docker-compose*.yml
+docker
 docs
 playwright-report
 specs

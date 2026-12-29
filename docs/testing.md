@@ -9,7 +9,7 @@
 | `bun run test:e2e`                    | Builds the shop, then runs the browser on that build. For a part of the last build: `bun run playwright test tests/e2e/<name>`                                                                                                           |
 | `bun run test:load tests/load/<name>` | 50 people at once, with k6. First `cart.js` and `checkout.ts`, then `bun tests/load/fill-stock.ts`, `ordering.js`, `bun tests/load/check-after.ts` and `bun tests/load/fill-stock.ts away`                                               |
 
-The last four need `docker compose up -d --wait` and a `.env`; the browser and load tests also a local shop with the data of the move: [spec.md](../specs/030-data-move/spec.md). The integration and money tests make their own databases beside it and remove them. Once: `bun run playwright install chromium`.
+The last four need `bun run compose up -d --wait` and a `.env`; the browser and load tests also a local shop with the data of the move: [spec.md](../specs/030-data-move/spec.md). The integration and money tests make their own databases beside it and remove them. Once: `bun run playwright install chromium`.
 
 Every test file belongs to exactly one of these commands: `tests/unit/test-scripts.test.ts`.
 
