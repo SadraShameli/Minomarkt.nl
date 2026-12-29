@@ -86,6 +86,7 @@ export function HumanCheck({
     const t = useTranslations('faults');
     const [siteKey, setSiteKey] = useState<string | null>(null);
     const [isAsking, setIsAsking] = useState(false);
+    const [isReady, setIsReady] = useState(false);
     const place = useRef<HTMLDivElement>(null);
     const widget = useRef<string | null>(null);
     const slot = useRef<Slot | null>(null);
@@ -131,47 +132,43 @@ export function HumanCheck({
         },
     }));
 
-    function show(): void {
-        if (
-            siteKey === null ||
-            place.current === null ||
-            widget.current !== null
-        ) {
+    useEffect(() => {
+        const api = window.turnstile;
+        const element = place.current;
+        if (!isReady || siteKey === null || !api || element === null) {
             return;
         }
-        widget.current =
-            window.turnstile?.render(place.current, {
-                action,
-                appearance: 'interaction-only',
-                'after-interactive-callback': () => setIsAsking(false),
-                'before-interactive-callback': () => setIsAsking(true),
-                callback: (token: string) => {
-                    if (slot.current?.isGiven) {
-                        slot.current = null;
-                    }
-                    present().give(token);
-                },
-                'error-callback': () => present().give(null),
-                'expired-callback': () => {
+        const id = api.render(element, {
+            action,
+            appearance: 'interaction-only',
+            'after-interactive-callback': () => setIsAsking(false),
+            'before-interactive-callback': () => setIsAsking(true),
+            callback: (token: string) => {
+                if (slot.current?.isGiven) {
                     slot.current = null;
-                },
-                language: locale,
-                'response-field': false,
-                sitekey: siteKey,
-                size: 'flexible',
-                theme: 'light',
-            }) ?? null;
-    }
-
-    useEffect(
-        () => () => {
-            if (widget.current !== null) {
-                window.turnstile?.remove(widget.current);
-                widget.current = null;
+                }
+                present().give(token);
+            },
+            'error-callback': () => present().give(null),
+            'expired-callback': () => {
+                slot.current = null;
+            },
+            language: locale,
+            'response-field': false,
+            sitekey: siteKey,
+            size: 'flexible',
+            theme: 'light',
+        });
+        widget.current = id;
+        return () => {
+            api.remove(id);
+            widget.current = null;
+            if (slot.current?.isGiven) {
+                slot.current = null;
             }
-        },
-        [],
-    );
+            setIsAsking(false);
+        };
+    }, [action, isReady, locale, siteKey]);
 
     return (
         <div className={cn('col-span-full', !isAsking && 'absolute')}>
@@ -182,7 +179,7 @@ export function HumanCheck({
             {siteKey !== null && (
                 <Script
                     onError={() => present().give(null)}
-                    onReady={show}
+                    onReady={() => setIsReady(true)}
                     src={SCRIPT}
                 />
             )}
