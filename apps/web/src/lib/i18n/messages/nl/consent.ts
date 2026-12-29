@@ -5,13 +5,8 @@ export const consent = {
     chosen: 'Statistieken staan {statistics, select, true {aan} other {uit}}, marketing staat {marketing, select, true {aan} other {uit}}. Wijzigen kan hier altijd.',
     chosenTitle: 'Je keuze',
     close: 'Sluiten',
-    explanation: {
-        afterYes: 'Andere statistieken en marketing starten pas na je ja.',
-        anyTime:
-            'Cloudflare meet wel meteen, zonder cookies. Wijzigen kan altijd.',
-        untilRefused:
-            'Google Analytics en de herkomst van bestellingen lopen tot je weigert.',
-    },
+    explanation:
+        'Google Analytics loopt tot je weigert, marketing pas na je ja.',
     kinds: {
         functional: {
             text: 'Nodig om de site te laten werken, zoals je winkelmandje.',

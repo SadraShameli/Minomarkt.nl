@@ -9,13 +9,8 @@ export const consent: Translated<typeof source> = {
     chosen: 'Статистику {statistics, select, true {увімкнено} other {вимкнено}}, маркетинг {marketing, select, true {увімкнено} other {вимкнено}}. Це завжди можна змінити тут.',
     chosenTitle: 'Ваш вибір',
     close: 'Закрити',
-    explanation: {
-        afterYes: 'Інша статистика й маркетинг вмикаються лише з вашої згоди.',
-        anyTime:
-            'Cloudflare вимірює одразу, але без cookie. Вибір завжди можна змінити.',
-        untilRefused:
-            'Ми використовуємо Google Analytics і відстежуємо джерела замовлень, доки ви не відмовитеся.',
-    },
+    explanation:
+        'Google Analytics працює, доки ви не відмовитеся, а маркетинг — лише з вашої згоди.',
     kinds: {
         functional: {
             text: 'Потрібні для роботи сайту, наприклад кошика.',

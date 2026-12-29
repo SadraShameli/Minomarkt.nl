@@ -9,14 +9,8 @@ export const consent: Translated<typeof source> = {
     chosen: 'Statistik ist {statistics, select, true {an} other {aus}}, Marketing ist {marketing, select, true {an} other {aus}}. Du kannst das hier jederzeit ändern.',
     chosenTitle: 'Deine Auswahl',
     close: 'Schließen',
-    explanation: {
-        afterYes:
-            'Weitere Statistiken und Marketing starten erst, wenn du zustimmst.',
-        anyTime:
-            'Cloudflare misst sofort, aber ohne Cookies. Du kannst das jederzeit ändern.',
-        untilRefused:
-            'Bis du ablehnst, nutzen wir Google Analytics und erfassen, woher die Bestellungen kommen.',
-    },
+    explanation:
+        'Google Analytics läuft, bis du ablehnst, Marketing erst nach deiner Zustimmung.',
     kinds: {
         functional: {
             text: 'Nötig, damit die Seite funktioniert, zum Beispiel dein Warenkorb.',

@@ -9,14 +9,8 @@ export const consent: Translated<typeof source> = {
     chosen: 'Statistics are {statistics, select, true {on} other {off}}. Marketing is {marketing, select, true {on} other {off}}. You can change this here at any time.',
     chosenTitle: 'Your choice',
     close: 'Close',
-    explanation: {
-        afterYes:
-            'Other statistics and marketing only start after you say yes.',
-        anyTime:
-            'Cloudflare does measure right away, without cookies. You can change this at any time.',
-        untilRefused:
-            'We use Google Analytics and track which sites orders come from until you decline.',
-    },
+    explanation:
+        'Google Analytics runs until you decline, marketing only after you accept.',
     kinds: {
         functional: {
             text: 'Needed for features such as your cart to work.',

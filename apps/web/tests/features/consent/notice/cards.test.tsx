@@ -69,16 +69,13 @@ beforeEach(() => {
 });
 
 describe('the first card', () => {
-    it('says what runs in short paragraphs, none the largest text', () => {
+    it('says in one sentence what runs before and after the choice', () => {
         show();
-        const texts = [...openCard().querySelectorAll('p')].map(
-            ({ textContent }) => textContent,
-        );
-        expect(texts).toEqual([
-            'Google Analytics en de herkomst van bestellingen lopen tot je weigert.',
-            'Andere statistieken en marketing starten pas na je ja.',
-            'Cloudflare meet wel meteen, zonder cookies. Wijzigen kan altijd.',
-        ]);
+        expect(
+            screen.getByText(
+                'Google Analytics loopt tot je weigert, marketing pas na je ja.',
+            ),
+        ).toBeDefined();
     });
 
     it('refuses and accepts in one click, with the same look', () => {
