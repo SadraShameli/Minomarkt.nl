@@ -5,8 +5,7 @@ import * as z from 'zod';
 import { CLOUDFLARE_WORDS } from './cloudflare-words';
 
 const POLICY = 'https://www.cloudflare.com/privacypolicy/';
-const TURNSTILE_POLICY =
-    'https://www.cloudflare.com/turnstile-privacy-policy/';
+const TURNSTILE_POLICY = 'https://www.cloudflare.com/turnstile-privacy-policy/';
 const COMPANY = 'Cloudflare';
 const NEXT_TO = 'Backblaze';
 const BOLD = 1;
@@ -45,8 +44,7 @@ export type PrivacyChange =
       }
     | {
           readonly outcome:
-              | typeof PrivacyOutcome.NoSection
-              | typeof PrivacyOutcome.Present;
+              typeof PrivacyOutcome.NoSection | typeof PrivacyOutcome.Present;
       };
 
 function wordsOf({ children = [], text = '' }: TextNode): string {

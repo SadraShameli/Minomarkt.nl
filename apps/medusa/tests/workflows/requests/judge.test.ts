@@ -18,7 +18,11 @@ function makeInput(changes: Partial<RequestInput> = {}): RequestInput {
 describe('judging a request', () => {
     it.each([
         ['a proven one is real', {}, RequestBox.Active],
-        ['an unproven one is checked', { isProven: false }, RequestBox.Doubtful],
+        [
+            'an unproven one is checked',
+            { isProven: false },
+            RequestBox.Doubtful,
+        ],
         ['a filled trap is spam', { trap: 'filled' }, RequestBox.Spam],
         [
             'a filled trap stays spam without a proof',

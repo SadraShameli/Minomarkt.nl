@@ -10,7 +10,8 @@ export const faults: Translated<typeof source> = {
     leaveTitle: 'Leave this page?',
     missingPart: 'This part couldn’t be loaded.',
     noInternet: 'You’re offline. Please try again in a moment.',
-    notVerified: 'We could not check that you are not a robot. Please try again.',
+    notVerified:
+        'We could not check that you are not a robot. Please try again.',
     number: 'Error number:',
     outdated: 'The shop has just been updated. Reload the page and try again.',
     page: 'This page couldn’t be loaded. Try again or give us a call.',

@@ -10,12 +10,12 @@ import {
 } from '~/components/human-check/human-check';
 import { HumanAction } from '~/lib/human-action';
 
-vi.mock('next/script', () => ({
-    default: function useScript({ onReady }: { readonly onReady: () => void }) {
-        useEffect(() => onReady(), [onReady]);
-        return null;
-    },
-}));
+function LoadedScript({ onReady }: { readonly onReady: () => void }) {
+    useEffect(() => onReady(), [onReady]);
+    return null;
+}
+
+vi.mock('next/script', () => ({ default: LoadedScript }));
 
 interface Settings {
     readonly callback: (token: string) => void;

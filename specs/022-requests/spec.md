@@ -85,7 +85,7 @@ The newsletter itself is written and sent in Brevo. That does not change.
 | Own code                                     | Reason                                                                                                                     |
 | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | Boxes, assignee, read mark, repeated request | Medusa has no form requests; Payload's form builder does not check on the server and has no roles or log                   |
-| Judge that joins trap and proof              | Turnstile gives yes or no. That a failed check means "doubtful" and not "lost" is this shop's rule                        |
+| Judge that joins trap and proof              | Turnstile gives yes or no. That a failed check means "doubtful" and not "lost" is this shop's rule                         |
 | States of a signup                           | Brevo sends the mail and knows who confirmed, but not who still waits after a fault, or on a day when the limit is reached |
 | `RequestForm` and the start box              | shadcn Field parts together, with the three lists of fields                                                                |
 | `NewsletterForm`                             | Stands on every page: react-hook-form and the checks load when somebody points at it or gives it the focus                 |

@@ -97,9 +97,7 @@ describe('the paragraph about Cloudflare', () => {
 
     it('is added without a date where none stands at the top', () => {
         const top = block('paragraph', words('Ons privacybeleid.'));
-        const { document, hasDate } = added(
-            page(top, block('list', BACKUPS)),
-        );
+        const { document, hasDate } = added(page(top, block('list', BACKUPS)));
         expect(hasDate).toBe(false);
         expect(document.root.children[0]).toEqual(top);
     });

@@ -127,12 +127,12 @@ One moment decides: `keptUntil`, which Medusa writes on the cart itself. The coo
 
 ### Forms, newsletter and refusals
 
-| Address                                           | Does                                                                                                                            | Part | Limit             |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ---- | ----------------- |
-| `POST /requests`                                  | Catering or contact                                                                                                             | P22  | Site form         |
-| `POST /newsletter`                                | Newsletter                                                                                                                      | P22  | Site form         |
-| `POST /newsletter/confirm`                        | The link in the mail                                                                                                            | P22  |                   |
-| `POST /refusals`                                  | Stop link of review requests and reminders (P20), refusal of measuring with Google's visitor number (`refuse-measuring` of P26) | P20  | Measuring refusal |
+| Address                    | Does                                                                                                                            | Part | Limit             |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ---- | ----------------- |
+| `POST /requests`           | Catering or contact                                                                                                             | P22  | Site form         |
+| `POST /newsletter`         | Newsletter                                                                                                                      | P22  | Site form         |
+| `POST /newsletter/confirm` | The link in the mail                                                                                                            | P22  |                   |
+| `POST /refusals`           | Stop link of review requests and reminders (P20), refusal of measuring with Google's visitor number (`refuse-measuring` of P26) | P20  | Measuring refusal |
 
 Every limit of the inventory, with its number and what happens without a counter, is one table in `packages/shared/src/limits.ts` (P03), on `rate-limiter-flexible` with Redis. Three limits are new in that table:
 

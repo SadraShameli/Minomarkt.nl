@@ -53,10 +53,7 @@ function contact(changes: Partial<RequestInput> = {}): RequestInput {
     } as RequestInput;
 }
 
-async function take(
-    input: RequestInput,
-    language: Locale = Locale.Dutch,
-) {
+async function take(input: RequestInput, language: Locale = Locale.Dutch) {
     const { result } = await takeRequest(shop.scope).run({
         input: { input, language },
     });

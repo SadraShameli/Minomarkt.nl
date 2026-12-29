@@ -2,16 +2,16 @@
 
 ## Files
 
-| File                               | Is                                                                                                         |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `docker-compose.yml`               | Local development: PostgreSQL, Redis and pgAdmin, through `bun run compose` and the [Makefile](../Makefile) |
-| `docker-compose.production.yml`    | The services on the server                                                                                 |
-| `docker-compose.dokploy.yml`       | Dokploy's Compose Path: the file it writes the addresses into                                              |
-| `docker-compose.preview.yml`       | What `make preview` changes of the production file                                                         |
-| `app/Dockerfile`                   | The images of `web` and of `medusa`, `worker` and `migrate`                                                |
-| `render/Dockerfile`                | The image of `render`                                                                                      |
-| `preview.env`                      | The settings of `make preview`                                                                             |
-| `deploy-command-243c1ab8b66d.env`  | Stops a command of Dokploy that is no longer this one                                                      |
+| File                              | Is                                                                                                          |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `docker-compose.yml`              | Local development: PostgreSQL, Redis and pgAdmin, through `bun run compose` and the [Makefile](../Makefile) |
+| `docker-compose.production.yml`   | The services on the server                                                                                  |
+| `docker-compose.dokploy.yml`      | Dokploy's Compose Path: the file it writes the addresses into                                               |
+| `docker-compose.preview.yml`      | What `make preview` changes of the production file                                                          |
+| `app/Dockerfile`                  | The images of `web` and of `medusa`, `worker` and `migrate`                                                 |
+| `render/Dockerfile`               | The image of `render`                                                                                       |
+| `preview.env`                     | The settings of `make preview`                                                                              |
+| `deploy-command-243c1ab8b66d.env` | Stops a command of Dokploy that is no longer this one                                                       |
 
 The build context is the root of the repository. Compose takes relative paths from this folder, the folder of the first file.
 

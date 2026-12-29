@@ -5,12 +5,12 @@ import { submitReview } from '~/features/reviews/review-action';
 
 const { checkHuman, hasCookie, readCustomer, readSession, sendReview } =
     vi.hoisted(() => ({
-    checkHuman: vi.fn(),
-    hasCookie: vi.fn(),
-    readCustomer: vi.fn(),
-    readSession: vi.fn(),
-    sendReview: vi.fn(),
-}));
+        checkHuman: vi.fn(),
+        hasCookie: vi.fn(),
+        readCustomer: vi.fn(),
+        readSession: vi.fn(),
+        sendReview: vi.fn(),
+    }));
 
 vi.mock('next/headers', () => ({
     cookies: () => Promise.resolve({ has: hasCookie }),
@@ -75,7 +75,9 @@ describe('submitReview', () => {
         ['a guest', null],
     ])('sends no review of %s as this customer', async (_, owner) => {
         readSession.mockResolvedValue('token');
-        await expect(submitReview(GUEST, owner, 'token')).resolves.toMatchObject({
+        await expect(
+            submitReview(GUEST, owner, 'token'),
+        ).resolves.toMatchObject({
             code: ProblemCode.ChangedMeanwhile,
         });
         expect(sendReview).not.toHaveBeenCalled();
@@ -85,7 +87,9 @@ describe('submitReview', () => {
         const busy = { code: ProblemCode.Busy, values: {} };
         readSession.mockResolvedValue('token');
         readCustomer.mockResolvedValue(busy);
-        await expect(submitReview(REVIEW, 'cus_1', 'token')).resolves.toEqual(busy);
+        await expect(submitReview(REVIEW, 'cus_1', 'token')).resolves.toEqual(
+            busy,
+        );
         expect(sendReview).not.toHaveBeenCalled();
     });
 
@@ -107,8 +111,10 @@ describe('submitReview', () => {
 
     it('knows a browser of staff', async () => {
         hasCookie.mockReturnValue(true);
-        await expect(submitReview(GUEST, null, 'token')).resolves.toMatchObject({
-            isStaff: true,
-        });
+        await expect(submitReview(GUEST, null, 'token')).resolves.toMatchObject(
+            {
+                isStaff: true,
+            },
+        );
     });
 });

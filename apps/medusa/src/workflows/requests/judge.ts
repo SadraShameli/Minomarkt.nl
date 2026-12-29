@@ -11,9 +11,7 @@ export interface JudgedRequest {
     readonly language: Locale;
 }
 
-export function judgeRequest({
-    input,
-}: Pick<JudgedRequest, 'input'>): Verdict {
+export function judgeRequest({ input }: Pick<JudgedRequest, 'input'>): Verdict {
     if (input.trap.trim() !== '') {
         return { box: RequestBox.Spam };
     }
