@@ -9,6 +9,7 @@ import * as migration_20261227_135500_no_redirects from './20261227_135500_no_re
 import * as migration_20261227_140600_menu_design_words from './20261227_140600_menu_design_words';
 import * as migration_20261229_180000_privacy_cloudflare from './20261229_180000_privacy_cloudflare';
 import * as migration_20261230_090000_privacy_measuring from './20261230_090000_privacy_measuring';
+import * as migration_20261230_140000_cookie_measuring from './20261230_140000_cookie_measuring';
 
 export const migrations = [
   {
@@ -65,5 +66,10 @@ export const migrations = [
     up: migration_20261230_090000_privacy_measuring.up,
     down: migration_20261230_090000_privacy_measuring.down,
     name: '20261230_090000_privacy_measuring',
+  },
+  {
+    up: migration_20261230_140000_cookie_measuring.up,
+    down: migration_20261230_140000_cookie_measuring.down,
+    name: '20261230_140000_cookie_measuring',
   },
 ];

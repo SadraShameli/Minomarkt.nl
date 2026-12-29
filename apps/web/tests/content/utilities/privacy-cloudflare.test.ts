@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { PageOutcome } from '~/content/utilities/page-text';
 import { addCloudflare } from '~/content/utilities/privacy-cloudflare';
-import { PrivacyOutcome } from '~/content/utilities/privacy-text';
 
 const NOW = new Date('2027-01-09T12:00:00Z');
 
@@ -33,7 +33,7 @@ const PAGE = page(TOP, block('list', HOSTING, BACKUPS), AFTER);
 
 function added(stored: unknown) {
     const change = addCloudflare(stored, 'nl', NOW);
-    if (change.outcome !== PrivacyOutcome.Added) {
+    if (change.outcome !== PageOutcome.Added) {
         throw new Error(change.outcome);
     }
     return change;
@@ -64,7 +64,7 @@ describe('the paragraph about Cloudflare', () => {
     it('is added once', () => {
         const { document } = added(PAGE);
         expect(addCloudflare(document, 'nl', NOW)).toEqual({
-            outcome: PrivacyOutcome.Present,
+            outcome: PageOutcome.Present,
         });
     });
 
@@ -89,7 +89,7 @@ describe('the paragraph about Cloudflare', () => {
         ['no Backblaze', page(TOP, block('list', HOSTING))],
     ])('is not added with %s', (_case, stored) => {
         expect(addCloudflare(stored, 'nl', NOW)).toEqual({
-            outcome: PrivacyOutcome.NoSection,
+            outcome: PageOutcome.NoSection,
         });
     });
 

@@ -2,7 +2,8 @@ import { type Locale, LOCALES } from '@minomarkt/shared/values/locale';
 import { type MigrateUpArgs, sql } from '@payloadcms/db-postgres';
 import * as z from 'zod';
 
-import { type PrivacyChange, PrivacyOutcome } from './privacy-text';
+import { PageLink } from './page-link-list';
+import { type PageChange, PageOutcome } from './page-text';
 import { USUAL_ADDRESSES } from './usual-addresses';
 
 const Id = z.number().int();
@@ -18,20 +19,25 @@ const Rows = z.object({
     ),
 });
 
-interface PrivacyEdit {
-    readonly add: (stored: unknown, locale: Locale, now: Date) => PrivacyChange;
+type EditedPage = typeof PageLink.Cookies | typeof PageLink.Privacy;
+
+interface PageEdit {
+    readonly add: (stored: unknown, locale: Locale, now: Date) => PageChange;
     readonly missing: string;
+    readonly page: EditedPage;
     readonly what: string;
 }
 
-async function findPrivacyPage(
+async function findPage(
     db: MigrateUpArgs['db'],
+    link: EditedPage,
 ): Promise<number | null> {
-    const address = USUAL_ADDRESSES.privacy.replaceAll('/', '');
+    const address = USUAL_ADDRESSES[link].replaceAll('/', '');
+    const chosen = sql.identifier(`${link}_id`);
     const { rows } = Pages.parse(
         await db.execute(sql`
             SELECT COALESCE(
-                (SELECT "privacy_id" FROM "page_links" LIMIT 1),
+                (SELECT ${chosen} FROM "page_links" LIMIT 1),
                 (SELECT "_parent_id" FROM "pages_locales"
                     WHERE "_locale" = 'nl' AND "address" = ${address} LIMIT 1)
             ) AS "id"`),
@@ -39,14 +45,14 @@ async function findPrivacyPage(
     return rows[0]?.id ?? null;
 }
 
-export async function editPrivacyPage(
+export async function editPage(
     { db, payload }: Pick<MigrateUpArgs, 'db' | 'payload'>,
-    { add, missing, what }: PrivacyEdit,
+    { add, missing, page: link, what }: PageEdit,
 ): Promise<void> {
-    const page = await findPrivacyPage(db);
+    const page = await findPage(db, link);
     if (page === null) {
         payload.logger.warn(
-            `${what} not added: there is no privacy page. Add it by hand.`,
+            `${what} not added: there is no ${link} page. Add it by hand.`,
         );
         return;
     }
@@ -69,10 +75,10 @@ export async function editPrivacyPage(
         ...shown,
         ...edited,
     ]) {
-        const place = `the privacy page in "${_locale}"${isVersion ? ', in the editor' : ''}`;
+        const place = `the ${link} page in "${_locale}"${isVersion ? ', in the editor' : ''}`;
         const change = add(text, _locale, now);
-        if (change.outcome !== PrivacyOutcome.Added) {
-            if (change.outcome === PrivacyOutcome.Present) {
+        if (change.outcome !== PageOutcome.Added) {
+            if (change.outcome === PageOutcome.Present) {
                 payload.logger.info(`${what} is already on ${place}.`);
             } else {
                 payload.logger.warn(

@@ -1,12 +1,14 @@
 import type { MigrateDownArgs, MigrateUpArgs } from '@payloadcms/db-postgres';
 
-import { editPrivacyPage } from '~/content/utilities/edit-privacy-page';
+import { editPage } from '~/content/utilities/edit-page';
+import { PageLink } from '~/content/utilities/page-link-list';
 import { addCloudflare } from '~/content/utilities/privacy-cloudflare';
 
 export async function up(args: MigrateUpArgs): Promise<void> {
-    await editPrivacyPage(args, {
+    await editPage(args, {
         add: addCloudflare,
         missing: 'the list with Backblaze',
+        page: PageLink.Privacy,
         what: 'Cloudflare',
     });
 }
