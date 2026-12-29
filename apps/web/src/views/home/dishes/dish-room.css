@@ -11,6 +11,7 @@
         --draw: 54px;
         --front: 76px;
         --surface: 24px;
+        --row-edge: 6px;
         --dish-room: calc(1.5 * var(--draw) + 6px);
         --counter-room: calc(var(--front) + var(--surface) + var(--dish-room));
         --bars: calc(100lvh - 100svh);
@@ -179,7 +180,8 @@
 
         @media (max-width: 600px) and (max-aspect-ratio: 799/1000) {
             --draw: 48px;
-            --front: 56px;
+            --front: clamp(56px, 20svh - 100px, 92px);
+            --row-edge: 12px;
             --dish-room: 62px;
             --title-gap: 32px;
             --text-lines: 3;
@@ -400,7 +402,7 @@
     height: var(--counter-height);
     justify-content: safe center;
     overflow: auto hidden;
-    padding-inline: 6px;
+    padding-inline: var(--row-edge);
 }
 
 .home-counter-dish.home-counter-dish {
@@ -424,7 +426,7 @@
     outline-offset: -4px;
     padding: calc(
             var(--counter-room) - var(--front) + 7px +
-                (var(--front) - 7px - 34px) / 2
+                (var(--front) + min(var(--behind-bar), 16px) - 7px - 34px) / 2
         )
         4px 0;
     position: relative;
