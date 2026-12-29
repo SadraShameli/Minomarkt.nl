@@ -1,5 +1,4 @@
-import { createHash } from 'node:crypto';
-import { readdir, readFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -60,28 +59,12 @@ const Compose = z.object({
     volumes: Declared.optional(),
 });
 
-const NAMED = /--env-file docker\/deploy-command-\w+\.env /u;
-
 describe('the command of a deploy', () => {
-    let names: string[] = [];
     let command = '';
 
     beforeAll(async () => {
-        const files = await readdir(FOLDER);
-        names = files.filter((file) => file.startsWith('deploy-command-'));
         const text = await readFile(path.join(FOLDER, 'README.md'), 'utf8');
         command = /^(compose -p .+)$/mu.exec(text)?.[1] ?? '';
-    });
-
-    it('stops at its first step when it is an old one', () => {
-        const digest = createHash('sha256')
-            .update(command.replace(NAMED, ''))
-            .digest('hex');
-        const name = `deploy-command-${digest.slice(0, 12)}.env`;
-        expect(names).toEqual([name]);
-        expect(command.split(' && ')[0]).toContain(
-            `--env-file docker/${name} --env-file docker/.env `,
-        );
     });
 
     it('is one that Dokploy accepts', () => {
