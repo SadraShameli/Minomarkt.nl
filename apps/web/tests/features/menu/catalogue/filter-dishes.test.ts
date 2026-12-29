@@ -36,6 +36,8 @@ import { BOOK, makeDish, makeTerm, MENU, WORDS } from './examples';
 
 const DISHES = listedDishes(MENU);
 
+const PHOTO = { address: '/pizza.webp', alternativeText: '', id: 'photo' };
+
 const LINKS = [
     { address: '/categorie/pizza/', text: 'Pizza' },
     {
@@ -275,6 +277,50 @@ describe('the groups', () => {
         expect(chosenGroup(one, GROUPS)).toBeNull();
         expect(groupAround(one, GROUPS)?.title).toBe('Drinken en toetjes');
         expect(groupAround(select({}), GROUPS)).toBeNull();
+    });
+
+    describe('with one category that holds every pizza', () => {
+        const [first] = MENU.categories;
+        const every = {
+            ...first,
+            address: 'alle-pizza',
+            id: 'every',
+            kind: CategoryKind.Pizza,
+            name: 'Pizza',
+            photo: PHOTO,
+        };
+        const kinds = new Set(
+            MENU.categories
+                .filter(({ kind }) => kind === CategoryKind.Pizza)
+                .map(({ id }) => id),
+        );
+        const menu = {
+            ...MENU,
+            categories: [...MENU.categories, every] as typeof MENU.categories,
+        };
+        const dishes = DISHES.map((dish) =>
+            dish.categoryIds.some((id) => kinds.has(id))
+                ? { ...dish, categoryIds: [...dish.categoryIds, every.id] }
+                : dish,
+        );
+        const groups = categoryGroups(menu, dishes, [], BOOK, WORDS.t);
+
+        it('open its page, and show it only once', () => {
+            const [pizzas] = groups;
+            expect(pizzas?.opens).toEqual(['alle-pizza']);
+            expect(
+                pizzas?.categories.map(({ address }) => address),
+            ).not.toContain('alle-pizza');
+            const own = select({ categories: ['alle-pizza'] });
+            expect(groupAround(own, groups)).toBe(pizzas);
+        });
+
+        it('open it from the list too, with its own photo', () => {
+            const row = categoryRows(menu, dishes, WORDS.t)[1];
+            expect(row?.opens).toEqual(['alle-pizza']);
+            expect(row?.photo).toBe(PHOTO);
+            expect(row?.categories).toContain('kip-pizza-s');
+        });
     });
 
     it('shorten the names of pizzas only', () => {

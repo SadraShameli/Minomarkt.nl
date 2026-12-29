@@ -20,7 +20,6 @@ import { cn } from '~/lib/utils';
 import { useCatalogue } from './catalogue-here';
 import { isStacked, showListStart, useCatalogueWish } from './catalogue-wish';
 import {
-    addressesOf,
     type CategoryRow,
     groupAround,
     isActiveRow,
@@ -37,7 +36,7 @@ import {
 
 export interface ShownCategoryRow extends Pick<
     CategoryRow,
-    'categories' | 'count' | 'name'
+    'categories' | 'count' | 'name' | 'opens'
 > {
     readonly picture: ReactNode;
 }
@@ -94,7 +93,7 @@ export function CategoryRows({
     return (
         <ul className={cn('grid gap-1', GLIDE_AREA)} ref={place}>
             {rows.map((row, index) => {
-                const { categories, count, name, picture } = row;
+                const { categories, count, name, opens, picture } = row;
                 const isActive = isActiveRow(row, wished);
                 return (
                     <li
@@ -115,7 +114,7 @@ export function CategoryRows({
                             )}
                             data-drawing-area=""
                             onChoose={onChoose}
-                            to={inCategories({ word }, categories)}
+                            to={inCategories({ word }, opens)}
                         >
                             {picture}
                             <span className="min-w-0">{unbroken(name)}</span>
@@ -185,9 +184,8 @@ export function CategoryKinds({ className }: { readonly className?: string }) {
         return null;
     }
     const word = isAsking ? wished.word : '';
-    const all = addressesOf(group);
     const choices = [
-        { categories: all, name: group.everything },
+        { categories: group.opens, name: group.everything },
         ...group.categories.map(({ address, name }) => ({
             categories: [address],
             name: shortKindName(name, group),

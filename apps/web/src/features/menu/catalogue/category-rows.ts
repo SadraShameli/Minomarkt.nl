@@ -30,6 +30,7 @@ export interface CategoryRow {
     readonly count: number;
     readonly drawing: DrawingName;
     readonly name: string;
+    readonly opens: readonly string[];
     readonly photo: Photo | null;
 }
 
@@ -42,6 +43,7 @@ export interface CategoryGroup {
     readonly categories: readonly CategoryChoice[];
     readonly everything: string;
     readonly isPizza: boolean;
+    readonly opens: readonly string[];
     readonly title: string;
 }
 
@@ -124,7 +126,7 @@ function dishesIn(
 function filledCategories(
     { categories }: Menu,
     dishes: readonly Dish[],
-): Categories {
+): Menu['categories'] {
     return categories.filter(
         (category) => dishesIn(dishes, [category]).length > 0,
     );
@@ -134,6 +136,16 @@ function isPizzaCategory({ kind }: Categories[number]): boolean {
     return kind === CategoryKind.Pizza;
 }
 
+function wholeCategory(
+    dishes: readonly Dish[],
+    chosen: Menu['categories'],
+): Menu['categories'][number] | undefined {
+    const { length } = dishesIn(dishes, chosen);
+    return chosen.find(
+        (category) => dishesIn(dishes, [category]).length === length,
+    );
+}
+
 export function categoryRows(
     menu: Menu,
     dishes: readonly Dish[],
@@ -141,15 +153,20 @@ export function categoryRows(
 ): CategoryRow[] {
     const filled = filledCategories(menu, dishes);
     const pizzas = filled.filter(isPizzaCategory);
-    const rowOf = (name: string, chosen: Categories): CategoryRow => {
+    const rowOf = (name: string, chosen: Menu['categories']): CategoryRow => {
         const own = dishesIn(dishes, chosen);
+        const whole = wholeCategory(dishes, chosen);
         const addresses = chosen.map(({ address }) => address);
         return {
             categories: addresses,
             count: own.length,
             drawing: drawingOf(addresses, menu.categories),
             name,
-            photo: own.find(({ photo }) => photo !== null)?.photo ?? null,
+            opens: whole ? [whole.address] : addresses,
+            photo:
+                whole?.photo ??
+                own.find(({ photo }) => photo !== null)?.photo ??
+                null,
         };
     };
     return [
@@ -158,6 +175,7 @@ export function categoryRows(
             count: dishes.length,
             drawing: DrawingName.OrderBag,
             name: t('everything'),
+            opens: [],
             photo:
                 menu.packages.find(({ photo }) => photo !== null)?.photo ??
                 null,
@@ -198,16 +216,21 @@ export function categoryGroups(
                 .filter((category) => category.address === address)
                 .map(({ name }) => ({ address, name })),
         );
-    const pizzas = filled
-        .filter(isPizzaCategory)
+    const ofPizza = filled.filter(isPizzaCategory);
+    const whole = wholeCategory(dishes, ofPizza);
+    const pizzas = ofPizza
+        .filter((category) => category !== whole)
         .map(({ address, name }) => ({ address, name }));
     const groups: CategoryGroup[] =
-        pizzas.length > 1
+        ofPizza.length > 1
             ? [
                   {
                       categories: pizzas,
                       everything: t('allPizzas'),
                       isPizza: true,
+                      opens: whole
+                          ? [whole.address]
+                          : pizzas.map(({ address }) => address),
                       title: t('pizzas'),
                   },
               ]
@@ -223,6 +246,7 @@ export function categoryGroups(
                 categories,
                 everything: categories.length === 2 ? t('both') : text,
                 isPizza: false,
+                opens: addressesOf({ categories }),
                 title: text,
             });
         }
@@ -259,6 +283,7 @@ export function groupAround(
         groups.find(
             (group) =>
                 isSameList(addressesOf(group), selection.categories) ||
+                isSameList(group.opens, selection.categories) ||
                 (selection.categories.length === 1 &&
                     only !== undefined &&
                     addressesOf(group).includes(only)),

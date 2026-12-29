@@ -169,11 +169,11 @@ export const readSearchCategories = cache(
             locale,
         );
         const [, ...rows] = categoryRows(menu, listedDishes(menu), words);
-        const cards = rows.map(({ categories, count, name, photo }) => ({
+        const cards = rows.map(({ categories, count, name, opens, photo }) => ({
             count: dishCountText(count, categories, menu.categories, counts),
             name,
             photo,
-            url: addressOfSelection(inCategories(EVERYTHING, categories), book),
+            url: addressOfSelection(inCategories(EVERYTHING, opens), book),
         }));
         const { packages } = menu;
         if (packages.length === 0) {
