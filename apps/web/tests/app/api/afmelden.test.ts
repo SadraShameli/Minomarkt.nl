@@ -18,14 +18,17 @@ beforeEach(() => {
 });
 
 describe('the stop link of a mail program', () => {
-    it('stops at once for a POST', async () => {
-        const answer = await POST(ask('?code=a%2Bb'));
-        expect(answer.status).toBe(200);
-        expect(sendRefusal).toHaveBeenCalledExactlyOnceWith({
-            key: 'a+b',
-            kind: RefusalKind.Review,
-        });
-    });
+    it.each(['?code=a%2Bb', '?mino_review_optout=1&key=a%2Bb'])(
+        'stops at once for a POST to %s',
+        async (query) => {
+            const answer = await POST(ask(query));
+            expect(answer.status).toBe(200);
+            expect(sendRefusal).toHaveBeenCalledExactlyOnceWith({
+                key: 'a+b',
+                kind: RefusalKind.Review,
+            });
+        },
+    );
 
     it('stops the reminders when the link says so', async () => {
         await POST(ask('?code=a&soort=herinnering'));

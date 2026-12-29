@@ -81,6 +81,16 @@ test('one button stops the requests, opening the link does not', async ({
     expect(notes.filter(({ text }) => text === NOTE)).toHaveLength(1);
 });
 
+test('a stop link on the home address opens the same page', async ({
+    page,
+}) => {
+    await page.goto('/?mino_review_optout=1&code=verzonnen');
+    await page.getByRole('button', { exact: true, name: 'Afmelden' }).click();
+    await expect(
+        page.getByRole('heading', { level: 1, name: 'Afmelden niet gelukt' }),
+    ).toBeVisible();
+});
+
 test('a mail program is told that a link is unknown', async ({ request }) => {
     const answer = await request.post('/api/afmelden?code=verzonnen');
     expect(answer.status()).toBe(404);

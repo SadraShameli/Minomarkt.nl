@@ -279,6 +279,31 @@ describe('the page inside', () => {
 });
 
 describe('what the home address shows', () => {
+    it('is the page of a link that stops messages', async () => {
+        const response = await ask('/?mino_review_optout=1&key=a');
+        expect(getRewrittenUrl(response)).toBe(
+            `${SITE}/nl/afmelden/?mino_review_optout=1&key=a`,
+        );
+        expect(response.headers.has('location')).toBe(false);
+    });
+
+    it('stays that page when a person presses its button', async () => {
+        const response = await ask('/?mino_review_optout=1&key=a', {
+            headers: { origin: SITE },
+            method: 'POST',
+        });
+        expect(getRewrittenUrl(response)).toBe(
+            `${SITE}/nl/afmelden/?mino_review_optout=1&key=a`,
+        );
+    });
+
+    it('stops at once for a POST to a link that stops messages', async () => {
+        const path = '/?mino_review_optout=1&key=a';
+        expect(getRewrittenUrl(await ask(path, { method: 'POST' }))).toBe(
+            `${SITE}/api/afmelden?mino_review_optout=1&key=a`,
+        );
+    });
+
     it.each([
         ['GET', '/', '/nl'],
         ['GET', '/?utm_source=qr', '/nl?utm_source=qr'],
@@ -497,6 +522,7 @@ describe('an address that is written another way', () => {
 
     it.each([
         ['POST', '/api/webhooks/mollie'],
+        ['GET', '/?mino_review_optout=1&key=a'],
         ['GET', '/internal/refresh'],
     ])('is never asked for at %s %s', async (method, path) => {
         await ask(path, { method });
