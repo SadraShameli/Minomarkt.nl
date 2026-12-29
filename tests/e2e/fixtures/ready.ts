@@ -2,7 +2,6 @@ import { PRESSES_READY } from '@minomarkt/web/src/components/frame/keep-presses'
 import { type BrowserContext, expect, type Page } from '@playwright/test';
 
 const MARK = 'isShopReady';
-const ENTERING = 'main :is([data-entered=opening], [data-entered=entering])';
 
 export function scrollAtOnce(context: BrowserContext): Promise<unknown> {
     return context.addInitScript(() => {
