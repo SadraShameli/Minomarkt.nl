@@ -100,7 +100,7 @@ export function Words({ children, isCurrent, isPassed, label }: WordsProps) {
                 'transition-[opacity,translate] [grid-area:1/1]',
                 isCurrent
                     ? 'delay-126 duration-174 ease-[cubic-bezier(0.33,1,0.68,1)]'
-                    : 'opacity-0 duration-120 ease-[ease-in-out]',
+                    : 'opacity-0 duration-120 ease-[ease-in-out] contain-size',
                 !isCurrent &&
                     (isPassed
                         ? '-translate-x-4.5 rtl:translate-x-4.5'
