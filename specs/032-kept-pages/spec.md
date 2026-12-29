@@ -210,6 +210,28 @@ Measured on 28 December on the compiled site, on a busy Mac: first byte, the mid
 - TanStack Query is about 13 kB on every page. The cart, the articles and the lists of dishes lost more or as much elsewhere.
 - A page per visit takes 1 to 1.6 ms longer on the server since the browser remembers kept pages (the middle of 40). A list is kept, so this only counts for a list with a typed word.
 
+### Beside the live version, 29 December
+
+The live version (`96fcdf1f0`) and this one, each with its own Medusa, on one copy of the data and in turns, on a Mac with load 9 to 12. First byte: the middle of 25. The rest: the middle of 3 on an imitated slow phone, 4 times slower, 1.6 Mbit and 150 ms per request, with one dish in the cart. Scripts: everything that came until the page was loaded, packed.
+
+| Page       | First byte       | First paint    | Largest paint  | Scripts       |
+| ---------- | ---------------- | -------------- | -------------- | ------------- |
+| Home       | 19.5 to 4.2 ms   | 1.57 to 1.93 s | 2.18 to 1.93 s | 440 to 445 kB |
+| Menu       | 30.9 to 4.8 ms   | 1.63 to 1.67 s | 1.63 to 1.67 s | 510 to 511 kB |
+| Order page | 23.6 to 3.8 ms   | 1.80 to 1.78 s | 4.95 to 1.78 s | 544 to 547 kB |
+| Category   | 21.4 to 3.5 ms   | 1.73 to 1.71 s | 4.85 to 1.78 s | 535 to 546 kB |
+| Dish       | 17.7 to 3.2 ms   | 1.66 to 1.62 s | 3.40 to 1.69 s | 472 to 442 kB |
+| Packages   | 23.9 to 4.0 ms   | 1.75 to 1.67 s | 2.67 to 2.59 s | 460 to 445 kB |
+| Package    | 20.4 to 4.0 ms   | 1.64 to 1.58 s | 3.68 to 1.68 s | 461 to 447 kB |
+| Article    | 17.3 to 3.1 ms   | 1.54 to 1.50 s | 1.54 to 1.50 s | 499 to 472 kB |
+| Contact    | 18.0 to 2.9 ms   | 1.27 to 1.30 s | 2.18 to 2.20 s | 504 to 489 kB |
+| Cart       | 106.5 to 90.0 ms | 1.30 to 1.28 s | 2.92 to 1.28 s | 560 to 502 kB |
+| Checkout   | 104.7 to 74.5 ms | 1.26 to 1.14 s | 2.27 to 1.96 s | 411 to 367 kB |
+| Account    | 15.0 to 15.5 ms  | 1.29 to 1.31 s | 2.12 to 2.14 s | 460 to 474 kB |
+
+- **Later than before:** the first paint of the home page. Its HTML holds the counter with its drawings, 76 to 113 kB packed, and two more photos of the pile. The photo itself is there sooner. The lower photos start at half the size (`isSmall` in `dish-slide.tsx`); with whole ones the first paint took 2.2 s.
+- **Heavier than before:** the account, by TanStack Query.
+
 ### The lists, 28 December
 
 First byte: the middle of 40 in turns. Largest paint: the middle of 5 in turns on an imitated slow phone, 4 times slower with 1.6 Mbit, without the cookie notice. Scripts: the first load of the route, gzip.
