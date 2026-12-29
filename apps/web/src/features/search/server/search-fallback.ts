@@ -63,7 +63,7 @@ function articlesFirst(locale: Locale) {
 async function searchPages(
     words: readonly string[],
     kinds: readonly ListGroup[],
-): Promise<FoundDocument[]> {
+): Promise<SearchPage[]> {
     if (
         !kinds.includes(ListGroup.Articles) &&
         !kinds.includes(ListGroup.Pages)
@@ -73,8 +73,7 @@ async function searchPages(
     const [pages, locale] = await Promise.all([readSearchPages(), getLocale()]);
     return pages
         .filter((page) => kinds.includes(page.group) && hasWords(page, words))
-        .toSorted(articlesFirst(locale))
-        .map(({ group, id }) => ({ group, id }));
+        .toSorted(articlesFirst(locale));
 }
 
 export async function searchOurselves(
@@ -89,9 +88,16 @@ export async function searchOurselves(
     ) {
         return [];
     }
-    const found = await Promise.all([
+    const [dishes, pages] = await Promise.all([
         searchDishes(word, kinds),
         searchPages(words, kinds),
     ]);
-    return found.flat();
+    const asked = word.trim().toLowerCase();
+    const isAsked = ({ title }: SearchPage): boolean =>
+        title.toLowerCase() === asked;
+    return [
+        ...pages.filter(isAsked),
+        ...dishes,
+        ...pages.filter((page) => !isAsked(page)),
+    ].map(({ group, id }) => ({ group, id }));
 }
