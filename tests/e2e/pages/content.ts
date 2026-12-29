@@ -64,7 +64,7 @@ export class ContentAdmin {
 
     public async open(path: string): Promise<void> {
         await this.page.goto(siteAddress(`/admin${path}`), {
-            waitUntil: 'domcontentloaded',
+            waitUntil: 'networkidle',
         });
     }
 
