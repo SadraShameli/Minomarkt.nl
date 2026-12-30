@@ -48,9 +48,11 @@ function useTable(count: number) {
     const drag = useRef<Drag | null>(null);
     const turn = useRef(0);
     const [chosen, setChosen] = useState(0);
+    const [hasTurned, setHasTurned] = useState(false);
     const step = ROUND / count;
 
     function turnTo(angle: number): void {
+        setHasTurned(true);
         turn.current = angle;
         table.current?.style.setProperty('--turn', `${angle}deg`);
     }
@@ -125,7 +127,7 @@ function useTable(count: number) {
         }
     }
 
-    return { choose, chosen, grab, letGo, next, pull, table };
+    return { choose, chosen, grab, hasTurned, letGo, next, pull, table };
 }
 
 export function OfferTable({
@@ -136,13 +138,13 @@ export function OfferTable({
     readonly offers: readonly TableOffer[];
 }) {
     const t = useTranslations('offers');
-    const { choose, chosen, grab, letGo, next, pull, table } = useTable(
-        offers.length,
-    );
+    const { choose, chosen, grab, hasTurned, letGo, next, pull, table } =
+        useTable(offers.length);
 
     return (
         <Tabs
             className="grid min-w-0 grid-cols-[minmax(0,1fr)] desktop:grid-cols-2 desktop:items-center desktop:gap-x-12"
+            data-turned={hasTurned ? '' : undefined}
             onValueChange={(place: number) => choose(place)}
             value={chosen}
         >

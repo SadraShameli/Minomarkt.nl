@@ -28,16 +28,21 @@ import {
 } from './shown-offer';
 
 export const ARRIVES =
-    'motion-safe:animate-enter-move [--enter-time:600ms] [--enter-y:18px]';
+    'motion-safe:in-data-turned:animate-enter-move [--enter-time:600ms] [--enter-y:18px]';
+
+const USUAL_DAYS = 10;
 
 function DaysLeft({ endsAt }: { readonly endsAt: string }) {
     const t = useTranslations('offers');
     const now = useClock();
-    if (now === null) {
-        return null;
-    }
-    const days = daysBetween(dayOf(now), lastDayOf(endsAt));
-    return days < 0 ? null : <span> {t('left', { days })}</span>;
+    const last = lastDayOf(endsAt);
+    const days = now === null ? USUAL_DAYS : daysBetween(dayOf(now), last);
+    return (
+        <span className={cn((now === null || days < 0) && 'invisible')}>
+            {' '}
+            {t('left', { days: Math.max(0, days) })}
+        </span>
+    );
 }
 
 export function OfferPanel({

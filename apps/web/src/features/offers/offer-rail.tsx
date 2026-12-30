@@ -43,7 +43,7 @@ function OfferTicket({ offer }: { readonly offer: ShownOffer }) {
                     </p>
                     <h3 className="text-[clamp(23px,2vw,32px)] leading-[1.05] font-extrabold tracking-[-0.02em] text-balance wrap-break-word">
                         <Link
-                            className="after:absolute after:inset-0 hover:text-primary-700"
+                            className="scroll-mx-10 after:absolute after:inset-0 hover:text-primary-700"
                             href={routes.dish(dish)}
                         >
                             {dish.name}
