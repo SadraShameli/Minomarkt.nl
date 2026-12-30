@@ -39,11 +39,28 @@ Never for a fixed time. For what appears, `expect` or `expect.poll`. For "nothin
 
 The pretend services stand in `tests/fakes/`. `bun run fakes` starts Mollie, Telegram, and Google with Brevo, on the addresses in `.env`. The first two have a page to choose what they answer.
 
+## Payment returns
+
+The browser command runs the built checkout with the simulator. With
+`MOLLIE_TEST_KEY` it first runs the return cases on both Chromium projects
+against Mollie test mode, with no external mail or Telegram receivers.
+The provider pass uses the same local build, restores the stored key and
+does not record traces. Without a key the browser command reports the missing
+provider coverage. The money command still requires the key. Neither pass
+uses a live key or requires a human to approve a transaction.
+
+For a loopback test shop, Mollie cannot call the webhook. Omit that URL only
+in test mode. The payment return loads the actual order page, which asks
+Mollie for the result. Replay notifications through the shop separately.
+The money suite intentionally interrupts the return and exercises the
+server-side notifications independently. Live network delivery of a webhook
+is a separate production check.
+
 ## What no test proves
 
 - Safari on an iPhone and a Mac: order, pay, sign in and change the cart. Apple Pay shows only where it works.
 - Order, pay and sign in with VoiceOver or NVDA.
-- Mollie's own pages, with a real test key: iDEAL and a card.
+- Real bank and wallet authorization, including mobile app switching.
 - A receipt from the real printer, with the name and the amounts, also after the computer was restarted. On a `tcp:` printer also one with a note in Arabic.
 - The six menu designs on the screens in the shop, and one print of each.
 - One page of every kind in Google's test for rich results.

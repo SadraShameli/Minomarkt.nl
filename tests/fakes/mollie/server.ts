@@ -27,6 +27,8 @@ const METHOD_NAMES = {
     [PaymentMethod.Ideal]: 'iDEAL',
     [PaymentMethod.Card]: 'Card',
     [PaymentMethod.ApplePay]: 'Apple Pay',
+    [PaymentMethod.Bancontact]: 'Bancontact',
+    [PaymentMethod.PayPal]: 'PayPal',
 } as const satisfies Record<PaymentMethod, string>;
 
 interface Answer {

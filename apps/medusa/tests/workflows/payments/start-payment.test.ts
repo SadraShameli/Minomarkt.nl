@@ -112,6 +112,21 @@ describe('openAttempt', () => {
         expect(attempt.pay_address).toContain('/pay/');
     });
 
+    it.each(Object.values(PayMethod))(
+        'reuses the open %s link and records one simulated payment',
+        async (method) => {
+            const first = await open({ method });
+            expect(first.state).toBe(PaymentState.Open);
+            expect(first.pay_address).toContain('/pay/');
+            expect((await open({ method })).id).toBe(first.id);
+            await choose(first.mollie_id, PaymentChoice.Paid);
+            const paid = await lookUpAttempt(payments.scope, first);
+            expect(paid.state).toBe(PaymentState.Paid);
+            expect(paid.amount_cents).toBe(WANTED.amountCents);
+            expect(payments.rows.size).toBe(1);
+        },
+    );
+
     it('never sends someone to a mismatched checkout', async () => {
         const attempt = await open();
         const metadata = {

@@ -215,6 +215,48 @@ test('an answer that got lost is asked again and gives one order', async ({
     expect(await ordersOf(phone)).toBe(1);
 });
 
+for (const stage of ['before submission', 'after submission']) {
+    test(`online checkout interrupted ${stage} creates one payment`, async ({
+        menu,
+        mollie,
+        page,
+    }) => {
+        const checkout = new CheckoutPage(page);
+        const phone = inventPhone();
+        await checkout.start(await menu.dish());
+        await checkout.fill(Way.Ideal);
+        await checkout.phone.fill(phone);
+        let interrupted = false;
+        await page.route(CHECKOUT, async (route) => {
+            const body = route.request().postData();
+            if (!interrupted && body?.includes(ORDER_MARK)) {
+                interrupted = true;
+                if (stage === 'after submission') {
+                    const response = await route.fetch();
+                    expect(response.ok()).toBe(true);
+                }
+                await route.abort('connectionreset');
+                return;
+            }
+            await route.fallback();
+        });
+        await checkout.submit.click();
+        await mollie.answer(PaymentChoice.Paid);
+        const number = await checkout.received();
+        await checkout.isReceived();
+        expect(interrupted).toBe(true);
+        expect(await ordersOf(phone)).toBe(1);
+        const [row] = await inDatabase(
+            (sql) => sql<unknown[]>`
+                select count(*)::int as attempts from mollie_payment p
+                join order_record r using (order_id)
+                where r.visible_number = ${Number(number)}
+            `,
+        );
+        expect(row).toEqual({ attempts: 1 });
+    });
+}
+
 test('going back to the checkout shows the order', async ({
     menu,
     mollie,

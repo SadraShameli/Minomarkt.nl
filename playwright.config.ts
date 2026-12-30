@@ -1,3 +1,4 @@
+import { readMode, ShopMode } from '@minomarkt/shared/mode';
 import { defineConfig, devices } from '@playwright/test';
 
 import {
@@ -8,6 +9,13 @@ import { OUTPUT_FOLDER } from './tests/e2e/fixtures/settings.ts';
 
 Object.assign(process.env, OWN_ADDRESSES);
 
+const providerRun = process.env.MOLLIE_BROWSER_TEST === '1';
+if (
+    providerRun &&
+    (readMode() !== ShopMode.Test || process.env.MOLLIE_API_ENDPOINT)
+) {
+    throw new Error('The Mollie browser pass needs a test shop without fakes');
+}
 const STAFF_PROJECT = 'staff sign-in';
 const WHOLE_SHOP_PROJECT = 'whole shop';
 const WHOLE_SHOP_TESTS = [
@@ -30,7 +38,7 @@ const config = defineConfig({
     projects: [
         {
             name: STAFF_PROJECT,
-            teardown: WHOLE_SHOP_PROJECT,
+            ...(!providerRun && { teardown: WHOLE_SHOP_PROJECT }),
             testMatch: 'fixtures/staff.setup.ts',
             timeout: 180_000,
         },
@@ -67,7 +75,7 @@ const config = defineConfig({
         screenshot: 'only-on-failure',
         serviceWorkers: 'block',
         timezoneId: 'Europe/Amsterdam',
-        trace: 'retain-on-failure',
+        trace: readMode() === ShopMode.Test ? 'off' : 'retain-on-failure',
     },
     webServer: OWN_PROGRAMS,
 });
