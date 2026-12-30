@@ -19,6 +19,7 @@ import { neededBlock, otherBlocks } from '~/views/parts/page-blocks';
 import type { ViewProps } from '~/views/types';
 
 import { CateringPanel } from './catering-panel';
+import { DealsPanel } from './deals-panel';
 import { type HomeData, readHomeData } from './home-data';
 import { DishShow } from './on-demand';
 import { ReviewsPanel } from './reviews-panel';
@@ -82,6 +83,7 @@ function HomePanels({ home }: { readonly home: HomeData }) {
                 </MenuNowPlace>
             )}
             <OffersStrip look={StripLook.Rail} />
+            <DealsPanel cards={home.deals} />
             <ShopPanel shop={home.shop} />
             {home.catering && <CateringPanel catering={home.catering} />}
             {home.reviews && <ReviewsPanel reviews={home.reviews} />}

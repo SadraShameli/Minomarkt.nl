@@ -48,6 +48,7 @@ export function RequestForm({
         isSending,
         isTyped,
         keepElement,
+        keepTyped,
         outcome,
         humanCheck,
         startCheck,
@@ -77,6 +78,7 @@ export function RequestForm({
                 onSubmit={(event) => {
                     void submit(event);
                 }}
+                ref={keepTyped}
             >
                 <HiddenFields form={form} trap={trap} />
                 <FieldGroup>

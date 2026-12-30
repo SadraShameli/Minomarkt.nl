@@ -56,7 +56,7 @@ export function CatalogueOpening({
                     effect={EntranceEffect.Rise}
                 >
                     <PickupStatus
-                        className="min-[1001px]:max-[1140px]:min-h-[2lh]"
+                        className="max-[599px]:min-h-[2lh] min-[1001px]:max-[1140px]:min-h-[2lh]"
                         status={status}
                     />
                     {deliveryUrl !== '' && (
