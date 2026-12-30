@@ -209,14 +209,28 @@ describe('raiseAlert', () => {
         expect(shop.rows[1]?.receiver).toBe('new@example.test');
     });
 
-    it('follows the switch of each place', async () => {
+    it('keeps order mail on when the chat alert is off', async () => {
         state.settings = pretendSettings({
             chatAlerts: { refund_failed: false },
             kinds: { shop_refund_failed: false },
         });
         await raise(inputOf(AlertKind.RefundFailed));
-        expect(places()).toEqual(['dashboard']);
+        expect(places()).toEqual(['dashboard', 'mailbox']);
     });
+
+    it.each([AlertKind.PaymentCheck, AlertKind.OrderCancelled])(
+        'keeps %s in the shop mailbox despite an older off setting',
+        async (kind) => {
+            state.settings = pretendSettings({
+                kinds: {
+                    shop_payment_check: false,
+                    shop_order_cancelled: false,
+                },
+            });
+            await raise(inputOf(kind));
+            expect(places()).toContain('mailbox');
+        },
+    );
 
     it.each(Object.values(AlertKind))('can raise %s', async (kind) => {
         await raise(inputOf(kind));

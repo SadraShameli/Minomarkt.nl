@@ -282,11 +282,11 @@ describe('the order in a mail', () => {
         expect(rows[0]).toMatchObject({ name: 'Pizza Voorbeeld (#V-pizza)' });
     });
 
-    it('never puts a note of staff in the mail', () => {
+    it('separates staff notes from the customer note in shop mail', () => {
         const order = inventShopOrder();
         const [note] = order.notes;
         const secret = 'Alleen voor de keuken';
-        const { note: shown } = orderContent(
+        const { facts, note: shown } = orderContent(
             {
                 ...order,
                 notes: note
@@ -296,6 +296,7 @@ describe('the order in a mail', () => {
             shop,
         );
         expect(shown).toBe('Graag zonder ui.');
+        expect(valueOf(facts, 'Notities winkel')).toBe(secret);
     });
 });
 

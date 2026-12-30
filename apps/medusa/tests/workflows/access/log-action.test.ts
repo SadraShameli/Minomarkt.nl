@@ -162,10 +162,14 @@ describe('logAction', () => {
         await run({
             ...REFRESH,
             action: LoggedAction.OrderMove,
+            subject: 'order_1042',
             details: {},
             title: '#1042',
         });
-        expect(queue.mock.calls[0]?.[0].values.title).toBe('#1042');
+        expect(queue.mock.calls[0]?.[0]).toMatchObject({
+            subject: { id: 'order_1042', type: 'order' },
+            values: { title: '#1042' },
+        });
         expect(JSON.stringify(rows)).not.toContain('#1042');
     });
 

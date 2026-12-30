@@ -4,6 +4,7 @@ import { messages } from '@minomarkt/emails/messages/index';
 import { MESSAGES } from '@minomarkt/emails/registry';
 import { renderMail } from '@minomarkt/emails/render';
 import { samples } from '@minomarkt/emails/samples/index';
+import { inventShopOrder } from '@minomarkt/emails/samples/orders';
 import { shop } from '@minomarkt/emails/tests/shop';
 import { sampleValues, writtenMail } from '@minomarkt/emails/tests/written';
 import { MessagesSettings } from '@minomarkt/shared/settings/messages';
@@ -37,6 +38,33 @@ const everySample = shopKinds.flatMap((kind) =>
 describe('mails to the shop', () => {
     it.each(shopKinds)('%s starts as the contract says', (kind) => {
         expect(start[kind]).toBe(!OFF.has(kind));
+    });
+
+    it('adds the full order to a payment warning for the shop', async () => {
+        const kind = MessageKind.ShopPaymentCheck;
+        const message = MESSAGES.find(kind);
+        if (message.channel !== MessageChannel.Email) {
+            throw new Error('Expected a shop email');
+        }
+        const order = inventShopOrder({
+            origin: { source: 'campaign', detail: 'example / menu' },
+        });
+        const mail = await renderMail(
+            message,
+            sampleValues(kind),
+            shop,
+            'nl',
+            order,
+        );
+        for (const part of [
+            'example / menu',
+            'noor@example.test',
+            order.contact.phone,
+            'Graag zonder ui.',
+            'tr_voorbeeld',
+        ]) {
+            expect(mail.text).toContain(part);
+        }
     });
 
     it('has a mail for every alert except a new request', () => {

@@ -120,9 +120,9 @@ describe('more options', () => {
         expect(freeTimes.screens?.[0]?.role).toBe(Role.Owner);
     });
 
-    it('shows no personal data after the order is over', () => {
+    it('keeps contact options after the order is over', () => {
         const text = textOf(orderIn(OrderState.PickedUp), Role.Owner);
-        expect(text).not.toMatch(PERSONAL);
+        expect(text).toMatch(PERSONAL);
         expect(text).not.toContain('annuleren');
         expect(text).not.toContain('verzetten');
     });

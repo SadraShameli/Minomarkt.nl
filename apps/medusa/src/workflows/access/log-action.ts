@@ -15,6 +15,7 @@ import { type LogEntry, writeLog } from '~/modules/staff/access/log';
 import { LoggedAction } from '~/modules/staff/access/log-details';
 import { TELEGRAM_MODULE } from '~/modules/telegram/index';
 import type { TelegramService } from '~/modules/telegram/service';
+import { SubjectType } from '~/workflows/messages/person-message';
 import { queueMessage } from '~/workflows/messages/queue-message';
 
 const GROUP_CHAT_PREFIX = '-';
@@ -85,7 +86,10 @@ async function queueLine(
                 key: `log:${input.key}:${chat}`,
                 kind: MessageKind.StaffLog,
                 place: chat,
-                subject: { id: input.key, type: 'action' },
+                subject:
+                    input.action === LoggedAction.OrderMove && input.subject
+                        ? { id: input.subject, type: SubjectType.Order }
+                        : { id: input.key, type: 'action' },
                 values: {
                     action: input.action,
                     at: new Date().toISOString(),

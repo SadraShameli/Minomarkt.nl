@@ -38,6 +38,7 @@ export async function showOrder(
     { shop }: ShopContext,
     number: string,
     list: ScreenButton | null = null,
+    page = 1,
 ): Promise<Screen> {
     return orMissing(
         async () => {
@@ -47,6 +48,7 @@ export async function showOrder(
                 assembleOrder(await readOrderFacts(shop.scope, record)),
                 new Date(),
                 list,
+                page,
             );
         },
         () => orderNotFound(number),
@@ -63,6 +65,7 @@ const part: TelegramPart = {
                     context,
                     number,
                     place === null ? null : toList(place),
+                    place === null ? pressed.page : 1,
                 );
             },
             role: Role.Staff,

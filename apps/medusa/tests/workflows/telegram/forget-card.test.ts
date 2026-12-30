@@ -183,17 +183,23 @@ describe('forget-messages', () => {
             { id: 'msg_1', place: 'tgchat_1', service_number: '77' },
         ]);
         await forgetMessages(scope);
-        const [[wanted]] = system.listMessages.mock.calls as [
-            [{ kind: string[] }],
-        ];
-        expect(wanted.kind).toEqual(
-            expect.arrayContaining([
-                'account_new',
-                'request_new',
-                'sms_failed',
-            ]),
+        expect(system.listMessages).toHaveBeenCalledWith(
+            expect.objectContaining({
+                $or: [
+                    { subject: { $like: 'order:%' } },
+                    {
+                        kind: expect.arrayContaining([
+                            'account_new',
+                            'request_new',
+                            'sms_failed',
+                            'stock_below',
+                            'points_negative',
+                        ]),
+                    },
+                ],
+            }),
+            expect.anything(),
         );
-        expect(wanted.kind).not.toContain('stock_out');
         expect(calls[0]).toMatchObject({
             method: 'editMessageText',
             payload: { chat_id: '-100', message_id: 77 },

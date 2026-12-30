@@ -309,11 +309,18 @@ describe('opening the cart of an unpaid order again', () => {
         expect((await recordOf(order)).state).toBe(OrderState.Cancelled);
     });
 
-    it('sends no mail and no alert', async () => {
+    it('queues the cancellation for the shop only', async () => {
         const { order } = await newOrder();
-        const before = await messagesAbout(order);
+        const earlier = await messagesAbout(order);
+        const before = new Set(earlier.map(({ id }) => id));
         await reopened(order);
-        expect(await messagesAbout(order)).toHaveLength(before.length);
+        const added = (await messagesAbout(order)).filter(
+            ({ id }) => !before.has(id),
+        );
+        expect(added.map(({ kind }) => kind).toSorted()).toEqual([
+            'order_cancelled',
+            'shop_order_cancelled',
+        ]);
     });
 
     it('opens an order whose time to pay is over', async () => {

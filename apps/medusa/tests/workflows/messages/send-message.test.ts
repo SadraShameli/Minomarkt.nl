@@ -1,5 +1,8 @@
 import type * as Emails from '@minomarkt/emails';
 import { samples } from '@minomarkt/emails/samples/index';
+import {
+    inventFacts,
+} from '@minomarkt/medusa/tests/workflows/staff-orders/invent-facts';
 import { captureError } from '@minomarkt/observability/logger';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -42,6 +45,11 @@ vi.mock('~/modules/system/settings/read', () => ({
     readKey: async () => pretendKey(),
     readSettings: async (group: string) => state.settings[group],
 }));
+vi.mock('~/workflows/staff-orders/read/read-order', async (load) => {
+    const { assembleOrder } =
+        await load<typeof import('~/workflows/staff-orders/read/read-order')>();
+    return { readOrderToTell: async () => assembleOrder(inventFacts()) };
+});
 vi.mock('~/workflows/messages/raise-alert', () => ({
     raiseAlertAlone: () => ({
         run: async ({ input }: { input: Raised }) => {
@@ -213,8 +221,15 @@ describe('sending', () => {
         });
         expect(await send()).toBe('sent');
         expect(road.provider.mock.calls[0]?.[0]).toMatchObject({
-            content: { text: 'Terugbetaling mislukt' },
-            provider_data: { bot: 'kitchen', isSilent: true, topic: 7 },
+            content: {
+                text: expect.stringContaining('anna@example.test'),
+            },
+            provider_data: {
+                bot: 'kitchen',
+                isProtected: true,
+                isSilent: true,
+                topic: 7,
+            },
             to: '-1000000000001',
         });
     });

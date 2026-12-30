@@ -43,10 +43,16 @@ export const ShopOrder = OrderForStaff.pick({
     ...inEveryMail,
     id: true,
     heldUntil: true,
+    cancelCause: true,
+    cancelReason: true,
+    language: true,
     collector: true,
     origin: true,
     payments: true,
     notes: true,
+}).extend({
+    allergensToAvoid: OrderForStaff.shape.allergensToAvoid.default([]),
+    refunds: OrderForStaff.shape.refunds.default([]),
 });
 export type ShopOrder = z.infer<typeof ShopOrder>;
 

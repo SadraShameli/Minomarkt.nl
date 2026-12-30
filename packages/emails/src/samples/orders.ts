@@ -354,6 +354,11 @@ export function inventShopOrder(change: Partial<ShopOrder> = {}): ShopOrder {
     return {
         ...order,
         id: 'order_1042',
+        cancelCause: null,
+        cancelReason: '',
+        language: 'nl',
+        allergensToAvoid: [],
+        refunds: [],
         heldUntil: null,
         origin: { source: OrderSource.SearchEngine, detail: '' },
         payments: [

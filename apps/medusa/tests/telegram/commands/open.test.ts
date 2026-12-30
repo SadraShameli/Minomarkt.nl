@@ -137,11 +137,11 @@ describe('/vandaag', () => {
         expect(text).not.toContain('#3');
     });
 
-    it('shows no name of a finished order', () => {
+    it('shows the name of a finished order', () => {
         const done = inventShort(3, undefined, { state: OrderState.PickedUp });
         const text = toText(today([done], 'finished'));
         expect(text).toContain('#3');
-        expect(text).not.toContain('Anna');
+        expect(text).toContain('Anna');
     });
 
     it('says when nothing is planned', () => {
