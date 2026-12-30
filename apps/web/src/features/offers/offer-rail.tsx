@@ -12,6 +12,7 @@ import { OfferDrawing } from './offer-drawing';
 import { rangeText } from './offer-texts';
 import { RollingPrice } from './rolling-price';
 import type { ShownOffer } from './shown-offer';
+import { TicketRow } from './ticket-row';
 
 const TICKETS_IN_ROW = {
     1: 'desktop:grid-cols-1',
@@ -43,7 +44,7 @@ function OfferTicket({ offer }: { readonly offer: ShownOffer }) {
                     </p>
                     <h3 className="text-[clamp(23px,2vw,32px)] leading-[1.05] font-extrabold tracking-[-0.02em] text-balance wrap-break-word">
                         <Link
-                            className="scroll-mx-10 after:absolute after:inset-0 hover:text-primary-700"
+                            className="after:absolute after:inset-0 hover:text-primary-700"
                             href={routes.dish(dish)}
                         >
                             {dish.name}
@@ -77,7 +78,7 @@ export function OfferRail({
     return (
         <Swinging className={cn('relative -mx-(--rail-room)', className)}>
             <span className="absolute inset-x-0 top-0 z-1 h-5 ticket-rail desktop:h-6.5" />
-            <ul
+            <TicketRow
                 className={cn(
                     'flex snap-x scroll-px-(--rail-room) [scrollbar-width:none] gap-4 overflow-x-auto px-(--rail-room) pb-5 desktop:grid desktop:gap-8 desktop:overflow-visible desktop:pb-0',
                     row,
@@ -86,7 +87,7 @@ export function OfferRail({
                 {shown.map((offer) => (
                     <OfferTicket key={offer.key} offer={offer} />
                 ))}
-            </ul>
+            </TicketRow>
         </Swinging>
     );
 }
