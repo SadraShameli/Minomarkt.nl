@@ -57,7 +57,7 @@ export function wasPriceCents(
     return lowest > offerCents ? lowest : null;
 }
 
-export function isRunning(
+function isRunning(
     { from }: MedusaPrice['offers'][number],
     now: Date,
 ): boolean {
