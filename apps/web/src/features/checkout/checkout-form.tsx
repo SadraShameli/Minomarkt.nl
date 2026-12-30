@@ -53,6 +53,7 @@ import {
     wayOf,
     type WaysThatAreOn,
 } from '~/features/order';
+import { openPayment } from '~/features/order/pay/open-payment';
 import { openAddress, replaceAddress } from '~/lib/i18n/open-address';
 import { neverChanges } from '~/lib/never-changes';
 import { useLatePart } from '~/lib/on-demand';
@@ -516,6 +517,10 @@ export function CheckoutForm({
         }
         if ('next' in answer) {
             forgetDraft();
+            if (answer.order) {
+                openPayment(answer.next, answer.order);
+                return true;
+            }
             return leaveFor(answer.next);
         }
         const { kept: present, problem } = answer;

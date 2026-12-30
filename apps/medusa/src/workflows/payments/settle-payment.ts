@@ -310,6 +310,7 @@ export function alertsOfSettle(
                 subject,
                 values: {
                     alert: AlertKind.PaymentCheck,
+                    checkout: null,
                     orderId,
                     number,
                     expectedCents,

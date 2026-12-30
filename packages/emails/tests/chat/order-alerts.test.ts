@@ -44,6 +44,11 @@ const OUTCOMES = [
     ],
     [
         AlertKind.PaymentCheck,
+        'Betaalpagina',
+        'De betaalpagina kon niet worden geopend.',
+    ],
+    [
+        AlertKind.PaymentCheck,
         'Ander bedrag',
         'Er is niets geboekt. Controleer de betaling bij Mollie en bel de klant.',
     ],

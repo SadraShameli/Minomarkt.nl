@@ -289,9 +289,13 @@ describe('what is sent', () => {
     });
 
     it.each([
+        [PayMethod.Ideal, PayMethod.Ideal],
+        [PayMethod.Bancontact, PayMethod.Bancontact],
+        [PayMethod.PayPal, PayMethod.PayPal],
         [PayMethod.GooglePay, PayMethod.CreditCard],
         [PayMethod.ApplePay, PayMethod.ApplePay],
-    ] as const)('opens %s without a card token', async (wallet, method) => {
+    ] as const)('opens %s without a card token', async (chosen, method) => {
+        const href = `https://${chosen}.example.test/pay?flow=abc`;
         const bodies: unknown[] = [];
         const server = answerWith(async (request) => {
             bodies.push(await request.json());
@@ -301,17 +305,17 @@ describe('what is sent', () => {
                     id: 'tr_wallet',
                     amount: { currency: 'EUR', value: '25.00' },
                     createdAt: '2027-01-09T12:00:00Z',
-                    method: PayMethod.CreditCard,
+                    method,
                     status: 'open',
                     metadata: null,
-                    _links: { checkout: LINK },
+                    _links: { checkout: { ...LINK, href } },
                 },
                 201,
             );
         });
         try {
-            const answer = await pay('molpay_1', wallet, 'tkn_invented');
-            expect(valueOf(answer).payAddress).toBe(LINK.href);
+            const answer = await pay('molpay_1', chosen, 'tkn_invented');
+            expect(valueOf(answer).payAddress).toBe(href);
             expect(bodies[0]).toMatchObject({ method });
             expect(bodies[0]).not.toHaveProperty('cardToken');
         } finally {

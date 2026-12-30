@@ -16,6 +16,7 @@ import {
     measureCheckoutRejected,
 } from '~/features/measuring';
 import type { ChosenWay } from '~/features/order';
+import type { AskedOrder } from '~/features/order/order-address';
 import type { Translator } from '~/lib/i18n/translator';
 
 import type { CheckoutEntry } from './schema';
@@ -25,7 +26,9 @@ export interface OrderRefusal {
     readonly problem: ShopProblem;
 }
 
-export type OrderAnswer = OrderRefusal | { readonly next: string };
+export type OrderAnswer =
+    | OrderRefusal
+    | { readonly next: string; readonly order?: AskedOrder };
 
 export type EntryField = keyof CheckoutEntry;
 

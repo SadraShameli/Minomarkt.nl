@@ -30,13 +30,13 @@ import { receiveOrder } from '~/workflows/place/finish-order';
 import { CASH_PROVIDER_ID } from '~/workflows/place/payment-session';
 
 import { closeAttempt } from './attempts';
+import { beginPayment } from './begin-payment';
 import {
     cancelWaitingSessions,
     findOpenCollection,
     readCollections,
 } from './medusa-payments';
 import { askMollie } from './settle-payment';
-import { startPayment } from './start-payment';
 import { takeAgain } from './take-again';
 import {
     answerFor,
@@ -188,16 +188,14 @@ export async function changeWayOfPaying(
     }
     await askMollie(scope, orderId);
     const { actor, cardToken, channel, expectedOpenCents, key, method } = input;
-    const { result } = await startPayment(scope).run({
-        input: {
-            actor,
-            cardToken,
-            channel,
-            expectedOpenCents,
-            key,
-            method,
-            orderId,
-        },
+    const payAddress = await beginPayment(scope, {
+        actor,
+        cardToken,
+        channel,
+        expectedOpenCents,
+        key,
+        method,
+        orderId,
     });
-    return answerFor(scope, orderId, result.payAddress);
+    return answerFor(scope, orderId, payAddress);
 }

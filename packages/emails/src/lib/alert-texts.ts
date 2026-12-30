@@ -18,11 +18,16 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import {
     type AlertValues,
+    CheckoutIssue,
     KeyedService,
     KeyFault,
     SentBackCause,
 } from './alerts.ts';
-import { KEY_FAULT_TEXTS, SERVICE_NAMES } from './names.ts';
+import {
+    KEY_FAULT_TEXTS,
+    PAY_METHOD_NAMES,
+    SERVICE_NAMES,
+} from './names.ts';
 
 export interface AlertText {
     title: string;
@@ -57,6 +62,7 @@ export type TelegramValues = AlertValues<
 export type TechnicalValues = AlertValues<
     | typeof AlertKind.ChoiceStockWrong
     | typeof AlertKind.SearchRefreshRefused
+    | typeof AlertKind.CardUnavailable
     | typeof AlertKind.GoogleFailed
     | typeof AlertKind.FiguresDiffer
     | typeof AlertKind.EraseFailed
@@ -102,6 +108,15 @@ export function dueText({
     };
 }
 
+const CHECKOUT_WARNINGS = {
+    [CheckoutIssue.Start]: 'De betaling kon niet worden gestart of bevestigd.',
+    [CheckoutIssue.Redirect]: 'De betaalpagina kon niet worden geopend.',
+    [CheckoutIssue.EarlyReturn]:
+        'De bestelpagina is direct weer geopend. De betaling staat nog open.',
+    [CheckoutIssue.Unpaid]: 'Na vijf minuten is er nog geen betaling. ' +
+        'De klant kan ook zelf zijn gestopt.',
+} as const;
+
 export function paymentCheckText(values: PaymentCheckValues): AlertText {
     switch (values.alert) {
         case AlertKind.PaidOnlineAfterAll: {
@@ -129,6 +144,17 @@ export function paymentCheckText(values: PaymentCheckValues): AlertText {
             };
         }
         case AlertKind.PaymentCheck: {
+            if (values.checkout) {
+                const { issue, method } = values.checkout;
+                const name = method ? PAY_METHOD_NAMES[method] : 'Mollie';
+                return {
+                    title: `${name} controleren voor #${values.number}`,
+                    paragraphs: [
+                        CHECKOUT_WARNINGS[issue],
+                        'Controleer de betaling bij Mollie en de betaalpagina.',
+                    ],
+                };
+            }
             return {
                 title: `Controleer de betaling van bestelling #${values.number}`,
                 paragraphs: [
@@ -344,6 +370,15 @@ export function technicalText(values: TechnicalValues): AlertText {
                 paragraphs: [
                     `De nieuwe zoeklijst had ${values.found} regels, de huidige heeft er ${values.present}. Daarom blijft de huidige staan.`,
                     'Controleer of alle gerechten en pagina’s er nog zijn.',
+                ],
+            };
+        }
+        case AlertKind.CardUnavailable: {
+            return {
+                title: 'Kaartbetaling niet beschikbaar',
+                paragraphs: [
+                    'Een browser kon de kaartbetaling niet starten.',
+                    'Controleer het kaartformulier bij het afrekenen.',
                 ],
             };
         }

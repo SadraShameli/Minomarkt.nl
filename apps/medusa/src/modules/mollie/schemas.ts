@@ -1,4 +1,5 @@
 import { toCents } from '@minomarkt/money';
+import { paymentAddress } from '@minomarkt/shared/payment-address';
 import { PaymentState, PayMethod } from '@minomarkt/shared/values/order';
 import { z } from 'zod';
 
@@ -80,7 +81,7 @@ export const PaymentAtMollie = z
         canceledAt: momentOrNull,
         expiredAt: momentOrNull,
         links: z.object({
-            checkout: z.object({ href: z.url() }).nullish(),
+            checkout: z.object({ href: z.string() }).nullable().catch(null),
         }),
     })
     .transform((payment) => ({
@@ -93,7 +94,7 @@ export const PaymentAtMollie = z
                 ? (payment.details?.wallet ?? payment.method)
                 : payment.method,
         metadata: payment.metadata,
-        payAddress: payment.links.checkout?.href ?? null,
+        payAddress: paymentAddress(payment.links.checkout?.href ?? null),
         createdAt: payment.createdAt,
         paidAt: payment.paidAt,
         endedAt: payment.failedAt ?? payment.canceledAt ?? payment.expiredAt,

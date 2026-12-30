@@ -7,7 +7,6 @@ import { type SubmitEvent, useRef, useState } from 'react';
 import { MessageSource, replaceMessages } from '~/components/messages';
 import { PlainLink } from '~/components/page/plain-link';
 import { useShopWords } from '~/components/problem-text/shop-words';
-import { openAddress } from '~/lib/i18n/open-address';
 import { holdPress } from '~/lib/press-guard';
 import { KeyOwner } from '~/lib/query/query-keys';
 import { useFreshPage } from '~/lib/use-fresh-page';
@@ -16,6 +15,7 @@ import { submitPayment } from './actions';
 import type { AskedOrder } from './order-address';
 import { type CardFieldsHandle, readCardToken } from './pay/card-fields';
 import type { CardSettings } from './pay/mollie-script';
+import { openPayment } from './pay/open-payment';
 import { PayPart } from './pay/pay-part';
 import { useWaysHere } from './pay/use-ways-here';
 import {
@@ -116,7 +116,7 @@ export function PayForm({
         onSuccess: (result) => {
             switch (result?.after) {
                 case AfterPaying.GoOn: {
-                    openAddress(result.next);
+                    openPayment(result.next, order);
                     break;
                 }
                 case AfterPaying.LookAgain: {

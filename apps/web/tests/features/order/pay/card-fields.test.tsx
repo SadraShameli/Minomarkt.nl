@@ -8,6 +8,7 @@ import {
     CardFields,
     type CardFieldsHandle,
 } from '~/features/order/pay/card-fields';
+import { cardUnavailable } from '~/features/order/pay/card-unavailable';
 import type {
     CardFieldChange,
     CardToken,
@@ -19,6 +20,10 @@ const { askToken, leave, mount, openCardForm } = vi.hoisted(() => ({
     leave: vi.fn(),
     mount: vi.fn(),
     openCardForm: vi.fn(),
+}));
+
+vi.mock('~/features/order/pay/card-unavailable', () => ({
+    cardUnavailable: vi.fn(async () => undefined),
 }));
 
 vi.mock('~/features/order/pay/mollie-script', async (original) => ({
@@ -89,6 +94,7 @@ describe('the card fields', () => {
         const onUnavailable = vi.fn();
         const { ref } = await show(true, onUnavailable);
         expect(onUnavailable).toHaveBeenCalledOnce();
+        expect(cardUnavailable).toHaveBeenCalledExactlyOnceWith();
         expect(await act(() => ref.current?.askToken())).toEqual({
             fault: 'Betalen met kaart lukt nu niet. Kies een andere manier.',
             token: null,
@@ -133,9 +139,8 @@ describe('the card fields', () => {
             fault: 'Betalen met kaart lukt nu niet. Kies een andere manier.',
             token: null,
         });
-        expect(reportError).toHaveBeenCalledExactlyOnceWith(
-            new Error('Mollie card token request failed'),
-        );
+        expect(cardUnavailable).toHaveBeenCalledExactlyOnceWith();
+        expect(reportError).not.toHaveBeenCalled();
     });
 
     it('ask to check the card when Mollie gives no reason', async () => {

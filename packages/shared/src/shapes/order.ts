@@ -400,6 +400,10 @@ export const PlaceOrderInput = ActorInput.extend({
 );
 export type PlaceOrderInput = z.infer<typeof PlaceOrderInput>;
 
+export const PaymentReturn = z.object({
+    redirectFailed: z.boolean().default(false),
+});
+
 export const PlacedOrder = z.object({
     orderId: Id,
     number: z.string(),

@@ -152,7 +152,7 @@ One list, `AlertKind`. "Raised by" calls `raiseAlert`; P17 writes the text for t
 | `late_payment`                                                       | A payment, or an order repaired after a crash, for a time that is full or impossible                                                                                                                                                                                                                                       | P02                               | On                                        | `shop_payment_late`, off                                                                                                              |
 | `paid_online_after_all`                                              | A cash order was paid online                                                                                                                                                                                                                                                                                               | P02                               | On                                        | `shop_payment_check`, off                                                                                                             |
 | `payment_sent_back`                                                  | A double payment, or one for a cancelled order, was paid back by itself                                                                                                                                                                                                                                                    | P02                               | On                                        | `shop_payment_check`, off                                                                                                             |
-| `payment_check`                                                      | Any other difference in a payment, or Mollie has no answer for 15 minutes at the end of a hold                                                                                                                                                                                                                             | P02                               | On                                        | `shop_payment_check`, off                                                                                                             |
+| `payment_check`                                                      | A difference, no answer 15 minutes after the hold, or a checkout warning as described below                                                                                                                                                                                                                             | P02                               | On                                        | `shop_payment_check`, off                                                                                                             |
 | `stock_low`, `stock_out`, `stock_below`                              | A stock number reaches `ordering.lowStockAt`, reaches zero, or an order took more than there was                                                                                                                                                                                                                           | P02                               | On                                        | `shop_stock_low`, `shop_stock_out`, `shop_stock_below`, on                                                                            |
 | `points_failed`, `points_skipped`, `points_short`, `points_negative` | An entry cannot be written, the lock was not free, too few points, below zero                                                                                                                                                                                                                                              | P02, P21                          | On                                        | `shop_points_failed`, `shop_points_skipped`, `shop_points_short`, `shop_points_negative`, on                                          |
 | `welcome_twice`                                                      | The welcome offer on an order of someone who already paid another                                                                                                                                                                                                                                                          | P02                               | A note on the order and its card          | `shop_welcome_twice`, off                                                                                                             |
@@ -249,3 +249,25 @@ Medusa's scheduled jobs, in the worker only, made with `defineJob` of P04. Each 
 A part never talks to Tag Manager itself. It calls the typed functions of `features/measuring` (P26), which use the function `measure`.
 
 A page with a private link in its address loads no measuring at all, and is opened and left with a full load of the page (`openPrivatePage`). **One exception:** Google customer reviews asks its question on the private order page, only after a yes to marketing and only when the key is out of the address bar. P13 keeps the page working without the key in the address.
+
+## Checkout warnings
+
+A browser can report a failed card form or token request before there is an
+order. Send `card_unavailable` at most once per ten-minute UTC interval,
+through the technical alert channels. Normal field errors do not count.
+
+Use `payment_check` for the dashboard and configured Telegram chats.
+Old messages without `checkout` keep their meaning. Report a failed payment
+start or rejected checkout link immediately, including a browser that reports
+a failed navigation for its own open payment. The report never changes money.
+When the site asks for a return check within three seconds of payment creation
+and Mollie still says open, warn of a possible immediate return. This also
+catches a silent fallback to the order page without a browser error.
+Only the method, order identifier and fixed reason go to diagnostics.
+
+Every five minutes, after reconciliation, `sync-payments` checks the latest
+attempt of each online order started in the last hour. Warn on the first
+unpaid order after five minutes, even if the cart was reopened. Exclude bank
+processing, orders with a payment, and orders switched to cash. This is a
+possible checkout problem, not proof of a fault. Deduplicate by order and
+reason. Monitoring must never undo a payment or make an unknown result final.

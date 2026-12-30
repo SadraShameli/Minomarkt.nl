@@ -131,6 +131,7 @@ export const AlertKind = {
     OrderingStillOff: 'ordering_still_off',
     ChoiceStockWrong: 'choice_stock_wrong',
     SearchRefreshRefused: 'search_refresh_refused',
+    CardUnavailable: 'card_unavailable',
     GoogleFailed: 'google_failed',
     FiguresDiffer: 'figures_differ',
     EraseFailed: 'erase_failed',

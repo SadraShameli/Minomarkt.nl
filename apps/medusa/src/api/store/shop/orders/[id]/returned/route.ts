@@ -1,6 +1,7 @@
 import type { MedusaResponse } from '@medusajs/framework/http';
-import type { OrderView } from '@minomarkt/shared/shapes/order';
+import { type OrderView, PaymentReturn } from '@minomarkt/shared/shapes/order';
 
+import { readInput } from '~/api/read-input';
 import {
     askedOrderOf,
     languageOf,
@@ -18,7 +19,8 @@ export async function POST(
 ): Promise<void> {
     const { scope } = request;
     const orderId = await findAskedOrder(scope, askedOrderOf(request));
-    await settleReturned(scope, orderId);
+    const { redirectFailed } = readInput(PaymentReturn, request.body ?? {});
+    await settleReturned(scope, orderId, redirectFailed);
     response
         .set('cache-control', 'no-store')
         .json(await viewOfOrder(scope, orderId, languageOf(request)));

@@ -582,6 +582,10 @@ export function stopStockAlert(input: CodeInput) {
     return tell(`${OWN}/stock-alerts/stop`, input, Received);
 }
 
+export function reportCardFailure() {
+    return tell(`${OWN}/card-failure`, {}, Received);
+}
+
 export function makeCart(input: ActionInput) {
     return tell(`${OWN}/cart`, input, CartAnswer);
 }
@@ -744,8 +748,9 @@ export function reopenCart(order: OrderAccess, input: ReopenCartInput) {
     return tellOrder('/change', order, input, ChangedOrder);
 }
 
-export function settlePayment(order: OrderAccess) {
-    return tellOrder('/returned', order, {}, OrderView);
+export function settlePayment(order: OrderAccess, redirectFailed = false) {
+    const body = redirectFailed ? { redirectFailed } : {};
+    return tellOrder('/returned', order, body, OrderView);
 }
 
 export function askReviewQuestion(order: OrderAccess) {

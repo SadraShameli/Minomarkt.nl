@@ -1,5 +1,7 @@
 import 'server-only';
 
+import { paymentAddress } from '@minomarkt/shared/payment-address';
+
 import {
     accountAddress,
     AccountSection,
@@ -12,7 +14,6 @@ import {
 } from './order-address';
 import { OrderAction } from './order-kinds';
 import type { OrderButton } from './order-state';
-import { trustedPayAddress } from './pay/pay-address';
 import type { ShopPages } from './shop-pages';
 import type { UsableButton } from './shown-order';
 
@@ -37,7 +38,7 @@ function placeOf(
             return pages.contactUrl;
         }
         case OrderAction.ContinuePaying: {
-            return address === null ? null : trustedPayAddress(address);
+            return paymentAddress(address);
         }
         case OrderAction.OtherWay:
         case OrderAction.Pay: {

@@ -46,6 +46,7 @@ export interface PaymentToStart extends StartPaymentInput {
 }
 
 export interface StartedPayment {
+    readonly state: PaymentState;
     readonly attemptId: string;
     readonly payAddress: string | null;
 }
@@ -254,6 +255,7 @@ export const startPayment = createWorkflow(
         });
         return new WorkflowResponse(
             transform({ attempt }, (given): StartedPayment => ({
+                state: given.attempt.state,
                 attemptId: given.attempt.attemptId,
                 payAddress: given.attempt.payAddress,
             })),

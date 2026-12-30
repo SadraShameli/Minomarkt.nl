@@ -26,6 +26,15 @@ import * as z from 'zod';
 
 import { LinkValues, MailDish, MailRequest, ShopOrder } from './values.ts';
 
+export const CheckoutIssue = {
+    Start: 'start',
+    Redirect: 'redirect',
+    EarlyReturn: 'early_return',
+    Unpaid: 'unpaid',
+} as const;
+
+export type CheckoutIssue = (typeof CheckoutIssue)[keyof typeof CheckoutIssue];
+
 export const SentBackCause = {
     PaidTwice: 'paid_twice',
     OrderCancelled: 'order_cancelled',
@@ -132,6 +141,13 @@ export const ALERT_VALUES = {
     [AlertKind.PaymentCheck]: z.object({
         alert: z.literal(AlertKind.PaymentCheck),
         ...aboutOrder,
+        checkout: z
+            .object({
+                issue: z.enum(CheckoutIssue),
+                method: z.enum(PayMethod).nullable(),
+            })
+            .nullable()
+            .default(null),
         expectedCents: Cents,
         received: z
             .object({
@@ -273,6 +289,9 @@ export const ALERT_VALUES = {
         found: z.int().nonnegative(),
         present: z.int().nonnegative(),
     }),
+    [AlertKind.CardUnavailable]: z.object({
+        alert: z.literal(AlertKind.CardUnavailable),
+    }),
     [AlertKind.GoogleFailed]: z.object({
         alert: z.literal(AlertKind.GoogleFailed),
         dish: z.string().nullable(),
@@ -353,6 +372,7 @@ export const ALERT_MAILS = {
     [AlertKind.OrderingStillOff]: MessageKind.ShopSetupProblem,
     [AlertKind.ChoiceStockWrong]: MessageKind.ShopTechnical,
     [AlertKind.SearchRefreshRefused]: MessageKind.ShopTechnical,
+    [AlertKind.CardUnavailable]: MessageKind.ShopTechnical,
     [AlertKind.GoogleFailed]: MessageKind.ShopTechnical,
     [AlertKind.FiguresDiffer]: MessageKind.ShopTechnical,
     [AlertKind.EraseFailed]: MessageKind.ShopTechnical,

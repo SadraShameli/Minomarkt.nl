@@ -35,7 +35,7 @@ This file says what the part does, every state and every text. It points to the 
 
 ### 3. Paying (P1)
 
-1. **Given** iDEAL, **When** the button is pressed, **Then** the customer follows Mollie's checkout link and comes back to the private page. Mollie can send the customer straight to `https://pay.ideal.nl`. The same address is allowed when retrying or continuing payment. Other iDEAL hosts are not trusted.
+1. **Given** an online method, **When** the button is pressed, **Then** the customer follows the checkout link from Mollie's authenticated payment response. A bank or wallet may host it. The site accepts no destination from a visitor. Initial payment, retry and continuation use the same rule. Only absolute HTTPS links without credentials or a nonstandard port are accepted, except HTTP localhost for the local simulator. A missing link is normal for a paid or pending payment. An open payment without a usable link is an incident.
 2. **Given** card, **When** it is chosen, **Then** name, number, date and code are typed on our page in Mollie's own fields. Our site and server never see them.
 3. **Given** paying in the shop, **When** it is chosen, **Then** the button and the page say that they pay when they collect it.
 4. **Given** a payment that failed, was cancelled or ran out of time, **When** the customer comes back, **Then** they read it, see until when the time is held, and can pay in any way that is offered, or cancel.

@@ -6,6 +6,12 @@ import type { PartRules } from './types';
 export const checkout: PartRules = {
     rules: [
         {
+            address: '/store/shop/card-failure',
+            limit: [LimitName.CartChange],
+            method: Method.Post,
+            role: Access.Site,
+        },
+        {
             address: '/store/shop/status',
             method: Method.Get,
             role: Access.Site,

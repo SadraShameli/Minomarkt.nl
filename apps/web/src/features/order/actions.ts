@@ -24,6 +24,7 @@ import {
     changeWayOfPaying,
     reopenCart,
     retryPayment,
+    settlePayment,
 } from '~/server/shop';
 
 import { AskedOrder, privateAddress } from './order-address';
@@ -80,6 +81,17 @@ export async function claimReviewQuestion(sent: AskedOrder): Promise<boolean> {
     }
     const answer = await askReviewQuestion(order.data);
     return !isProblem(answer) && answer.ask;
+}
+
+export async function reportPaymentRedirect(sent: AskedOrder): Promise<void> {
+    const order = AskedOrder.safeParse(sent);
+    if (!order.success) {
+        return;
+    }
+    const answer = await settlePayment(order.data, true);
+    if (isProblem(answer)) {
+        throw new Error('Could not report a blocked payment redirect');
+    }
 }
 
 export async function submitPayment(sent: SentPayment): Promise<PaymentAnswer> {

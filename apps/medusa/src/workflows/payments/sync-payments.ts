@@ -36,6 +36,7 @@ import {
     readAttempts,
     repeatAttempt,
 } from './attempts';
+import { planCheckoutWarnings } from './checkout-warning';
 import { handleMessage } from './handle-message';
 import { askMollie } from './settle-payment';
 import {
@@ -254,6 +255,7 @@ export async function syncPayments(
         () => planDifferences(scope),
         () => planStoppedWork(scope, settled),
         () => planUntoldRefunds(scope, settled),
+        () => planCheckoutWarnings(scope, startedAt),
     ];
     const faults: unknown[] = [];
     let handled = 0;

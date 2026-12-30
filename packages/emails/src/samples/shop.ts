@@ -20,6 +20,7 @@ import type { MailOrSmsKind } from '../define.ts';
 import {
     ALERT_MAILS,
     type AlertValues,
+    CheckoutIssue,
     KeyedService,
     KeyFault,
     SentBackCause,
@@ -219,15 +220,27 @@ export const alertSamples: AlertSamples = {
         }),
     ],
     [AlertKind.PaymentCheck]: [
+        named('Betaalpagina', {
+            ...order,
+            alert: AlertKind.PaymentCheck,
+            checkout: {
+                issue: CheckoutIssue.Redirect,
+                method: PayMethod.Ideal,
+            },
+            expectedCents: 2830,
+            received: null,
+        }),
         named('Ander bedrag', {
             ...order,
             alert: AlertKind.PaymentCheck,
+            checkout: null,
             expectedCents: 2830,
             received: { amountCents: 2000, currency: 'EUR' },
         }),
         named('Geen antwoord', {
             ...order,
             alert: AlertKind.PaymentCheck,
+            checkout: null,
             expectedCents: 2830,
             received: null,
         }),
@@ -407,6 +420,9 @@ export const alertSamples: AlertSamples = {
             found: 3,
             present: 100,
         }),
+    ],
+    [AlertKind.CardUnavailable]: [
+        named('Kaartbetaling', { alert: AlertKind.CardUnavailable }),
     ],
     [AlertKind.GoogleFailed]: [
         named('Google', { alert: AlertKind.GoogleFailed, dish: null }),

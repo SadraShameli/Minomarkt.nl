@@ -275,6 +275,7 @@ async function tellNoAnswer(
             },
             values: {
                 alert: AlertKind.PaymentCheck,
+                checkout: null,
                 orderId,
                 number: String(record.visible_number),
                 expectedCents: Math.max(0, openCents),

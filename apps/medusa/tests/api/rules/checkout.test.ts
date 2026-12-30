@@ -20,6 +20,7 @@ const EXPECTED: Readonly<
     ],
     'GET /store/shop/orders/:id': [Access.GuestOrCustomer, []],
     'GET /store/shop/status': [Access.Site, []],
+    'POST /store/shop/card-failure': [Access.Site, [LimitName.CartChange]],
     'POST /store/shop/cart/:id/details': [
         Access.GuestOrCustomer,
         [LimitName.CartChange],
@@ -51,6 +52,7 @@ const EXPECTED: Readonly<
 const OF_OTHER_PARTS = new Set(['/orders/:id/again', '/orders/:id/receipt']);
 
 const FOLDERS = [
+    'card-failure',
     'cart/[id]/checkout',
     'cart/[id]/details',
     'cart/[id]/place',
