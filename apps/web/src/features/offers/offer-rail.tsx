@@ -4,11 +4,7 @@ import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { Swinging } from '~/components/motion/swinging';
 import { Card } from '~/components/ui/card';
-import {
-    Carousel,
-    CarouselContent,
-    CarouselItem,
-} from '~/components/ui/carousel';
+import { Carousel, CarouselContent } from '~/components/ui/carousel';
 import { Link } from '~/lib/i18n/navigation';
 import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
@@ -18,10 +14,9 @@ import { OfferDrawing } from './offer-drawing';
 import { rangeText } from './offer-texts';
 import { RollingPrice } from './rolling-price';
 import type { ShownOffer } from './shown-offer';
+import { TicketItem } from './ticket-item';
 
 export const MOST_TICKETS = 3;
-
-const PLAIN_ITEM = { 'aria-roledescription': undefined, role: undefined };
 
 const WIDTHS: Readonly<Record<number, string>> = {
     1: 'desktop:w-full',
@@ -87,17 +82,15 @@ export function OfferRail({
                     render={<ul />}
                 >
                     {shown.map((offer) => (
-                        <CarouselItem
-                            {...PLAIN_ITEM}
+                        <TicketItem
                             className={cn(
                                 'w-[min(78vw,340px)]',
                                 WIDTHS[shown.length],
                             )}
                             key={offer.key}
-                            render={<li />}
                         >
                             <OfferTicket offer={offer} />
-                        </CarouselItem>
+                        </TicketItem>
                     ))}
                 </CarouselContent>
             </Carousel>
