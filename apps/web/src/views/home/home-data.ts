@@ -6,10 +6,12 @@ import { DepositMode } from '@minomarkt/shared/values/order';
 import { getLocale, getTranslations } from 'next-intl/server';
 import * as z from 'zod';
 
+import { shownPackages } from '~/blocks/bundle/bundle';
 import { DrawingName } from '~/components/drawings/names';
 import type { PageAction } from '~/components/page/page-actions';
 import type { Step } from '~/components/page/step-list';
 import type { PhotoView } from '~/content/utilities/photo-from-media';
+import { type PackageCardFacts, packageCardFacts } from '~/features/menu';
 import type { Translator } from '~/lib/i18n/translator';
 import type { ContentBlock } from '~/server/content-view';
 import { type ArticleSummary, readArticles } from '~/server/content/articles';
@@ -104,6 +106,7 @@ export interface HomeData {
         readonly title: string;
     };
     readonly catering: HomeCatering | null;
+    readonly deals: readonly PackageCardFacts[];
     readonly depositMode: DepositMode;
     readonly groups: readonly DishGroup[];
     readonly reviews: HomeReviews | null;
@@ -191,6 +194,9 @@ export async function readHomeData(
     return {
         articles,
         catering: cateringOf(block),
+        deals: shownPackages([], menu?.packages ?? []).map((offered) =>
+            packageCardFacts(offered, menu?.dishes ?? []),
+        ),
         depositMode: settings?.ordering.depositMode ?? DepositMode.Off,
         groups,
         reviews: reviews && {

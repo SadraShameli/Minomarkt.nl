@@ -1,4 +1,5 @@
 import { Locale } from '@minomarkt/shared/values/locale';
+import { samplePackage } from '@minomarkt/web/tests/sample-dish';
 import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -8,13 +9,14 @@ import { addressSentence, readHomeData, stepsOf } from '~/views/home/home-data';
 import { blockOf } from '../page';
 
 vi.mock('~/environment', () => ({ environment: {} }));
-const { readArticles, readQuotes } = vi.hoisted(() => ({
+const { readArticles, readMenu, readQuotes } = vi.hoisted(() => ({
     readArticles: vi.fn(),
+    readMenu: vi.fn(),
     readQuotes: vi.fn(),
 }));
 
 vi.mock('~/server/shop', () => ({
-    readMenu: async () => ({ categories: [], dishes: [] }),
+    readMenu,
     readSettings: async () => ({
         company: { address: { city: '', locality: '', street: '' } },
         ordering: { depositMode: 'off' },
@@ -68,6 +70,7 @@ function homeWithout(
 beforeEach(() => {
     vi.clearAllMocks();
     readArticles.mockResolvedValue([{ id: '1' }]);
+    readMenu.mockResolvedValue({ categories: [], dishes: [], packages: [] });
     readQuotes.mockResolvedValue([]);
 });
 
@@ -85,6 +88,7 @@ describe('the parts of the home page', () => {
             },
             shop: { text: 'Kom langs.' },
             title: 'Welkom',
+            deals: [],
         });
     });
 
@@ -117,6 +121,19 @@ describe('the parts of the home page', () => {
             DrawingName.Butcher,
             DrawingName.Wrap,
         ]);
+    });
+
+    it('offer the packages of the menu in their order', async () => {
+        readMenu.mockResolvedValue({
+            categories: [],
+            dishes: [],
+            packages: [
+                samplePackage({ id: 'second', position: 2 }),
+                samplePackage({ id: 'first', position: 1 }),
+            ],
+        });
+        const { deals } = await readHomeData(homeWithout(), 'Home');
+        expect(deals.map(({ id }) => id)).toEqual(['first', 'second']);
     });
 
     it('take the name of the page without a title', async () => {

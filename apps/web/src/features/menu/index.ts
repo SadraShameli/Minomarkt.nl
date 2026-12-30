@@ -63,9 +63,9 @@ export {
 } from './order-actions';
 export { OrderButton } from './order-button';
 export { looksInRow, PackageCard } from './package-card';
-export { packageCardFacts } from './package-card-facts';
+export { type PackageCardFacts, packageCardFacts } from './package-card-facts';
 export { PackagePrice, PackageSaving } from './package-price';
-export { PackageCardRow } from './package-card-row';
+export { PackageCardRow, type PackageCardRowProps } from './package-card-row';
 export { PackageRow } from './package-row';
 export { PHOTO_SIZES } from './photo-sizes';
 export { pricedPackage } from './priced-package';
