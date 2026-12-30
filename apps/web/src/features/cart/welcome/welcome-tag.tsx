@@ -8,6 +8,7 @@ import { Enter } from '~/components/motion/enter';
 import { Swinging } from '~/components/motion/swinging';
 import type { PageLink } from '~/components/page/arrow-link';
 import { Button } from '~/components/ui/button';
+import { Card } from '~/components/ui/card';
 import { CopyState, useCopy } from '~/lib/use-copy';
 import { PanelTitle } from '~/views/parts/panel-title';
 
@@ -74,13 +75,13 @@ export function WelcomeTag({
                 <Enter effect={EntranceEffect.Card}>
                     <div className="origin-top" data-swings="">
                         <span className="relative z-1 mx-auto -mt-10 -mb-6.5 block h-21 w-2 rounded-full bg-primary-300" />
-                        <div className="relative grid justify-items-center gap-5 rounded-[44px] bg-primary-600 px-6 pt-18 pb-10 text-center before:absolute before:start-1/2 before:top-5.5 before:-ms-4 before:size-8 before:rounded-full before:bg-(--panel-color) desktop:px-9">
+                        <Card className="relative grid justify-items-center gap-5 rounded-[44px] bg-primary-600 px-6 pt-18 pb-10 text-center text-white before:absolute before:start-1/2 before:top-5.5 before:-ms-4 before:size-8 before:rounded-full before:bg-(--panel-color) desktop:data-[size=default]:rounded-[44px] desktop:data-[size=default]:px-9 desktop:data-[size=default]:pt-18 desktop:data-[size=default]:pb-10">
                             {state === WelcomeState.Available ? (
                                 <TagCode code={offer.code} />
                             ) : (
                                 <WelcomeNote order={order} state={state} />
                             )}
-                        </div>
+                        </Card>
                     </div>
                 </Enter>
             </Swinging>

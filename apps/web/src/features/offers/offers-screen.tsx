@@ -73,8 +73,8 @@ function useSeats({ coming, orderUrl, running, welcome }: Offers) {
         name: offer.dish.name,
     });
     const seated = [...running, ...coming].slice(0, SEATS - (welcome ? 1 : 0));
-    const now = [
-        ...running.map(seatOf),
+    const seats = [
+        ...seated.map(seatOf),
         ...(welcome
             ? [
                   {
@@ -92,12 +92,6 @@ function useSeats({ coming, orderUrl, running, welcome }: Offers) {
                   },
               ]
             : []),
-    ];
-    const seats = [
-        ...now,
-        ...coming
-            .slice(0, Math.max(0, SEATS - now.length))
-            .map((offer, place) => seatOf(offer, now.length + place)),
     ];
     return seats.map(({ name, ...seat }) => ({
         ...seat,
@@ -159,7 +153,7 @@ export function OffersScreen({
                     <PanelTitle className="mb-6 desktop:mb-11 desktop:text-[clamp(44px,5.6vw,88px)]">
                         {t('coming')}
                     </PanelTitle>
-                    <OfferRail offers={coming} />
+                    <OfferRail label={t('coming')} offers={coming} />
                 </Panel>
             )}
             {welcome && (

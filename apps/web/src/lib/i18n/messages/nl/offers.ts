@@ -23,6 +23,7 @@ export const offers = {
     today: 'Alleen vandaag.',
     until: 'Geldig t/m {date}.',
     welcome: {
+        applied: 'In je mandje',
         code: 'Jouw code',
         copied: 'Gekopieerd',
         copy: 'Kopieer de code',
@@ -33,5 +34,7 @@ export const offers = {
         tag: 'Eerste tas? Dan {amount} korting',
         tear: 'Scheur af en kopieer',
         ticket: 'Welkom! Korting op je eerste online bestelling',
+        used: 'Gebruikt',
+        usedTitle: 'Je welkomstkorting is al gebruikt',
     },
 };

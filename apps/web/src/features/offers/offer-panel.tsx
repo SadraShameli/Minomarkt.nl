@@ -27,8 +27,11 @@ import {
     type ShownOffer,
 } from './shown-offer';
 
-export const ARRIVES =
-    'motion-safe:in-data-turned:animate-enter-move [--enter-time:600ms] [--enter-y:18px]';
+export const PHOTO_ARRIVES =
+    'motion-safe:in-data-turned:animate-enter-card [--enter-time:850ms] [--enter-y:80px]';
+
+export const WORDS_ARRIVE =
+    '[--enter-time:650ms] [&>*]:[--enter-y:34px] motion-safe:in-data-turned:[&>*]:animate-enter-move [&>:nth-child(2)]:[--enter-wait:70ms] [&>:nth-child(3)]:[--enter-wait:140ms] [&>:nth-child(4)]:[--enter-wait:210ms] [&>:nth-child(5)]:[--enter-wait:280ms]';
 
 const USUAL_DAYS = 10;
 
@@ -65,7 +68,7 @@ export function OfferPanel({
             <Link
                 aria-hidden
                 className={cn(
-                    ARRIVES,
+                    PHOTO_ARRIVES,
                     'overflow-clip rounded-[24px] desktop:rounded-[32px]',
                 )}
                 href={address}
@@ -80,14 +83,16 @@ export function OfferPanel({
             </Link>
             <div
                 className={cn(
-                    ARRIVES,
-                    'grid justify-items-start gap-2.5 [--enter-wait:60ms] desktop:gap-3.5',
+                    WORDS_ARRIVE,
+                    'grid justify-items-start gap-2.5 desktop:gap-3.5',
                 )}
             >
                 <DiscountBadge percentHundredths={percentHundredths} />
                 <h2 className="text-[clamp(23px,2.1vw,34px)] leading-[1.05] font-extrabold tracking-[-0.02em] text-balance wrap-break-word">
-                    <Link className="link-line" href={address}>
-                        {dish.name}
+                    <Link href={address}>
+                        <span className="link-line link-line-strong">
+                            {dish.name}
+                        </span>
                     </Link>
                 </h2>
                 <RollingPrice

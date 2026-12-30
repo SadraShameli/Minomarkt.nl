@@ -27,6 +27,7 @@ export const offers: Translated<typeof source> = {
     today: 'Tylko dzisiaj.',
     until: 'Ważne do: {date}.',
     welcome: {
+        applied: 'W koszyku',
         code: 'Twój kod',
         copied: 'Skopiowano',
         copy: 'Skopiuj kod',
@@ -37,5 +38,7 @@ export const offers: Translated<typeof source> = {
         tag: 'Pierwsza torba? {amount} zniżki',
         tear: 'Oderwij i skopiuj',
         ticket: 'Witaj! Zniżka na pierwsze zamówienie online',
+        used: 'Wykorzystano',
+        usedTitle: 'Twoja zniżka powitalna jest już wykorzystana',
     },
 };

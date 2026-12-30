@@ -27,6 +27,7 @@ export const offers: Translated<typeof source> = {
     today: 'Лише сьогодні.',
     until: 'Діє до: {date}.',
     welcome: {
+        applied: 'У кошику',
         code: 'Твій код',
         copied: 'Скопійовано',
         copy: 'Скопіювати код',
@@ -37,5 +38,7 @@ export const offers: Translated<typeof source> = {
         tag: 'Перший пакет? Знижка {amount}',
         tear: 'Відірвати й скопіювати',
         ticket: 'Вітаємо! Знижка на перше онлайн-замовлення',
+        used: 'Використано',
+        usedTitle: 'Твою вітальну знижку вже використано',
     },
 };

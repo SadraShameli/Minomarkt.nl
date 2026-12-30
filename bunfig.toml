@@ -940,7 +940,6 @@ files = [
     "apps/medusa/src/admin/i18n/index.ts",
     "apps/medusa/src/telegram/{commands,screens}/**",
     "apps/web/src/app/**",
-    "apps/web/src/components/drawings/files/svg.d.ts",
     "apps/web/src/fonts/woff2.d.ts",
     "apps/web/src/lib/i18n/request.ts",
     "apps/web/src/server/image-cache.ts",

@@ -27,6 +27,7 @@ export const offers: Translated<typeof source> = {
     today: 'Nur heute.',
     until: 'Gültig bis {date}.',
     welcome: {
+        applied: 'Im Warenkorb',
         code: 'Dein Code',
         copied: 'Kopiert',
         copy: 'Code kopieren',
@@ -37,5 +38,7 @@ export const offers: Translated<typeof source> = {
         tag: 'Erste Tüte? Dann {amount} Rabatt',
         tear: 'Abreißen und kopieren',
         ticket: 'Willkommen! Rabatt auf deine erste Onlinebestellung',
+        used: 'Eingelöst',
+        usedTitle: 'Dein Willkommensrabatt ist schon eingelöst',
     },
 };

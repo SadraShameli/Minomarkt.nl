@@ -2,7 +2,7 @@ import { amountText } from '@minomarkt/shared/amounts';
 import { useLocale } from 'next-intl';
 
 import type { MotionStyle } from '~/components/motion/timing';
-import { OldPrice } from '~/features/menu/dish-price';
+import { OldPrice } from '~/features/menu';
 import { cn } from '~/lib/utils';
 
 const DIGIT = /^\d$/;
@@ -67,8 +67,8 @@ export function RollingPrice({
 }) {
     const locale = useLocale();
     const text = amountText(priceCents, { locale });
-    const before = wasCents === null ? text : amountText(wasCents, { locale });
-    const shift = before.length - text.length;
+    const was = wasCents === null ? text : amountText(wasCents, { locale });
+    const before = was.length === text.length ? was : text;
 
     return (
         <p
@@ -82,7 +82,7 @@ export function RollingPrice({
             <span aria-hidden className="whitespace-nowrap" dir="ltr">
                 {Array.from(text, (digit, place) => (
                     <RollingDigit
-                        before={before[place + shift]}
+                        before={before[place]}
                         digit={digit}
                         key={place}
                         order={place}

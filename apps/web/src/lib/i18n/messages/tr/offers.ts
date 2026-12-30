@@ -27,6 +27,7 @@ export const offers: Translated<typeof source> = {
     today: 'Yalnızca bugün.',
     until: 'Son gün: {date}.',
     welcome: {
+        applied: 'Sepetinde',
         code: 'Kodun',
         copied: 'Kopyalandı',
         copy: 'Kodu kopyala',
@@ -37,5 +38,7 @@ export const offers: Translated<typeof source> = {
         tag: 'İlk çantan mı? {amount} indirim senin',
         tear: 'Kopar ve kopyala',
         ticket: 'Hoş geldin! İlk online siparişine indirim',
+        used: 'Kullanıldı',
+        usedTitle: 'Hoş geldin indirimini zaten kullandın',
     },
 };

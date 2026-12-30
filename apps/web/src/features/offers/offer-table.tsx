@@ -4,8 +4,10 @@ import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { type PointerEvent, type ReactNode, useRef, useState } from 'react';
 
+import { GlidingMarker } from '~/components/motion/gliding-marker';
 import { Button } from '~/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '~/components/ui/tabs';
+import { cn } from '~/lib/utils';
 
 import { TableSeats } from './table-seats';
 
@@ -156,13 +158,22 @@ export function OfferTable({
                 >
                     {offers.map(({ key, label }, place) => (
                         <TabsTrigger key={key} value={place}>
-                            {label}
+                            {place === chosen && (
+                                <GlidingMarker
+                                    className="inset-0 z-0 rounded-pill bg-primary-950"
+                                    name="offers"
+                                />
+                            )}
+                            <span className="relative">{label}</span>
                         </TabsTrigger>
                     ))}
                 </TabsList>
                 {offers.map(({ content, key }, place) => (
                     <TabsContent
-                        className="mt-5 desktop:mt-8 desktop:min-h-[330px]"
+                        className={cn(
+                            'mt-5 [--enter-time:500ms] [--enter-wait:0ms] motion-safe:in-data-turned:animate-enter-fade desktop:mt-8 desktop:min-h-[330px]',
+                            place !== chosen && 'hidden',
+                        )}
                         keepMounted
                         key={key}
                         value={place}
@@ -174,7 +185,7 @@ export function OfferTable({
             <div className="relative mt-6 w-full max-w-[430px] justify-self-center desktop:mt-0 desktop:max-w-[min(100%,780px,calc(100svh-200px))] desktop:justify-self-end">
                 <div
                     aria-hidden
-                    className="relative aspect-square cursor-grab touch-pan-y drop-shadow-[0_22px_26px] drop-shadow-primary-950/30 select-none [--table-start:-90deg] data-held:cursor-grabbing motion-safe:animate-table-spin motion-safe:not-data-held:transition-[--turn] motion-safe:not-data-held:duration-1000 motion-safe:not-data-held:ease-[cubic-bezier(0.3,1.25,0.5,1)] desktop:[--table-start:180deg] desktop:rtl:[--table-start:0deg]"
+                    className="relative aspect-square cursor-grab touch-pan-y drop-shadow-[0_22px_26px] drop-shadow-primary-950/30 select-none [--table-start:-90deg] data-held:cursor-grabbing motion-safe:animate-table-spin motion-safe:not-data-held:transition-[--turn] motion-safe:not-data-held:duration-1000 motion-safe:not-data-held:ease-spring desktop:[--table-start:180deg] desktop:rtl:[--table-start:0deg]"
                     onPointerCancel={letGo}
                     onPointerDown={grab}
                     onPointerMove={pull}

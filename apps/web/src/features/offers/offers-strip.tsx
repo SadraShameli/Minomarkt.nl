@@ -9,6 +9,7 @@ import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
 import { ButtonLink } from '~/components/page/button-link';
 import { Panel, PanelTone } from '~/components/page/panels';
+import { Card } from '~/components/ui/card';
 import { routes } from '~/lib/routes';
 import { cn } from '~/lib/utils';
 
@@ -35,7 +36,7 @@ interface StripProps {
 }
 
 const CARD =
-    'grid overflow-clip rounded-[28px] desktop:rounded-[44px] desktop:items-center';
+    'grid gap-0 overflow-clip rounded-[28px] p-0 desktop:items-center desktop:data-[size=default]:rounded-[44px] desktop:data-[size=default]:p-0';
 
 const BAG = 'absolute -start-[28%] -bottom-[8%] h-auto w-[155%] max-w-none';
 const FOOD =
@@ -46,10 +47,9 @@ const SEATS = 4;
 function drawingsOnTable({ coming, running, welcome }: Offers): DrawingName[] {
     const seated = [...running, ...coming].slice(0, SEATS - (welcome ? 1 : 0));
     return [
-        ...running.map(({ drawing }) => drawing),
+        ...seated.map(({ drawing }) => drawing),
         ...(welcome ? [welcomeDrawing(seated)] : []),
-        ...coming.map(({ drawing }) => drawing),
-    ].slice(0, SEATS);
+    ];
 }
 
 function AllOffers({
@@ -77,11 +77,15 @@ function TableStrip({ first, offers }: StripProps) {
 
     return (
         <Enter
-            className={cn(
-                CARD,
-                'bg-primary-200 desktop:grid-cols-[minmax(0,1fr)_minmax(0,420px)]',
-            )}
             effect={EntranceEffect.Card}
+            render={
+                <Card
+                    className={cn(
+                        CARD,
+                        'bg-primary-200 desktop:grid-cols-[minmax(0,1fr)_minmax(0,420px)]',
+                    )}
+                />
+            }
         >
             <div className="grid justify-items-start gap-3 px-6 pt-8 pb-5 desktop:gap-3.5 desktop:py-11 desktop:ps-16 desktop:pe-8">
                 <DiscountBadge percentHundredths={percentHundredths} />
@@ -119,11 +123,15 @@ function BagStrip({ first, offers }: StripProps) {
 
     return (
         <Enter
-            className={cn(
-                CARD,
-                'bg-primary-300 px-6 desktop:grid-cols-[240px_minmax(0,1fr)] desktop:gap-x-13 desktop:px-13',
-            )}
             effect={EntranceEffect.Card}
+            render={
+                <Card
+                    className={cn(
+                        CARD,
+                        'bg-primary-300 px-6 desktop:grid-cols-[240px_minmax(0,1fr)] desktop:gap-x-13 desktop:data-[size=default]:px-13',
+                    )}
+                />
+            }
         >
             <div className="grid justify-items-start gap-4 pt-8 pb-4 desktop:order-1 desktop:gap-4.5 desktop:py-11">
                 <h2 className="text-[clamp(27px,3.6vw,56px)] leading-none font-extrabold tracking-[-0.025em] text-balance">
@@ -171,11 +179,13 @@ function RailStrip({ offers }: Pick<StripProps, 'offers'>) {
 
     return (
         <Enter
-            className="overflow-clip rounded-[28px] bg-primary-950 px-(--rail-room) pt-6 pb-8 text-white [--rail-dark:var(--color-primary-600)] [--rail-light:var(--color-primary-300)] [--rail-middle:var(--color-primary-400)] [--rail-room:24px] [--ticket:var(--color-primary-50)] focus-on-dark desktop:rounded-[44px] desktop:pt-10 desktop:pb-14 desktop:[--rail-room:56px]"
             data-tone={PanelTone.Dark}
             effect={EntranceEffect.Card}
+            render={
+                <Card className="gap-0 overflow-clip rounded-[28px] bg-primary-950 px-(--rail-room) pt-6 pb-8 text-white [--rail-dark:var(--color-primary-600)] [--rail-light:var(--color-primary-300)] [--rail-middle:var(--color-primary-400)] [--rail-room:24px] [--ticket:var(--color-primary-50)] focus-on-dark desktop:[--rail-room:56px] desktop:data-[size=default]:rounded-[44px] desktop:data-[size=default]:px-(--rail-room) desktop:data-[size=default]:pt-10 desktop:data-[size=default]:pb-14" />
+            }
         >
-            <OfferRail offers={tickets} />
+            <OfferRail label={t('label')} offers={tickets} />
             <div className="mt-5 flex flex-wrap items-center justify-between gap-x-10 gap-y-5 desktop:mt-12">
                 <h2 className="text-[clamp(28px,3vw,46px)] leading-none font-extrabold tracking-[-0.025em] text-balance">
                     {welcome

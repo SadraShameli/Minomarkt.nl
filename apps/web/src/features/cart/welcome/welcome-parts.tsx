@@ -6,7 +6,8 @@ import type { ReactNode } from 'react';
 
 import { EntranceEffect } from '~/components/motion/effects';
 import { Enter } from '~/components/motion/enter';
-import { ArrowLink, type PageLink } from '~/components/page/arrow-link';
+import type { PageLink } from '~/components/page/arrow-link';
+import { ButtonLink } from '~/components/page/button-link';
 import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
@@ -50,23 +51,27 @@ export function WelcomeNote({
     readonly state: WelcomeState;
 }): ReactNode {
     const t = useTranslations('cart.welcome');
+    const stamp = useTranslations('offers.welcome');
 
     if (state === WelcomeState.Available) {
         return null;
     }
+    const next =
+        state === WelcomeState.Applied
+            ? { title: t('toCart'), url: routes.cart }
+            : order;
     return (
-        <div className="grid justify-items-center gap-2">
-            <p className="text-[17px] leading-[1.3] font-bold text-balance desktop:text-[19px]">
+        <div className="grid justify-items-center gap-4.5">
+            <p className="flex items-center gap-3 text-[34px] leading-none font-extrabold tracking-[-0.02em] desktop:text-[42px]">
+                <Check className="size-[0.9em] [stroke-width:3]" />
+                {stamp(state)}
+            </p>
+            <p className="max-w-[24em] leading-[1.35] text-balance">
                 {t(state)}
             </p>
-            <ArrowLink
-                link={
-                    state === WelcomeState.Applied
-                        ? { title: t('toCart'), url: routes.cart }
-                        : order
-                }
-                prefetch={false}
-            />
+            <ButtonLink href={next.url} prefetch={false} variant="outline">
+                {next.title}
+            </ButtonLink>
         </div>
     );
 }

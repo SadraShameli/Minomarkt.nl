@@ -27,6 +27,7 @@ export const offers: Translated<typeof source> = {
     today: 'اليوم فقط.',
     until: 'صالح حتى {date}.',
     welcome: {
+        applied: 'في سلتك',
         code: 'رمزك',
         copied: 'تم النسخ',
         copy: 'انسخ الرمز',
@@ -37,5 +38,7 @@ export const offers: Translated<typeof source> = {
         tag: 'أول كيس؟ لك خصم {amount}',
         tear: 'اقطعها وانسخ',
         ticket: 'أهلًا بك! خصم على أول طلب لك عبر الإنترنت',
+        used: 'مستعمل',
+        usedTitle: 'لقد استعملت خصمك الترحيبي',
     },
 };

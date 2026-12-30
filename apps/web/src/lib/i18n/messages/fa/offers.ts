@@ -27,6 +27,7 @@ export const offers: Translated<typeof source> = {
     today: 'فقط امروز.',
     until: 'معتبر تا {date}.',
     welcome: {
+        applied: 'در سبد تو',
         code: 'کد تو',
         copied: 'کپی شد',
         copy: 'کپی کردن کد',
@@ -37,5 +38,7 @@ export const offers: Translated<typeof source> = {
         tag: 'اولین پاکت؟ {amount} تخفیف داری',
         tear: 'جدا کن و کپی کن',
         ticket: 'خوش آمدی! تخفیف برای اولین سفارش آنلاینت',
+        used: 'استفاده شده',
+        usedTitle: 'تخفیف خوشامدت قبلاً استفاده شده',
     },
 };

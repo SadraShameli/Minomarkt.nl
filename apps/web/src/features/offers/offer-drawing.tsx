@@ -1,17 +1,24 @@
-import Image, { type StaticImageData } from 'next/image';
+import type { ComponentType, ReactNode } from 'react';
 
-import burger from '~/components/drawings/files/burger.svg';
-import pizza from '~/components/drawings/files/pizza.svg';
-import turkishPizza from '~/components/drawings/files/turkish-pizza.svg';
+import type { DrawingProps } from '~/components/drawings/drawing';
 import { NamedDrawing } from '~/components/drawings/named-drawing';
 import { DrawingName } from '~/components/drawings/names';
 import { cn } from '~/lib/utils';
 
-const RICHER: Partial<Readonly<Record<DrawingName, StaticImageData>>> = {
-    [DrawingName.Burger]: burger,
-    [DrawingName.DishPizza]: pizza,
-    [DrawingName.TurkishPizza]: turkishPizza,
+import { RichBurger, RichPizza, RichTurkishPizza } from './rich-drawings';
+
+type RichDrawing = ComponentType<{
+    readonly children: ReactNode;
+    readonly part: DrawingProps;
+}>;
+
+const RICHER: Partial<Readonly<Record<DrawingName, RichDrawing>>> = {
+    [DrawingName.Burger]: RichBurger,
+    [DrawingName.DishPizza]: RichPizza,
+    [DrawingName.TurkishPizza]: RichTurkishPizza,
 };
+
+const SHAPE = '[&_svg]:h-auto [&_svg]:w-full';
 
 export function OfferDrawing({
     className,
@@ -20,20 +27,15 @@ export function OfferDrawing({
     readonly className?: string;
     readonly name: DrawingName;
 }) {
-    const richer = RICHER[name];
+    const Richer = RICHER[name];
 
-    return richer ? (
-        <Image
-            alt=""
-            className={cn('block h-auto w-full', className)}
-            draggable={false}
-            src={richer}
-            unoptimized
-        />
+    return Richer ? (
+        <span className={cn('block aspect-square', SHAPE, className)}>
+            <Richer part={{}}>
+                <span className="block aspect-square" />
+            </Richer>
+        </span>
     ) : (
-        <NamedDrawing
-            className={cn('[&_svg]:h-auto [&_svg]:w-full', className)}
-            name={name}
-        />
+        <NamedDrawing className={cn(SHAPE, className)} name={name} />
     );
 }
