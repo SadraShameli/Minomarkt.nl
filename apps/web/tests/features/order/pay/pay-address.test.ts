@@ -22,7 +22,19 @@ describe('where a payment may go', () => {
         );
     });
 
+    it('keeps the direct iDEAL link for checkout and continued payment', () => {
+        const address = '/afrekenen/bestelling-ontvangen/1/?code=abc';
+        const payAddress = 'https://pay.ideal.nl/example?token=abc';
+        expect(whereToPay({ address, payAddress })).toBe(payAddress);
+        expect(trustedPayAddress(payAddress)).toBe(payAddress);
+    });
+
     it.each([
+        'http://pay.ideal.nl/checkout',
+        'https://pay.ideal.nl:8443/checkout',
+        'https://pay.ideal.nl.example.test/checkout',
+        'https://pay.ideal.nl@example.test/checkout',
+        'https://other.ideal.nl/checkout',
         'https://mollie.com.example.test/checkout',
         'https://notmollie.com/checkout',
         'http://www.mollie.com/checkout',
