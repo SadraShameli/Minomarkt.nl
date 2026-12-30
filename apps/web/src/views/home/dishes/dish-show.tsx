@@ -12,8 +12,9 @@ import {
 import { flushSync } from 'react-dom';
 
 import { hasReducedMotion } from '~/components/motion/reduced';
-import { PLAIN_CARD, useTrackpad } from '~/components/page/moving-row';
+import { useTrackpad } from '~/components/page/moving-row';
 import { Panel, PanelTone } from '~/components/page/panels';
+import { PLAIN_CARD } from '~/components/page/plain-card';
 import { StepButtons } from '~/components/page/step-buttons';
 import {
     Carousel,

@@ -24,6 +24,7 @@ import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
 import { ArrowLink, type PageLink } from './arrow-link';
+import { PLAIN_CARD } from './plain-card';
 import { StepButtons, type StepNames } from './step-buttons';
 
 const CARD_PUSH = 60;
@@ -94,11 +95,6 @@ export function RowButtons({
         />
     );
 }
-
-export const PLAIN_CARD = {
-    'aria-roledescription': undefined,
-    role: undefined,
-};
 
 export interface MovingRowProps {
     readonly buttonsClassName?: string;
