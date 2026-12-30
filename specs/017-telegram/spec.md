@@ -210,7 +210,7 @@ Each alert is sent once per event, to every chat that is on, when that alert is 
 
 | Alert                                                                                                                                       | In the chat at the start                                                                           |
 | ------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `message_failed`, `ordering_still_off`, `choice_stock_wrong`, `search_refresh_refused`, `card_unavailable`, `google_failed`, `job_failed`, `mail_limit_reached` | On, with sound                                                                                     |
+| `message_failed`, `ordering_still_off`, `choice_stock_wrong`, `search_refresh_refused`, `card_unavailable`, `payment_availability`, `google_failed`, `job_failed`, `mail_limit_reached` | On, with sound                                                                                     |
 | `figures_differ`, `erase_failed`                                                                                                            | On, with sound, only the owners' own chats                                                         |
 | `password_changed`, `staff_email_changed`, `privacy_request`, `mailbox_confirm`, `mailbox_changed`, `payment_way_on`                        | Off; the owner can switch them on. The text names the subject and never an address or phone number |
 

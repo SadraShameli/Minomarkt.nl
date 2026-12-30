@@ -22,6 +22,11 @@ This file says what the part does, every state and every text. It points to the 
 8. **Given** an online payment that failed, was cancelled or was not finished, **When** the customer looks at the header or the cart, **Then** all dishes are still there, as today. **When** they change something there or press "Bestelling wijzigen", **Then** the unpaid order is closed, the cart opens again with the same dishes, choices, coupon, points, details and time, and they can order again.
 9. **Given** the same, but the payment came in meanwhile, **When** they press "Bestelling wijzigen", **Then** they see the paid order, and nothing is changed or ordered twice.
 
+The automated Mollie test checkout returns directly to the built shop.
+Only for a loopback shop in test mode, leave out the unreachable webhook
+URL. The return and reconciliation still read the payment from Mollie. Local
+simulation and live payments keep their webhook.
+
 ### 2. Pickup time (P1)
 
 1. **Given** the live settings, **When** the checkout opens at 13:10, **Then** the first time of today is 13:45, times are 15 minutes, the last one ends at closing, and 7 days are offered.

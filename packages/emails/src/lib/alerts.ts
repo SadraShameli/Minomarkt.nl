@@ -26,6 +26,14 @@ import * as z from 'zod';
 
 import { LinkValues, MailDish, MailRequest, ShopOrder } from './values.ts';
 
+export const PaymentAvailability = z.object({
+    unknown: z.boolean(),
+    missing: z.array(
+        z.object({ method: z.enum(PayMethod), amountCents: Cents }),
+    ),
+});
+export type PaymentAvailability = z.infer<typeof PaymentAvailability>;
+
 export const CheckoutIssue = {
     Start: 'start',
     Redirect: 'redirect',
@@ -289,6 +297,9 @@ export const ALERT_VALUES = {
         found: z.int().nonnegative(),
         present: z.int().nonnegative(),
     }),
+    [AlertKind.PaymentAvailability]: PaymentAvailability.extend({
+        alert: z.literal(AlertKind.PaymentAvailability),
+    }),
     [AlertKind.CardUnavailable]: z.object({
         alert: z.literal(AlertKind.CardUnavailable),
     }),
@@ -372,6 +383,7 @@ export const ALERT_MAILS = {
     [AlertKind.OrderingStillOff]: MessageKind.ShopSetupProblem,
     [AlertKind.ChoiceStockWrong]: MessageKind.ShopTechnical,
     [AlertKind.SearchRefreshRefused]: MessageKind.ShopTechnical,
+    [AlertKind.PaymentAvailability]: MessageKind.ShopTechnical,
     [AlertKind.CardUnavailable]: MessageKind.ShopTechnical,
     [AlertKind.GoogleFailed]: MessageKind.ShopTechnical,
     [AlertKind.FiguresDiffer]: MessageKind.ShopTechnical,

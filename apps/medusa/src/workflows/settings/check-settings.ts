@@ -1,7 +1,7 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules, PromotionStatus } from '@medusajs/framework/utils';
 import { MESSAGES } from '@minomarkt/emails';
-import { readMode, ShopMode } from '@minomarkt/shared/mode';
+import { LIVE_KEY_PREFIX, readMode, ShopMode } from '@minomarkt/shared/mode';
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import { GooglePermission } from '@minomarkt/shared/settings/google';
 import { Settings } from '@minomarkt/shared/settings/groups';
@@ -45,7 +45,6 @@ import {
 import { fitsHours } from './fits-hours';
 import { readSettingRow } from './read/owner-settings';
 
-const LIVE_KEY_PREFIX = 'live_';
 const MOST_NAMED_ORDERS = 10;
 
 export interface WantedSettings {

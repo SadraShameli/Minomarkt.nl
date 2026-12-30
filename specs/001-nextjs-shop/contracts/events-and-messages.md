@@ -250,6 +250,20 @@ A part never talks to Tag Manager itself. It calls the typed functions of `featu
 
 A page with a private link in its address loads no measuring at all, and is opened and left with a full load of the page (`openPrivatePage`). **One exception:** Google customer reviews asks its question on the private order page, only after a yes to marketing and only when the key is out of the address bar. P13 keeps the page working without the key in the address.
 
+## Mollie availability
+
+In live mode `check-payment-methods` reads Mollie's enabled methods every five
+minutes for €5, €25 and €75. The SDK accepts one wallet per request. Combine
+Apple Pay and Google Pay responses per amount. Compare only the methods the
+shop offers. A test key cannot establish live availability. Missing credentials
+or an unreadable response make the check inconclusive. Keep the last known
+gaps until the next complete answer.
+
+Save the latest result in the job run. Queue `payment_availability` on a
+change, including recovery, to the dashboard, configured Telegram chats and
+secondary technical email. Use the previous successful run and current result
+for deduplication. Never disable a method or create a payment in this job.
+
 ## Checkout warnings
 
 A browser can report a failed card form or token request before there is an

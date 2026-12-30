@@ -62,6 +62,7 @@ export type TelegramValues = AlertValues<
 export type TechnicalValues = AlertValues<
     | typeof AlertKind.ChoiceStockWrong
     | typeof AlertKind.SearchRefreshRefused
+    | typeof AlertKind.PaymentAvailability
     | typeof AlertKind.CardUnavailable
     | typeof AlertKind.GoogleFailed
     | typeof AlertKind.FiguresDiffer
@@ -370,6 +371,35 @@ export function technicalText(values: TechnicalValues): AlertText {
                 paragraphs: [
                     `De nieuwe zoeklijst had ${values.found} regels, de huidige heeft er ${values.present}. Daarom blijft de huidige staan.`,
                     'Controleer of alle gerechten en pagina’s er nog zijn.',
+                ],
+            };
+        }
+        case AlertKind.PaymentAvailability: {
+            if (values.unknown) {
+                return {
+                    title: 'Betaalmethoden niet te controleren',
+                    paragraphs: [
+                        'Controleer de live sleutel en de Mollie-verbinding.',
+                        'Het is onbekend welke betaalmethoden nu werken.',
+                    ],
+                };
+            }
+            if (values.missing.length === 0) {
+                return {
+                    title: 'Betaalmethoden weer beschikbaar',
+                    paragraphs: [
+                        'Mollie biedt alle ingestelde betaalmethoden weer aan.',
+                    ],
+                };
+            }
+            return {
+                title: 'Betaalmethoden ontbreken bij Mollie',
+                paragraphs: [
+                    ...values.missing.map(({ method, amountCents }) => {
+                        const name = PAY_METHOD_NAMES[method];
+                        return `${name} bij ${amountText(amountCents)}`;
+                    }),
+                    'Controleer de betaalmethoden in de winkel en bij Mollie.',
                 ],
             };
         }

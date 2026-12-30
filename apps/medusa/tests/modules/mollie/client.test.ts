@@ -18,6 +18,7 @@ import {
     createPayment,
     findPayment,
     MollieResult,
+    readAvailableMethods,
     readChargeback,
     readChargebacksSince,
     readPayment,
@@ -159,6 +160,18 @@ describe('keys', () => {
     });
 });
 
+describe('live availability', () => {
+    it('never sends a test key for a live check', async () => {
+        const server = answerWith(() => new Response(null, { status: 500 }));
+        try {
+            expect(await readAvailableMethods([2500])).toBeNull();
+            expect(server.requests).toHaveLength(0);
+        } finally {
+            await server.stop();
+        }
+    });
+});
+
 describe('a payment', () => {
     it('is made with our ids and an address to pay', async () => {
         const payment = valueOf(await pay());
@@ -251,6 +264,25 @@ describe('a payment', () => {
 });
 
 describe('what is sent', () => {
+    it('keeps the return but omits an unreachable test webhook', async () => {
+        vi.stubEnv('SHOP_MODE', 'test');
+        const bodies: unknown[] = [];
+        const server = answerWith(async (request) => {
+            bodies.push(await request.json());
+            return new Response(null, { status: 422 });
+        });
+        try {
+            await pay();
+            expect(bodies[0]).toHaveProperty(
+                'redirectUrl',
+                `${SHOP}/bestelling`,
+            );
+            expect(bodies[0]).not.toHaveProperty('webhookUrl');
+        } finally {
+            await server.stop();
+        }
+    });
+
     it('holds no more than the plan allows', async () => {
         const bodies: unknown[] = [];
         const keys: (string | null)[] = [];

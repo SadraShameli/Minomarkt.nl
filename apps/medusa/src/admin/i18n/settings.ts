@@ -251,6 +251,7 @@ const status = {
         'repair-orders': 'Bestellingen herstellen',
         'return-availability': 'Gerechten weer aanzetten',
         'review-requests': 'Verzoeken om een beoordeling',
+        'check-payment-methods': 'Betaalmethoden controleren',
         'sync-payments': 'Betalingen nakijken',
         'telegram-waiting': 'Wachtende berichten bij Telegram ophalen',
     },

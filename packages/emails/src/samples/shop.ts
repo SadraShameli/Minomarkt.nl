@@ -421,6 +421,23 @@ export const alertSamples: AlertSamples = {
             present: 100,
         }),
     ],
+    [AlertKind.PaymentAvailability]: [
+        named('Ontbreekt', {
+            alert: AlertKind.PaymentAvailability,
+            missing: [{ method: PayMethod.Ideal, amountCents: 2500 }],
+            unknown: false,
+        }),
+        named('Onbekend', {
+            alert: AlertKind.PaymentAvailability,
+            missing: [],
+            unknown: true,
+        }),
+        named('Hersteld', {
+            alert: AlertKind.PaymentAvailability,
+            missing: [],
+            unknown: false,
+        }),
+    ],
     [AlertKind.CardUnavailable]: [
         named('Kaartbetaling', { alert: AlertKind.CardUnavailable }),
     ],

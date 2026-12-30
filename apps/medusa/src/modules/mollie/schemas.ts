@@ -134,6 +134,12 @@ export const ChargebackAtMollie = z
 
 export type ChargebackAtMollie = z.output<typeof ChargebackAtMollie>;
 
+export const AvailableMethods = z
+    .object({
+        embedded: z.object({ methods: z.array(z.object({ id: z.string() })) }),
+    })
+    .transform(({ embedded }) => embedded.methods.map(({ id }) => id));
+
 export const ListAtMollie = {
     Payments: 'payments',
     Refunds: 'refunds',
