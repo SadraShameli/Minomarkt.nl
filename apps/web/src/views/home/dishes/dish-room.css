@@ -296,10 +296,6 @@
     }
 }
 
-.home-dishes {
-    box-shadow: var(--shadow-counter);
-}
-
 @media (max-width: 600px) and (max-aspect-ratio: 799/1000) and (max-height: 640px) {
     .home-dishes-about > p {
         display: none;

@@ -264,7 +264,7 @@ export function DishShow({
 
     return (
         <Panel
-            className="home-dishes overflow-clip p-0 first:pt-0 last:pb-0 desktop:first:pt-0"
+            className="home-dishes overflow-clip rounded-none p-0 shadow-below first:pt-0 last:pb-0 desktop:first:pt-0"
             id={id}
             onPointerEnter={() => setReach(PILE)}
             tone={PanelTone.Sand}
