@@ -274,6 +274,12 @@ reason. Monitoring must never undo a payment or make an unknown result final.
 
 ## Staff order information
 
+Telegram is the primary channel for staff. Email is a secondary copy.
+For an alert, wake Telegram senders before email senders. The recovery job
+selects due Telegram messages separately so a backlog of email cannot crowd
+them out. Keep the oldest first within each group. Delivery is concurrent,
+and the chat's silent setting applies to payment failures too.
+
 The order, payment, refund, duplicate welcome and failed SMS emails above are
 operational messages. Existing off values for these shop emails do not suppress
 them. Customer switches, blocked recipients, delivery limits, relevant times and

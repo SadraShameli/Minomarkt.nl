@@ -93,15 +93,22 @@ describe('raiseAlert', () => {
     it('queues one row per place with the place in the key', async () => {
         await raise(inputOf(AlertKind.RefundFailed));
         expect(shop.rows.map(({ key }) => key)).toEqual(
-            ['dashboard', 'mailbox', ...IN_EVERY_CHAT].map(
+            ['dashboard', ...IN_EVERY_CHAT, 'mailbox'].map(
                 (place) => `alert:refund_failed:subject_1:event_1:${place}`,
             ),
         );
-        expect(shop.rows[1]).toMatchObject({
+        expect(shop.rows.at(-1)).toMatchObject({
             kind: 'shop_refund_failed',
             receiver: 'mailbox@example.test',
             subject: 'order:subject_1',
         });
+    });
+
+    it('keeps Telegram payment warnings without a shop mailbox', async () => {
+        state.settings = pretendSettings({ shopMailbox: '' });
+        await raise(inputOf(AlertKind.PaymentCheck));
+        const open = shop.rows.filter(({ state }) => state === 'open');
+        expect(open.map(({ place }) => place)).toEqual(IN_EVERY_CHAT);
     });
 
     it('gives nothing twice for one event, and a new one again', async () => {
@@ -130,9 +137,8 @@ describe('raiseAlert', () => {
 
     it('adds the kind for a mail that several alerts share', async () => {
         await raise(inputOf(AlertKind.Chargeback));
-        expect(openContent(shop.rows[1]?.values ?? '').values).toMatchObject({
-            alert: 'chargeback',
-        });
+        const content = openContent(shop.rows.at(-1)?.values ?? '');
+        expect(content.values).toMatchObject({ alert: 'chargeback' });
     });
 
     it.each([
@@ -146,7 +152,7 @@ describe('raiseAlert', () => {
 
     it('tells only owners what is only for them', async () => {
         await raise(inputOf(AlertKind.EraseFailed));
-        expect(places()).toEqual(['dashboard', 'mailbox', 'tgchat_owner']);
+        expect(places()).toEqual(['dashboard', 'tgchat_owner', 'mailbox']);
     });
 
     it('tells of a request only where its form was chosen', async () => {
@@ -191,9 +197,9 @@ describe('raiseAlert', () => {
         await raise(inputOf(AlertKind.BotBlocked));
         expect(places()).toEqual([
             'dashboard',
-            'mailbox',
             'tgchat_group',
             'tgchat_owner',
+            'mailbox',
         ]);
         shop.rows.length = 0;
         await raise(inputOf(AlertKind.RefundFailed));
@@ -206,7 +212,7 @@ describe('raiseAlert', () => {
                 mailbox: 'new@example.test',
             }),
         );
-        expect(shop.rows[1]?.receiver).toBe('new@example.test');
+        expect(shop.rows.at(-1)?.receiver).toBe('new@example.test');
     });
 
     it('keeps order mail on when the chat alert is off', async () => {

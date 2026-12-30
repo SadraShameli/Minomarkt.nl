@@ -135,7 +135,7 @@ describe('a payment that failed', () => {
         expect(text).not.toMatch(/\bvrij|vrijgegeven|geannuleerd/);
     });
 
-    it('is silent, and passes when the order was paid or ended', () => {
+    it('uses the chat sound setting while payment is still due', () => {
         const alert = CHAT_MESSAGES.find(AlertKind.OrderFailed);
         const whileIt = (state: OrderState) =>
             alert.isStillUseful(
@@ -145,7 +145,7 @@ describe('a payment that failed', () => {
                     order: { pickupStartsAt: null, state },
                 },
             );
-        expect(alert.isSilent).toBe(true);
+        expect(alert.isSilent).toBe(false);
         expect(whileIt(OrderState.WaitingForPayment)).toBe(true);
         expect(whileIt(OrderState.Received)).toBe(false);
         expect(whileIt(OrderState.PaymentExpired)).toBe(false);

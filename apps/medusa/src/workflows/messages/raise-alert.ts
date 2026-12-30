@@ -298,7 +298,7 @@ export async function prepareAlert(
         usedUp === null
             ? toMailbox
             : await prepareAlert(scope, mailLimitAlert(usedUp));
-    return [dashboardMessage(alert), ...mails, ...toChats];
+    return [dashboardMessage(alert), ...toChats, ...mails];
 }
 
 const raiseAlertStep = createStep(

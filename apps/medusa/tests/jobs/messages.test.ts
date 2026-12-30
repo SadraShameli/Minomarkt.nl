@@ -29,7 +29,9 @@ beforeEach(() => {
 describe('the job messages', () => {
     it('sends every message that waits once', async () => {
         const ids = Array.from({ length: 12 }, (_, index) => `msg_${index}`);
-        system.listMessages.mockResolvedValue(ids.map((id) => ({ id })));
+        system.listMessages
+            .mockResolvedValueOnce([])
+            .mockResolvedValueOnce(ids.map((id) => ({ id })));
         expect(await sendDueMessages(scope)).toEqual({
             followed: 0,
             found: 12,
@@ -44,8 +46,35 @@ describe('the job messages', () => {
         expect(system.emptySentMessages).toHaveBeenCalledOnce();
     });
 
+    it('starts Telegram first even with a full mail backlog', async () => {
+        const mail = Array.from({ length: 200 }, (_, id) => ({
+            id: `mail_${id}`,
+        }));
+        system.listMessages.mockImplementation(
+            async ({ channel }: { channel: string[] }) =>
+                channel.includes('telegram') ? [{ id: 'chat' }] : mail,
+        );
+        expect(await sendDueMessages(scope)).toMatchObject({ found: 201 });
+        expect(run).toHaveBeenNthCalledWith(1, scope, { messageId: 'chat' });
+        expect(run).toHaveBeenCalledTimes(201);
+    });
+
+    it('still sends Telegram if reading the other batch fails', async () => {
+        system.listMessages
+            .mockResolvedValueOnce([{ id: 'chat' }])
+            .mockRejectedValueOnce(new Error('mail queue unavailable'));
+        await expect(sendDueMessages(scope)).rejects.toThrow(
+            'Not every message',
+        );
+        expect(run).toHaveBeenCalledExactlyOnceWith(scope, {
+            messageId: 'chat',
+        });
+    });
+
     it('goes on after a fault and says that it failed', async () => {
-        system.listMessages.mockResolvedValue([{ id: 'a' }, { id: 'b' }]);
+        system.listMessages
+            .mockResolvedValueOnce([{ id: 'a' }])
+            .mockResolvedValueOnce([{ id: 'b' }]);
         run.mockRejectedValueOnce(new Error('invented fault'));
         await expect(sendDueMessages(scope)).rejects.toThrow(
             'Not every message',
