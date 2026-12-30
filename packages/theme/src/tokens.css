@@ -25,6 +25,8 @@
         color-mix(in srgb, var(--color-primary-950) 24%, transparent);
     --shadow-below: 0 12px 22px
         color-mix(in srgb, var(--color-primary-950) 22%, transparent);
+    --shadow-counter: 0 16px 32px
+        color-mix(in srgb, var(--color-primary-950) 38%, transparent);
     --shadow-popover: 0 10px 36px
         color-mix(in srgb, var(--color-primary-950) 22%, transparent);
     --shadow-card-pile:
