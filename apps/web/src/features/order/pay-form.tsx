@@ -16,6 +16,7 @@ import { type CardFieldsHandle, readCardToken } from './pay/card-fields';
 import type { CardSettings } from './pay/mollie-script';
 import { useOpenPayment } from './pay/open-payment';
 import { PayPart } from './pay/pay-part';
+import { PaymentRecovery } from './pay/payment-recovery';
 import { useWaysHere } from './pay/use-ways-here';
 import {
     type ChosenWay,
@@ -63,7 +64,7 @@ export function PayForm({
     const { chosen, ways } = useWaysHere(waysOfShop, wished);
     const cardFields = useRef<CardFieldsHandle>(null);
     const attempt = useRef<Attempt | null>(null);
-    const openPayment = useOpenPayment();
+    const { openPayment, recovery } = useOpenPayment();
 
     function keyFor(way: ChosenWay): string {
         const option = optionOf(way);
@@ -148,39 +149,42 @@ export function PayForm({
     }
 
     return (
-        <form
-            aria-busy={isSending}
-            aria-label={t('pay.title')}
-            method="post"
-            noValidate
-            onSubmit={submit}
-        >
-            <PayPart
-                card={card}
-                cardRef={cardFields}
-                chosen={chosen}
-                isBlocked={chosen === null}
-                isSending={isSending}
-                onChoose={setWished}
-                place={PayPlace.Order}
-                totalCents={totalCents}
-                ways={ways}
+        <>
+            <form
+                aria-busy={isSending}
+                aria-label={t('pay.title')}
+                method="post"
+                noValidate
+                onSubmit={submit}
             >
-                <p className="mt-space-20-24 text-16-17">
-                    {t.rich('pay.privacy', {
-                        link: (text) => (
-                            <PlainLink
-                                className="link-line-always font-bold"
-                                href={privacyUrl}
-                                rel="noopener"
-                                target="_blank"
-                            >
-                                {text}
-                            </PlainLink>
-                        ),
-                    })}
-                </p>
-            </PayPart>
-        </form>
+                <PayPart
+                    card={card}
+                    cardRef={cardFields}
+                    chosen={chosen}
+                    isBlocked={chosen === null}
+                    isSending={isSending}
+                    onChoose={setWished}
+                    place={PayPlace.Order}
+                    totalCents={totalCents}
+                    ways={ways}
+                >
+                    <p className="mt-space-20-24 text-16-17">
+                        {t.rich('pay.privacy', {
+                            link: (text) => (
+                                <PlainLink
+                                    className="link-line-always font-bold"
+                                    href={privacyUrl}
+                                    rel="noopener"
+                                    target="_blank"
+                                >
+                                    {text}
+                                </PlainLink>
+                            ),
+                        })}
+                    </p>
+                </PayPart>
+            </form>
+            <PaymentRecovery order={recovery} />
+        </>
     );
 }

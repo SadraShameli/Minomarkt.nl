@@ -27,6 +27,7 @@ it('opens a message that has no values', () => {
         values: undefined,
     });
     expect(openContent(kept)).toEqual({
+        checkMailLimit: false,
         language: 'nl',
         mayBeSent: false,
         shop,

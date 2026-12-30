@@ -7,6 +7,7 @@ import { PaymentState } from '@minomarkt/shared/values/order';
 import { readProblem } from '~/lib/problem';
 
 import { warnDuringCheckout } from './checkout-warning';
+import { settlePayment } from './settle-payment';
 import { type PaymentToStart, startPayment } from './start-payment';
 
 export async function beginPayment(
@@ -17,6 +18,10 @@ export async function beginPayment(
     try {
         const { result } = await startPayment(scope).run({ input });
         if (result.state === PaymentState.Paid) {
+            await settlePayment(scope, {
+                orderId,
+                paymentId: result.attemptId,
+            });
             return null;
         }
         const address = paymentAddress(result.payAddress);

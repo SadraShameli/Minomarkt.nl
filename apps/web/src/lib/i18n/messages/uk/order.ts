@@ -99,6 +99,7 @@ export const order: Translated<typeof source> = {
         none: 'Зараз немає доступних способів оплати. Зв’яжіться з нами або спробуйте пізніше.',
         privacy:
             'Продовжуючи, ви погоджуєтеся з нашою <link>політикою конфіденційності</link>.',
+        recovery: 'Оплата не відкрилась? Перегляньте замовлення',
         sentence: {
             applepay: 'через Apple Pay',
             bancontact: 'через Bancontact',

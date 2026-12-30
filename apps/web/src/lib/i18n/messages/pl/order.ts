@@ -97,6 +97,7 @@ export const order: Translated<typeof source> = {
         none: 'Brak dostępnych metod płatności. Skontaktuj się z nami lub spróbuj później.',
         privacy:
             'Przechodząc dalej, akceptujesz naszą <link>politykę prywatności</link>.',
+        recovery: 'Strona płatności się nie otwiera? Zobacz zamówienie',
         sentence: {
             applepay: 'przez Apple Pay',
             bancontact: 'przez Bancontact',

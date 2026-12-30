@@ -138,6 +138,10 @@ export class PretendMollie implements TestMollie {
         this.settings = { MOLLIE_API_ENDPOINT: `${server.address}/v2/` };
     }
 
+    public payNextWithoutWebhook(): void {
+        this.server.payNextWithoutWebhook();
+    }
+
     public static async start(): Promise<PretendMollie> {
         const folder = await mkdtemp(path.join(tmpdir(), 'pretend-mollie-'));
         const server = startMollie({

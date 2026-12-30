@@ -358,6 +358,7 @@ describe('waiting for a payment', () => {
                 payAddress: null,
             },
         };
+        expect(labelsOf(view)[0]).toBe('Opnieuw betalen');
         expect(orderState(view, around).text).toBe(
             'Net betaald? Wacht dan even. Je kunt contant betalen bij het afhalen.',
         );

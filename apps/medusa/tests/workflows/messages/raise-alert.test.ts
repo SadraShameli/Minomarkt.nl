@@ -1,9 +1,12 @@
 import type * as Emails from '@minomarkt/emails';
 import { alertSamples } from '@minomarkt/emails/samples/shop';
-import { MAIL_MONTHS, MailMonth } from '@minomarkt/shared/mail-month';
-import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { AlertKind } from '@minomarkt/shared/values/message-kinds';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import type { PeopleService } from '~/modules/people/service';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { SystemService } from '~/modules/system/service';
 import {
     type AlertInput,
     raiseAlertAlone,
@@ -71,10 +74,6 @@ function inputOf(kind: AlertKind, more: Partial<AlertInput> = {}): AlertInput {
 
 async function raise(input: AlertInput): Promise<void> {
     await raiseAlertAlone(shop.scope).run({ input });
-}
-
-function useMonth(kind: MessageKind, number: number): void {
-    shop.mailsOfMonth.push(...Array.from({ length: number }, () => ({ kind })));
 }
 
 function places(): (string | null)[] {
@@ -244,51 +243,28 @@ describe('raiseAlert', () => {
     });
 });
 
-describe('an alert when the mails of its part are used', () => {
-    const LIMIT = 'alert:mail_limit_reached:mail_month_shop:2027-01';
-
-    beforeEach(() => {
-        vi.useFakeTimers({
-            now: new Date('2027-01-09T12:00:00Z'),
-            toFake: ['Date'],
-        });
-    });
-
-    afterEach(() => {
-        vi.useRealTimers();
-    });
-
-    it('goes to the dashboard and the chats, and tells that once', async () => {
-        useMonth(MessageKind.ShopTechnical, MAIL_MONTHS[MailMonth.Shop]);
-        const input = inputOf(AlertKind.JobFailed);
-        for (const event of ['event_1', 'event_2']) {
-            await raise({ ...input, subject: { ...input.subject, event } });
-        }
-        expect(places()).not.toContain('mailbox');
-        const told = shop.rows.filter(({ key }) => key.startsWith(LIMIT));
-        expect(told.map(({ place }) => place)).toEqual([
-            'dashboard',
-            ...IN_EVERY_CHAT,
-        ]);
-    });
-
-    it('is still mailed when no chat gets it', async () => {
-        useMonth(MessageKind.ShopTechnical, MAIL_MONTHS[MailMonth.Shop]);
-        shop.chats.length = 0;
+describe('secondary email work', () => {
+    it('never waits for mailbox or quota reads before Telegram', async () => {
+        const system = shop.scope.resolve<SystemService>(SYSTEM_MODULE);
+        const people = shop.scope.resolve<PeopleService>(PEOPLE_MODULE);
+        const quota = vi.spyOn(system, 'listMessages');
+        const blocked = vi.spyOn(people, 'listBlockedAddresses');
         await raise(inputOf(AlertKind.JobFailed));
-        expect(places()).toEqual(['dashboard', 'mailbox']);
+        expect(quota).not.toHaveBeenCalled();
+        expect(blocked).not.toHaveBeenCalled();
+        expect(places()).toEqual(['dashboard', ...IN_EVERY_CHAT, 'mailbox']);
+        expect(openContent(shop.rows.at(-1)?.values ?? '').checkMailLimit)
+            .toBe(true);
     });
 
-    it('is not mailed about a visitor, also without a chat', async () => {
-        useMonth(MessageKind.ShopReviewNew, MAIL_MONTHS[MailMonth.Strangers]);
+    it.each([
+        [AlertKind.JobFailed, false],
+        [AlertKind.ReviewNew, true],
+        [AlertKind.RefundFailed, false],
+    ] as const)('keeps %s quota without chats', async (kind, check) => {
         shop.chats.length = 0;
-        await raise(inputOf(AlertKind.ReviewNew));
-        expect(places()).toEqual(['dashboard', 'dashboard']);
-    });
-
-    it('is always mailed about an order', async () => {
-        useMonth(MessageKind.OrderConfirmed, 1000);
-        await raise(inputOf(AlertKind.RefundFailed));
-        expect(places()).toContain('mailbox');
+        await raise(inputOf(kind));
+        const mail = shop.rows.find(({ place }) => place === 'mailbox');
+        expect(openContent(mail?.values ?? '').checkMailLimit).toBe(check);
     });
 });

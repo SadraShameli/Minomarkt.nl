@@ -289,6 +289,11 @@ reason. Monitoring must never undo a payment or make an unknown result final.
 ## Staff order information
 
 Telegram is the primary channel for staff. Email is a secondary copy.
+Queue Telegram without looking up blocked mailboxes or counting emails.
+Store `checkMailLimit` on quota-bound alert emails. Older messages default to
+false. The email worker checks the recipient and quota before delivery,
+excluding the current message from its own count. Lookup errors retry the
+email independently. Never bypass a quota on an unknown result.
 For an alert, wake Telegram senders before email senders. The recovery job
 selects due Telegram messages separately so a backlog of email cannot crowd
 them out. Keep the oldest first within each group. Delivery is concurrent,

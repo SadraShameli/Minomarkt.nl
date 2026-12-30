@@ -90,6 +90,13 @@ Medusa calls a payment provider as soon as a cart gets a payment session. A Moll
 1. Our provider's `initiatePayment` does **not** call Mollie. It returns `pending`.
 2. `authorizePayment` returns `pending_authorization` as long as the session has no Mollie number. Medusa then makes the order without a payment.
 3. Only after the order exists, `start-payment` makes the Mollie payment.
+   After its lock is released, immediately settle a paid result by attempt ID.
+   On an explicit retry, retire an open attempt without a usable link only
+   after checking Mollie. Never reuse a card token for another payment.
+   Pending or unanswered checks stop replacement. Keep watching replaced
+   attempts for a late payment. Missing metadata is allowed for historical
+   payments. Incomplete or conflicting supplied references cannot identify
+   an attempt or supply a link.
 
 | Provider function                | Does                                                                                                                                                                                                                                                                         |
 | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

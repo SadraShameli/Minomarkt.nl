@@ -43,14 +43,23 @@ const moment = z.iso
 
 const momentOrNull = moment.nullish().transform((value) => value ?? null);
 
+const reference = z.string().min(1).catch('');
 const paymentMetadata = z
-    .object({
-        key: z.string(),
-        orderId: z.string(),
-        attemptId: z.string(),
-    })
-    .nullable()
-    .catch(null);
+    .object({ key: reference, orderId: reference, attemptId: reference })
+    .nullish()
+    .transform((value) => value ?? null)
+    .catch({ key: '', orderId: '', attemptId: '' });
+
+export function validReferences(
+    metadata: z.output<typeof paymentMetadata>,
+): boolean {
+    return (
+        metadata === null ||
+        (metadata.orderId !== '' &&
+            metadata.attemptId !== '' &&
+            metadata.key === payKey(metadata.attemptId))
+    );
+}
 
 const refundMetadata = z.object({ key: z.string() }).nullable().catch(null);
 
@@ -94,7 +103,9 @@ export const PaymentAtMollie = z
                 ? (payment.details?.wallet ?? payment.method)
                 : payment.method,
         metadata: payment.metadata,
-        payAddress: paymentAddress(payment.links.checkout?.href ?? null),
+        payAddress: validReferences(payment.metadata)
+            ? paymentAddress(payment.links.checkout?.href ?? null)
+            : null,
         createdAt: payment.createdAt,
         paidAt: payment.paidAt,
         endedAt: payment.failedAt ?? payment.canceledAt ?? payment.expiredAt,

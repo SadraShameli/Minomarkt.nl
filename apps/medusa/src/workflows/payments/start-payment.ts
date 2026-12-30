@@ -8,6 +8,7 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
+import { paymentAddress } from '@minomarkt/shared/payment-address';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { StartPaymentInput } from '@minomarkt/shared/shapes/order';
 import {
@@ -91,6 +92,13 @@ function isForAnotherCard(
     return cardToken !== null && state === PaymentState.Open;
 }
 
+function lacksLink(attempt: AttemptRow): boolean {
+    return (
+        attempt.state === PaymentState.Open &&
+        paymentAddress(attempt.pay_address) === null
+    );
+}
+
 export async function openAttempt(
     scope: MedusaContainer,
     order: OrderRow,
@@ -105,6 +113,9 @@ export async function openAttempt(
     }
     const samePress = findSamePress(attempts, order.order_id, cardToken);
     if (samePress) {
+        if (!isAlreadyPlaced && lacksLink(samePress)) {
+            return throwProblem(ProblemCode.PaymentNotPossible, {});
+        }
         return samePress.state === PaymentState.Creating
             ? repeatAttempt(scope, samePress, order)
             : samePress;
@@ -117,15 +128,21 @@ export async function openAttempt(
         if (
             isAlreadyPlaced ||
             attempt.state === PaymentState.Creating ||
-            (isWanted(attempt, wanted) && !isForAnotherCard(attempt, cardToken))
+            attempt.state === PaymentState.Pending ||
+            (isWanted(attempt, wanted) &&
+                !lacksLink(attempt) &&
+                !isForAnotherCard(attempt, cardToken))
         ) {
             return attempt;
         }
         if (!isOpenAttempt(attempt)) {
             continue;
         }
-        const closed = await closeOneAttempt(scope, attempt);
-        if (closed.state === PaymentState.Paid) {
+        const closed = await closeOneAttempt(scope, attempt, true);
+        if (
+            closed.state === PaymentState.Paid ||
+            closed.state === PaymentState.Pending
+        ) {
             return closed;
         }
     }

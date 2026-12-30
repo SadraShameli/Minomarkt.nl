@@ -98,6 +98,7 @@ export const order: Translated<typeof source> = {
             'This page needs JavaScript for payment. Turn it on, or call us on {phone}.',
         none: 'There are no payment methods available. Contact us or try again later.',
         privacy: 'By continuing you agree to our <link>privacy policy</link>.',
+        recovery: 'Payment page not opening? View your order',
         sentence: {
             applepay: 'with Apple Pay',
             bancontact: 'with Bancontact',

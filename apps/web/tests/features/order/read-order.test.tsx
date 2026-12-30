@@ -3,7 +3,7 @@ import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
 import { Locale } from '@minomarkt/shared/values/locale';
 import { MessageChannel } from '@minomarkt/shared/values/message-kinds';
-import { OrderState } from '@minomarkt/shared/values/order';
+import { OrderState, PaymentState } from '@minomarkt/shared/values/order';
 import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { withMessages } from '@minomarkt/web/tests/with-messages';
 import { render, screen, within } from '@testing-library/react';
@@ -247,6 +247,17 @@ describe('reading an order', () => {
         const answer = await readShownOrder(ORDER, { isReturning: true });
         expect(readers.settlePayment).toHaveBeenCalledExactlyOnceWith(ORDER);
         expect(answer).toMatchObject({ isReceived: true });
+    });
+
+    it('recovers a paid attempt still waiting for booking', async () => {
+        readers.readOrder.mockResolvedValue({
+            ...waiting,
+            lastAttempt: { ...waiting.lastAttempt, state: PaymentState.Paid },
+        });
+        readers.settlePayment.mockResolvedValue(received);
+        const shown = await readShownOrder(ORDER, { isReturning: true });
+        expect(shown).toMatchObject({ isReceived: true });
+        expect(readers.settlePayment).toHaveBeenCalledExactlyOnceWith(ORDER);
     });
 
     it('does not look at the payment of a received order', async () => {

@@ -40,7 +40,7 @@ import { readUsable, subjectOf, SubjectType } from './person-message';
 import { isRefused } from './refused';
 import { openContent, type SavedContent, sealContent } from './saved-content';
 import { switchToSms } from './switch-to-sms';
-import { tellNearlyUsed } from './tell-mail-limit';
+import { hasMonthRoom, tellNearlyUsed } from './tell-mail-limit';
 import { readPresent, waitedTooLong, withPresentPickup } from './useful';
 
 const UNKNOWN_FAULT = 'unknown';
@@ -50,6 +50,7 @@ const MINUTES_FOR_ROOM = 60;
 
 const NotNeeded = {
     Late: 'late',
+    MailLimit: 'mail_limit',
     PlaceIsOff: 'place_is_off',
     Refused: 'refused',
     SmsIsOff: 'sms_is_off',
@@ -292,6 +293,13 @@ async function makeForPerson(
     }
     const { email } = await readUsable(scope, { email: row.receiver });
     if (email !== null) {
+        if (
+            content.checkMailLimit &&
+            !(await hasMonthRoom(scope, message.kind, row.id))
+        ) {
+            await closeNotNeeded(scope, attempt, NotNeeded.MailLimit);
+            return null;
+        }
         const order =
             message.group === MessageGroup.Shop &&
             message.kind !== MessageKind.ShopOrderNew &&

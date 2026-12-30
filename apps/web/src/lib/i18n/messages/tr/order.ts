@@ -97,6 +97,7 @@ export const order: Translated<typeof source> = {
         none: 'Şu anda kullanılabilir ödeme yöntemi yok. Bize ulaş veya daha sonra tekrar dene.',
         privacy:
             'Devam ederek <link>gizlilik politikamızı</link> kabul edersin.',
+        recovery: 'Ödeme sayfası açılmıyor mu? Siparişini görüntüle',
         sentence: {
             applepay: 'Apple Pay ile',
             bancontact: 'Bancontact ile',

@@ -232,7 +232,7 @@ describe('a payment', () => {
         }
     });
 
-    it('without our ids has no metadata', async () => {
+    it('reads legacy payments without trusting metadata', async () => {
         const server = answerWith(() =>
             hal({
                 resource: 'payment',
@@ -253,7 +253,7 @@ describe('a payment', () => {
             amountCents: 1245,
             currency: 'EUR',
             method: null,
-            metadata: null,
+            metadata: { key: '', orderId: '', attemptId: '' },
             payAddress: null,
             createdAt: '2027-01-09T12:00:00.000Z',
             paidAt: '2027-01-09T12:01:00.000Z',

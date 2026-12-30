@@ -43,6 +43,7 @@
     "scripts": {
         "build": "bun run make-files && bun run --env-file=.env --parallel --filter '*' build",
         "check": "bun run lint && bun run check:rest",
+        "check:pr": "bun --env-file=.env tests/money/test-key.ts && bun run check && bun run test && bun run test:integration && bun run test:money && bun run test:e2e",
         "check:rest": "bun run --env-file=.env --parallel --no-exit-on-error typecheck stylelint format:check knip",
         "cli": "bun run --env-file=../../.env --cwd=apps/medusa cli",
         "compose": "docker compose --env-file .env --file docker/docker-compose.yml",

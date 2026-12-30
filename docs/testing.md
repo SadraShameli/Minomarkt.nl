@@ -1,5 +1,13 @@
 # Testing
 
+Before merging a PR, the agent runs `bun run check:pr` manually on the
+current head on the local computer. Nothing triggers it on GitHub, in CI,
+on commit or on push. It requires the local setup below, `SHOP_MODE=local`
+and a Mollie test key. It stops on the first failure. It runs the static
+checks, unit, integration, money and browser suites, including the Mollie
+test checkout and the simulator. The separate load exercise and live bank
+approvals are outside this command.
+
 | Command                               | Runs                                                                                                                                                                                                                                     |
 | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `bun run check`                       | Types, lint, format, stylelint and knip                                                                                                                                                                                                  |

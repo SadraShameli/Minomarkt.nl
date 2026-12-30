@@ -54,6 +54,7 @@ import {
     type WaysThatAreOn,
 } from '~/features/order';
 import { useOpenPayment } from '~/features/order/pay/open-payment';
+import { PaymentRecovery } from '~/features/order/pay/payment-recovery';
 import { openAddress, replaceAddress } from '~/lib/i18n/open-address';
 import { neverChanges } from '~/lib/never-changes';
 import { useLatePart } from '~/lib/on-demand';
@@ -440,7 +441,7 @@ export function CheckoutForm({
         }
     }, [isMoving]);
 
-    const openPayment = useOpenPayment();
+    const { openPayment, recovery } = useOpenPayment();
 
     function showFaults(shown: readonly FieldFault[]): void {
         for (const { field, text } of shown) {
@@ -680,6 +681,7 @@ export function CheckoutForm({
                     </PayPart>
                 </CheckoutSection>
             </form>
+            <PaymentRecovery order={recovery} />
             <ChangesWindow
                 buttonText={lastButtonText(
                     orderWords,

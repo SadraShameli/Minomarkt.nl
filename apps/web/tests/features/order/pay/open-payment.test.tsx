@@ -1,9 +1,10 @@
-import { renderHook } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 
 import { reportPaymentRedirect } from '~/features/order/actions';
 import { useOpenPayment } from '~/features/order/pay/open-payment';
 import { openAddress, replaceAddress } from '~/lib/i18n/open-address';
+import { LONGEST_LEAVING_MS } from '~/lib/page-leaving';
 
 vi.mock('~/features/order/actions', () => ({
     reportPaymentRedirect: vi.fn(async () => undefined),
@@ -23,6 +24,7 @@ function show(state: DocumentVisibilityState): void {
 }
 
 afterEach(() => {
+    vi.useRealTimers();
     vi.restoreAllMocks();
     vi.clearAllMocks();
 });
@@ -32,7 +34,7 @@ it('recovers the order without reporting the bank URL', async () => {
     vi.mocked(openAddress).mockImplementationOnce(() => {
         throw new Error(LINK);
     });
-    await result.current(LINK, ORDER);
+    await act(() => result.current.openPayment(LINK, ORDER));
     expect(openAddress).toHaveBeenLastCalledWith(BACK);
     expect(reportPaymentRedirect).toHaveBeenCalledExactlyOnceWith(ORDER);
 });
@@ -42,7 +44,7 @@ it('only resumes after leaving for the bank, once online', async () => {
     show('hidden');
     show('visible');
     expect(replaceAddress).not.toHaveBeenCalled();
-    await result.current(LINK, ORDER);
+    await act(() => result.current.openPayment(LINK, ORDER));
     expect(openAddress).toHaveBeenCalledExactlyOnceWith(LINK);
     show('hidden');
     const network = vi
@@ -61,9 +63,21 @@ it('resumes a restored form without submitting another payment', async () => {
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true);
     const { result } = renderHook(useOpenPayment);
     show('visible');
-    await result.current(LINK, ORDER);
+    await act(() => result.current.openPayment(LINK, ORDER));
     const back = Object.assign(new Event('pageshow'), { persisted: true });
     window.dispatchEvent(back);
     expect(replaceAddress).toHaveBeenCalledExactlyOnceWith(BACK);
     expect(openAddress).toHaveBeenCalledOnce();
+});
+
+it('keeps recovery available when navigation silently stops', async () => {
+    vi.useFakeTimers();
+    const { result } = renderHook(useOpenPayment);
+    show('visible');
+    await act(() => result.current.openPayment(LINK, ORDER));
+    expect(result.current.recovery).toEqual(ORDER);
+    await vi.advanceTimersByTimeAsync(LONGEST_LEAVING_MS);
+    expect(reportPaymentRedirect).toHaveBeenCalledExactlyOnceWith(ORDER);
+    expect(openAddress).toHaveBeenCalledExactlyOnceWith(LINK);
+    expect(replaceAddress).not.toHaveBeenCalled();
 });

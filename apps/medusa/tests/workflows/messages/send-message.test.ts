@@ -4,10 +4,13 @@ import {
     inventFacts,
 } from '@minomarkt/medusa/tests/workflows/staff-orders/invent-facts';
 import { captureError } from '@minomarkt/observability/logger';
+import { MAIL_MONTHS, MailMonth } from '@minomarkt/shared/mail-month';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { personKeys } from '~/lib/person-key';
 import { faultNamed, SendFaultName, throwSendFault } from '~/lib/sending';
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import type { PeopleService } from '~/modules/people/service';
 import type { MessageRow } from '~/workflows/messages/message-row';
 import { openContent, sealContent } from '~/workflows/messages/saved-content';
 import {
@@ -54,6 +57,7 @@ vi.mock('~/workflows/messages/raise-alert', () => ({
     raiseAlertAlone: () => ({
         run: async ({ input }: { input: Raised }) => {
             raised.push(input);
+            return { result: { ids: [] } };
         },
     }),
 }));
@@ -622,6 +626,68 @@ describe('a refusal', () => {
         addMail();
         expect(await send()).toBe('not_needed');
         expect(raised).toEqual([]);
+    });
+});
+
+describe('secondary alert mail', () => {
+    function addAlert(): MessageRow {
+        return addMail({
+            key: 'alert:card_unavailable:card_1:mailbox',
+            kind: 'shop_technical',
+            place: 'mailbox',
+            subject: 'service:card_1',
+            values: sealContent({
+                checkMailLimit: true,
+                shop,
+                sms: null,
+                values: { alert: 'card_unavailable' },
+            }),
+        });
+    }
+
+    it.each(['mailbox', 'quota'])('retries a failed %s read', async (part) => {
+        const row = addAlert();
+        const error = new Error('Read failed');
+        if (part === 'mailbox') {
+            const people = road.scope.resolve<PeopleService>(PEOPLE_MODULE);
+            vi.spyOn(people, 'listBlockedAddresses').mockRejectedValueOnce(
+                error,
+            );
+        } else {
+            const read = road.system.listMessages;
+            const spy = vi.spyOn(road.system, 'listMessages');
+            spy.mockImplementation(async (filter) => {
+                if (typeof filter.id === 'object') {
+                    spy.mockRestore();
+                    throw error;
+                }
+                return read(filter);
+            });
+        }
+        expect(await send()).toBe('open');
+        expect(road.provider).not.toHaveBeenCalled();
+        vi.setSystemTime(row.due_at);
+        expect(await send()).toBe('sent');
+        expect(road.provider).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([true, false])('excludes itself when full=%s', async (full) => {
+        const row = addAlert();
+        const count = MAIL_MONTHS[MailMonth.Shop] - (full ? 0 : 1);
+        for (let i = 0; i < count; i += 1) {
+            addMail({ id: `msg_other_${i}`, kind: row.kind });
+        }
+        expect(await send()).toBe(full ? 'not_needed' : 'sent');
+        expect(road.provider).toHaveBeenCalledTimes(full ? 0 : 1);
+        if (full) {
+            expect(row.last_error).toBe('mail_limit');
+            expect(raised).toMatchObject([
+                {
+                    kind: 'mail_limit_reached',
+                    values: { limit: MailMonth.Shop },
+                },
+            ]);
+        }
     });
 });
 

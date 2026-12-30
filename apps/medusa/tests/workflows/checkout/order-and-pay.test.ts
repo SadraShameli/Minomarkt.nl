@@ -6,9 +6,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { readProblem, throwProblem } from '~/lib/problem';
 import { orderAndPay } from '~/workflows/checkout/order-and-pay';
 
-const { captureError, place, start, warn } = vi.hoisted(() => ({
+const { captureError, place, settle, start, warn } = vi.hoisted(() => ({
     captureError: vi.fn(),
     place: vi.fn(),
+    settle: vi.fn(),
     start: vi.fn(),
     warn: vi.fn(),
 }));
@@ -19,6 +20,9 @@ vi.mock('~/workflows/place/place-order', () => ({
 }));
 vi.mock('~/workflows/payments/checkout-warning', () => ({
     warnDuringCheckout: warn,
+}));
+vi.mock('~/workflows/payments/settle-payment', () => ({
+    settlePayment: settle,
 }));
 vi.mock('~/workflows/payments/start-payment', () => ({
     startPayment: () => ({ run: start }),
@@ -119,8 +123,18 @@ describe('ordering and paying', () => {
     );
 
     it.each(['pending', 'paid'])('allows %s without a link', async (state) => {
-        start.mockResolvedValue({ result: { state, payAddress: null } });
+        start.mockResolvedValue({
+            result: { state, attemptId: 'molpay_1', payAddress: null },
+        });
         expect(await order()).toEqual(PLACED);
+        if (state === 'paid') {
+            expect(settle).toHaveBeenCalledExactlyOnceWith({}, {
+                orderId: PLACED.orderId,
+                paymentId: 'molpay_1',
+            });
+        } else {
+            expect(settle).not.toHaveBeenCalled();
+        }
         expect(warn).not.toHaveBeenCalled();
     });
 

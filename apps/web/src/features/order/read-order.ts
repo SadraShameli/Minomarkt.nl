@@ -59,7 +59,10 @@ export async function readReturned(order: AskedOrder) {
     if (
         isProblem(view) ||
         view.lastAttempt === null ||
-        !NOT_SETTLED.has(view.lastAttempt.state)
+        (!NOT_SETTLED.has(view.lastAttempt.state) &&
+            !(view.lastAttempt.state === PaymentState.Paid &&
+                (view.state === OrderState.WaitingForPayment ||
+                    view.state === OrderState.PaymentExpired)))
     ) {
         return view;
     }

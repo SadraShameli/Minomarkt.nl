@@ -27,13 +27,17 @@ const LETTERS_OF_A_MONTH = 7;
 
 export type MailLimit = AlertValues<typeof AlertKind.MailLimitReached>['limit'];
 
-async function readKindsOfMonth(scope: MedusaContainer): Promise<string[]> {
+async function readKindsOfMonth(
+    scope: MedusaContainer,
+    excludeId?: string,
+): Promise<string[]> {
     const rows = await scope.resolve<SystemService>(SYSTEM_MODULE).listMessages(
         {
             $or: [
                 { state: [MessageState.Open, MessageState.Sending] },
                 { service_number: { $ne: null } },
             ],
+            ...(excludeId && { id: { $ne: excludeId } }),
             channel: MessageChannel.Email,
             created_at: { $gte: subDays(new Date(), DAYS_OF_MAIL_MONTH) },
         },
@@ -53,12 +57,13 @@ function kindsOf(part: MailPart): ReadonlySet<string> {
 export async function findUsedUp(
     scope: MedusaContainer,
     kind: MessageKind,
+    excludeId?: string,
 ): Promise<MailMonth | null> {
     const part = PART_OF_MAIL[kind];
     if (part === null || ALWAYS_MAILED.has(kind)) {
         return null;
     }
-    const kinds = await readKindsOfMonth(scope);
+    const kinds = await readKindsOfMonth(scope, excludeId);
     const own = kindsOf(part);
     if (kinds.filter((one) => own.has(one)).length >= MAIL_MONTHS[part]) {
         return part;

@@ -417,7 +417,8 @@ export async function findPayment(
     const key = payKey(attemptId);
     return findRow(
         await readPaymentsSince(subMinutes(madeAt, CLOCK_DIFFERENCE_MINUTES)),
-        ({ metadata }) => metadata?.key === key,
+        ({ metadata }) =>
+            metadata?.key === key || metadata?.attemptId === attemptId,
     );
 }
 

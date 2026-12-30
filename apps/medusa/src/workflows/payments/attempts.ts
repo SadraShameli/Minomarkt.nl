@@ -5,6 +5,7 @@ import { generateEntityId } from '@medusajs/framework/utils';
 import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
 import { addMinutes } from '@minomarkt/shared/dates';
 import { localizedPath } from '@minomarkt/shared/locale-path';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import { StoredLocale } from '@minomarkt/shared/shapes/locale';
 import {
     PaymentOutcome,
@@ -14,6 +15,7 @@ import {
 } from '@minomarkt/shared/values/order';
 
 import { readEnvironment } from '~/environment';
+import { throwProblem } from '~/lib/problem';
 import {
     closePayment,
     createPayment,
@@ -23,8 +25,8 @@ import {
 } from '~/modules/mollie/client';
 import {
     CardWallet,
-    payKey,
     type PaymentAtMollie,
+    validReferences,
 } from '~/modules/mollie/schemas';
 import type { OrderRow } from '~/modules/orders/history';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
@@ -140,10 +142,10 @@ export async function saveAnswerOfMollie(
     const { metadata } = payment;
     if (
         (attempt.mollie_id !== null && attempt.mollie_id !== payment.id) ||
+        !validReferences(metadata) ||
         (metadata !== null &&
             (metadata.orderId !== attempt.order_id ||
-                metadata.attemptId !== attempt.id ||
-                metadata.key !== payKey(attempt.id)))
+                metadata.attemptId !== attempt.id))
     ) {
         if (attempt.pay_address !== null) {
             await serviceOf(scope).updateMolliePayments({
@@ -296,12 +298,16 @@ export async function repeatAttempt(
 export async function closeOneAttempt(
     scope: MedusaContainer,
     attempt: AttemptRow,
+    forRetry = false,
 ): Promise<AttemptRow> {
     const known =
         attempt.mollie_id === null
             ? await lookUpAttempt(scope, attempt)
             : attempt;
     if (known.mollie_id === null) {
+        if (forRetry && known.state !== PaymentState.Failed) {
+            return throwProblem(ProblemCode.PaymentUnanswered, {});
+        }
         return known.state === PaymentState.Failed
             ? known
             : endAttempt(scope, known, PaymentState.Replaced);
@@ -316,11 +322,24 @@ export async function closeOneAttempt(
             : await readPayment(known.mollie_id);
     switch (answer.result) {
         case MollieResult.Done: {
+            if (forRetry) {
+                const checked = await saveAnswerOfMollie(
+                    scope,
+                    known,
+                    answer.value,
+                );
+                return checked.state === PaymentState.Open
+                    ? endAttempt(scope, checked, PaymentState.Replaced)
+                    : checked;
+            }
             return AT_MOLLIE.includes(answer.value.status)
                 ? endAttempt(scope, known, PaymentState.Replaced)
                 : saveAnswerOfMollie(scope, known, answer.value);
         }
         case MollieResult.NoAnswer: {
+            if (forRetry) {
+                return throwProblem(ProblemCode.PaymentUnanswered, {});
+            }
             return endAttempt(scope, known, PaymentState.Replaced);
         }
         case MollieResult.NotFound: {

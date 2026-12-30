@@ -94,6 +94,17 @@ describe('handleMessage', () => {
         });
     });
 
+    it('does not attach a payment with conflicting references', async () => {
+        atMollie({
+            attemptId: 'molpay_1',
+            orderId: ORDER.order_id,
+            key: 'mino-pay:other',
+        });
+        await expect(handle()).rejects.toThrow('Invalid Mollie');
+        expect(payments.rows.get('molpay_1')?.mollie_id).toBeNull();
+        expect(settlePayment).not.toHaveBeenCalled();
+    });
+
     it('does nothing for a payment without our ids', async () => {
         atMollie(null);
         await handle();

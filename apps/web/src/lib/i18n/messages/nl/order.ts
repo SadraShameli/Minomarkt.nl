@@ -96,6 +96,7 @@ export const order = {
         none: 'Er zijn geen beschikbare betaalmethoden. Neem contact op of probeer het later opnieuw.',
         privacy:
             'Door verder te gaan ga je akkoord met ons <link>privacybeleid</link>.',
+        recovery: 'Betalen opent niet? Bekijk je bestelling',
         sentence: {
             applepay: 'met Apple Pay',
             bancontact: 'met Bancontact',

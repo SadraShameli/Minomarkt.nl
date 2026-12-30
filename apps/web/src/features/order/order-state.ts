@@ -464,6 +464,9 @@ function buttonsOfUnpaid(
         return [...pay, ...change, ...cancel];
     }
     if (isNotPaidYet(view)) {
+        if (!view.lastAttempt?.payAddress) {
+            return [...pay, ...cashOrOther, ...change, ...cancel];
+        }
         return [
             ...continueButton(view, t),
             ...(possible.otherWay.possible ? cashOrOther : otherWay),

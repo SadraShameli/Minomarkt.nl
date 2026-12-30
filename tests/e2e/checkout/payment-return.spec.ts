@@ -121,6 +121,43 @@ test('a failed authorization returns to the same unpaid order', async ({
     });
 });
 
+test('silent navigation failure leaves recovery on the original form', async ({
+    menu,
+    page,
+}) => {
+    test.skip(
+        readMode() !== ShopMode.Local,
+        'Only the simulator can return an empty bank document on demand.',
+    );
+    const checkout = new CheckoutPage(page);
+    await checkout.start(await menu.dish());
+    await checkout.fill(Way.Ideal);
+    const simulator = new URL(readSetting('MOLLIE_API_ENDPOINT'));
+    const matches = (url: URL) =>
+        url.origin === simulator.origin && url.pathname.startsWith('/pay/');
+    await page.route(matches, (route) => route.fulfill({ status: 204 }));
+    const stopped = page.waitForResponse(
+        (response) =>
+            matches(new URL(response.url())) && response.status() === 204,
+    );
+    await checkout.submit.click();
+    await stopped;
+    const recover = page.getByRole('link', {
+        name: 'Betalen opent niet? Bekijk je bestelling',
+    });
+    await expect(recover).toBeVisible();
+    await page.unroute(matches);
+    await recover.click();
+    const number = await checkout.received();
+    const order = new OrderPage(page);
+    await order.says(OrderTitle.Open);
+    expect(await booking(number)).toMatchObject({ attempts: 1, booked: 0 });
+    await order.link('Verder met betalen').click();
+    await new MolliePage(page).answer(PaymentChoice.Paid);
+    await order.says(OrderTitle.Placed);
+    await expectBookedOnce(number);
+});
+
 test('a dropped bank navigation can resume in a fresh browser', async ({
     newVisitor,
     page,

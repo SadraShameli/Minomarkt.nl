@@ -5,6 +5,7 @@ import type { HandleMessageInput } from '@minomarkt/shared/shapes/order';
 import { describeError } from '~/lib/describe-error';
 import { throwProblem } from '~/lib/problem';
 import { MollieResult, readPayment } from '~/modules/mollie/client';
+import { validReferences } from '~/modules/mollie/schemas';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
 
@@ -29,6 +30,12 @@ async function findAttemptOfMollie(
     }
     if (answer.result === MollieResult.NotFound || !answer.value.metadata) {
         return null;
+    }
+    if (
+        answer.value.id !== mollieId ||
+        !validReferences(answer.value.metadata)
+    ) {
+        throw new Error('Invalid Mollie payment references');
     }
     const { attemptId, orderId } = answer.value.metadata;
     const [attempt] = await payments.listMolliePayments(

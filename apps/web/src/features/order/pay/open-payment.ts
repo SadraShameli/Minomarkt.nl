@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { reportPaymentRedirect } from '~/features/order/actions';
 import {
@@ -6,6 +6,7 @@ import {
     privateAddress,
 } from '~/features/order/order-address';
 import { openAddress, replaceAddress } from '~/lib/i18n/open-address';
+import { LONGEST_LEAVING_MS } from '~/lib/page-leaving';
 import { useFreshPage } from '~/lib/use-fresh-page';
 
 interface Leaving {
@@ -14,8 +15,35 @@ interface Leaving {
     returning: boolean;
 }
 
+async function reportBlocked(order: AskedOrder): Promise<void> {
+    try {
+        await reportPaymentRedirect(order);
+    } catch {
+        reportError(new Error('Payment redirect report failed'));
+    }
+}
+
 export function useOpenPayment() {
     const leaving = useRef<Leaving | null>(null);
+    const [recovery, setRecovery] = useState<AskedOrder | null>(null);
+
+    useEffect(() => {
+        if (!recovery) {
+            return;
+        }
+        const timer = window.setTimeout(() => {
+            const payment = leaving.current;
+            if (
+                payment &&
+                !payment.wasHidden &&
+                !payment.returning &&
+                document.visibilityState === 'visible'
+            ) {
+                void reportBlocked(recovery);
+            }
+        }, LONGEST_LEAVING_MS);
+        return () => window.clearTimeout(timer);
+    }, [recovery]);
 
     function resume(): void {
         const payment = leaving.current;
@@ -55,8 +83,12 @@ export function useOpenPayment() {
         return () => ended.abort();
     }, []);
 
-    return async (address: string, order: AskedOrder): Promise<void> => {
-        if (!address.startsWith('https://')) {
+    async function openPayment(
+        address: string,
+        order: AskedOrder,
+    ): Promise<void> {
+        setRecovery(order);
+        if (address.startsWith('/')) {
             openAddress(address);
             return;
         }
@@ -70,12 +102,10 @@ export function useOpenPayment() {
             openAddress(address);
         } catch {
             leaving.current = null;
-            try {
-                await reportPaymentRedirect(order);
-            } catch {
-                reportError(new Error('Payment redirect report failed'));
-            }
+            await reportBlocked(order);
             openAddress(back);
         }
-    };
+    }
+
+    return { openPayment, recovery };
 }

@@ -127,6 +127,28 @@ describe('openAttempt', () => {
         },
     );
 
+    it.each([
+        { orderId: 'other' },
+        { attemptId: 'other', key: 'wrong' },
+        { orderId: 'other', attemptId: 7, key: 'wrong' },
+        'malformed',
+    ])('rejects malformed metadata from Mollie', async (metadata) => {
+        const attempt = await open();
+        const payment = PaymentAtMollie.parse({
+            id: attempt.mollie_id,
+            amount: { currency: 'EUR', value: '25.00' },
+            createdAt: '2027-01-09T12:00:00Z',
+            status: PaymentState.Open,
+            metadata,
+            links: { checkout: { href: 'https://other.example.test/' } },
+        });
+        expect(payment.payAddress).toBeNull();
+        await expect(
+            saveAnswerOfMollie(payments.scope, attempt, payment),
+        ).rejects.toThrow('references do not match');
+        expect(payments.rows.get(attempt.id)?.pay_address).toBeNull();
+    });
+
     it('never sends someone to a mismatched checkout', async () => {
         const attempt = await open();
         const metadata = {
@@ -310,6 +332,82 @@ describe('openAttempt', () => {
         expect(again.mollie_id).toBe(first.mollie_id);
         expect(again.method).toBe(PayMethod.GooglePay);
         expect(payments.rows.size).toBe(1);
+    });
+
+    it.each([null, 'http://bank.example.test/'])(
+        'replaces a broken link only on explicit retry (%s)',
+        async (pay_address) => {
+            const first = await open();
+            await payments.service.updateMolliePayments({
+                id: first.id,
+                pay_address,
+            });
+            const replay = await openAttempt(
+                payments.scope,
+                ORDER,
+                WANTED,
+                null,
+                true,
+            );
+            expect(replay.id).toBe(first.id);
+            const next = await open();
+            expect(next.id).not.toBe(first.id);
+            expect(next.pay_address).toContain('/pay/');
+            expect(payments.rows.get(first.id)?.state)
+                .toBe(PaymentState.Replaced);
+            expect((await open()).id).toBe(next.id);
+            expect(payments.rows.size).toBe(2);
+        },
+    );
+
+    it.each([PaymentChoice.Paid, PaymentChoice.Late])(
+        'stops replacement if the bank reports %s while closing',
+        async (choice) => {
+            const first = await open();
+            await payments.service.updateMolliePayments({
+                id: first.id,
+                pay_address: null,
+            });
+            await choose(first.mollie_id, choice);
+            const result = await open();
+            expect(result.id).toBe(first.id);
+            expect(result.state).toBe(
+                choice === PaymentChoice.Paid
+                    ? PaymentState.Paid
+                    : PaymentState.Pending,
+            );
+            expect(payments.rows.size).toBe(1);
+        },
+    );
+
+    it('never retries a broken card link with the same token', async () => {
+        const first = await payWithCard();
+        await payments.service.updateMolliePayments({
+            id: first.id,
+            pay_address: null,
+        });
+        await expect(payWithCard()).rejects.toThrow();
+        expect(payments.rows.size).toBe(1);
+        expect((await payWithCard('tkn_fresh')).id).not.toBe(first.id);
+    });
+
+    it('keeps the original attempt on an unanswered retry', async () => {
+        const first = await open();
+        await payments.service.updateMolliePayments({
+            id: first.id,
+            pay_address: null,
+        });
+        await mollie.stop();
+        try {
+            await expect(open()).rejects.toThrow();
+            expect(payments.rows.size).toBe(1);
+            expect(payments.rows.get(first.id)?.state).toBe(PaymentState.Open);
+        } finally {
+            mollie = startMollie({
+                port: 0,
+                file: path.join(folder, 'state.json'),
+            });
+        }
     });
 
     it('makes a new attempt after a failed one (2)', async () => {
