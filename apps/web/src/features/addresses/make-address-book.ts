@@ -62,7 +62,11 @@ export async function makeAddressBook(): Promise<StoredAddressBook | null> {
         ...pathsOfMenu(menu),
     ];
     const welcomeAddress = links.welcome?.address;
-    const live = new Set([routes.packages, ...paths.map(({ nl }) => nl)]);
+    const live = new Set([
+        routes.offers,
+        routes.packages,
+        ...paths.map(({ nl }) => nl),
+    ]);
     return {
         live: [...live],
         local: paths.flatMap(({ nl, ...others }): [string, LocalPaths][] =>

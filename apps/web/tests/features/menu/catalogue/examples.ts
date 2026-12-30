@@ -199,6 +199,7 @@ export const MENU: Menu = {
         }),
     ],
     packages: [],
+    offers: [],
     terms: [CHICKEN, CHEESE, GLUTEN, MILK, VEGETARIAN],
 };
 

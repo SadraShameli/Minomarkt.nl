@@ -20,6 +20,7 @@ export const folders = {
     menuFile: '/menu-bestanden',
     monitoring: '/monitoring',
     newsletter: '/nieuwsbrief',
+    offers: '/aanbiedingen',
     order: '/account/bestelgegevens',
     orderPay: '/afrekenen/betalen',
     orderReceived: '/afrekenen/bestelling-ontvangen',
@@ -80,6 +81,7 @@ export const routes = {
     menuFile: (name: string) =>
         `${folders.menuFile}/${encodeURIComponent(name)}` as const,
     newsletterResult: `${folders.newsletter}/bevestigd/`,
+    offers: `${folders.offers}/`,
     ownData: `${folders.ownData}/`,
     package: (placed: Placed) =>
         `${folders.package}/${shownAddress(placed)}/` as const,

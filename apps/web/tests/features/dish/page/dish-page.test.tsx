@@ -94,6 +94,7 @@ function show(changes: Partial<Dish>, packageIds: string[] = []): string[] {
                     categories: [PIZZAS],
                     dishes: [dish, sampleDish('calzone', inPizzas)],
                     packages: packageIds.map(packageWith),
+                    offers: [],
                     terms: [],
                 }}
                 orderUrl="/eten/"

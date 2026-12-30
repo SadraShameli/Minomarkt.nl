@@ -13,6 +13,7 @@ import {
 import { blocks as knownBlocks } from '~/content/lists/blocks';
 import { PageBlock } from '~/content/utilities/screen-blocks';
 import { MenuNowPlace } from '~/features/menu';
+import { OffersStrip, StripLook } from '~/features/offers';
 import type { ContentBlock } from '~/server/content-view';
 import { neededBlock, otherBlocks } from '~/views/parts/page-blocks';
 import type { ViewProps } from '~/views/types';
@@ -80,6 +81,7 @@ function HomePanels({ home }: { readonly home: HomeData }) {
                     />
                 </MenuNowPlace>
             )}
+            <OffersStrip look={StripLook.Rail} />
             <ShopPanel shop={home.shop} />
             {home.catering && <CateringPanel catering={home.catering} />}
             {home.reviews && <ReviewsPanel reviews={home.reviews} />}

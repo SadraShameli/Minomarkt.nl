@@ -262,6 +262,12 @@ export const pages: Translated<typeof source> = {
         wrongLink:
             'Bu bağlantı doğru değil. Bilgilerini hesabından tekrar iste.',
     },
+    offers: {
+        googleText:
+            '[winkel], [plaats] kampanyaları: her hafta başka bir yemek daha uygun fiyata, ilk online siparişine de indirim. %100 helal, sıcak gel-al.',
+        text: 'Her hafta başka bir yemek daha uygun fiyata, ızgaradan ya da fırından taze. Online sipariş ver, [plaats] şubesinden sıcak al.',
+        title: 'Kampanyalar',
+    },
     packages: {
         googleText:
             '[winkel] menüleri ve paketleri: pizza, döner, kapsalon ve atıştırmalıkları birlikte uygun fiyata sipariş et, sıcak sıcak al: [plaats].',

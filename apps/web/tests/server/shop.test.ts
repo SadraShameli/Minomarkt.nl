@@ -112,7 +112,13 @@ vi.mock('next/cache', () => ({
 }));
 
 const PLACE = 'http://medusa.example.test:9000/store/shop';
-const MENU = { categories: [], dishes: [], packages: [], terms: [] };
+const MENU = {
+    categories: [],
+    dishes: [],
+    offers: [],
+    packages: [],
+    terms: [],
+};
 const STATUS = {
     daysAhead: 7,
     leadMinutes: 20,

@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import type { PriceRow } from '~/workflows/catalogue/write-price-change';
-import { offerNow, wasPriceCents } from '~/workflows/menu/dish-price';
+import {
+    datedOffers,
+    offerNow,
+    wasPriceCents,
+} from '~/workflows/menu/dish-price';
 
 const NOW = new Date('2027-03-01T12:00:00.000Z');
 
@@ -88,5 +92,40 @@ describe('the offer of now', () => {
     it('does not start early', () => {
         const offers = [{ from: daysAgo(-1), offerCents: 800, to: null }];
         expect(offerNow({ offers, priceCents: 1000 }, rows, NOW)).toBeNull();
+    });
+});
+
+describe('the offers with their days', () => {
+    it('are those of now and later, each with its own "was" price', () => {
+        const rows = [
+            makeRow(90, 1000),
+            makeRow(5, 1000, 800, -5),
+            makeRow(-40, 1000, 900, -47),
+        ];
+        const offers = [
+            { from: daysAgo(5), offerCents: 800, to: daysAgo(-5) },
+            { from: daysAgo(-40), offerCents: 900, to: daysAgo(-47) },
+        ];
+        expect(datedOffers({ offers, priceCents: 1000 }, rows, NOW)).toEqual([
+            {
+                endsAt: daysAgo(-5).toISOString(),
+                priceCents: 800,
+                startsAt: daysAgo(5).toISOString(),
+                wasCents: 1000,
+            },
+            {
+                endsAt: daysAgo(-47).toISOString(),
+                priceCents: 900,
+                startsAt: daysAgo(-40).toISOString(),
+                wasCents: 1000,
+            },
+        ]);
+    });
+
+    it('may have no start and no end', () => {
+        const offers = [{ from: null, offerCents: 800, to: null }];
+        expect(datedOffers({ offers, priceCents: 1000 }, [], NOW)).toEqual([
+            { endsAt: null, priceCents: 800, startsAt: null, wasCents: null },
+        ]);
     });
 });

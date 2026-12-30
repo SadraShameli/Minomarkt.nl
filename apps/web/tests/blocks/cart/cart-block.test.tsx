@@ -42,6 +42,10 @@ vi.mock('~/features/cart/server/load-cart', () => ({
     loadCart: () => Promise.resolve({ kept: null, problem: null }),
 }));
 vi.mock('~/features/menu', () => ({ PackageRow: Packages }));
+vi.mock('~/features/offers', () => ({
+    OffersStrip: () => null,
+    StripLook: {},
+}));
 vi.mock('~/lib/query/hand-over', () => ({ HandOver }));
 vi.mock('~/server/content/page-links', () => content);
 vi.mock('~/server/content/pages', () => content);

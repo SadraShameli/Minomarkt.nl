@@ -62,5 +62,12 @@ export function makePackage(
 }
 
 export function makeMenu(values: Partial<Menu> = {}): Menu {
-    return { dishes: [], packages: [], categories: [], terms: [], ...values };
+    return {
+        offers: [],
+        dishes: [],
+        packages: [],
+        categories: [],
+        terms: [],
+        ...values,
+    };
 }

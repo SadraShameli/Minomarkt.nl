@@ -17,6 +17,7 @@ import { menu } from './menu';
 import { menuBoard } from './menu-board';
 import { menuSheets } from './menu-sheets';
 import { menuStarts } from './menu-starts';
+import { offers } from './offers';
 import { opening } from './opening';
 import { order } from './order';
 import { pages } from './pages';
@@ -41,6 +42,7 @@ export const ukrainianMessages: Translated<typeof dutchMessages> = {
     menuBoard,
     menuSheets,
     menuStarts,
+    offers,
     opening,
     order,
     pages,

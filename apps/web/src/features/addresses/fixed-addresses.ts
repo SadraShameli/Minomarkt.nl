@@ -30,6 +30,7 @@ const SHOP_ADDRESSES: readonly ShopAddress[] = [
     { path: folders.ownData },
     { isInBook: true, path: folders.monitoring },
     { path: folders.newsletter },
+    { isInBook: true, path: folders.offers },
     { isInBook: true, path: folders.package },
     { isWithoutSlash: true, path: '/print' },
     { isInBook: true, path: folders.dish },

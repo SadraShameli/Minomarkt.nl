@@ -13,6 +13,7 @@ import * as migration_20261229_175100_fact_links from './20261229_175100_fact_li
 import * as migration_20261229_180000_privacy_cloudflare from './20261229_180000_privacy_cloudflare';
 import * as migration_20261230_090000_privacy_measuring from './20261230_090000_privacy_measuring';
 import * as migration_20261230_140000_cookie_measuring from './20261230_140000_cookie_measuring';
+import * as migration_20261230_150000_offers_page from './20261230_150000_offers_page';
 
 export const migrations = [
   {
@@ -89,5 +90,10 @@ export const migrations = [
     up: migration_20261230_140000_cookie_measuring.up,
     down: migration_20261230_140000_cookie_measuring.down,
     name: '20261230_140000_cookie_measuring'
+  },
+  {
+    up: migration_20261230_150000_offers_page.up,
+    down: migration_20261230_150000_offers_page.down,
+    name: '20261230_150000_offers_page',
   },
 ];

@@ -72,6 +72,7 @@ describe('all addresses of the site', () => {
     it('are there for every kind of page', async () => {
         expect(await read()).toEqual({
             live: [
+                '/aanbiedingen/',
                 '/pakketten/',
                 '/',
                 '/contact/',

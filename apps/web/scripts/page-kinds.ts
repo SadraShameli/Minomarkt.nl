@@ -33,6 +33,7 @@ export const PAGE_KINDS: readonly PageKind[] = [
     {
         name: 'packages',
         routes: [
+            '/[locale]/aanbiedingen',
             '/[locale]/pakketten',
             '/[locale]/pakketten/[package]',
             '/[locale]/~list/[question]/pakketten',

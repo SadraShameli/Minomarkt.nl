@@ -14,6 +14,7 @@ import {
     type PickupSettings,
     pickupTexts,
 } from '~/features/dish/page/pickup-texts';
+import { OffersStrip, StripLook } from '~/features/offers';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
@@ -261,6 +262,7 @@ export function PackagesScreen({
                     </div>
                     <PickupSteps settings={settings} />
                 </Panel>
+                <OffersStrip look={StripLook.Bag} />
             </Panels>
         </PackagesHere>
     );

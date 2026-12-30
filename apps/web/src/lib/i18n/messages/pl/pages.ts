@@ -263,6 +263,12 @@ export const pages: Translated<typeof source> = {
         wrongLink:
             'Ten link jest niepoprawny. Poproś o swoje dane ponownie na swoim koncie.',
     },
+    offers: {
+        googleText:
+            'Promocje w [winkel], [plaats]: co tydzień inne danie w niższej cenie i zniżka na pierwsze zamówienie online. 100% halal, odbiór na ciepło.',
+        text: 'Co tydzień inne danie w niższej cenie, prosto z grilla lub z pieca. Zamów online i odbierz na ciepło: [plaats].',
+        title: 'Promocje',
+    },
     packages: {
         googleText:
             'Zestawy w [winkel]: pizza, döner, kapsalon i przekąski razem taniej. Zamów i odbierz na ciepło: [plaats].',

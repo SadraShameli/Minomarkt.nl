@@ -46,6 +46,7 @@ function show(pizza = PIZZA): string {
             categories: CATEGORIES,
             dishes: [pizza, COLA],
             packages: [OFFERED],
+            offers: [],
             terms: [],
         },
         {

@@ -15,9 +15,9 @@ import { readWelcome } from './read-welcome';
 import { RememberOffer } from './remember-offer';
 import { WelcomeBenefits } from './welcome-benefits';
 import { WelcomeFacts } from './welcome-facts';
+import { WelcomeGift } from './welcome-gift';
 import { WelcomeOpening } from './welcome-opening';
 import { offerAmount } from './welcome-state';
-import { WelcomeTicket } from './welcome-ticket';
 
 const STEPS =
     'mb-0 desktop:mt-[calc(48px+var(--step-drawing)*0.36)] desktop:mb-0 low:mt-[calc(48px+var(--step-drawing)*0.36)] low:mb-0 lowest:mt-[calc(48px+var(--step-drawing)*0.36)] lowest:mb-0 [&>li]:bg-primary-100 [&_h3]:text-balance';
@@ -57,10 +57,14 @@ export async function WelcomeScreen({
             {offer && amount !== null && (
                 <Panel
                     aria-label={t('label', { amount })}
-                    tone={PanelTone.Light}
+                    tone={PanelTone.Sand}
                 >
-                    <PartMessages parts={['cart']}>
-                        <WelcomeTicket offer={offer} order={order} />
+                    <PartMessages parts={['cart', 'offers']}>
+                        <WelcomeGift
+                            amount={amount}
+                            offer={offer}
+                            order={order}
+                        />
                     </PartMessages>
                     {welcome.remembers && <RememberOffer days={welcome.days} />}
                 </Panel>

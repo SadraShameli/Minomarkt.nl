@@ -265,7 +265,48 @@
     }
 }
 
+@property --turn {
+    inherits: true;
+    initial-value: 0deg;
+    syntax: '<angle>';
+}
+
+@keyframes table-spin {
+    from {
+        --turn: -150deg;
+    }
+}
+
+@keyframes table-turn {
+    from {
+        --turn: -80deg;
+    }
+
+    to {
+        --turn: 80deg;
+    }
+}
+
+@utility turns-with-scroll {
+    @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+        @supports (animation-timeline: view()) {
+            animation: table-turn linear both;
+            animation-timeline: view();
+        }
+    }
+}
+
+@keyframes roll-digit {
+    from {
+        transform: translateY(calc(var(--roll-steps) * 1lh));
+    }
+}
+
 @theme inline {
+    --animate-table-spin: table-spin 1.5s var(--ease-soft);
+    --animate-roll-digit: roll-digit 1s var(--ease-soft)
+        calc(var(--enter-wait, 0ms) + 350ms + var(--digit-order) * 80ms)
+        backwards;
     --animate-sign-drop: sign-drop 1.5s var(--ease-soft) backwards;
     --animate-sign-sway: sign-sway 2.2s ease-in-out 0.35s;
     --animate-sign-tick: sign-tick 0.55s var(--ease-glide) 0.8s backwards;

@@ -26,7 +26,7 @@ import {
 import { readPages } from '~/server/content/page-list';
 import { type OpenPage, readPage } from '~/server/content/pages';
 import { readGlobal } from '~/server/content/site';
-import { readPackagesTitleLanguages } from '~/server/content/title-languages';
+import { readFixedTitleLanguages } from '~/server/content/title-languages';
 import { readMenu } from '~/server/shop';
 import { articlesAddress } from '~/views/knowledge-base/list-address';
 
@@ -39,6 +39,10 @@ const PackagesPageFacts = z.object({
 });
 
 type PackagesPageFacts = z.infer<typeof PackagesPageFacts>;
+
+const OffersPageFacts = PackagesPageFacts.pick({ updatedAt: true });
+
+type OffersPageFacts = z.infer<typeof OffersPageFacts>;
 
 interface Listed {
     readonly changed: string | undefined;
@@ -164,6 +168,25 @@ function listedPackagesPage(
     };
 }
 
+function listedOffersPage(
+    { updatedAt }: OffersPageFacts,
+    { dishes, offers }: Menu,
+    titleLanguages: readonly Locale[],
+): Listed {
+    const offered = dishes.filter(({ id }) =>
+        offers.some(({ dishId }) => dishId === id),
+    );
+    return {
+        changed: newestOf([
+            updatedAt,
+            ...offered.map((dish) => dish.updatedAt),
+        ]),
+        paths: { nl: routes.offers },
+        photos: [],
+        titleLanguages,
+    };
+}
+
 function listedTags({
     addresses,
     dishes,
@@ -248,13 +271,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         topics,
         packagesPage,
         packagesTitleLanguages,
+        offersPage,
+        offersTitleLanguages,
     ] = await Promise.all([
         readMenu(),
         readOpenPages(),
         readArticles(),
         readTopics(),
         readGlobal('packages-page', PackagesPageFacts),
-        readPackagesTitleLanguages(),
+        readFixedTitleLanguages('packages-page'),
+        readGlobal('offers-page', OffersPageFacts),
+        readFixedTitleLanguages('offers-page'),
     ]);
     if (isProblem(menu)) {
         throw new Error(`The menu gave no answer: ${menu.code}`);
@@ -262,6 +289,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     return [
         ...listedPages(pages),
         listedPackagesPage(packagesPage, menu, packagesTitleLanguages),
+        listedOffersPage(offersPage, menu, offersTitleLanguages),
         ...listedArticles(articles),
         ...listedTopics(topics, articles, pages),
         ...listedMenu(menu),

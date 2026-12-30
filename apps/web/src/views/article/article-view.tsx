@@ -9,6 +9,7 @@ import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import { Parts } from '~/components/page/parts';
 import { Photo } from '~/components/photo/photo';
 import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
+import { OffersStrip, StripLook } from '~/features/offers';
 import { unbroken } from '~/lib/unbroken';
 import type { ArticleView as Article } from '~/server/content/article';
 import { readArticles } from '~/server/content/articles';
@@ -161,6 +162,7 @@ export async function ArticleView({
                         searchParams={searchParams}
                     />
                     <ArticleEnd article={article} />
+                    <OffersStrip look={StripLook.Table} />
                     {related.length > 0 && (
                         <Panel>
                             <PanelTitle className="mb-5 desktop:mb-10">
