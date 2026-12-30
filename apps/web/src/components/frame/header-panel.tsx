@@ -24,14 +24,14 @@ const LINKS: Readonly<Record<PanelLayout, string>> = {
     [PanelLayout.Bundles]: 'grid-flow-col grid-rows-[repeat(6,auto)]',
     [PanelLayout.Dishes]: `grid-flow-col grid-rows-[repeat(5,auto)] ${LARGE}`,
     [PanelLayout.Menu]: 'grid-flow-col grid-rows-[repeat(9,auto)]',
-    [PanelLayout.Shop]: `grid-cols-[minmax(0,1fr)] ${LARGE}`,
+    [PanelLayout.Shop]: `grid-flow-col grid-rows-[repeat(5,auto)] ${LARGE}`,
 };
 
 const LINK_ROOM: Readonly<Record<PanelLayout, string>> = {
     [PanelLayout.Bundles]: 'py-2',
     [PanelLayout.Dishes]: 'py-2',
     [PanelLayout.Menu]: 'py-[5px]',
-    [PanelLayout.Shop]: 'py-1.5',
+    [PanelLayout.Shop]: 'py-2',
 };
 
 const DARK_LAYOUTS: ReadonlySet<PanelLayout> = new Set([

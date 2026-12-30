@@ -319,7 +319,7 @@ export function HeaderBar({
                         <div className="me-auto flex min-w-0 pe-1.5 navigation:me-0 navigation:flex-1 navigation:pe-0">
                             <Link
                                 aria-label={t('home', { shop: shopName })}
-                                className="tap-target min-w-0 large-text:ps-2"
+                                className="tap-target min-w-0 navigation:flex-none large-text:ps-2"
                                 href={routes.home}
                             >
                                 {logo}
