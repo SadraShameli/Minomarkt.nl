@@ -195,7 +195,15 @@ export async function submitPrivacy(
     if (!input.success) {
         return { code: ProblemCode.NotFound, values: {} };
     }
-    return forOwner(owner, () => askPrivacy(input.data));
+    const answer = await forOwner(owner, () => askPrivacy(input.data));
+    if (isProblem(answer) && answer.code === ProblemCode.ChangedMeanwhile) {
+        const t = await getTranslations('problems.account');
+        await passMessages(
+            [{ kind: 'error', text: t('otherCustomer') }],
+            PassedFor.NextPage,
+        );
+    }
+    return answer;
 }
 
 export async function endSession(

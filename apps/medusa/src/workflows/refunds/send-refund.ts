@@ -5,6 +5,7 @@ import type {
 } from '@medusajs/framework/types';
 import {
     ContainerRegistrationKeys,
+    Modules,
     TransactionState,
 } from '@medusajs/framework/utils';
 import {
@@ -200,13 +201,13 @@ export function leftAtMedusa(
 
 export function canGoThroughMedusa(
     atMedusa: RefundedPayment,
-    { amount_cents: amountCents }: Pick<RefundRow, 'amount_cents'>,
+    { amount_cents: amountCents, key }: Pick<RefundRow, 'amount_cents' | 'key'>,
     ours: number,
     keysOnTheWay: ReadonlySet<string>,
 ): boolean {
     return (
         ours <= leftAtMedusa(atMedusa, keysOnTheWay) &&
-        amountCents <= leftAtMedusa(atMedusa, new Set())
+        amountCents <= leftAtMedusa(atMedusa, new Set([key]))
     );
 }
 
@@ -295,9 +296,18 @@ const prepareRefund = createStep(
                       idempotency_key: refund.key,
                   }
                 : null;
+        const resume =
+            atMedusa !== null &&
+            (await readAtMedusa(container, atMedusa.payment_id))?.refunds.some(
+                (row) => row.idempotency_key === atMedusa.idempotency_key,
+            )
+                ? atMedusa
+                : null;
         return new StepResponse({
-            atMedusa,
-            isStraight: isOpen && route !== RefundRoute.Medusa,
+            atMedusa: resume === null ? atMedusa : null,
+            resume,
+            isStraight:
+                isOpen && (resume !== null || route !== RefundRoute.Medusa),
             key: refund.key,
             amountCents: refund.amount_cents,
             mollieId: route === RefundRoute.Mollie ? mollieId : null,
@@ -312,9 +322,19 @@ const refundStraight = createStep(
             amountCents,
             key,
             mollieId,
-        }: { amountCents: number; key: string; mollieId: string | null },
+            resume,
+        }: {
+            amountCents: number;
+            key: string;
+            mollieId: string | null;
+            resume: MedusaRefund | null;
+        },
         { container },
     ) => {
+        if (resume !== null) {
+            await container.resolve(Modules.PAYMENT).refundPayment(resume);
+            return new StepResponse(null);
+        }
         if (mollieId === null) {
             return new StepResponse(null);
         }

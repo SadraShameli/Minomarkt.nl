@@ -104,6 +104,11 @@ Before sending an order refund through Medusa, let a pending refund for a
 price reduction on that order finish first. Keep the second request queued
 with its original key. Otherwise Medusa can subtract the price reduction
 from the second credit and report an incorrect order total.
+When resuming a refund in Medusa, exclude only the same idempotency key
+from the amount already reserved. A different refund still uses that room.
+Resume a matching existing row through the payment module under the order lock.
+The full workflow would check the reserved amount twice and make a second credit.
+Reuse the original amount and key and record the transaction only once.
 
 | Provider function                | Does                                                                                                                                                                                                                                                                         |
 | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -17,8 +17,9 @@ import {
     submitPrivacy,
 } from '~/features/account/server/actions';
 
-const { keepSession, readSession, shop } = vi.hoisted(() => ({
+const { keepSession, passMessages, readSession, shop } = vi.hoisted(() => ({
     keepSession: vi.fn(),
+    passMessages: vi.fn(),
     readSession: vi.fn(),
     shop: {
         addAddress: vi.fn(),
@@ -37,6 +38,10 @@ const { keepSession, readSession, shop } = vi.hoisted(() => ({
     },
 }));
 
+vi.mock('~/components/messages/pass-messages', () => ({
+    PassedFor: { NextPage: 5 },
+    passMessages,
+}));
 vi.mock('~/features/account/server/start-session', () => ({ keepSession }));
 vi.mock('~/server/session', () => ({ clearSession: vi.fn(), readSession }));
 vi.mock('~/server/shop', () => shop);
@@ -201,6 +206,15 @@ describe('password and Google', () => {
         expect(
             await submitPrivacy({ kind: PrivacyKind.Erase }, 'cus_2'),
         ).toMatchObject(refused);
+        expect(passMessages).toHaveBeenCalledExactlyOnceWith(
+            [
+                {
+                    kind: 'error',
+                    text: 'Je bent intussen met een ander account ingelogd. Er is niets opgeslagen.',
+                },
+            ],
+            5,
+        );
         expect(keepSession).not.toHaveBeenCalled();
     });
 });

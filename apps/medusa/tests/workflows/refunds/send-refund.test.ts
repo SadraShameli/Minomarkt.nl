@@ -285,7 +285,7 @@ describe('canGoThroughMedusa', () => {
     ) =>
         canGoThroughMedusa(
             atMedusa(amounts, ofRefund),
-            { amount_cents: amountCents },
+            { amount_cents: amountCents, key },
             2500,
             new Set([key]),
         );
@@ -298,15 +298,15 @@ describe('canGoThroughMedusa', () => {
         expect(isPossible(['3'], 300)).toBe(true);
     });
 
-    it('goes around Medusa, which never takes a whole refund twice', () => {
-        expect(isPossible(['25'], 2500)).toBe(false);
+    it('resumes a full refund at Medusa with its existing key', () => {
+        expect(isPossible(['25'], 2500)).toBe(true);
     });
 
     it('goes around Medusa when others are on their way there', () => {
         expect(
             canGoThroughMedusa(
                 atMedusa(['20'], 'mino-refund:other'),
-                { amount_cents: 2500 },
+                { amount_cents: 2500, key },
                 2500,
                 new Set([key, 'mino-refund:other']),
             ),
