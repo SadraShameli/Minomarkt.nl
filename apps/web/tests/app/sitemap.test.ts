@@ -10,7 +10,7 @@ const { readers, SITE } = vi.hoisted(() => ({
         readArticles: vi.fn(),
         readGlobal: vi.fn(),
         readMenu: vi.fn(),
-        readPackagesTitleLanguages: vi.fn(),
+        readFixedTitleLanguages: vi.fn(),
         readPage: vi.fn(),
         readPages: vi.fn(),
         readTopics: vi.fn(),
@@ -32,7 +32,7 @@ vi.mock('~/server/content/pages', () => ({
 }));
 vi.mock('~/server/content/site', () => ({ readGlobal: readers.readGlobal }));
 vi.mock('~/server/content/title-languages', () => ({
-    readPackagesTitleLanguages: readers.readPackagesTitleLanguages,
+    readFixedTitleLanguages: readers.readFixedTitleLanguages,
 }));
 vi.mock('~/server/shop', () => ({ readMenu: readers.readMenu }));
 
@@ -84,6 +84,7 @@ function showMenu(changes: object = {}): void {
     readers.readMenu.mockResolvedValue({
         categories: [],
         dishes: [],
+        offers: [],
         packages: [],
         terms: [],
         ...changes,
@@ -103,7 +104,7 @@ beforeEach(() => {
     showMenu();
     readers.readArticles.mockResolvedValue([]);
     readers.readTopics.mockResolvedValue([]);
-    readers.readPackagesTitleLanguages.mockResolvedValue([]);
+    readers.readFixedTitleLanguages.mockResolvedValue([]);
     readers.readGlobal.mockResolvedValue({
         photoOfPackage: null,
         updatedAt: null,
@@ -231,6 +232,22 @@ describe('the sitemap', () => {
         });
     });
 
+    it('has the page with all offers, renewed with its dishes', async () => {
+        showMenu({
+            dishes: [sampleDish('kapsalon', { updatedAt: LATER })],
+            offers: [
+                {
+                    dishId: 'kapsalon',
+                    endsAt: null,
+                    priceCents: 765,
+                    startsAt: null,
+                    wasCents: 850,
+                },
+            ],
+        });
+        expect((await entry('/aanbiedingen/'))?.lastModified).toBe(LATER);
+    });
+
     it('gives no date when there is none', async () => {
         expect((await entry('/pakketten/'))?.lastModified).toBeUndefined();
     });
@@ -242,7 +259,11 @@ describe('the sitemap', () => {
         ['/menu-tv/', 'menu-board'],
     ])('leaves out %s', async (address, blockType) => {
         showPages(page('/contact/'), screen(address, blockType));
-        expect(await addresses()).toEqual(['/contact/', '/pakketten/']);
+        expect(await addresses()).toEqual([
+            '/contact/',
+            '/pakketten/',
+            '/aanbiedingen/',
+        ]);
     });
 
     it('leaves out what the owner keeps out of Google', async () => {
@@ -253,7 +274,11 @@ describe('the sitemap', () => {
         readers.readArticles.mockResolvedValue([
             { address: '/kennisbank/deeg/', isOutOfGoogle: true, photo: null },
         ]);
-        expect(await addresses()).toEqual(['/contact/', '/pakketten/']);
+        expect(await addresses()).toEqual([
+            '/contact/',
+            '/pakketten/',
+            '/aanbiedingen/',
+        ]);
     });
 
     it('has a topic with its own search texts and an article in it', async () => {
@@ -328,13 +353,15 @@ describe('the sitemap', () => {
             ],
             packages: [samplePackage({ titleLanguages: ['pl'] })],
         });
-        readers.readPackagesTitleLanguages.mockResolvedValue(['en']);
+        readers.readFixedTitleLanguages.mockResolvedValue(['en']);
         expect(await addresses()).toEqual([
             '/',
             '/en',
             '/ar',
             '/pakketten/',
             '/en/deals/',
+            '/aanbiedingen/',
+            '/en/offers/',
             '/kennisbank/deeg/',
             '/uk/food-guide/deeg/',
             '/categorie/pizza/',
@@ -364,6 +391,7 @@ describe('the sitemap', () => {
             '/en/team/',
             '/pl/zespol/',
             '/pakketten/',
+            '/aanbiedingen/',
             '/gerecht/friet/',
             '/en/dish/friet/',
             '/pl/danie/frytki/',
@@ -372,25 +400,25 @@ describe('the sitemap', () => {
 
     it('leaves out a page behind a password', async () => {
         showPages(page('/besloten/', { needsPassword: true }));
-        expect(await addresses()).toEqual(['/pakketten/']);
+        expect(await addresses()).toEqual(['/pakketten/', '/aanbiedingen/']);
     });
 
     it('leaves out a page that went away meanwhile', async () => {
         showPages(page('/weg/'));
         readers.readPage.mockResolvedValue(null);
-        expect(await addresses()).toEqual(['/pakketten/']);
+        expect(await addresses()).toEqual(['/pakketten/', '/aanbiedingen/']);
     });
 
     it('leaves out a private address', async () => {
         showPages(page('/mijn-gegevens/'));
-        expect(await addresses()).toEqual(['/pakketten/']);
+        expect(await addresses()).toEqual(['/pakketten/', '/aanbiedingen/']);
     });
 
     it('leaves out allergens, ingredients and diets', async () => {
         showMenu({
             terms: [{ address: 'gluten', id: 'gluten', kind: 'allergeen' }],
         });
-        expect(await addresses()).toEqual(['/pakketten/']);
+        expect(await addresses()).toEqual(['/pakketten/', '/aanbiedingen/']);
     });
 
     it('writes an address that XML can hold', async () => {

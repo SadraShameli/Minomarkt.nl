@@ -16,6 +16,7 @@ import { DishPhoto } from '~/features/menu/dish-photo';
 import { packageCardFacts } from '~/features/menu/package-card-facts';
 import { PHOTO_SIZES } from '~/features/menu/photo-sizes';
 import { RowTitle } from '~/features/menu/row-title';
+import { OffersStrip, StripLook } from '~/features/offers';
 import { withoutLinks } from '~/lib/link-in-text';
 import { readSettings, readStatus } from '~/server/shop';
 
@@ -250,6 +251,7 @@ export async function CatalogueScreen({
                     <CatalogueList
                         pageWords={titles('page', { page: PAGE_IN_WORDS })}
                     />
+                    <OffersStrip look={StripLook.Table} />
                     {packages !== null && (
                         <CataloguePackages
                             anchor={packages.anchor}

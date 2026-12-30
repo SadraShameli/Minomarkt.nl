@@ -14,6 +14,7 @@ const ASKED_BY_SCRIPT = 'empty';
 const WITHOUT_PAGES = [folders.api, folders.monitoring] as const;
 const KEPT_SCREENS: ReadonlySet<string> = new Set([
     routes.home,
+    routes.offers,
     routes.packages,
     routes.search,
 ]);

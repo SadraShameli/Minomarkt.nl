@@ -63,6 +63,7 @@ describe('when a page is made', () => {
         expect(pages.toSorted()).toEqual(
             [
                 '[...path]',
+                'aanbiedingen',
                 'allergeen/[term]',
                 'categorie/[...category]',
                 'dieet/[term]',

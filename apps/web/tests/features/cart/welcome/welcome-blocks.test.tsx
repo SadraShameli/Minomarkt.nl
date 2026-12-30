@@ -5,8 +5,9 @@ import type { ReactElement, ReactNode } from 'react';
 import { cloneElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { WelcomeGift } from '~/features/cart/welcome/welcome-gift';
 import type { Offer } from '~/features/cart/welcome/welcome-state';
-import { WelcomeTicket } from '~/features/cart/welcome/welcome-ticket';
+import { WelcomeTag } from '~/features/cart/welcome/welcome-tag';
 
 const { hasOrderedBefore, page } = vi.hoisted(() => {
     const page: { cart: CartView | null; customerId: string | null } = {
@@ -34,8 +35,8 @@ vi.mock('~/components/motion/enter', () => ({
         render: shown,
     }: {
         children: ReactNode;
-        render: ReactElement;
-    }) => cloneElement(shown, {}, children),
+        render?: ReactElement;
+    }) => cloneElement(shown ?? <div />, {}, children),
 }));
 
 const OFFER: Offer = {
@@ -54,16 +55,23 @@ const APPLIED: CartView = {
 
 const writeText = vi.fn();
 
-async function show(): Promise<void> {
+const BLOCKS = [
+    { Block: WelcomeGift, copy: 'Scheur af en kopieer', name: 'ticket' },
+    { Block: WelcomeTag, copy: 'Kopieer de code', name: 'tag' },
+] as const;
+
+type Block = (typeof BLOCKS)[number]['Block'];
+
+async function show(Block: Block): Promise<void> {
     await act(async () => {
-        render(<WelcomeTicket offer={OFFER} order={ORDER} />);
+        render(<Block amount="10%" offer={OFFER} order={ORDER} />);
         await Promise.resolve();
     });
 }
 
-async function pressCopy(): Promise<void> {
+async function press(name: string): Promise<void> {
     await act(async () => {
-        fireEvent.click(screen.getByRole('button', { name: 'Kopieer' }));
+        fireEvent.click(screen.getByRole('button', { name }));
         await vi.advanceTimersByTimeAsync(0);
     });
 }
@@ -82,20 +90,17 @@ afterEach(() => {
     vi.resetAllMocks();
 });
 
-describe('WelcomeTicket', () => {
+describe.each(BLOCKS)('the welcome $name', ({ Block, copy }) => {
     it('shows the code as it is typed, with its conditions', async () => {
-        await show();
-        expect(
-            screen.getByText('Wordt automatisch toegepast in je winkelmandje.'),
-        ).toBeDefined();
+        await show(Block);
         expect(screen.getByText('Welkom10')).toBeDefined();
         expect(screen.getAllByRole('listitem')).toHaveLength(3);
         expect(hasOrderedBefore).not.toHaveBeenCalled();
     });
 
     it('copies the code and reads the result out', async () => {
-        await show();
-        await pressCopy();
+        await show(Block);
+        await press(copy);
         expect(writeText).toHaveBeenCalledWith('Welkom10');
         expect(
             screen.getByRole('button', { name: 'Gekopieerd' }),
@@ -103,14 +108,14 @@ describe('WelcomeTicket', () => {
         expect(screen.getByRole('status').textContent).toBe('Gekopieerd');
 
         await act(() => vi.advanceTimersByTimeAsync(2500));
-        expect(screen.getByRole('button', { name: 'Kopieer' })).toBeDefined();
+        expect(screen.getByRole('button', { name: copy })).toBeDefined();
         expect(screen.getByRole('status').textContent).toBe('');
     });
 
     it('selects the code when copying is refused', async () => {
         writeText.mockRejectedValue(new Error('Not allowed'));
-        await show();
-        await pressCopy();
+        await show(Block);
+        await press(copy);
         expect(
             screen.getByRole('button', { name: 'Geselecteerd' }),
         ).toBeDefined();
@@ -118,7 +123,7 @@ describe('WelcomeTicket', () => {
 
     it('says that the offer is in the cart already', async () => {
         page.cart = APPLIED;
-        await show();
+        await show(Block);
         expect(
             screen.getByText('De welkomstkorting zit al in je winkelmandje.'),
         ).toBeDefined();
@@ -133,13 +138,13 @@ describe('WelcomeTicket', () => {
     it('is not for a customer who ordered before', async () => {
         page.customerId = 'cus_1';
         hasOrderedBefore.mockResolvedValue(true);
-        await show();
+        await show(Block);
         expect(
             screen.getByText(
                 'De welkomstkorting geldt alleen voor je eerste online bestelling.',
             ),
         ).toBeDefined();
-        expect(screen.queryByRole('list')).toBeNull();
+        expect(screen.queryByText('Welkom10')).toBeNull();
         expect(
             screen.getByRole('link', { name: 'Kies je gerechten' }),
         ).toBeDefined();

@@ -15,7 +15,7 @@ const justLeft = new Map<string, Place>();
 
 function placeInList(marker: Element): Place | null {
     const { bottom, left, right, top, width } = marker.getBoundingClientRect();
-    const list = marker.closest('nav')?.getBoundingClientRect();
+    const list = marker.closest('nav, [role=tablist]')?.getBoundingClientRect();
 
     return list === undefined || width === 0
         ? null

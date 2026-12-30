@@ -1,4 +1,4 @@
-import type { Offer } from '@minomarkt/shared/shapes/catalogue';
+import type { DatedOffer, Offer } from '@minomarkt/shared/shapes/catalogue';
 
 import {
     type MedusaPrice,
@@ -57,7 +57,7 @@ export function wasPriceCents(
     return lowest > offerCents ? lowest : null;
 }
 
-export function isRunning(
+function isRunning(
     { from }: MedusaPrice['offers'][number],
     now: Date,
 ): boolean {
@@ -79,4 +79,21 @@ export function offerNow(
               endsAt: offer.to?.toISOString() ?? null,
           }
         : null;
+}
+
+export function datedOffers(
+    { offers }: MedusaPrice,
+    rows: readonly PriceRow[],
+    now: Date,
+): Omit<DatedOffer, 'dishId'>[] {
+    return offers.map(({ from, offerCents, to }) => ({
+        priceCents: offerCents,
+        wasCents: wasPriceCents(
+            rows,
+            offerCents,
+            from !== null && from > now ? from : now,
+        ),
+        startsAt: from?.toISOString() ?? null,
+        endsAt: to?.toISOString() ?? null,
+    }));
 }

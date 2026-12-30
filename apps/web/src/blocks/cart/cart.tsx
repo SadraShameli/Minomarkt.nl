@@ -21,6 +21,7 @@ import { CartScreen } from '~/features/cart/page/on-demand';
 import { readToldCoupons } from '~/features/cart/server/cart-cookie';
 import { loadCart } from '~/features/cart/server/load-cart';
 import { PackageRow, type ShownDish } from '~/features/menu';
+import { OffersStrip, StripLook } from '~/features/offers';
 import { HandOver } from '~/lib/query/hand-over';
 import { queryKeys } from '~/lib/query/query-keys';
 import { routes } from '~/lib/routes';
@@ -155,6 +156,7 @@ export async function Cart({
                         />
                     </Panel>
                 )}
+                <OffersStrip look={StripLook.Bag} />
                 <RestPanel
                     Blocks={Blocks}
                     blocks={rest}

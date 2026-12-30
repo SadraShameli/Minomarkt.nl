@@ -16,6 +16,7 @@ const PAGES_OF_VISITORS: readonly ShownPage[] = [
 ];
 
 const FIXED_PAGES: readonly ShownPage[] = [
+    { address: '/aanbiedingen/', name: 'Aanbiedingen', status: OK },
     { address: '/pakketten/', name: 'Pakketten', status: OK },
     { address: '/zoeken/?zoek=pizza', name: 'Zoeken', status: OK },
 ];

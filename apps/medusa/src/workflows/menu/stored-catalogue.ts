@@ -36,7 +36,6 @@ import {
 } from '~/workflows/catalogue/write-price-change';
 import { freePiecesAt, readFreePieces } from '~/workflows/stock/stock-levels';
 
-import { isRunning } from './dish-price';
 import { type TextFacts, textFactsOf } from './dish-text';
 import { readLastVersions, readRatings } from './menu-history';
 import { readTitleLanguages, type TitleLanguages } from './title-languages';
@@ -414,11 +413,8 @@ async function readRowsOfOffers(
     service: DishService,
     variantIds: readonly string[],
     prices: StoredCatalogue['prices'],
-    now: Date,
 ): Promise<StoredCatalogue['priceRows']> {
-    const inOffer = variantIds.filter((id) =>
-        prices.get(id)?.offers.some((offer) => isRunning(offer, now)),
-    );
+    const inOffer = variantIds.filter((id) => prices.get(id)?.offers.length);
     const rows =
         inOffer.length === 0
             ? []
@@ -536,7 +532,6 @@ async function withPricesAndStock<Rows extends RowsOf<StoredNow>>(
         scope.resolve<DishService>(DISH_MODULE),
         dishVariantIds,
         prices,
-        now,
     );
     return { ...rows, priceRows, prices, stock };
 }

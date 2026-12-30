@@ -28,7 +28,7 @@ import { packagesView } from '~/features/menu/packages/packages-view';
 import { searchOf } from '~/lib/list-question';
 import { routes } from '~/lib/routes';
 import { readGlobal, readSite } from '~/server/content/site';
-import { readPackagesTitleLanguages } from '~/server/content/title-languages';
+import { readFixedTitleLanguages } from '~/server/content/title-languages';
 import { readMenu, readSettings } from '~/server/shop';
 
 const PackagesPageFields = z.object({
@@ -84,7 +84,7 @@ export async function describePackages(
         await Promise.all([
             readPackagesPage(searchParams),
             readSite(),
-            readPackagesTitleLanguages(),
+            readFixedTitleLanguages('packages-page'),
             readInLanguage(),
         ]);
     return packagesMetadata(

@@ -267,6 +267,12 @@ export const pages: Translated<typeof source> = {
         wrongLink:
             'This link isn’t right. Ask for your data again in your account.',
     },
+    offers: {
+        googleText:
+            'Offers at [winkel] in [plaats]: always another dish at a lower price, and a discount on your first online order. 100% halal, collect it hot.',
+        text: 'Always another dish at a lower price, fresh from the grill or the oven. Order online and collect it hot in [plaats].',
+        title: 'Offers',
+    },
     packages: {
         googleText:
             'Meal deals at [winkel]: order pizza, döner, kapsalon and snacks together for less and pick them up hot in [plaats].',

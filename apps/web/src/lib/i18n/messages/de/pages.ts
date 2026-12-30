@@ -273,6 +273,12 @@ export const pages: Translated<typeof source> = {
         wrongLink:
             'Dieser Link stimmt nicht. Fordere deine Daten in deinem Konto noch einmal an.',
     },
+    offers: {
+        googleText:
+            'Aktionen bei [winkel] in [plaats]: immer wieder ein anderes Gericht zum kleineren Preis und Rabatt auf deine erste Onlinebestellung. 100% halal, warm abholen.',
+        text: 'Immer wieder ein anderes Gericht zum kleineren Preis, frisch vom Grill oder aus dem Ofen. Online bestellen und warm abholen in [plaats].',
+        title: 'Aktionen',
+    },
     packages: {
         googleText:
             'Menüs und Pakete bei [winkel]: Pizza, Döner, Kapsalon und Snacks günstig zusammen bestellen und warm abholen in [plaats].',

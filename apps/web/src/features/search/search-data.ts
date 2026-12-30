@@ -48,6 +48,7 @@ interface InLanguage {
 const NO_MENU: Menu = {
     categories: [],
     dishes: [],
+    offers: [],
     packages: [],
     terms: [],
 };

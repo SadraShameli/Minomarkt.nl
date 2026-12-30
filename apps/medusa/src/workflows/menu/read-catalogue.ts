@@ -4,6 +4,7 @@ import { choicePriceCents } from '@minomarkt/shared/choices/check-choices';
 import type { Moment } from '@minomarkt/shared/shapes/basics';
 import type {
     Category,
+    DatedOffer,
     Dish,
     DishNow,
     Menu,
@@ -34,7 +35,7 @@ import {
     priceDependsOnChoice,
     withStartAnswer,
 } from './dish-choices';
-import { offerNow } from './dish-price';
+import { datedOffers, offerNow } from './dish-price';
 import {
     availabilityOf,
     availableNow,
@@ -710,6 +711,24 @@ export function assemblePackages(
         .toSorted(inOrder);
 }
 
+function offersOf(stored: StoredCatalogue, now: Date): DatedOffer[] {
+    return stored.dishes
+        .flatMap((product) => {
+            const variantId = variantOf(product, stored.dishChoices)?.id ?? '';
+            const price = stored.prices.get(variantId);
+            return price
+                ? datedOffers(
+                      price,
+                      stored.priceRows.get(variantId) ?? [],
+                      now,
+                  ).map((offer) => ({ ...offer, dishId: product.id }))
+                : [];
+        })
+        .toSorted((one, other) =>
+            (one.startsAt ?? '').localeCompare(other.startsAt ?? ''),
+        );
+}
+
 export function assembleCatalogue(stored: StoredCatalogue, now: Date): Menu {
     const terms = termsOf(stored);
     const dishes = stored.dishes
@@ -725,6 +744,7 @@ export function assembleCatalogue(stored: StoredCatalogue, now: Date): Menu {
             toCategory(category, stored, dishes),
         ),
         terms,
+        offers: offersOf(stored, now),
     };
 }
 

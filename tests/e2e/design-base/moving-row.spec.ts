@@ -111,6 +111,7 @@ for (const address of ['/', '/winkelmandje/', '/winkel/']) {
         const row = page
             .locator('[data-slot=carousel]')
             .filter({ has: page.locator('[data-entered]') })
+            .filter({ has: page.getByRole('button', { name: /^Volgende/ }) })
             .first();
         await row.scrollIntoViewIfNeeded();
         const waiting = row.locator('[data-entered=waiting]');

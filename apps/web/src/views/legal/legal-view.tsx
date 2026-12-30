@@ -90,7 +90,7 @@ export async function LegalView({ page, searchParams }: ViewProps) {
         <>
             <Panels>
                 <Panel
-                    className={cn(OPENING, PAPER)}
+                    className={cn('overflow-x-clip', OPENING, PAPER)}
                     data-drawing-area=""
                     tone={PanelTone.Sand}
                 >

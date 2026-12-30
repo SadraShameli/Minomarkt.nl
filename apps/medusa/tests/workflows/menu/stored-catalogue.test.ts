@@ -164,19 +164,19 @@ describe('what is stored of the menu', () => {
         await reading;
     });
 
-    it('reads the price history only for a dish in an offer', async () => {
-        const later = new Date(NOW.getTime() + 1000);
-        offers.push({ from: later, offerCents: 800, to: null });
+    it('reads the price history only for a dish with an offer, also one that still has to start', async () => {
+        const later = new Date('2027-02-01T00:00:00.000Z');
         const { listPriceChanges, scope } = shopWith([product('soup')]);
         const before = await readStoredCatalogue(scope, null, NOW);
         expect(before.priceRows.size).toBe(0);
         expect(listPriceChanges).not.toHaveBeenCalled();
 
-        const during = await readStoredCatalogue(scope, null, later);
+        offers.push({ from: later, offerCents: 800, to: null });
+        const planned = await readStoredCatalogue(scope, null, NOW);
         expect(listPriceChanges).toHaveBeenCalledWith({
             variant_id: ['variant_soup'],
         });
-        expect(during.priceRows.get('variant_soup')).toHaveLength(1);
+        expect(planned.priceRows.get('variant_soup')).toHaveLength(1);
     });
 
     it('asks a sale nothing that only the menu shows', async () => {

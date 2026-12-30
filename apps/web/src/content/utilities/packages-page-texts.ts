@@ -12,20 +12,28 @@ type PackagesTexts = Readonly<Record<PackagesText, string>>;
 const NAME_MARK = '[winkel]';
 const TOWN_MARK = '[plaats]';
 
-interface ShopWords {
+export interface ShopWords {
     readonly name: string;
     readonly town: string;
+}
+
+export function shopText(
+    filled: string | null | undefined,
+    usual: string,
+    { name, town }: ShopWords,
+): string {
+    return ((filled?.trim() ?? '') || usual)
+        .replaceAll(NAME_MARK, () => name)
+        .replaceAll(TOWN_MARK, () => town);
 }
 
 export function packagesTexts(
     filled: Readonly<Partial<Record<PackagesText, string | null>>>,
     usual: PackagesTexts,
-    { name, town }: ShopWords,
+    words: ShopWords,
 ): PackagesTexts {
     const read = (field: PackagesText): string =>
-        ((filled[field]?.trim() ?? '') || usual[field])
-            .replaceAll(NAME_MARK, () => name)
-            .replaceAll(TOWN_MARK, () => town);
+        shopText(filled[field], usual[field], words);
     return {
         [PackagesText.Title]: read(PackagesText.Title),
         [PackagesText.Text]: read(PackagesText.Text),

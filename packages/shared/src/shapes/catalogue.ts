@@ -47,6 +47,12 @@ export const Offer = z.object({
 });
 export type Offer = z.infer<typeof Offer>;
 
+export const DatedOffer = Offer.extend({
+    dishId: Id,
+    startsAt: Moment.nullable(),
+});
+export type DatedOffer = z.infer<typeof DatedOffer>;
+
 export const Preorder = z.object({ day: Day, orderUntil: Moment });
 export type Preorder = z.infer<typeof Preorder>;
 
@@ -222,6 +228,7 @@ export const Menu = z.object({
     packages: z.array(Package),
     categories: z.array(Category),
     terms: z.array(Term),
+    offers: z.array(DatedOffer).default([]),
     addresses: AddressBookOfMenu.optional(),
 });
 export type Menu = z.infer<typeof Menu>;

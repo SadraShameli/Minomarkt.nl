@@ -33,6 +33,7 @@ const MENU: Menu = {
     ],
     dishes: [sampleDish('friet'), sampleDish('kapsalon')],
     packages: [],
+    offers: [],
     terms: [],
 };
 

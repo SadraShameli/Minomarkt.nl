@@ -260,15 +260,15 @@ The fields of each group are the schemas in `packages/shared/src/settings`. Thes
 
 ## What Payload keeps
 
-| Collection or global                                                   | Fields                                                                                                                                                    |
-| ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pages`, `articles`                                                    | Title, address, blocks, photo, topic, summary (articles), drafts, planned publishing, versions, search title and description, password                    |
-| `topics`, `questions`, `question-groups`, `quotes`, `logos`            | As in inventory.md, "Fields per kind of content"; a quote also has a photo                                                                                |
-| `media`, with folders and every kind of file                           | One original. Of a photo: without location data, alternative text or "only decoration", focus point                                                       |
-| `menus`                                                                | Main, footer and legal, with items and pictures                                                                                                           |
-| `menu-designs`                                                         | The six designs with their settings                                                                                                                       |
-| `users`                                                                | Medusa's id and name only, hidden                                                                                                                         |
-| Globals `site`, `packages-page`, `footer`, `error-pages`, `page-links` | The page settings of inventory.md. `site` holds the icon and the standard picture for social media; logo and photo of the business are settings in Medusa |
+| Collection or global                                                                  | Fields                                                                                                                                                    |
+| ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pages`, `articles`                                                                   | Title, address, blocks, photo, topic, summary (articles), drafts, planned publishing, versions, search title and description, password                    |
+| `topics`, `questions`, `question-groups`, `quotes`, `logos`                           | As in inventory.md, "Fields per kind of content"; a quote also has a photo                                                                                |
+| `media`, with folders and every kind of file                                          | One original. Of a photo: without location data, alternative text or "only decoration", focus point                                                       |
+| `menus`                                                                               | Main, footer and legal, with items and pictures                                                                                                           |
+| `menu-designs`                                                                        | The six designs with their settings                                                                                                                       |
+| `users`                                                                               | Medusa's id and name only, hidden                                                                                                                         |
+| Globals `site`, `packages-page`, `offers-page`, `footer`, `error-pages`, `page-links` | The page settings of inventory.md. `site` holds the icon and the standard picture for social media; logo and photo of the business are settings in Medusa |
 
 Every block of inventory.md, "Page blocks" (26), is one Payload block with the same fields, and the ones that today's code has on top. A block that shows dishes stores Medusa ids only.
 

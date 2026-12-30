@@ -14,7 +14,7 @@ import { readPage, readPageById } from '~/server/content/pages';
 import { readQuestions } from '~/server/content/questions';
 import { readSearchPages } from '~/server/content/search-pages';
 import { readGlobal, readSite } from '~/server/content/site';
-import { readPackagesTitleLanguages } from '~/server/content/title-languages';
+import { readFixedTitleLanguages } from '~/server/content/title-languages';
 
 type Row = Readonly<Record<string, unknown>>;
 
@@ -297,9 +297,9 @@ describe('a page', () => {
         'with all packages has its languages with %s',
         async (_name, title, languages) => {
             globals = { 'packages-page': { title } };
-            await expect(readPackagesTitleLanguages()).resolves.toEqual(
-                languages,
-            );
+            await expect(
+                readFixedTitleLanguages('packages-page'),
+            ).resolves.toEqual(languages);
         },
     );
 

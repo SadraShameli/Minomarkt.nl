@@ -12,8 +12,9 @@ import {
 import { flushSync } from 'react-dom';
 
 import { hasReducedMotion } from '~/components/motion/reduced';
-import { PLAIN_CARD, useTrackpad } from '~/components/page/moving-row';
+import { useTrackpad } from '~/components/page/moving-row';
 import { Panel, PanelTone } from '~/components/page/panels';
+import { PLAIN_CARD } from '~/components/page/plain-card';
 import { StepButtons } from '~/components/page/step-buttons';
 import {
     Carousel,
@@ -264,7 +265,7 @@ export function DishShow({
 
     return (
         <Panel
-            className="home-dishes overflow-clip p-0 first:pt-0 last:pb-0 desktop:first:pt-0"
+            className="home-dishes overflow-clip rounded-none p-0 shadow-counter first:pt-0 last:pb-0 desktop:first:pt-0"
             id={id}
             onPointerEnter={() => setReach(PILE)}
             tone={PanelTone.Sand}

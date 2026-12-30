@@ -46,7 +46,7 @@ const AddressInLanguages = z
     );
 
 const WithId = z.looseObject({ id: Key });
-const PackagesPage = z.looseObject({
+const FixedPage = z.looseObject({
     title: z.union([
         z.string().transform((): NameInLanguages => ({})),
         NameInLanguages,
@@ -98,19 +98,21 @@ export async function readNameFacts(
     return (id) => known.get(id) ?? NO_NAME;
 }
 
-export const readPackagesTitleLanguages = cache(
-    async (): Promise<readonly Locale[]> =>
+type FixedPageSlug = 'offers-page' | 'packages-page';
+
+export const readFixedTitleLanguages = cache(
+    async (slug: FixedPageSlug): Promise<readonly Locale[]> =>
         Languages.parse(
             await readKept(
-                'title languages of the packages page',
+                `title languages of the ${slug}`,
                 [CacheName.Site],
                 async (payload) => {
-                    const { title } = PackagesPage.parse(
+                    const { title } = FixedPage.parse(
                         await payload.findGlobal({
                             depth: 0,
                             draft: false,
                             locale: 'all',
-                            slug: 'packages-page',
+                            slug,
                         }),
                     );
                     return title[DEFAULT_LOCALE]?.trim()

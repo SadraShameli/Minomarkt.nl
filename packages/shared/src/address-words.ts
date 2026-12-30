@@ -17,6 +17,7 @@ export function words(
 
 export const ADDRESS_WORDS: Readonly<Record<string, readonly Words[]>> = {
     [TOP]: [
+        words('aanbiedingen', 'offers', 'aktionen', 'kampanyalar', 'promocje'),
         words('account', 'account', 'konto', 'hesap', 'konto'),
         words(
             'afmelden',

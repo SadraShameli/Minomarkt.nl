@@ -95,3 +95,30 @@
     animation-delay: 100ms;
     animation-duration: 2.2s, 1ms;
 }
+
+@utility ticket-notch {
+    --notch: 14px;
+    --notch-edge: calc(50% + 50% * var(--notch-side) * var(--forward));
+
+    mask:
+        radial-gradient(
+                circle var(--notch) at var(--notch-edge) 0,
+                transparent 97%,
+                var(--color-primary-950)
+            )
+            0 0 / 100% 51% no-repeat,
+        radial-gradient(
+                circle var(--notch) at var(--notch-edge) 100%,
+                transparent 97%,
+                var(--color-primary-950)
+            )
+            0 100% / 100% 51% no-repeat;
+}
+
+@utility ticket-rail {
+    background: linear-gradient(
+        var(--rail-light) 0 27%,
+        var(--rail-middle) 27% 73%,
+        var(--rail-dark) 73%
+    );
+}
