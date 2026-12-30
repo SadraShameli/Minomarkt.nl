@@ -14,6 +14,7 @@
         --row-edge: 6px;
         --sign-drop: 16px;
         --dish-room: calc(1.5 * var(--draw) + 6px);
+        --base: 30px;
         --counter-room: calc(var(--front) + var(--surface) + var(--dish-room));
         --bars: calc(100lvh - 100svh);
         --under-bars: 0px;
@@ -358,6 +359,34 @@
 .home-counter {
     position: relative;
     z-index: 2;
+
+    &::before {
+        background: linear-gradient(transparent, var(--shade-55));
+        content: '';
+        height: 22px;
+        inset: auto 0 var(--base);
+        pointer-events: none;
+        position: absolute;
+        z-index: 1;
+    }
+
+    &::after {
+        --step: calc(var(--base) * 0.3);
+        --lip: calc(var(--base) * 0.46);
+
+        background:
+            linear-gradient(var(--shine-22), transparent) 0 0 / 100% 3px,
+            linear-gradient(var(--color-primary-400) 0 0) 0 0 / 100% var(--step),
+            linear-gradient(var(--color-primary-600) 0 0) 0 0 / 100% var(--lip),
+            linear-gradient(var(--shade-55), transparent) 0 var(--lip) / 100%
+                10px,
+            linear-gradient(var(--color-primary-900) 0 0) 0 100% / 100% 4px,
+            linear-gradient(var(--color-primary-800) 0 0);
+        background-repeat: no-repeat;
+        content: '';
+        display: block;
+        height: var(--base);
+    }
 }
 
 .home-counter-row {
