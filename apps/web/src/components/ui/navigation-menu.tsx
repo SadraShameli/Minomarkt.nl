@@ -79,7 +79,7 @@ function NavigationMenuItem({
 }
 
 const navigationMenuTriggerStyle = cva(
-    'inline-flex h-size-44-52 items-center justify-center gap-2 rounded-pill px-space-16-20 text-17-19 font-bold whitespace-nowrap transition-colors select-none hover:bg-primary-100 focus-visible:rounded-pill focus-visible:-outline-offset-3 data-popup-open:bg-primary-950 data-popup-open:text-white [&>svg]:size-size-14-16 [&>svg]:transition-[rotate] [&>svg]:duration-350 [&>svg]:ease-soft data-popup-open:[&>svg]:rotate-180',
+    'inline-flex h-size-44-52 items-center justify-center gap-2 rounded-pill px-[clamp(8px,(100vw-900px)/22,20px)] text-[clamp(17px,1.55vw,19px)] font-bold whitespace-nowrap transition-colors select-none hover:bg-primary-100 focus-visible:rounded-pill focus-visible:-outline-offset-3 data-popup-open:bg-primary-950 data-popup-open:text-white [&>svg]:size-size-14-16 [&>svg]:transition-[rotate] [&>svg]:duration-350 [&>svg]:ease-soft data-popup-open:[&>svg]:rotate-180',
 );
 
 function NavigationMenuTrigger({
