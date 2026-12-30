@@ -174,3 +174,37 @@ describe('the names on the server', () => {
         }
     });
 });
+
+describe('the routes on the server', () => {
+    let production: string;
+
+    beforeAll(async () => {
+        production = await readFile(
+            path.join(FOLDER, 'docker-compose.production.yml'),
+            'utf8',
+        );
+    });
+
+    it('all let only Cloudflare in, before anything else', () => {
+        const chains = [
+            ...production.matchAll(/routers\.\S+\.middlewares=(\S+)/gu),
+        ].map(([, chain]) => chain);
+        expect(chains).toHaveLength(4);
+        for (const chain of chains) {
+            expect(chain).toMatch(/^\$\{APP_NAME\}-(?:staff|web)-cloudflare,/u);
+        }
+    });
+
+    it('take their hosts and addresses from the environment', () => {
+        const hosts = [...production.matchAll(/Host\(`([^`]+)`\)/gu)].map(
+            ([, host]) => host,
+        );
+        expect(new Set(hosts)).toEqual(
+            new Set(['${DASHBOARD_HOST}', '${SITE_HOST}']),
+        );
+        expect(
+            production.match(/sourcerange=\$\{CLOUDFLARE_ADDRESSES:\?/gu),
+        ).toHaveLength(2);
+        expect(production).not.toMatch(/\d+\.\d+\.\d+\.\d+\/\d+/u);
+    });
+});

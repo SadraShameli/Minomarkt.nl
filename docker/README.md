@@ -6,7 +6,7 @@
 | ------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | `docker-compose.yml`            | Local development: PostgreSQL, Redis and pgAdmin, through `bun run compose` and the [Makefile](../Makefile) |
 | `docker-compose.production.yml` | The services on the server                                                                                  |
-| `docker-compose.dokploy.yml`    | Dokploy's Compose Path: the file it writes the addresses into                                               |
+| `docker-compose.dokploy.yml`    | Dokploy's Compose Path; the routes stand in the production file                                             |
 | `docker-compose.preview.yml`    | What `make preview` changes of the production file                                                          |
 | `app/Dockerfile`                | The images of `web` and of `medusa`, `worker` and `migrate`                                                 |
 | `render/Dockerfile`             | The image of `render`                                                                                       |
