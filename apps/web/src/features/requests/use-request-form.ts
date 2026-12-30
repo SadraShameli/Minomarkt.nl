@@ -81,7 +81,7 @@ export function useRequestForm({
     const humanCheck = useRef<HumanCheckHandle>(null);
     const trap = useRef<HTMLInputElement>(null);
     const elements = useRef(new Map<string, HTMLElement>());
-    const { control, formState, handleSubmit, setError } =
+    const { control, formState, getValues, handleSubmit, setError, setValue } =
         useForm<RequestEntry>({
             defaultValues: Object.fromEntries(
                 RequestForms[form].fields.map(({ name }) => [
@@ -193,6 +193,18 @@ export function useRequestForm({
         );
     }
 
+    function keepTyped(shown: HTMLFormElement | null): void {
+        for (const { name } of RequestForms[form].fields) {
+            const input = shown?.elements.namedItem(name);
+            const isField =
+                input instanceof HTMLInputElement ||
+                input instanceof HTMLTextAreaElement;
+            if (isField && input.value !== '' && getValues(name) === '') {
+                setValue(name, input.value, { shouldDirty: true });
+            }
+        }
+    }
+
     async function submit(event: SubmitEvent<HTMLFormElement>): Promise<void> {
         event.preventDefault();
         if (isSending.current) {
@@ -216,6 +228,7 @@ export function useRequestForm({
         firstEarlierFault: firstWith(form, earlierTexts),
         isSending: formState.isSubmitting,
         isTyped: formState.isDirty,
+        keepTyped,
         keepElement: (name: string, element: HTMLElement | null) => {
             if (element) {
                 elements.current.set(name, element);

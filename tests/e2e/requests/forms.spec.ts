@@ -304,3 +304,28 @@ test('2.5 the sixth form in 15 minutes is refused', async ({ page }) => {
     ).toBeVisible();
     await expect(form.getByLabel('Naam')).toHaveValue(content.name);
 });
+
+test('what is typed before the scripts are there is kept', async ({ page }) => {
+    const gate = Promise.withResolvers<undefined>();
+    await page.route('**/*', async (route) => {
+        if (route.request().resourceType() === 'script') {
+            await gate.promise;
+        }
+        await route.continue();
+    });
+    await page.goto('/catering/', { waitUntil: 'commit' });
+    const form = formWith(page, SEND_CATERING);
+    const name = form.getByLabel('Naam');
+    const phone = form.getByLabel('Telefoon');
+    await name.fill('Voorbeeld');
+    await phone.fill('020 000 0042');
+    gate.resolve(undefined);
+    await page.waitForLoadState('networkidle');
+    await form.getByRole('button', { name: SEND_CATERING }).click();
+    await expect(form.getByLabel('Datum')).toHaveAttribute(
+        'aria-invalid',
+        'true',
+    );
+    await expect(name).toHaveValue('Voorbeeld');
+    await expect(phone).toHaveValue('020 000 0042');
+});
