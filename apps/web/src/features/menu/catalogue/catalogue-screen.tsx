@@ -251,6 +251,7 @@ export async function CatalogueScreen({
                     <CatalogueList
                         pageWords={titles('page', { page: PAGE_IN_WORDS })}
                     />
+                    <OffersStrip look={StripLook.Table} />
                     {packages !== null && (
                         <CataloguePackages
                             anchor={packages.anchor}
@@ -264,7 +265,6 @@ export async function CatalogueScreen({
                             usualIds={usualIds}
                         />
                     )}
-                    <OffersStrip look={StripLook.Table} />
                     {about !== null && (
                         <Panel
                             className="grid items-center gap-5 desktop:grid-cols-2 desktop:gap-16"

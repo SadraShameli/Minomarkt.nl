@@ -220,6 +220,7 @@ export async function OffersStrip({ look }: { readonly look: StripLook }) {
 
     return (
         <Panel
+            className="[[data-tone=white]+&]:pt-(--radius-panel)"
             aria-label={t('label')}
             tone={look === StripLook.Rail ? PanelTone.Sand : PanelTone.White}
         >
