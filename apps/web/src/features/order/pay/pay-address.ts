@@ -6,11 +6,15 @@ import type { PlacedOrder } from '@minomarkt/shared/shapes/order';
 import { environment } from '~/environment';
 
 const MOLLIE = /(?:^|\.)mollie\.com$/;
+const IDEAL_HOST = 'pay.ideal.nl';
 const SECURE = 'https:';
 const THIS_COMPUTER = 'localhost';
 
-function isMollie({ hostname, protocol }: URL): boolean {
-    return protocol === SECURE && MOLLIE.test(hostname);
+function isPaymentPage({ host, hostname, protocol }: URL): boolean {
+    return (
+        protocol === SECURE &&
+        (host === IDEAL_HOST || MOLLIE.test(hostname))
+    );
 }
 
 function isPretendMollie({ hostname }: URL): boolean {
@@ -25,7 +29,7 @@ export function trustedPayAddress(address: string): string | null {
     const target = new URL(address, own);
     const isTrusted =
         target.origin === new URL(own).origin ||
-        isMollie(target) ||
+        isPaymentPage(target) ||
         isPretendMollie(target);
     return isTrusted ? target.href : null;
 }
