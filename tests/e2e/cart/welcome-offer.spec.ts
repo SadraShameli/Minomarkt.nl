@@ -11,6 +11,7 @@ import { signInAs } from '../settings/settings-page.ts';
 import { CartPage } from './cart-page.ts';
 import { DiscountSteps, makeCoupon } from './discount-steps.ts';
 
+const COPY = 'Scheur af en kopieer';
 const WELCOME = '/welkom/';
 const VISIT_COOKIE = '__Host-mino_welcome';
 const SLOW_PHONE = {
@@ -138,9 +139,7 @@ test.describe('a robot', () => {
                 .getByText(offer.code, { exact: true })
                 .filter({ visible: true }),
         ).toHaveCount(1);
-        await expect(
-            page.getByRole('button', { name: 'Kopieer' }),
-        ).toBeHidden();
+        await expect(page.getByRole('button', { name: COPY })).toBeHidden();
         expect((await context.cookies()).map(({ name }) => name)).not.toContain(
             VISIT_COOKIE,
         );
@@ -225,7 +224,7 @@ test('5.6 a customer who ordered before reads that it is over', async ({
 
     await page.goto(WELCOME);
     await steps.says(ONLY_FIRST);
-    await expect(page.getByRole('button', { name: 'Kopieer' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: COPY })).toHaveCount(0);
     await steps.order(offer.dish, 2);
     await steps.openCart();
     await steps.refused(
@@ -237,9 +236,9 @@ test('5.6 a customer who ordered before reads that it is over', async ({
 test('the code on the ticket can be copied', async ({ page }) => {
     await page.goto(WELCOME);
     const copy = page.getByRole('button', {
-        name: /^(?:Kopieer|Gekopieerd|Geselecteerd)$/,
+        name: /^(?:Scheur af en kopieer|Gekopieerd|Geselecteerd)$/,
     });
     await copy.click();
     await expect(copy).toHaveText(/^(?:Gekopieerd|Geselecteerd)$/);
-    await expect(copy).toHaveText('Kopieer');
+    await expect(copy).toHaveText(COPY);
 });

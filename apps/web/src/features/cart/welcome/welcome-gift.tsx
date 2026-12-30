@@ -125,6 +125,7 @@ export function WelcomeGift({
     readonly order: PageLink;
 }) {
     const t = useTranslations('offers.welcome');
+    const cart = useTranslations('cart.welcome');
     const state = useWelcomeState();
     const value = useRef<HTMLElement>(null);
     const copying = useCopy(offer.code, value);
@@ -148,6 +149,11 @@ export function WelcomeGift({
                     <h2 className="text-[clamp(27px,3vw,46px)] leading-none font-extrabold tracking-[-0.025em] text-balance">
                         {t('ticket')}
                     </h2>
+                    {state === WelcomeState.Available && (
+                        <p className="font-bold text-pretty desktop:text-[20px]">
+                            {cart(state)}
+                        </p>
+                    )}
                     <WelcomeConditions offer={offer} />
                 </div>
             </div>
