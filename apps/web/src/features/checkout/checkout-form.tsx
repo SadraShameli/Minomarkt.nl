@@ -518,7 +518,7 @@ export function CheckoutForm({
         if ('next' in answer) {
             forgetDraft();
             if (answer.order) {
-                openPayment(answer.next, answer.order);
+                await openPayment(answer.next, answer.order);
                 return true;
             }
             return leaveFor(answer.next);

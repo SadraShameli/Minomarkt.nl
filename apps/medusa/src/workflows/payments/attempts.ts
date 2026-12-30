@@ -21,12 +21,18 @@ import {
     MollieResult,
     readPayment,
 } from '~/modules/mollie/client';
-import { CardWallet, type PaymentAtMollie } from '~/modules/mollie/schemas';
+import {
+    CardWallet,
+    payKey,
+    type PaymentAtMollie,
+} from '~/modules/mollie/schemas';
 import type { OrderRow } from '~/modules/orders/history';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { MolliePayment } from '~/modules/payments/models/mollie-payment';
 import type { PaymentsService } from '~/modules/payments/service';
 import { orderAddresses } from '~/workflows/orders/order-addresses';
+
+import { matchesPaymentAmount } from './decide-payment';
 
 const ATTEMPT_ID = 'molpay';
 const CARD_HASH_LENGTH = 32;
@@ -126,11 +132,27 @@ function methodOf(
     return isWalletWithCard ? method : (paidWith ?? method);
 }
 
-export function saveAnswerOfMollie(
+export async function saveAnswerOfMollie(
     scope: MedusaContainer,
     attempt: AttemptRow,
     payment: PaymentAtMollie,
 ): Promise<AttemptRow> {
+    const { metadata } = payment;
+    if (
+        (attempt.mollie_id !== null && attempt.mollie_id !== payment.id) ||
+        (metadata !== null &&
+            (metadata.orderId !== attempt.order_id ||
+                metadata.attemptId !== attempt.id ||
+                metadata.key !== payKey(attempt.id)))
+    ) {
+        if (attempt.pay_address !== null) {
+            await serviceOf(scope).updateMolliePayments({
+                id: attempt.id,
+                pay_address: null,
+            });
+        }
+        throw new Error('Mollie payment references do not match the attempt');
+    }
     const isReplaced =
         attempt.state === PaymentState.Replaced &&
         STAYS_REPLACED.has(payment.status);
@@ -139,7 +161,10 @@ export function saveAnswerOfMollie(
         mollie_id: payment.id,
         state: isReplaced ? PaymentState.Replaced : payment.status,
         method: methodOf(attempt, payment),
-        pay_address: isReplaced ? null : payment.payAddress,
+        pay_address:
+            !isReplaced && matchesPaymentAmount(payment, attempt.amount_cents)
+                ? payment.payAddress
+                : null,
         made_at: dateOf(payment.createdAt),
         paid_at: dateOf(payment.paidAt),
         ended_at: isReplaced ? attempt.ended_at : dateOf(payment.endedAt),

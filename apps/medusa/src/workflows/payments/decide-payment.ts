@@ -64,6 +64,15 @@ function decideBooking(state: OrderState): PaymentDecision {
     }
 }
 
+export function matchesPaymentAmount(
+    payment: PaymentFacts['payment'],
+    attemptCents: number,
+): boolean {
+    return (
+        payment.currency === CURRENCY && payment.amountCents === attemptCents
+    );
+}
+
 function decidePaid({
     attemptCents,
     openCents,
@@ -72,9 +81,7 @@ function decidePaid({
     reversedCents,
     wasReplaced,
 }: PaymentFacts): PaymentDecision {
-    const isAsAsked =
-        payment.currency === CURRENCY && payment.amountCents === attemptCents;
-    if (!isAsAsked) {
+    if (!matchesPaymentAmount(payment, attemptCents)) {
         return PaymentDecision.Show;
     }
     if (orderState === OrderState.Cancelled) {

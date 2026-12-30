@@ -1,16 +1,25 @@
 import { reportPaymentRedirect } from '~/features/order/actions';
-import type { AskedOrder } from '~/features/order/order-address';
+import {
+    type AskedOrder,
+    privateAddress,
+} from '~/features/order/order-address';
 import { openAddress } from '~/lib/i18n/open-address';
 
-export function openPayment(address: string, order: AskedOrder): void {
+export async function openPayment(
+    address: string,
+    order: AskedOrder,
+): Promise<void> {
     try {
         openAddress(address);
     } catch {
-        if (address.startsWith('https://')) {
-            void reportPaymentRedirect(order).catch(() => {
-                reportError(new Error('Payment redirect report failed'));
-            });
+        if (!address.startsWith('https://')) {
+            throw new Error('Order navigation failed');
         }
-        throw new Error('Payment navigation failed');
+        try {
+            await reportPaymentRedirect(order);
+        } catch {
+            reportError(new Error('Payment redirect report failed'));
+        }
+        openAddress(privateAddress(order));
     }
 }

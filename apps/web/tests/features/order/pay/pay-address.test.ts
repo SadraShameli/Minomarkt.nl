@@ -25,6 +25,17 @@ describe('checkout links from Mollie', () => {
         null,
         'http://pay.ideal.nl/checkout',
         'https://pay.ideal.nl:8443/checkout',
+        'https://@bank.example.test/',
+        'https://localhost/',
+        'https://bank.localhost/',
+        'https://router.local/',
+        'https://shop.internal/',
+        'https://127.0.0.1/',
+        'https://[::1]/',
+        'https://2130706433/',
+        'https://192.168.1.1/',
+        'https://bank.example.test/pay now',
+        'https://bank.example.test/\nother',
         'https://pay.ideal.nl@example.test/checkout',
         'https://user:pass@bank.example.test/',
         'http://www.mollie.com/checkout',
@@ -40,10 +51,19 @@ describe('checkout links from Mollie', () => {
         expect(whereToPay({ address, payAddress })).toBe(address);
     });
 
+    it.each(['local', 'test', 'live'])('checks %s destinations', (mode) => {
+        vi.stubEnv('SHOP_MODE', mode);
+        const link = 'https://bank.example.test/pay?flow=ab%20cd';
+        expect(paymentAddress(link)).toBe(link);
+        expect(paymentAddress('http://bank.example.test/')).toBeNull();
+    });
+
     it('knows the pretend Mollie only on this computer', () => {
         const pretend = 'http://localhost:4010/checkout/example';
         vi.stubEnv('SHOP_MODE', 'local');
         expect(paymentAddress(pretend)).toBe(pretend);
+        vi.stubEnv('SHOP_MODE', 'test');
+        expect(paymentAddress(pretend)).toBeNull();
         vi.stubEnv('SHOP_MODE', 'live');
         expect(paymentAddress(pretend)).toBeNull();
     });

@@ -11,7 +11,7 @@ import { startMollie } from '@minomarkt/tests/fakes/mollie/server';
 import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { PaymentAtMollie } from '~/modules/mollie/schemas';
+import { payKey, PaymentAtMollie } from '~/modules/mollie/schemas';
 import {
     closeOneAttempt,
     lookUpAttempt,
@@ -110,6 +110,54 @@ describe('openAttempt', () => {
         });
         expect(attempt.mollie_id).toMatch(/^tr_/);
         expect(attempt.pay_address).toContain('/pay/');
+    });
+
+    it('never sends someone to a mismatched checkout', async () => {
+        const attempt = await open();
+        const metadata = {
+            attemptId: attempt.id,
+            key: payKey(attempt.id),
+            orderId: attempt.order_id,
+        };
+        const payment: PaymentAtMollie = {
+            amountCents: attempt.amount_cents,
+            createdAt: '2027-01-09T12:00:00.000Z',
+            currency: 'EUR',
+            endedAt: null,
+            id: attempt.mollie_id ?? '',
+            metadata,
+            method: PayMethod.Ideal,
+            paidAt: null,
+            payAddress: 'https://bank.example.test/pay',
+            status: PaymentState.Open,
+        };
+        for (const mismatch of [
+            { amountCents: 1 },
+            { currency: 'USD' },
+        ]) {
+            const saved = await saveAnswerOfMollie(payments.scope, attempt, {
+                ...payment,
+                ...mismatch,
+            });
+            expect(saved.pay_address).toBeNull();
+        }
+        for (const mismatch of [
+            { id: 'tr_other' },
+            { metadata: { ...metadata, orderId: 'order_other' } },
+            { metadata: { ...metadata, attemptId: 'other' } },
+            { metadata: { ...metadata, key: 'other' } },
+        ]) {
+            await expect(
+                saveAnswerOfMollie(payments.scope, attempt, {
+                    ...payment,
+                    ...mismatch,
+                }),
+            ).rejects.toThrow('references do not match');
+            expect(payments.rows.get(attempt.id)).toMatchObject({
+                mollie_id: attempt.mollie_id,
+                pay_address: null,
+            });
+        }
     });
 
     it('gives a second press the same payment (1)', async () => {

@@ -80,3 +80,24 @@ For each owner-approved refund check the provider's final refund status, the
 matching entry in the order and the receipt. A queued refund is insufficient.
 Record unavailable devices and untested methods separately. Leave PayPal out
 while disabled. A method listed by the live API is only eligible for testing.
+
+### Mobile and connection changes
+
+Use the same order number throughout a retry. Record the device, browser,
+connection, method and outcome in private. Never record the checkout URL.
+
+- Check Safari on iPhone and Chrome on Android, with both Wi-Fi and mobile
+  data. Confirm the selected method opens the intended provider and that
+  returning from the banking app opens the same order in the same language.
+- Switch networks while the bank is open. If the return fails, restore the
+  connection and open the order again. Check Mollie before pressing pay again.
+  A completed payment must show one booking and one kitchen order.
+- In the test environment interrupt the response after submitting checkout,
+  reload, and resume the existing order. Check that repeated presses and a
+  duplicate webhook result in one booking. Test blocked navigation and the
+  return to the private order page separately from a bank decline.
+- In a configured test chat and test mailbox, reopen an unpaid cart. Confirm
+  staff can see contact details, notes, choices, payment and campaign on both
+  channels. The customer should receive no cancellation email for this edit.
+  Let another hold expire and check the unpaid card and shop email. Check
+  provider delivery separately from inbox placement.

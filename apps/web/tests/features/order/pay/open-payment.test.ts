@@ -9,14 +9,17 @@ vi.mock('~/features/order/actions', () => ({
 }));
 vi.mock('~/lib/i18n/open-address', () => ({ openAddress: vi.fn() }));
 
-it('reports a blocked redirect without passing the bank URL', () => {
+it('recovers the order without reporting the bank URL', async () => {
     const order = { number: '1042', key: 'invented-key' };
     const link = 'https://bank.example.test/pay?token=invented';
     vi.mocked(openAddress).mockImplementationOnce(() => {
         throw new Error(link);
     });
-    expect(() => openPayment(link, order)).toThrow('Payment navigation failed');
+    await openPayment(link, order);
+    expect(openAddress).toHaveBeenLastCalledWith(
+        '/afrekenen/bestelling-ontvangen/1042/?code=invented-key',
+    );
     expect(reportPaymentRedirect).toHaveBeenCalledExactlyOnceWith(order);
-    openPayment(link, order);
+    await openPayment(link, order);
     expect(reportPaymentRedirect).toHaveBeenCalledOnce();
 });

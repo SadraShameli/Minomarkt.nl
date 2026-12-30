@@ -113,10 +113,10 @@ export function PayForm({
             showFault(words.faults('general'));
         },
         onMutate: () => showFault(null),
-        onSuccess: (result) => {
+        onSuccess: async (result) => {
             switch (result?.after) {
                 case AfterPaying.GoOn: {
-                    openPayment(result.next, order);
+                    await openPayment(result.next, order);
                     break;
                 }
                 case AfterPaying.LookAgain: {
