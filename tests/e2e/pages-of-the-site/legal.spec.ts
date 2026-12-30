@@ -61,12 +61,18 @@ for (const link of LEGAL) {
         await expect(
             page.getByRole('link', { name: 'Beheer toestemming' }),
         ).toBeHidden();
-        const heights = await page
-            .locator('[data-fold] [data-slot=accordion-content]')
-            .evaluateAll((folds) =>
-                folds.map((fold) => fold.getBoundingClientRect().height),
-            );
-        expect(heights.length).toBeGreaterThan(0);
-        expect(Math.min(...heights)).toBeGreaterThan(20);
+        const folds = page.locator('[data-fold] [data-slot=accordion-content]');
+        await expect(folds).not.toHaveCount(0);
+        await expect
+            .poll(() =>
+                folds.evaluateAll((all) =>
+                    Math.min(
+                        ...all.map(
+                            (fold) => fold.getBoundingClientRect().height,
+                        ),
+                    ),
+                ),
+            )
+            .toBeGreaterThan(20);
     });
 }
