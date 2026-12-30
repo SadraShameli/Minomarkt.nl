@@ -219,7 +219,10 @@ export async function OffersStrip({ look }: { readonly look: StripLook }) {
     const Strip = STRIPS[look];
 
     return (
-        <Panel aria-label={t('label')}>
+        <Panel
+            aria-label={t('label')}
+            tone={look === StripLook.Rail ? PanelTone.Sand : PanelTone.White}
+        >
             <Strip first={first} offers={offers} />
         </Panel>
     );
