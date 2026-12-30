@@ -260,6 +260,40 @@ describe('reading an order', () => {
         expect(readers.settlePayment).toHaveBeenCalledExactlyOnceWith(ORDER);
     });
 
+    it.each([OrderState.Received, OrderState.Preparing, OrderState.Ready])(
+        'settles an outstanding paid difference in %s',
+        async (state) => {
+            readers.readOrder.mockResolvedValue({
+                ...waiting,
+                state,
+                openCents: 500,
+                lastAttempt: {
+                    ...waiting.lastAttempt,
+                    state: PaymentState.Paid,
+                },
+            });
+            readers.settlePayment.mockResolvedValue(received);
+            await readShownOrder(ORDER, { isReturning: true });
+            expect(readers.settlePayment).toHaveBeenCalledExactlyOnceWith(
+                ORDER,
+            );
+        },
+    );
+
+    it('drops a revoked link after settlement failed', async () => {
+        readers.readOrder.mockResolvedValueOnce(waiting).mockResolvedValueOnce({
+            ...waiting,
+            lastAttempt: { ...waiting.lastAttempt, payAddress: null },
+        });
+        readers.settlePayment.mockResolvedValue({
+            code: ProblemCode.Busy,
+            values: {},
+        });
+        const answer = await readShownOrder(ORDER, { isReturning: true });
+        expect(readers.readOrder).toHaveBeenCalledTimes(2);
+        expect(JSON.stringify(answer)).not.toContain('Verder met betalen');
+    });
+
     it('does not look at the payment of a received order', async () => {
         expect(received.state).toBe(OrderState.Received);
         readers.readOrder.mockResolvedValue(received);

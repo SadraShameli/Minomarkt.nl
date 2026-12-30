@@ -8,8 +8,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { sendAlerts } from '~/workflows/orders/alerts';
 import {
     checkoutIssue,
-    planCheckoutWarnings,
     checkPaymentReturn,
+    planCheckoutWarnings,
     warnAboutCardForm,
     warnDuringCheckout,
 } from '~/workflows/payments/checkout-warning';
@@ -70,8 +70,9 @@ describe('checkout warnings', () => {
         const pending = { ...open, state: PaymentState.Pending };
         expect(checkoutIssue([open, paid], now)).toBeNull();
         expect(checkoutIssue([pending], now)).toBeNull();
-        expect(checkoutIssue([{ ...open, created_at: now }, open], now))
-            .toBeNull();
+        expect(
+            checkoutIssue([{ ...open, created_at: now }, open], now),
+        ).toBeNull();
     });
 
     it('flags an invalid link before the unpaid threshold', () => {
@@ -90,17 +91,25 @@ describe('checkout warnings', () => {
             listMessages.mockResolvedValue([{ id: 'msg_1' }]);
             await check();
         }
-        expect(sendAlerts).toHaveBeenCalledExactlyOnceWith(scope, [
-            expect.objectContaining({
-                kind: AlertKind.PaymentCheck,
-                values: expect.objectContaining({
-                    checkout: { issue: CheckoutIssue.Unpaid, method: 'ideal' },
-                }),
-            }),
+        expect(sendAlerts).toHaveBeenCalledOnce();
+        expect(vi.mocked(sendAlerts).mock.calls[0]).toMatchObject([
+            scope,
+            [
+                {
+                    kind: AlertKind.PaymentCheck,
+                    values: {
+                        checkout: {
+                            issue: CheckoutIssue.Unpaid,
+                            method: 'ideal',
+                        },
+                    },
+                },
+            ],
         ]);
         expect(captureError).toHaveBeenCalledOnce();
-        expect(JSON.stringify(vi.mocked(sendAlerts).mock.calls))
-            .not.toContain('token=');
+        expect(JSON.stringify(vi.mocked(sendAlerts).mock.calls)).not.toContain(
+            'token=',
+        );
     });
 
     it('detects an order left without any attempt', async () => {
@@ -108,12 +117,16 @@ describe('checkout warnings', () => {
         for (const work of await planCheckoutWarnings(scope, now)) {
             await work();
         }
-        expect(sendAlerts).toHaveBeenCalledExactlyOnceWith(scope, [
-            expect.objectContaining({
-                values: expect.objectContaining({
-                    checkout: { issue: CheckoutIssue.Start, method: null },
-                }),
-            }),
+        expect(sendAlerts).toHaveBeenCalledOnce();
+        expect(vi.mocked(sendAlerts).mock.calls[0]).toMatchObject([
+            scope,
+            [
+                {
+                    values: {
+                        checkout: { issue: CheckoutIssue.Start, method: null },
+                    },
+                },
+            ],
         ]);
     });
 
@@ -130,15 +143,19 @@ describe('checkout warnings', () => {
         await checkPaymentReturn(scope, ORDER.order_id, false, start + 3001);
         expect(sendAlerts).not.toHaveBeenCalled();
         await checkPaymentReturn(scope, ORDER.order_id, false, start + 1000);
-        expect(sendAlerts).toHaveBeenCalledExactlyOnceWith(scope, [
-            expect.objectContaining({
-                values: expect.objectContaining({
-                    checkout: {
-                        issue: CheckoutIssue.EarlyReturn,
-                        method: PayMethod.Ideal,
+        expect(sendAlerts).toHaveBeenCalledOnce();
+        expect(vi.mocked(sendAlerts).mock.calls[0]).toMatchObject([
+            scope,
+            [
+                {
+                    values: {
+                        checkout: {
+                            issue: CheckoutIssue.EarlyReturn,
+                            method: PayMethod.Ideal,
+                        },
                     },
-                }),
-            }),
+                },
+            ],
         ]);
     });
 

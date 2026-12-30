@@ -6,9 +6,9 @@ import { PAY_METHOD_NAMES, SOURCE_NAMES } from '@minomarkt/emails/lib/names';
 import {
     attentionText,
     cancellationText,
+    historyText as textOfEntry,
     PAYMENT_TEXTS,
     REFUND_TEXTS,
-    historyText as textOfEntry,
 } from '@minomarkt/emails/lib/order-texts';
 import { amountText } from '@minomarkt/shared/amounts';
 import { choiceText } from '@minomarkt/shared/choices/choice-text';
@@ -46,9 +46,7 @@ export function timingLines({
     ];
 }
 
-export function dishLines(
-    { lines }: Pick<OrderForStaff, 'lines'>,
-): Line[] {
+export function dishLines({ lines }: Pick<OrderForStaff, 'lines'>): Line[] {
     const packages = new Set<string>();
     return lines.flatMap((line): Line[] => {
         const { choices, name, pieces, refundedPieces } = line;
@@ -67,9 +65,7 @@ export function dishLines(
                 bold(`${pieces}×`),
                 ` ${name}${back} · ${amountText(line.pieceCents)} per stuk`,
             ],
-            ...(answers !== ''
-                ? [[' '.repeat(4), italic(answers)]]
-                : []),
+            ...(answers === '' ? [] : [[' '.repeat(4), italic(answers)]]),
         ];
     });
 }
@@ -90,10 +86,7 @@ export function customerNoteLines({
 }: Pick<OrderForStaff, 'notes'>): Line[] {
     return notes
         .filter(({ fromCustomer, text }) => fromCustomer && text !== '')
-        .map(({ text }) => [
-            `${Sign.Note} `,
-            bold(fromPerson(text)),
-        ]);
+        .map(({ text }) => [`${Sign.Note} `, bold(fromPerson(text))]);
 }
 
 export function shopNoteLines({ notes }: Pick<OrderForStaff, 'notes'>): Line[] {
@@ -141,7 +134,7 @@ export function contactLine({
     return join(
         fromPerson(`${firstName} ${lastName}`.trim()),
         phone || 'Geen telefoonnummer',
-        email || 'Geen e-mailadres',
+        email ?? 'Geen e-mailadres',
     );
 }
 

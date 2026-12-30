@@ -27,8 +27,7 @@ export interface OrderRefusal {
 }
 
 export type OrderAnswer =
-    | OrderRefusal
-    | { readonly next: string; readonly order?: AskedOrder };
+    OrderRefusal | { readonly next: string; readonly order?: AskedOrder };
 
 export type EntryField = keyof CheckoutEntry;
 

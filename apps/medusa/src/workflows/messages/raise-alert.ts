@@ -36,11 +36,7 @@ import { readSettings } from '~/modules/system/settings/read';
 import { isMessageOn, ON_THE_CARD } from './message-switches';
 import { type OpenChat, readOpenChats } from './open-chats';
 import { peopleIn } from './people-in-content';
-import {
-    personMessage,
-    type Subject,
-    subjectText,
-} from './person-message';
+import { personMessage, type Subject, subjectText } from './person-message';
 import { saveMessages, undoMessages } from './save-messages';
 import { sealContent } from './saved-content';
 import { readShopDetails } from './shop-details';

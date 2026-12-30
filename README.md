@@ -48,7 +48,7 @@ With an own `COMPOSE_PROJECT_NAME`, that name stands in the place of `minomarkt`
 | `bun run check`, `bun run fix`       | All checks of the code, and repairing what can be repaired               |
 | `bun run verify`                     | Repairs first, then the checks that `fix` does not do                    |
 | `bun run test`, `bun run test:watch` | The unit tests. All others: [testing.md](docs/testing.md)                |
-| `bun run check:pr`                   | Manual local [pre-merge checks](docs/testing.md) with Mollie test mode    |
+| `bun run check:pr`                   | Manual local [pre-merge checks](docs/testing.md) with Mollie test mode   |
 | `bun run test:e2e`                   | Builds the shop and tests that build in a browser, on ports of its own   |
 | `bun run build`                      | Makes the generated files, then Medusa and the site                      |
 | `bun run start`                      | Starts what `build` made, on the ports of `dev`: stop `dev` first        |

@@ -362,8 +362,13 @@ const CASES: Readonly<Record<OutsideService, () => Promise<void>>> = {
     },
     [OutsideService.HumanCheck]: async () => {
         vi.stubEnv('SHOP_MODE', ShopMode.Local);
-        expect(mayLeave(OutsideService.HumanCheck)).toBe(false);
-        await expectNobody();
+        try {
+            expect(mayLeave(OutsideService.HumanCheck)).toBe(false);
+            await expectNobody();
+        } finally {
+            vi.unstubAllEnvs();
+        }
+        expect(readMode()).toBe(ShopMode.Test);
     },
     [OutsideService.Sms]: async () => {
         const sms = new BirdService();

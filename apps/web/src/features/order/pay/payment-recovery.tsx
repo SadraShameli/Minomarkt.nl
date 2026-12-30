@@ -15,7 +15,7 @@ export function PaymentRecovery({ order }: { order: AskedOrder | null }) {
     return (
         <div role="status">
             <PlainLink
-                className="link-line-always mt-space-12-14 inline-block font-bold"
+                className="mt-space-12-14 inline-block link-line-always font-bold"
                 href={privateAddress(order)}
             >
                 {t('recovery')}

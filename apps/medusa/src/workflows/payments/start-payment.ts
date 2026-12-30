@@ -105,14 +105,26 @@ export async function openAttempt(
     wanted: WantedPayment,
     cardToken: string | null,
     isAlreadyPlaced = false,
+    actionKey?: string,
 ): Promise<AttemptRow> {
     const attempts = await readAttempts(scope, order.order_id);
     const paid = attempts.find(isPaidButNotSettled);
     if (paid) {
         return paid;
     }
-    const samePress = findSamePress(attempts, order.order_id, cardToken);
+    const samePress = findSamePress(
+        attempts,
+        order.order_id,
+        cardToken,
+        actionKey,
+    );
     if (samePress) {
+        if (
+            samePress.amount_cents !== wanted.amountCents ||
+            (wanted.method !== null && samePress.method !== wanted.method)
+        ) {
+            return throwProblem(ProblemCode.PaymentNotPossible, {});
+        }
         if (!isAlreadyPlaced && lacksLink(samePress)) {
             return throwProblem(ProblemCode.PaymentNotPossible, {});
         }
@@ -139,6 +151,16 @@ export async function openAttempt(
             continue;
         }
         const closed = await closeOneAttempt(scope, attempt, true);
+        if (closed.state === PaymentState.Open) {
+            if (
+                isWanted(closed, wanted) &&
+                !lacksLink(closed) &&
+                !isForAnotherCard(closed, cardToken)
+            ) {
+                return closed;
+            }
+            return throwProblem(ProblemCode.PaymentUnanswered, {});
+        }
         if (
             closed.state === PaymentState.Paid ||
             closed.state === PaymentState.Pending
@@ -148,6 +170,7 @@ export async function openAttempt(
     }
     const attempt = await makeAttempt(scope, {
         ...wanted,
+        actionKey,
         cardToken,
         orderId: order.order_id,
     });
@@ -187,6 +210,7 @@ const openAttemptStep = createStep(
         {
             cardToken,
             expectedOpenCents,
+            key,
             method,
             orderId,
             placedForCents,
@@ -221,6 +245,7 @@ const openAttemptStep = createStep(
             { amountCents: money.openCents, method, purpose },
             cardToken,
             placedForCents !== undefined,
+            key,
         );
         return new StepResponse({
             attemptId: attempt.id,

@@ -46,6 +46,22 @@ describe('the job messages', () => {
         expect(system.emptySentMessages).toHaveBeenCalledOnce();
     });
 
+    it('delivers Telegram before a delayed mail query finishes', async () => {
+        let finish: () => void = () => undefined;
+        const mail = new Promise<never[]>((resolve) => {
+            finish = () => resolve([]);
+        });
+        system.listMessages
+            .mockResolvedValueOnce([{ id: 'chat' }])
+            .mockReturnValueOnce(mail);
+        const delivery = sendDueMessages(scope);
+        await vi.waitFor(() =>
+            expect(run).toHaveBeenCalledWith(scope, { messageId: 'chat' }),
+        );
+        finish();
+        await delivery;
+    });
+
     it('starts Telegram first even with a full mail backlog', async () => {
         const mail = Array.from({ length: 200 }, (_, id) => ({
             id: `mail_${id}`,

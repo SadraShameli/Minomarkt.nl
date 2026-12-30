@@ -27,6 +27,7 @@ import {
 } from '~/workflows/refunds/save-refund-records';
 import {
     answerOf,
+    awaitsDifference,
     canGoThroughMedusa,
     equalRefundWaitsUntil,
     leftAtMedusa,
@@ -314,6 +315,37 @@ describe('canGoThroughMedusa', () => {
 
     it('goes around Medusa when it already gave everything (32)', () => {
         expect(isPossible(['25'], 2500, 'mino-refund:old')).toBe(false);
+    });
+});
+
+describe('a price reduction before another refund', () => {
+    const difference = refund({
+        id: 'refrec_change',
+        purpose: RefundPurpose.Difference,
+        amount_cents: 500,
+    });
+    it.each([RefundState.Requested, RefundState.Waiting])(
+        'keeps the order refund queued while the difference is %s',
+        (state) => {
+            expect(awaitsDifference(refund(), [{ ...difference, state }])).toBe(
+                true,
+            );
+            expect(awaitsDifference(difference, [difference])).toBe(false);
+        },
+    );
+    it('releases the order refund after acceptance or refusal', () => {
+        for (const state of [
+            RefundState.AtMollie,
+            RefundState.Done,
+            RefundState.Failed,
+        ]) {
+            expect(awaitsDifference(refund(), [{ ...difference, state }])).toBe(
+                false,
+            );
+        }
+        expect(
+            awaitsDifference(refund(), [{ ...difference, order_id: 'other' }]),
+        ).toBe(false);
     });
 });
 

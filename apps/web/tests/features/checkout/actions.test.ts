@@ -68,7 +68,7 @@ it.each([
     });
     await expect(submitOrder(SENT)).resolves.toEqual({
         next,
-        ...(next === MOLLIE && { order: { number: '1', key: 'abc' } }),
+        order: { number: '1', key: 'abc' },
     });
 });
 

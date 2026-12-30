@@ -9,9 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { readAvailableMethods } from '~/modules/mollie/client';
 import { SYSTEM_MODULE } from '~/modules/system/index';
-import {
-    checkPaymentMethods,
-} from '~/workflows/payments/check-payment-methods';
+import { checkPaymentMethods } from '~/workflows/payments/check-payment-methods';
 
 const { raise, settings } = vi.hoisted(() => ({
     raise: vi.fn(),
@@ -82,11 +80,11 @@ describe('live method availability', () => {
         expect(await turn()).toEqual({ missing, unknown: false });
         await turn();
         expect(raise).toHaveBeenCalledOnce();
-        expect(raise).toHaveBeenCalledWith({
-            input: expect.objectContaining({
+        expect(raise.mock.calls[0]?.[0]).toMatchObject({
+            input: {
                 kind: AlertKind.PaymentAvailability,
                 values: { missing, unknown: false },
-            }),
+            },
         });
         available.mockResolvedValue(null);
         expect(await turn()).toEqual({ missing, unknown: true });

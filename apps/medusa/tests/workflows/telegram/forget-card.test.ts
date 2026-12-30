@@ -183,18 +183,19 @@ describe('forget-messages', () => {
             { id: 'msg_1', place: 'tgchat_1', service_number: '77' },
         ]);
         await forgetMessages(scope);
+        const kinds: unknown = expect.arrayContaining([
+            'account_new',
+            'request_new',
+            'sms_failed',
+            'stock_below',
+            'points_negative',
+        ]);
         expect(system.listMessages).toHaveBeenCalledWith(
             expect.objectContaining({
                 $or: [
                     { subject: { $like: 'order:%' } },
                     {
-                        kind: expect.arrayContaining([
-                            'account_new',
-                            'request_new',
-                            'sms_failed',
-                            'stock_below',
-                            'points_negative',
-                        ]),
+                        kind: kinds,
                     },
                 ],
             }),

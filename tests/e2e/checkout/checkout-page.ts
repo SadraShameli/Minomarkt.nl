@@ -95,12 +95,7 @@ export class CheckoutPage {
     }
 
     public async chooseAnyTime(): Promise<void> {
-        const free = this.time.locator('option:enabled:not([value=""])');
-        await expect(free).not.toHaveCount(0);
-        const start = await free
-            .nth(randomInt(await free.count()))
-            .getAttribute('value');
-        await this.chooseTime(start ?? '');
+        await chooseAvailableTime(this.time);
     }
 
     public async chooseTime(start: string): Promise<void> {
@@ -151,4 +146,17 @@ export class CheckoutPage {
             this.page.getByRole('heading', { name: 'Bestelling geplaatst!' }),
         ).toBeVisible();
     }
+}
+
+export async function chooseAvailableTime(time: Locator): Promise<void> {
+    const free = time.locator('option:enabled:not([value=""])');
+    await expect(free).not.toHaveCount(0);
+    const start = await free
+        .nth(randomInt(await free.count()))
+        .getAttribute('value');
+    if (!start) {
+        throw new Error('Missing pickup time');
+    }
+    await time.selectOption(start);
+    await expect(time).toHaveValue(start);
 }

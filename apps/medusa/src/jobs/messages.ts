@@ -56,16 +56,19 @@ export async function sendDueMessages(
     scope: MedusaContainer,
 ): Promise<JobResult> {
     const now = new Date();
+    async function sendGroup(channels: MessageChannel[]) {
+        const due = await readDue(scope, now, channels);
+        const { faults } = await settleTogether(due, (messageId) =>
+            sendOneMessage(scope, { messageId }),
+        );
+        return { faults, found: due.length };
+    }
     const batches = await Promise.allSettled([
-        readDue(scope, now, [MessageChannel.Telegram]),
-        readDue(scope, now, [MessageChannel.Email, MessageChannel.Sms]),
+        sendGroup([MessageChannel.Telegram]),
+        sendGroup([MessageChannel.Email, MessageChannel.Sms]),
     ]);
-    const due = batches.flatMap((batch) =>
-        batch.status === 'fulfilled' ? batch.value : [],
-    );
-    const { faults } = await settleTogether(due, (messageId) =>
-        sendOneMessage(scope, { messageId }),
-    );
+    const faults: unknown[] = [];
+    let found = 0;
     const followed = await followSms(scope);
     await scope
         .resolve<SystemService>(SYSTEM_MODULE)
@@ -73,12 +76,15 @@ export async function sendDueMessages(
     for (const batch of batches) {
         if (batch.status === 'rejected') {
             faults.push(batch.reason);
+        } else {
+            faults.push(...batch.value.faults);
+            found += batch.value.found;
         }
     }
     if (faults.length > 0) {
         throw new AggregateError(faults, 'Not every message was handled');
     }
-    return { followed, found: due.length };
+    return { followed, found };
 }
 
 const messages = defineJob({

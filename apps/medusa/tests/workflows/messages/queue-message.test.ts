@@ -186,6 +186,7 @@ describe('queueMessage', () => {
         expect(shop.rows.map(({ kind, place }) => [kind, place])).toEqual([
             ['order_ready_sms', null],
             ['sms_failed', 'dashboard'],
+            ['shop_sms_failed', 'mailbox'],
         ]);
     });
 

@@ -261,7 +261,8 @@ async function staffOrderOf(
         return undefined;
     }
     const { orderId, orderNumber } = AlertOrder.parse(content.values);
-    const reference = type === SubjectType.Order ? id : orderId ?? orderNumber;
+    const reference =
+        type === SubjectType.Order ? id : (orderId ?? orderNumber);
     if (!reference) {
         return undefined;
     }

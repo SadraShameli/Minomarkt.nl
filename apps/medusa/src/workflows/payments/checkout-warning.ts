@@ -78,8 +78,7 @@ async function warn(
         issue === CheckoutIssue.Unpaid &&
         (order.way_to_pay !== WayToPay.Online ||
             order.received_at !== null ||
-            !last ||
-            last.paid_at !== null ||
+            last?.paid_at !== null ||
             last.state === PaymentState.Paid ||
             last.state === PaymentState.Pending)
     ) {

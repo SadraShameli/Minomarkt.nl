@@ -1,8 +1,6 @@
 import type * as Emails from '@minomarkt/emails';
 import { samples } from '@minomarkt/emails/samples/index';
-import {
-    inventFacts,
-} from '@minomarkt/medusa/tests/workflows/staff-orders/invent-facts';
+import { inventFacts } from '@minomarkt/medusa/tests/workflows/staff-orders/invent-facts';
 import { captureError } from '@minomarkt/observability/logger';
 import { MAIL_MONTHS, MailMonth } from '@minomarkt/shared/mail-month';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -17,6 +15,7 @@ import {
     sendMessageAgain,
     sendOneMessage,
 } from '~/workflows/messages/send-message';
+import type * as StaffOrders from '~/workflows/staff-orders/read/read-order';
 
 import { makeRoad, makeRow, type Road } from './pretend-road';
 import {
@@ -49,8 +48,7 @@ vi.mock('~/modules/system/settings/read', () => ({
     readSettings: async (group: string) => state.settings[group],
 }));
 vi.mock('~/workflows/staff-orders/read/read-order', async (load) => {
-    const { assembleOrder } =
-        await load<typeof import('~/workflows/staff-orders/read/read-order')>();
+    const { assembleOrder } = await load<typeof StaffOrders>();
     return { readOrderToTell: async () => assembleOrder(inventFacts()) };
 });
 vi.mock('~/workflows/messages/raise-alert', () => ({
@@ -224,10 +222,10 @@ describe('sending', () => {
             values: sealContent({ shop, sms: null, values: {} }),
         });
         expect(await send()).toBe('sent');
+        expect(road.provider.mock.calls[0]?.[0]?.content.text).toContain(
+            'anna@example.test',
+        );
         expect(road.provider.mock.calls[0]?.[0]).toMatchObject({
-            content: {
-                text: expect.stringContaining('anna@example.test'),
-            },
             provider_data: {
                 bot: 'kitchen',
                 isProtected: true,

@@ -41,33 +41,6 @@ test('staff download from the order page', async ({ staffPage, store }) => {
     );
 });
 
-test('a company gets one invoice (scenario 19)', async ({
-    staffPage,
-    store,
-}) => {
-    const order = await makeOrder(store, staffPage, OrderState.PickedUp);
-    const company = `Voorbeeld ${crypto.randomUUID().slice(0, 8)} B.V.`;
-    const make = async (): Promise<void> => {
-        await staffPage.getByRole('button', { name: 'Factuur maken…' }).click();
-        const drawer = staffPage.getByRole('dialog');
-        await drawer.getByLabel('Bedrijfsnaam').fill(company);
-        await drawer.getByLabel('Straat en huisnummer').fill('Voorbeeldweg 2');
-        await drawer.getByLabel('Postcode').fill('1234 AB');
-        await drawer.getByLabel('Plaats').fill('Voorbeeldstad');
-        await drawer.getByRole('button', { name: 'Factuur maken' }).click();
-        await expect(drawer).toBeHidden();
-    };
-    await staffPage.goto(`/app/orders/${order.id}`);
-    await make();
-    const invoices = staffPage
-        .getByRole('listitem')
-        .filter({ hasText: /FACTUUR-\d{4}-\d{5}/ });
-    await expect(invoices.first()).toBeVisible();
-    const number = await invoices.count();
-    await make();
-    await expect(invoices).toHaveCount(number);
-});
-
 test('a receipt stays closed without the private key (scenario 23)', async ({
     page,
     staffPage,

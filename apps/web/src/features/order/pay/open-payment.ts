@@ -11,6 +11,7 @@ import { useFreshPage } from '~/lib/use-fresh-page';
 
 interface Leaving {
     readonly address: string;
+    readonly order: AskedOrder;
     wasHidden: boolean;
     returning: boolean;
 }
@@ -57,7 +58,12 @@ export function useOpenPayment() {
             return;
         }
         payment.returning = true;
-        replaceAddress(payment.address);
+        try {
+            replaceAddress(payment.address);
+        } catch {
+            payment.returning = false;
+            void reportBlocked(payment.order);
+        }
     }
 
     useFreshPage(() => {
@@ -88,13 +94,10 @@ export function useOpenPayment() {
         order: AskedOrder,
     ): Promise<void> {
         setRecovery(order);
-        if (address.startsWith('/')) {
-            openAddress(address);
-            return;
-        }
         const back = privateAddress(order);
         leaving.current = {
             address: back,
+            order,
             returning: false,
             wasHidden: document.visibilityState === 'hidden',
         };
@@ -103,7 +106,9 @@ export function useOpenPayment() {
         } catch {
             leaving.current = null;
             await reportBlocked(order);
-            openAddress(back);
+            if (address !== back) {
+                openAddress(back);
+            }
         }
     }
 

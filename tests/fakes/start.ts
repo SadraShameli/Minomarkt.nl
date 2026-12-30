@@ -8,6 +8,8 @@ import { startOutside } from './outside/server.ts';
 import { ReportReceiver } from './reports/receiver.ts';
 import { startTelegram } from './telegram/server.ts';
 
+const RECENT_REPORTS = 128;
+
 const settings = z
     .object({
         GOOGLE_API_ROOT: z.url(),
@@ -34,6 +36,9 @@ console.log(`Pretend Mollie: ${mollie.address}`);
 console.log(`Pretend Google and Brevo: ${outside.address}`);
 console.log(`Pretend Telegram: ${telegram.address}`);
 if (settings.REPORTS_PORT !== undefined) {
-    const { dsn } = await ReportReceiver.started(settings.REPORTS_PORT);
+    const { dsn } = await ReportReceiver.started(
+        settings.REPORTS_PORT,
+        RECENT_REPORTS,
+    );
     console.log(`Pretend Sentry: ${dsn}`);
 }

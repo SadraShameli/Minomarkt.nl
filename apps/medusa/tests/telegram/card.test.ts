@@ -117,8 +117,9 @@ describe('the card of an open order', () => {
             throw new Error('The invented order has no dish');
         }
         const lines = Array.from({ length: 27 }, () => line);
-        expect(toText(cardOf({ ...order, lines }, BEFORE)).split(line.name))
-            .toHaveLength(28);
+        expect(
+            toText(cardOf({ ...order, lines }, BEFORE)).split(line.name),
+        ).toHaveLength(28);
     });
 });
 
@@ -227,8 +228,9 @@ describe('a finished order', () => {
         const first = orderScreen(order, AFTER);
         expect(first.pages?.total).toBe(2);
         expect(first.isProtected).toBe(true);
-        expect(toText(orderScreen(order, AFTER, null, 2)))
-            .toContain('Laatste regel');
+        expect(toText(orderScreen(order, AFTER, null, 2))).toContain(
+            'Laatste regel',
+        );
     });
 
     it.each([RefundState.AtMollie, RefundState.Done])(

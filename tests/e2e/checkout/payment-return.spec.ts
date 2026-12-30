@@ -58,19 +58,22 @@ async function callbacks(transaction: string): Promise<number> {
 }
 
 async function expectBookedOnce(number: string): Promise<void> {
-    await expect.poll(async () => {
-        const { paid, total, transaction, ...counts } = await booking(number);
-        return {
-            ...counts,
-            correct: paid > 0 && paid === total && transaction !== null,
-        };
-    }).toEqual({
-        attempts: 1,
-        booked: 1,
-        confirmations: 1,
-        correct: true,
-        sales: 1,
-    });
+    await expect
+        .poll(async () => {
+            const { paid, total, transaction, ...counts } =
+                await booking(number);
+            return {
+                ...counts,
+                correct: paid > 0 && paid === total && transaction !== null,
+            };
+        })
+        .toEqual({
+            attempts: 1,
+            booked: 1,
+            confirmations: 1,
+            correct: true,
+            sales: 1,
+        });
 }
 
 test('the built shop receives the return and refresh books once', async ({
@@ -119,6 +122,34 @@ test('a failed authorization returns to the same unpaid order', async ({
         confirmations: 0,
         sales: 0,
     });
+});
+
+test('cash checkout can recover on the same form without resubmitting', async ({
+    menu,
+    page,
+}) => {
+    const checkout = new CheckoutPage(page);
+    await checkout.start(await menu.dish());
+    await checkout.fill(Way.Cash);
+    const matches = (url: URL) =>
+        url.pathname.startsWith('/afrekenen/bestelling-ontvangen/');
+    await page.route(matches, (route) => route.fulfill({ status: 204 }));
+    const stopped = page.waitForResponse(
+        (response) =>
+            matches(new URL(response.url())) && response.status() === 204,
+    );
+    await checkout.submit.click();
+    const response = await stopped;
+    const recover = page.getByRole('link', {
+        name: 'Betalen opent niet? Bekijk je bestelling',
+    });
+    await expect(recover).toBeVisible();
+    await page.unroute(matches);
+    await recover.click();
+    const number = await checkout.received();
+    expect(new URL(response.url()).pathname).toContain(`/${number}/`);
+    await checkout.isReceived();
+    expect(await booking(number)).toMatchObject({ attempts: 0, booked: 0 });
 });
 
 test('silent navigation failure leaves recovery on the original form', async ({
@@ -190,8 +221,9 @@ test('a dropped bank navigation can resume in a fresh browser', async ({
     await new MolliePage(reopened).answer(PaymentChoice.Paid);
     await order.says(OrderTitle.Placed);
     await expectBookedOnce(placed.number);
-    expect((await booking(placed.number)).transaction === before.transaction)
-        .toBe(true);
+    expect(
+        (await booking(placed.number)).transaction === before.transaction,
+    ).toBe(true);
 });
 
 test('losing the authorization request never marks the order paid', async ({
@@ -218,8 +250,11 @@ test('losing the authorization request never marks the order paid', async ({
         predicate: (req) => req.url() === link && req.method() === 'POST',
     });
     const bank = new MolliePage(page);
+    const ended = page.waitForEvent('framenavigated', {
+        predicate: (frame) => frame === page.mainFrame(),
+    });
     await bank.choose(PaymentChoice.Paid);
-    await failed;
+    await Promise.all([failed, ended]);
     const order = new OrderPage(page);
     await order.open(placed);
     await order.says(OrderTitle.Open);
@@ -272,9 +307,11 @@ test('an offline order recovers after duplicate callbacks', async ({
             });
             expect(response.ok()).toBe(true);
         }
-        await expect.poll(() => callbacks(transaction), {
-            timeout: 30_000,
-        }).toBeGreaterThanOrEqual(before + 2);
+        await expect
+            .poll(() => callbacks(transaction), {
+                timeout: 30_000,
+            })
+            .toBeGreaterThanOrEqual(before + 2);
         await expectBookedOnce(placed.number);
     } finally {
         await context.setOffline(false);

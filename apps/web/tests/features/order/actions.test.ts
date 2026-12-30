@@ -97,8 +97,9 @@ describe('paying an order', () => {
             await expect(submitPayment(sent)).resolves.toEqual({
                 next: payAddress,
             });
-            expect(doors.retryPayment.mock.lastCall?.[1])
-                .not.toHaveProperty('payAddress');
+            expect(doors.retryPayment.mock.lastCall?.[1]).not.toHaveProperty(
+                'payAddress',
+            );
         },
     );
 

@@ -166,10 +166,6 @@ export function writeHtml(
         return text;
     }
     const end = `${BETWEEN_LINES}${CUT_SIGN}`;
-    const start = writeSections(
-        sections,
-        new Room(maximum - end.length),
-        HTML,
-    );
+    const start = writeSections(sections, new Room(maximum - end.length), HTML);
     return `${start.trimEnd()}${BETWEEN_LINES}${HTML.part(italic(CUT_SIGN))}`;
 }

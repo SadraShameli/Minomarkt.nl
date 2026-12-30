@@ -23,11 +23,7 @@ import {
     KeyFault,
     SentBackCause,
 } from './alerts.ts';
-import {
-    KEY_FAULT_TEXTS,
-    PAY_METHOD_NAMES,
-    SERVICE_NAMES,
-} from './names.ts';
+import { KEY_FAULT_TEXTS, PAY_METHOD_NAMES, SERVICE_NAMES } from './names.ts';
 
 export interface AlertText {
     title: string;
@@ -114,7 +110,8 @@ const CHECKOUT_WARNINGS = {
     [CheckoutIssue.Redirect]: 'De betaalpagina kon niet worden geopend.',
     [CheckoutIssue.EarlyReturn]:
         'De bestelpagina is direct weer geopend. De betaling staat nog open.',
-    [CheckoutIssue.Unpaid]: 'Na vijf minuten is er nog geen betaling. ' +
+    [CheckoutIssue.Unpaid]:
+        'Na vijf minuten is er nog geen betaling. ' +
         'De klant kan ook zelf zijn gestopt.',
 } as const;
 

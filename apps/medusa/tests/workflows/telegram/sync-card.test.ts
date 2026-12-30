@@ -178,13 +178,15 @@ describe('one card per order and chat', () => {
     it('shows expiry to cancellation subscribers', async () => {
         show(chat({ events: [ChatEvent.Cancelled] }));
         const state = OrderState.PaymentExpired;
-        const order = assembleOrder(inventFacts({
-            changes: [
-                inventChange(null, OrderState.WaitingForPayment, '10:02'),
-                inventChange(OrderState.WaitingForPayment, state, '10:17'),
-            ],
-            record: inventRecord({ state, received_at: null }),
-        }));
+        const order = assembleOrder(
+            inventFacts({
+                changes: [
+                    inventChange(null, OrderState.WaitingForPayment, '10:02'),
+                    inventChange(OrderState.WaitingForPayment, state, '10:17'),
+                ],
+                record: inventRecord({ state, received_at: null }),
+            }),
+        );
         vi.mocked(readOrder).mockResolvedValue(order);
         await sync();
         await sync();

@@ -27,7 +27,11 @@ import { addMinutes } from '@minomarkt/shared/dates';
 import { ShopEvent } from '@minomarkt/shared/events';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
-import { OrderState, RefundState } from '@minomarkt/shared/values/order';
+import {
+    OrderState,
+    RefundPurpose,
+    RefundState,
+} from '@minomarkt/shared/values/order';
 import { OPEN_REFUNDS } from '@minomarkt/shared/values/order-steps';
 import { z } from 'zod';
 
@@ -234,6 +238,21 @@ async function chooseRoute(
     return canGoThroughMedusa(atMedusa, refund, ours, keys)
         ? RefundRoute.Medusa
         : straight;
+}
+
+export function awaitsDifference(
+    refund: RefundRow,
+    others: readonly RefundRow[],
+): boolean {
+    return (
+        refund.purpose === RefundPurpose.Order &&
+        others.some(
+            (other) =>
+                other.order_id === refund.order_id &&
+                other.purpose === RefundPurpose.Difference &&
+                OPEN_REFUNDS.includes(other.state),
+        )
+    );
 }
 
 export function equalRefundWaitsUntil(
@@ -610,6 +629,9 @@ async function sendRecord(
             .resolve<PaymentsService>(PAYMENTS_MODULE)
             .listRefundRecords({ order_id: orderId }),
     ]);
+    if (route === RefundRoute.Medusa && awaitsDifference(refund, others)) {
+        return { refundId, answer: RefundAnswer.Waiting };
+    }
     let answer: RefundAnswer = RefundAnswer.Waiting;
     let mollieRefundId: string | null = null;
     if (equalRefundWaitsUntil(refund, others, new Date()) === null) {

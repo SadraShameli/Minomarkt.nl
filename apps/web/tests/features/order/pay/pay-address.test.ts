@@ -45,7 +45,7 @@ describe('checkout links from Mollie', () => {
         'https://',
         'https:/example.test',
         'https:///example.test',
-        'https://example.test\\other',
+        String.raw`https://example.test\other`,
     ])('falls back to the private order for %s', (payAddress) => {
         expect(paymentAddress(payAddress)).toBeNull();
         expect(whereToPay({ address, payAddress })).toBe(address);

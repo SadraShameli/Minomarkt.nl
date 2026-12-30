@@ -83,9 +83,9 @@ export function makeChatMessage(
         const link = toOrder(order.number)(shop);
         if (
             'data' in link &&
-            !rows.flat().some((button) =>
-                'data' in button && button.data === link.data,
-            )
+            !rows
+                .flat()
+                .some((button) => 'data' in button && button.data === link.data)
         ) {
             rows.push([link]);
         }

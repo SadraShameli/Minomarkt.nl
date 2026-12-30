@@ -14,7 +14,7 @@ const build = Bun.spawn(['bun', 'run', 'build'], {
 
 const status = await build.exited;
 if (status !== 0) {
-    process.exit(status);
+    throw new Error(`Shop build failed with status ${status}`);
 }
 
 if (readMode() === ShopMode.Local) {

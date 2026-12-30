@@ -2,11 +2,13 @@ import { migrations } from '@minomarkt/web/src/migrations/index';
 import type { MigrateUpArgs } from '@payloadcms/db-postgres';
 import { drizzle } from '@payloadcms/db-postgres/drizzle/node-postgres';
 import { SQL } from 'bun';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { makeEmptyDatabase, readPlace } from '../databases.ts';
 
 const LANGUAGES = '20261227_104025_languages';
+const logger = { info: vi.fn(), warn: vi.fn() };
+const payload = { logger };
 const TEXT = { root: { children: [], type: 'root' } };
 
 type Database = ReturnType<typeof drizzle>;
@@ -16,12 +18,13 @@ let sql: SQL;
 let db: MigrateUpArgs['db'];
 
 async function migrate(way: 'down' | 'up', names: readonly string[]) {
+    const context = Object.assign({ db } as MigrateUpArgs, { payload });
     for (const name of names) {
         const migration = migrations.find((one) => one.name === name);
         if (migration === undefined) {
             throw new Error(`There is no migration ${name}`);
         }
-        await migration[way]({ db } as MigrateUpArgs);
+        await migration[way](context);
     }
 }
 
@@ -85,6 +88,9 @@ afterAll(async () => {
 describe('the languages in the tables of Payload', () => {
     it('keep every Dutch word, also of an earlier version', async () => {
         await migrate('up', namesFrom(LANGUAGES));
+        expect(logger.warn).toHaveBeenCalledWith(
+            expect.stringContaining('there is no privacy page'),
+        );
         expect(
             await read(`
                 SELECT _locale, address, title, text, meta_title

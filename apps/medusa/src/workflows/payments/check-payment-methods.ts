@@ -25,10 +25,13 @@ function availabilityOf(
     if (!available || AMOUNTS_CENTS.some((amount) => !available.has(amount))) {
         return { missing: previous.missing, unknown: true };
     }
-    const missing = configured.toSorted().flatMap((method) =>
-        AMOUNTS_CENTS.filter((amount) => !available.get(amount)?.has(method))
-            .map((amountCents) => ({ method, amountCents })),
-    );
+    const missing = configured
+        .toSorted()
+        .flatMap((method) =>
+            AMOUNTS_CENTS.filter(
+                (amount) => !available.get(amount)?.has(method),
+            ).map((amountCents) => ({ method, amountCents })),
+        );
     return { missing, unknown: false };
 }
 

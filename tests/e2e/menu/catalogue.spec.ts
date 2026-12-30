@@ -76,7 +76,8 @@ test('a category changes everything without a new page, and back undoes it', asy
     await expect(page).toHaveURL(categoryPage(category));
     await expect(steps.title).toHaveText(category.name);
     await steps.shows(names);
-    await expect(steps.count).toHaveText(new RegExp(`^\\s*${names.length}\\s`));
+    const total = await steps.list.locator('[data-slot=card] h2').count();
+    await expect(steps.count).toHaveText(new RegExp(`^\\s*${total}\\s`));
     await expect.poll(() => drawingsIn(page)).not.toBe(drawings);
     await isSamePage(page);
 

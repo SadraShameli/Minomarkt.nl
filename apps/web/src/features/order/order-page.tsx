@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { getLocale } from 'next-intl/server';
 
@@ -23,15 +25,24 @@ import { readShownOrder } from './read-order';
 import { readShopPages } from './shop-pages';
 import { WholeOrder } from './whole-order';
 
-async function SeenOrder({ order }: { readonly order: AskedOrder }) {
+async function SeenOrder({ order: given }: { readonly order: AskedOrder }) {
     const [answer, own, locale, pages, session, settings] = await Promise.all([
-        readShownOrder(order, { isReturning: true }),
+        readShownOrder(given, { isReturning: true }),
         readOwnCustomer(),
         getLocale(),
         readShopPages(),
         readSession(),
         readSettings(),
     ]);
+    const order =
+        given.key === null
+            ? given
+            : {
+                  ...given,
+                  accessId: createHash('sha256')
+                      .update(given.key)
+                      .digest('hex'),
+              };
     const owner = isProblem(own) ? null : own.customer.id;
     const around = isProblem(settings)
         ? null
@@ -59,6 +70,7 @@ async function SeenOrder({ order }: { readonly order: AskedOrder }) {
                     }
                 >
                     <FollowOrder
+                        key={order.accessId ?? owner}
                         seen={
                             around && !isProblem(answer)
                                 ? {

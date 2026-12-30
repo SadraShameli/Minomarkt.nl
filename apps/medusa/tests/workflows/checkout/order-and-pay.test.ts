@@ -100,11 +100,14 @@ describe('ordering and paying', () => {
         async (code) => {
             start.mockImplementation(async () => throwProblem(code, {}));
             expect(await order()).toEqual(PLACED);
-            expect(warn).toHaveBeenCalledExactlyOnceWith({}, {
-                issue: 'start',
-                method: INPUT.method,
-                orderId: PLACED.orderId,
-            });
+            expect(warn).toHaveBeenCalledExactlyOnceWith(
+                {},
+                {
+                    issue: 'start',
+                    method: INPUT.method,
+                    orderId: PLACED.orderId,
+                },
+            );
             expect(captureError).not.toHaveBeenCalled();
         },
     );
@@ -114,11 +117,14 @@ describe('ordering and paying', () => {
         async (payAddress) => {
             start.mockResolvedValue({ result: { state: 'open', payAddress } });
             expect(await order()).toEqual(PLACED);
-            expect(warn).toHaveBeenCalledExactlyOnceWith({}, {
-                issue: 'redirect',
-                method: INPUT.method,
-                orderId: PLACED.orderId,
-            });
+            expect(warn).toHaveBeenCalledExactlyOnceWith(
+                {},
+                {
+                    issue: 'redirect',
+                    method: INPUT.method,
+                    orderId: PLACED.orderId,
+                },
+            );
         },
     );
 
@@ -128,10 +134,13 @@ describe('ordering and paying', () => {
         });
         expect(await order()).toEqual(PLACED);
         if (state === 'paid') {
-            expect(settle).toHaveBeenCalledExactlyOnceWith({}, {
-                orderId: PLACED.orderId,
-                paymentId: 'molpay_1',
-            });
+            expect(settle).toHaveBeenCalledExactlyOnceWith(
+                {},
+                {
+                    orderId: PLACED.orderId,
+                    paymentId: 'molpay_1',
+                },
+            );
         } else {
             expect(settle).not.toHaveBeenCalled();
         }

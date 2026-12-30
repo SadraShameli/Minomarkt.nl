@@ -60,14 +60,20 @@ export async function readReturned(order: AskedOrder) {
         isProblem(view) ||
         view.lastAttempt === null ||
         (!NOT_SETTLED.has(view.lastAttempt.state) &&
-            !(view.lastAttempt.state === PaymentState.Paid &&
+            !(
+                view.lastAttempt.state === PaymentState.Paid &&
                 (view.state === OrderState.WaitingForPayment ||
-                    view.state === OrderState.PaymentExpired)))
+                    view.state === OrderState.PaymentExpired ||
+                    view.openCents > 0)
+            ))
     ) {
         return view;
     }
     const settled = await settlePayment(order);
-    return isProblem(settled) ? view : settled;
+    if (!isProblem(settled)) {
+        return settled;
+    }
+    return readOrder(order);
 }
 
 function withLaterText(state: OrderStateView): OrderStateView {

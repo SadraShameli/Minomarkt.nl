@@ -37,7 +37,7 @@ import { orderAddresses } from '~/workflows/orders/order-addresses';
 import { matchesPaymentAmount } from './decide-payment';
 
 const ATTEMPT_ID = 'molpay';
-const CARD_HASH_LENGTH = 32;
+const PRESS_HASH_LENGTH = 32;
 const KEY_WORKS_MINUTES = 50;
 const MAY_STILL_APPEAR_MINUTES = 2;
 
@@ -48,6 +48,7 @@ export interface NewAttempt {
     readonly amountCents: number;
     readonly method: PayMethod | null;
     readonly purpose: PaymentPurpose;
+    readonly actionKey?: string;
     readonly cardToken?: string | null;
 }
 
@@ -105,11 +106,11 @@ export function isPaidButNotSettled({
     );
 }
 
-function attemptIdOfCard(orderId: string, cardToken: string): string {
+function attemptIdOfPress(orderId: string, token: string): string {
     const hash = createHash('sha256')
-        .update(`${orderId}:${cardToken}`)
+        .update(`${orderId}:${token}`)
         .digest('hex')
-        .slice(0, CARD_HASH_LENGTH);
+        .slice(0, PRESS_HASH_LENGTH);
     return `${ATTEMPT_ID}_${hash}`;
 }
 
@@ -117,10 +118,23 @@ export function findSamePress(
     attempts: readonly AttemptRow[],
     orderId: string,
     cardToken: string | null,
+    actionKey?: string,
 ): AttemptRow | undefined {
-    return cardToken === null
-        ? undefined
-        : attempts.find(({ id }) => id === attemptIdOfCard(orderId, cardToken));
+    const id = pressId(orderId, cardToken, actionKey);
+    return attempts.find((attempt) => attempt.id === id);
+}
+
+function pressId(
+    orderId: string,
+    cardToken?: string | null,
+    actionKey?: string,
+): string | undefined {
+    if (cardToken) {
+        return attemptIdOfPress(orderId, cardToken);
+    }
+    return actionKey
+        ? attemptIdOfPress(`action:${orderId}`, actionKey)
+        : undefined;
 }
 
 function methodOf(
@@ -142,6 +156,7 @@ export async function saveAnswerOfMollie(
     const { metadata } = payment;
     if (
         (attempt.mollie_id !== null && attempt.mollie_id !== payment.id) ||
+        (metadata === null && attempt.mollie_id === null) ||
         !validReferences(metadata) ||
         (metadata !== null &&
             (metadata.orderId !== attempt.order_id ||
@@ -197,12 +212,12 @@ function endAttempt(
 
 export async function makeAttempt(
     scope: MedusaContainer,
-    { amountCents, cardToken, method, orderId, purpose }: NewAttempt,
+    { actionKey, amountCents, cardToken, method, orderId, purpose }: NewAttempt,
 ): Promise<AttemptRow> {
     const [last] = await readAttempts(scope, orderId);
-    const id = cardToken
-        ? attemptIdOfCard(orderId, cardToken)
-        : generateEntityId(undefined, ATTEMPT_ID);
+    const id =
+        pressId(orderId, cardToken, actionKey) ??
+        generateEntityId(undefined, ATTEMPT_ID);
     return serviceOf(scope).createMolliePayments({
         id,
         order_id: orderId,
@@ -323,14 +338,7 @@ export async function closeOneAttempt(
     switch (answer.result) {
         case MollieResult.Done: {
             if (forRetry) {
-                const checked = await saveAnswerOfMollie(
-                    scope,
-                    known,
-                    answer.value,
-                );
-                return checked.state === PaymentState.Open
-                    ? endAttempt(scope, checked, PaymentState.Replaced)
-                    : checked;
+                return saveAnswerOfMollie(scope, known, answer.value);
             }
             return AT_MOLLIE.includes(answer.value.status)
                 ? endAttempt(scope, known, PaymentState.Replaced)
@@ -343,6 +351,9 @@ export async function closeOneAttempt(
             return endAttempt(scope, known, PaymentState.Replaced);
         }
         case MollieResult.NotFound: {
+            if (forRetry) {
+                return throwProblem(ProblemCode.PaymentUnanswered, {});
+            }
             return endAttempt(scope, known, PaymentState.Canceled);
         }
     }

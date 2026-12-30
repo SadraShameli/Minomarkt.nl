@@ -47,12 +47,18 @@ export class ReportReceiver {
         private readonly received: readonly SentReport[],
     ) {}
 
-    public static async started(port = 0): Promise<ReportReceiver> {
+    public static async started(
+        port = 0,
+        capacity = Infinity,
+    ): Promise<ReportReceiver> {
         const received: SentReport[] = [];
         const server = createServer((request, response) => {
             void readBody(request).then((body) => {
                 if (request.method === 'POST') {
                     received.push({ items: itemsOf(body), text: body });
+                    if (received.length > capacity) {
+                        received.shift();
+                    }
                 }
                 response.setHeader('content-type', 'application/json');
                 response.end(

@@ -11,6 +11,7 @@ import { z } from 'zod';
 
 import { inDatabase } from '../access/own-staff.ts';
 import { forgetMailTotal, inventEmail, said } from '../account/account-page.ts';
+import { chooseAvailableTime } from '../checkout/checkout-page.ts';
 import { handOver } from '../customers/invented.ts';
 import { onSite } from '../findability/look.ts';
 import { expect, test } from '../fixtures/shop.ts';
@@ -80,6 +81,9 @@ for (const locale of [Locale.Turkish, Locale.Arabic, Locale.Ukrainian]) {
             .getByRole('textbox', { name: common.contact.phone })
             .fill('020 000 0042');
         await form.getByLabel(said(common.email)).first().fill(email);
+        await chooseAvailableTime(
+            form.getByRole('combobox', { name: checkout.pickup.time }),
+        );
         await form
             .getByRole('radiogroup', { name: order.pay.choice })
             .getByRole('radio', { name: order.pay.ways.cash })

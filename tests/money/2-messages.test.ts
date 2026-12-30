@@ -6,9 +6,7 @@ import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
 import type { PointsService } from '@minomarkt/medusa/src/modules/points/service';
 import { PRINTING_MODULE } from '@minomarkt/medusa/src/modules/printing/index';
 import type { PrintingService } from '@minomarkt/medusa/src/modules/printing/service';
-import {
-    orderAndPay,
-} from '@minomarkt/medusa/src/workflows/checkout/order-and-pay';
+import { orderAndPay } from '@minomarkt/medusa/src/workflows/checkout/order-and-pay';
 import { retryPayment } from '@minomarkt/medusa/src/workflows/payments/retry-payment';
 import { syncPayments } from '@minomarkt/medusa/src/workflows/payments/sync-payments';
 import { placeOrder } from '@minomarkt/medusa/src/workflows/place/place-order';

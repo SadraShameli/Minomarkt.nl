@@ -230,6 +230,7 @@ const EXPECTED: readonly (readonly [string, string, readonly LimitName[]])[] = [
     ],
     ['POST', '/auth/user/emailpass/register', [LimitName.RegisterIp]],
     ['POST', `${ACCOUNT}/google/finish`, [LimitName.GoogleSignInIp]],
+    ['POST', '/store/shop/card-failure', [LimitName.CartChange]],
     ['POST', `${ORDER}/again`, [LimitName.Reorder]],
     ['POST', `${ORDER}/pay`, [LimitName.Reorder]],
     ['POST', `${ORDER}/way`, [LimitName.Reorder]],

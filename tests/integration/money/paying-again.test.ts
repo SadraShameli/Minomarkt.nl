@@ -254,6 +254,11 @@ describe('paying again', () => {
             method: PayMethod.CreditCard,
             orderId,
         };
+        expect(await problemOf(retryPayment(shop.scope, card))).toBe(
+            ProblemCode.PaymentUnanswered,
+        );
+        expect(await attemptsOf(orderId)).toHaveLength(1);
+        await chooseAtMollie(orderId, PaymentChoice.Failed);
         await retryPayment(shop.scope, card);
         await chooseAtMollie(orderId, PaymentChoice.Failed);
         await askMollie(shop.scope, orderId);

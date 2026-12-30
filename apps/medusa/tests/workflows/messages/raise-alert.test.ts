@@ -253,8 +253,9 @@ describe('secondary email work', () => {
         expect(quota).not.toHaveBeenCalled();
         expect(blocked).not.toHaveBeenCalled();
         expect(places()).toEqual(['dashboard', ...IN_EVERY_CHAT, 'mailbox']);
-        expect(openContent(shop.rows.at(-1)?.values ?? '').checkMailLimit)
-            .toBe(true);
+        expect(openContent(shop.rows.at(-1)?.values ?? '').checkMailLimit).toBe(
+            true,
+        );
     });
 
     it.each([

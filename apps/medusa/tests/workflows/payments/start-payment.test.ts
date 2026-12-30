@@ -168,10 +168,7 @@ describe('openAttempt', () => {
             payAddress: 'https://bank.example.test/pay',
             status: PaymentState.Open,
         };
-        for (const mismatch of [
-            { amountCents: 1 },
-            { currency: 'USD' },
-        ]) {
+        for (const mismatch of [{ amountCents: 1 }, { currency: 'USD' }]) {
             const saved = await saveAnswerOfMollie(payments.scope, attempt, {
                 ...payment,
                 ...mismatch,
@@ -229,7 +226,11 @@ describe('openAttempt', () => {
             amount: { currency: 'EUR', value: '25.00' },
             createdAt: '2027-01-09T12:00:00Z',
             links: {},
-            metadata: null,
+            metadata: {
+                key: payKey(row.id),
+                attemptId: row.id,
+                orderId: ORDER.order_id,
+            },
             method: PayMethod.CreditCard,
         };
         const pending = await saveAnswerOfMollie(
@@ -265,11 +266,10 @@ describe('openAttempt', () => {
 
     it('never sends another card to the bank page of the first', async () => {
         const first = await payWithCard();
-        const next = await payWithCard('tkn_other');
-        expect(next.mollie_id).not.toBe(first.mollie_id);
-        expect(next.pay_address).not.toBe(first.pay_address);
-        expect(payments.rows.get(first.id)?.state).toBe(PaymentState.Replaced);
-        expect(payments.rows.get(next.id)?.state).toBe(PaymentState.Open);
+        await expect(payWithCard('tkn_other')).rejects.toThrow();
+        expect(payments.rows.size).toBe(1);
+        await choose(first.mollie_id, PaymentChoice.Paid);
+        expect((await open()).state).toBe(PaymentState.Paid);
     });
 
     it('answers a repeated press of one card with its own payment', async () => {
@@ -286,6 +286,7 @@ describe('openAttempt', () => {
 
     it('waits for the booking of a replaced payment that was paid', async () => {
         const first = await payWithCard();
+        await closeOneAttempt(payments.scope, first);
         const next = await payWithCard('tkn_other');
         await choose(first.mollie_id, PaymentChoice.Paid);
         const replaced = payments.rows.get(first.id);
@@ -335,7 +336,7 @@ describe('openAttempt', () => {
     });
 
     it.each([null, 'http://bank.example.test/'])(
-        'replaces a broken link only on explicit retry (%s)',
+        'recovers the original bank link on retry (%s)',
         async (pay_address) => {
             const first = await open();
             await payments.service.updateMolliePayments({
@@ -351,12 +352,10 @@ describe('openAttempt', () => {
             );
             expect(replay.id).toBe(first.id);
             const next = await open();
-            expect(next.id).not.toBe(first.id);
+            expect(next.id).toBe(first.id);
             expect(next.pay_address).toContain('/pay/');
-            expect(payments.rows.get(first.id)?.state)
-                .toBe(PaymentState.Replaced);
             expect((await open()).id).toBe(next.id);
-            expect(payments.rows.size).toBe(2);
+            expect(payments.rows.size).toBe(1);
         },
     );
 
@@ -380,6 +379,23 @@ describe('openAttempt', () => {
         },
     );
 
+    it('replays a non-card press without opening another transaction', async () => {
+        const press = (key: string) =>
+            openAttempt(payments.scope, ORDER, WANTED, null, false, key);
+        const first = await press('press-one');
+        await payments.service.updateMolliePayments({
+            id: first.id,
+            pay_address: null,
+        });
+        await expect(press('press-one')).rejects.toThrow();
+        expect(payments.rows.size).toBe(1);
+        await choose(first.mollie_id, PaymentChoice.Failed);
+        const next = await press('press-two');
+        expect(next.id).not.toBe(first.id);
+        expect((await press('press-one')).state).toBe(PaymentState.Failed);
+        expect(payments.rows.size).toBe(2);
+    });
+
     it('never retries a broken card link with the same token', async () => {
         const first = await payWithCard();
         await payments.service.updateMolliePayments({
@@ -388,7 +404,8 @@ describe('openAttempt', () => {
         });
         await expect(payWithCard()).rejects.toThrow();
         expect(payments.rows.size).toBe(1);
-        expect((await payWithCard('tkn_fresh')).id).not.toBe(first.id);
+        await expect(payWithCard('tkn_fresh')).rejects.toThrow();
+        expect(payments.rows.size).toBe(1);
     });
 
     it('keeps the original attempt on an unanswered retry', async () => {
@@ -422,7 +439,7 @@ describe('openAttempt', () => {
     });
 
     it('closes an attempt with another amount or method first', async () => {
-        const first = await open();
+        const first = await open({ method: PayMethod.Bancontact });
         const second = await open({ amountCents: 1950 });
         expect(second.amount_cents).toBe(1950);
         expect(payments.rows.get(first.id)?.state).not.toBe(PaymentState.Open);
@@ -605,7 +622,11 @@ describe('a replaced attempt that Mollie answers later', () => {
                 currency: 'EUR',
                 endedAt: null,
                 id: mollieId ?? '',
-                metadata: null,
+                metadata: {
+                    key: payKey(attempt.id),
+                    attemptId: attempt.id,
+                    orderId: ORDER.order_id,
+                },
                 method: PayMethod.CreditCard,
                 paidAt: null,
                 payAddress: null,

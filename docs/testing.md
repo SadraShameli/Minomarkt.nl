@@ -84,14 +84,14 @@ and decides on refunds. Tell the kitchen which orders are checks before paying.
 Use the private dashboard to record the order number, method, result and time.
 Keep links, customer details, tokens and provider screenshots out of Git.
 
-| Method | What to verify |
-| --- | --- |
-| iDEAL | The bank selection or banking app opens and authorizes the payment. |
-| Card | The hosted fields load. Complete any bank challenge. |
-| Bancontact | Open the Belgian payment flow and approve it. |
-| Apple Pay | Use a supported device with a provisioned card. Check the wallet actually used in Mollie. |
+| Method     | What to verify                                                                                             |
+| ---------- | ---------------------------------------------------------------------------------------------------------- |
+| iDEAL      | The bank selection or banking app opens and authorizes the payment.                                        |
+| Card       | The hosted fields load. Complete any bank challenge.                                                       |
+| Bancontact | Open the Belgian payment flow and approve it.                                                              |
+| Apple Pay  | Use a supported device with a provisioned card. Check the wallet actually used in Mollie.                  |
 | Google Pay | Select Google Pay on Mollie's card page with a supported wallet. Check the wallet actually used in Mollie. |
-| Cash | Confirm the order without a Mollie redirect. Check the outstanding amount before collecting it once. |
+| Cash       | Confirm the order without a Mollie redirect. Check the outstanding amount before collecting it once.       |
 
 For each online payment, compare the amount and method at Mollie and in the
 dashboard. Verify the webhook was received and handled, one payment was booked,

@@ -47,9 +47,7 @@ it('only resumes after leaving for the bank, once online', async () => {
     await act(() => result.current.openPayment(LINK, ORDER));
     expect(openAddress).toHaveBeenCalledExactlyOnceWith(LINK);
     show('hidden');
-    const network = vi
-        .spyOn(navigator, 'onLine', 'get')
-        .mockReturnValue(false);
+    const network = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     show('visible');
     expect(replaceAddress).not.toHaveBeenCalled();
     network.mockReturnValue(true);
@@ -68,6 +66,26 @@ it('resumes a restored form without submitting another payment', async () => {
     window.dispatchEvent(back);
     expect(replaceAddress).toHaveBeenCalledExactlyOnceWith(BACK);
     expect(openAddress).toHaveBeenCalledOnce();
+});
+
+it('recovers a stalled internal navigation', async () => {
+    const { result } = renderHook(useOpenPayment);
+    await act(() => result.current.openPayment(BACK, ORDER));
+    expect(result.current.recovery).toEqual(ORDER);
+    expect(openAddress).toHaveBeenCalledExactlyOnceWith(BACK);
+});
+
+it('can resume after the first replacement throws', async () => {
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true);
+    const { result } = renderHook(useOpenPayment);
+    await act(() => result.current.openPayment(LINK, ORDER));
+    vi.mocked(replaceAddress).mockImplementationOnce(() => {
+        throw new Error('offline');
+    });
+    show('hidden');
+    show('visible');
+    window.dispatchEvent(new Event('online'));
+    expect(replaceAddress).toHaveBeenCalledTimes(2);
 });
 
 it('keeps recovery available when navigation silently stops', async () => {

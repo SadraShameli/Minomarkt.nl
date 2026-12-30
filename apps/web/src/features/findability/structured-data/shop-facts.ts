@@ -5,7 +5,11 @@ import {
     type SiteSettings,
     SocialIcon,
 } from '@minomarkt/shared/shapes/site-settings';
-import { SHOP_NAME, STORE_NAME } from '@minomarkt/shared/shop-name';
+import {
+    FORMER_NAMES,
+    SHOP_NAME,
+    STORE_NAME,
+} from '@minomarkt/shared/shop-name';
 import type {
     GeoCoordinates,
     IdReference,
@@ -21,8 +25,6 @@ export const CURRENCY = 'EUR';
 export const COUNTRY = 'NL';
 
 const REGION = 'Noord-Holland';
-
-const FORMER_NAMES = ['Mino Grill & Toast', 'Mino Markt & Grill'] as const;
 
 const STORE_NAMES: readonly string[] = [
     STORE_NAME,

@@ -1,6 +1,11 @@
 import type { BrowserContext } from '@playwright/test';
 
 const MOLLIE = /(?:^|\.)mollie\.com$/;
+const BLOCKED_MOLLIE_SCRIPTS = new Set([
+    'https://browser.sentry-cdn.com',
+    'https://js.pusher.com',
+    'https://www.datadoghq-browser-agent.com',
+]);
 const LOCAL_NAMES: ReadonlySet<string> = new Set([
     'localhost',
     '127.0.0.1',
@@ -32,7 +37,16 @@ export async function keepInside(
             await route.continue();
             return;
         }
-        refused.push(address.origin);
+        const fromMollie =
+            request.resourceType() === 'script' &&
+            BLOCKED_MOLLIE_SCRIPTS.has(address.origin) &&
+            request
+                .frame()
+                .url()
+                .startsWith('https://www.mollie.com/checkout/');
+        if (!fromMollie) {
+            refused.push(address.origin);
+        }
         await route.abort('blockedbyclient');
     });
     await context.routeWebSocket(/^wss?:/, (socket) => {

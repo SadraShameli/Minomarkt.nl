@@ -116,6 +116,19 @@ describe('a private page', () => {
         expect(nameVisitor).toHaveBeenLastCalledWith(null);
     });
 
+    it('only rechecks a restored page after the initial load', async () => {
+        await show();
+        await happens('pageshow');
+        expect(askVisitor).toHaveBeenCalledOnce();
+        act(() => {
+            window.dispatchEvent(
+                Object.assign(new Event('pageshow'), { persisted: true }),
+            );
+        });
+        await answered();
+        expect(askVisitor).toHaveBeenCalledTimes(2);
+    });
+
     it.each(['focus', 'popstate'])('closes at %s', async (name) => {
         await show();
         askVisitor.mockResolvedValue(GUEST);

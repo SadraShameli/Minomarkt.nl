@@ -63,9 +63,6 @@ async function orderCart(
     });
     if (!isProblem(answer)) {
         const next = whereToPay(answer);
-        if (next === answer.address) {
-            return { next };
-        }
         const { searchParams } = new URL(
             answer.address,
             environment.SITE_ADDRESS,

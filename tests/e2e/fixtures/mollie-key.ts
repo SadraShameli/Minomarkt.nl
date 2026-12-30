@@ -10,11 +10,11 @@ import {
 } from '@minomarkt/shared/mode';
 import { KeysSettings } from '@minomarkt/shared/settings/keys';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import { requireTestKey } from '@minomarkt/tests/money/test-key';
 import type { APIRequestContext } from '@playwright/test';
 import { Client } from 'mollie-api-typescript';
 import { z } from 'zod';
 
-import { requireTestKey } from '../../money/test-key.ts';
 import { inDatabase } from '../access/own-staff.ts';
 import { saveGroup } from '../settings/settings-page.ts';
 import { OUTPUT_FOLDER } from './settings.ts';
@@ -83,7 +83,8 @@ export async function putKeyBack(): Promise<void> {
     }
     const saved = await readFile(FILE, 'utf8');
     const { kept, profile } = Row.parse(JSON.parse(saved));
-    await inDatabase((sql) => sql`
+    await inDatabase(
+        (sql) => sql`
         update setting set
             encrypted_keys = case
                 when ${kept}::text is null then encrypted_keys - 'mollieKey'
@@ -98,6 +99,7 @@ export async function putKeyBack(): Promise<void> {
                     to_jsonb(${profile ?? null}::text))
             end
         where "group" = ${SettingGroup.Keys} and deleted_at is null
-    `);
+    `,
+    );
     await rm(FILE);
 }

@@ -200,11 +200,7 @@ function orderSections(order: OrderForStaff): Section[] {
 
 const PAGE_LENGTH = LONGEST_TEXT - 120;
 
-function pagedOrder(
-    screen: Screen,
-    subject: string,
-    wanted: number,
-): Screen {
+function pagedOrder(screen: Screen, subject: string, wanted: number): Screen {
     const text = writePlain(screen.sections);
     if (text.length <= PAGE_LENGTH) {
         return screen;

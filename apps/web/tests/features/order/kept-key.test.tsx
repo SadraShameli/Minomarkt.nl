@@ -26,7 +26,7 @@ describe('the key of an order', () => {
     it('restores access beside other parameters on its own path', () => {
         window.history.replaceState(null, '', `${ORDER}?code=invented`);
         takeKeyOutOfAddress('invented');
-        const entry = window.history.state;
+        const entry: unknown = window.history.state;
         window.history.replaceState(
             entry,
             '',
