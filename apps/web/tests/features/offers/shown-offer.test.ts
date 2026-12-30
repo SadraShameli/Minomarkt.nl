@@ -117,6 +117,36 @@ describe('the offers a visitor sees', () => {
     });
 });
 
+describe('the coming offers', () => {
+    it('are the next of a day, a week and a month before more of the same', () => {
+        const day = (number: number) =>
+            offered(`day-${number}`, {
+                endsAt: `2027-01-0${number}T23:00:00.000Z`,
+                startsAt: `2027-01-0${number - 1}T23:00:00.000Z`,
+            });
+        const nextMonth = offered('month', {
+            endsAt: '2027-02-28T23:00:00.000Z',
+            startsAt: '2027-01-31T23:00:00.000Z',
+        });
+        const names = (...offers: DatedOffer[]) =>
+            comingOffers(show(...offers)).map(({ dish }) => dish.id);
+        expect(
+            names(
+                day(6),
+                day(7),
+                day(8),
+                offered('week', NEXT_WEEK),
+                nextMonth,
+            ),
+        ).toEqual(['day-6', 'week', 'month']);
+        expect(names(day(6), day(7), day(8), day(9))).toEqual([
+            'day-6',
+            'day-7',
+            'day-8',
+        ]);
+    });
+});
+
 describe('the drawing of the welcome offer', () => {
     it('is not that of another plate on the table', () => {
         const [burger] = show(offered('burger'));

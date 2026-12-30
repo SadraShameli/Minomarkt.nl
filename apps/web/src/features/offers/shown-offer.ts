@@ -15,6 +15,7 @@ export const OfferPeriod = {
 export type OfferPeriod = (typeof OfferPeriod)[keyof typeof OfferPeriod];
 
 const LONGEST_WEEK = 14;
+const MOST_COMING = 3;
 const PERIODS = [OfferPeriod.Day, OfferPeriod.Week, OfferPeriod.Month] as const;
 
 export type OfferDish = Pick<
@@ -116,7 +117,16 @@ export function runningOffers(offers: readonly ShownOffer[]): ShownOffer[] {
 }
 
 export function comingOffers(offers: readonly ShownOffer[]): ShownOffer[] {
-    return offers.filter(({ isRunning }) => !isRunning);
+    const coming = offers.filter(({ isRunning }) => !isRunning);
+    const isNextOfPeriod = (offer: ShownOffer): boolean =>
+        coming.find(({ period }) => period === offer.period) === offer;
+    const chosen = new Set(
+        [
+            ...coming.filter(isNextOfPeriod),
+            ...coming.filter((offer) => !isNextOfPeriod(offer)),
+        ].slice(0, MOST_COMING),
+    );
+    return coming.filter((offer) => chosen.has(offer));
 }
 
 const WELCOME_DRAWINGS = [

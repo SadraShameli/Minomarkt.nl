@@ -264,8 +264,8 @@ export const pages: Translated<typeof source> = {
     },
     offers: {
         googleText:
-            '[winkel], [plaats] kampanyaları: her hafta başka bir yemek daha uygun fiyata, ilk online siparişine de indirim. %100 helal, sıcak gel-al.',
-        text: 'Her hafta başka bir yemek daha uygun fiyata, ızgaradan ya da fırından taze. Online sipariş ver, [plaats] şubesinden sıcak al.',
+            '[winkel], [plaats] kampanyaları: her zaman başka bir yemek daha uygun fiyata, ilk online siparişine de indirim. %100 helal, sıcak gel-al.',
+        text: 'Her zaman başka bir yemek daha uygun fiyata, ızgaradan ya da fırından taze. Online sipariş ver, [plaats] şubesinden sıcak al.',
         title: 'Kampanyalar',
     },
     packages: {

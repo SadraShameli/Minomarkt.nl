@@ -265,8 +265,8 @@ export const pages: Translated<typeof source> = {
     },
     offers: {
         googleText:
-            'Promocje w [winkel], [plaats]: co tydzień inne danie w niższej cenie i zniżka na pierwsze zamówienie online. 100% halal, odbiór na ciepło.',
-        text: 'Co tydzień inne danie w niższej cenie, prosto z grilla lub z pieca. Zamów online i odbierz na ciepło: [plaats].',
+            'Promocje w [winkel], [plaats]: wciąż inne danie w niższej cenie i zniżka na pierwsze zamówienie online. 100% halal, odbiór na ciepło.',
+        text: 'Wciąż inne danie w niższej cenie, prosto z grilla lub z pieca. Zamów online i odbierz na ciepło: [plaats].',
         title: 'Promocje',
     },
     packages: {

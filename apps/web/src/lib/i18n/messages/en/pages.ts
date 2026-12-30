@@ -269,8 +269,8 @@ export const pages: Translated<typeof source> = {
     },
     offers: {
         googleText:
-            'Offers at [winkel] in [plaats]: every week another dish at a lower price, and a discount on your first online order. 100% halal, collect it hot.',
-        text: 'Every week another dish at a lower price, fresh from the grill or the oven. Order online and collect it hot in [plaats].',
+            'Offers at [winkel] in [plaats]: always another dish at a lower price, and a discount on your first online order. 100% halal, collect it hot.',
+        text: 'Always another dish at a lower price, fresh from the grill or the oven. Order online and collect it hot in [plaats].',
         title: 'Offers',
     },
     packages: {

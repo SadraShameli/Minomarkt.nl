@@ -275,8 +275,8 @@ export const pages: Translated<typeof source> = {
     },
     offers: {
         googleText:
-            'Aktionen bei [winkel] in [plaats]: jede Woche ein anderes Gericht zum kleineren Preis und Rabatt auf deine erste Onlinebestellung. 100% halal, warm abholen.',
-        text: 'Jede Woche ein anderes Gericht zum kleineren Preis, frisch vom Grill oder aus dem Ofen. Online bestellen und warm abholen in [plaats].',
+            'Aktionen bei [winkel] in [plaats]: immer wieder ein anderes Gericht zum kleineren Preis und Rabatt auf deine erste Onlinebestellung. 100% halal, warm abholen.',
+        text: 'Immer wieder ein anderes Gericht zum kleineren Preis, frisch vom Grill oder aus dem Ofen. Online bestellen und warm abholen in [plaats].',
         title: 'Aktionen',
     },
     packages: {

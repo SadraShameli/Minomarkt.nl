@@ -262,8 +262,8 @@ export const pages = {
     },
     offers: {
         googleText:
-            'Aanbiedingen bij [winkel] in [plaats]: elke week een ander gerecht voor een lagere prijs, en korting op je eerste online bestelling. 100% halal, warm afhalen.',
-        text: 'Elke week een ander gerecht in prijs verlaagd, vers van de grill of uit de oven. Bestel online en haal het warm op in [plaats].',
+            'Aanbiedingen bij [winkel] in [plaats]: steeds een ander gerecht voor een lagere prijs, en korting op je eerste online bestelling. 100% halal, warm afhalen.',
+        text: 'Steeds een ander gerecht in prijs verlaagd, vers van de grill of uit de oven. Bestel online en haal het warm op in [plaats].',
         title: 'Aanbiedingen',
     },
     packages: {
