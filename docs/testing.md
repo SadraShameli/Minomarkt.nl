@@ -81,6 +81,16 @@ matching entry in the order and the receipt. A queued refund is insufficient.
 Record unavailable devices and untested methods separately. Leave PayPal out
 while disabled. A method listed by the live API is only eligible for testing.
 
+### Entry links and order access
+
+Open checkout with HTTP and HTTPS, each with and without WWW. Confirm the
+final address is the HTTPS shop and preserves the path, encoded values and
+repeated tags. Use only invented parameters on HTTP. Always send private
+order links over HTTPS. On the test shop put tracking parameters before and
+after the access code, refresh the return page, and check the same order
+appears. A second access code must never grant access. Check the browser Back
+button after successful and interrupted payments.
+
 ### Mobile and connection changes
 
 Use the same order number throughout a retry. Record the device, browser,

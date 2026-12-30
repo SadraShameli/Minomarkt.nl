@@ -23,6 +23,19 @@ describe('the address of an order', () => {
         ).resolves.toEqual({ key: KEY, number: '1001' });
     });
 
+    it('ignores long campaigns and repeated tags on return', async () => {
+        await expect(
+            ask('1001', {
+                utm_campaign: 'x'.repeat(10_000),
+                tag: ['one', 'two'],
+                token: 'unrelated',
+                id: 'another',
+                code: KEY,
+                next: 'https://other.example.test/',
+            }),
+        ).resolves.toEqual({ key: KEY, number: '1001' });
+    });
+
     it('takes a missing or empty key as no key', async () => {
         const without = { key: null, number: '1001' };
         await expect(ask('1001')).resolves.toEqual(without);

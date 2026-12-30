@@ -9,13 +9,12 @@ import { PlainLink } from '~/components/page/plain-link';
 import { useShopWords } from '~/components/problem-text/shop-words';
 import { holdPress } from '~/lib/press-guard';
 import { KeyOwner } from '~/lib/query/query-keys';
-import { useFreshPage } from '~/lib/use-fresh-page';
 
 import { submitPayment } from './actions';
 import type { AskedOrder } from './order-address';
 import { type CardFieldsHandle, readCardToken } from './pay/card-fields';
 import type { CardSettings } from './pay/mollie-script';
-import { openPayment } from './pay/open-payment';
+import { useOpenPayment } from './pay/open-payment';
 import { PayPart } from './pay/pay-part';
 import { useWaysHere } from './pay/use-ways-here';
 import {
@@ -64,7 +63,7 @@ export function PayForm({
     const { chosen, ways } = useWaysHere(waysOfShop, wished);
     const cardFields = useRef<CardFieldsHandle>(null);
     const attempt = useRef<Attempt | null>(null);
-    useFreshPage();
+    const openPayment = useOpenPayment();
 
     function keyFor(way: ChosenWay): string {
         const option = optionOf(way);

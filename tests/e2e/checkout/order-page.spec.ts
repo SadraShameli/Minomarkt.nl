@@ -136,6 +136,19 @@ test('the key goes to nobody, also after a yes to everything', async ({
     }
 });
 
+test('a tagged bank return survives refresh without losing the order', async ({
+    page,
+}) => {
+    const placed = await store.order(WayToPay.Online);
+    const order = new OrderPage(page);
+    const extra = 'tag=one&tag=two&utm_source=example&id=a%2Bb&token=other';
+    await order.open({ address: `${placed.address}&${extra}#details` });
+    await order.says(OrderTitle.Open);
+    await page.reload();
+    await order.says(OrderTitle.Open);
+    await expect(order.main).toContainText(`#${placed.number}`);
+});
+
 test('the order stays without the key in the address', async ({ page }) => {
     const placed = await store.order(WayToPay.Online);
     const key = keyOf(placed.address);

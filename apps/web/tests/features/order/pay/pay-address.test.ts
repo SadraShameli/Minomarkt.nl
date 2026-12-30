@@ -51,6 +51,14 @@ describe('checkout links from Mollie', () => {
         expect(whereToPay({ address, payAddress })).toBe(address);
     });
 
+    it('preserves long signed queries, repeated tags and fragments', () => {
+        const tags = 'tag=one&tag=two&signed=a%2Bb%26c';
+        const link = `https://bank.example.test/pay?${tags}&q=${'x'.repeat(
+            10_000,
+        )}#step`;
+        expect(paymentAddress(link)).toBe(link);
+    });
+
     it.each(['local', 'test', 'live'])('checks %s destinations', (mode) => {
         vi.stubEnv('SHOP_MODE', mode);
         const link = 'https://bank.example.test/pay?flow=ab%20cd';

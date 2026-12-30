@@ -53,7 +53,9 @@ This file says what the part does, every state and every text. It points to the 
 4. **Given** a part is refunded, **When** the page is opened, **Then** the amount and its state stand next to the total, and the state of the order did not change.
 5. **Given** ordering is switched off, **When** the page is opened, **Then** the order can still be seen, paid and cancelled.
 6. **Given** any private page, **When** it is loaded, **Then** no measuring service is called and the address is sent to nobody. Only after a yes to marketing, and with the key out of the address bar, Google may ask its question for a review (P26).
-7. **Given** the key was taken out of the address bar, **When** the page is reloaded or a button is pressed, **Then** it still shows and changes this order.
+7. **Given** the key was taken out of the address bar, **When** the page is reloaded or a button is pressed, **Then** it still shows and changes this order. Only restore the key on its own order path. Unrelated query parameters do not block access. Never replace an explicit key or accept conflicting keys.
+8. **Given** checkout opened a bank or wallet and the original form is still in memory, **When** the customer returns to it, **Then** open the private order once when visible and online. Read the actual payment status without resubmitting the order. Switching apps before submitting must leave the form alone.
+9. HTTP and WWW entry links redirect to the HTTPS shop at the edge, preserving the path and query. Only the shop's own order number and access key belong in the payment return link. Tracking parameters and fragments never select a payment destination.
 
 ### 5. Open or closed (P2)
 
