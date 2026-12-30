@@ -245,6 +245,7 @@ function paidOnline(cents: number): MoneyFacts['online'] {
         {
             amount_cents: cents,
             id: 'payment',
+            attempt: 1,
             made_at: at,
             outcome: PaymentOutcome.Booked,
             paid_at: at,

@@ -100,6 +100,9 @@ Medusa calls a payment provider as soon as a cart gets a payment session. A Moll
    payments. Incomplete or conflicting supplied references cannot identify
    an attempt or supply a link.
 
+When Mollie reports the same payment time for two attempts, refund the
+higher attempt number first. Payment identifiers are opaque.
+
 Before sending an order refund through Medusa, let a pending refund for a
 price reduction on that order finish first. Keep the second request queued
 with its original key. Otherwise Medusa can subtract the price reduction

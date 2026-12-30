@@ -52,7 +52,7 @@ function SheetContent({
     const t = useTranslations('frame');
 
     return (
-        <SheetPortal>
+        <SheetPortal keepMounted={side === 'header'}>
             {hasOverlay && <SheetOverlay />}
             <SheetPrimitive.Popup
                 data-slot="sheet-content"

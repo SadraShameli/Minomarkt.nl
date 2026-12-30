@@ -250,7 +250,7 @@ export function DishBar({ dish: shown }: { readonly dish: PageDish }) {
                 <CartLinkAbove />
                 {!isDirect && (
                     <DishPrice
-                        className="text-22-24 leading-[1.05] font-extrabold has-[del]:*:data-[slot=price-lead]:block"
+                        className="text-22-24 leading-[1.05] font-extrabold [&>[data-price-before]]:block"
                         depositMode={DepositMode.Off}
                         dish={dish}
                     />

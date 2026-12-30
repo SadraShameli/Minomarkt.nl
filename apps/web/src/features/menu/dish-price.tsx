@@ -213,6 +213,7 @@ export function DishPrice({
                 <>
                     <span
                         className={leadVariants({ look })}
+                        data-price-before={saving ? '' : undefined}
                         data-slot="price-lead"
                     >
                         {saving ? (

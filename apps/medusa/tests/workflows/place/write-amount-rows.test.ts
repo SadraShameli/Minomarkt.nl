@@ -128,6 +128,7 @@ class PathOrder {
         const id = `online_${this.#online.length}`;
         const paidAt = this.#next();
         this.#online.push({
+            attempt: this.#online.length + 1,
             id,
             amount_cents: amountCents,
             made_at: paidAt,
@@ -561,7 +562,8 @@ describe('ledger = paid - back + open', () => {
 describe('moneyPerPayment', () => {
     it('puts the later payment first, also in the same second (31)', () => {
         const paidAt = new Date('2027-01-09T12:00:00.000Z');
-        const online = ['molpay_1', 'molpay_2'].map((id) => ({
+        const online = ['molpay_z', 'molpay_a'].map((id, index) => ({
+            attempt: index + 1,
             id,
             amount_cents: 1000,
             made_at: paidAt,
@@ -575,10 +577,10 @@ describe('moneyPerPayment', () => {
                 online: rows,
                 refunds: [],
             }).map(({ paymentId }) => paymentId);
-        expect(newestFirst(online)).toEqual(['molpay_2', 'molpay_1']);
+        expect(newestFirst(online)).toEqual(['molpay_a', 'molpay_z']);
         expect(newestFirst(online.toReversed())).toEqual([
-            'molpay_2',
-            'molpay_1',
+            'molpay_a',
+            'molpay_z',
         ]);
     });
 });

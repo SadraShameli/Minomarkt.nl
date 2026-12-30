@@ -89,6 +89,7 @@ function money(
         totalCents: 2500,
         ledgerCents,
         online: payments.map((amount, index) => ({
+            attempt: index + 1,
             id: `molpay_${index + 1}`,
             amount_cents: amount,
             made_at: NOW,
