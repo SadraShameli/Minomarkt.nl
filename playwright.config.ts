@@ -78,6 +78,7 @@ const config = defineConfig({
         trace: readMode() === ShopMode.Test ? 'off' : 'retain-on-failure',
     },
     webServer: OWN_PROGRAMS,
+    workers: 3,
 });
 
 export default config;

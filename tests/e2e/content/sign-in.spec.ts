@@ -1,7 +1,9 @@
 import { createHash } from 'node:crypto';
 
+import { Role } from '@minomarkt/shared/values/people';
 import type { Page } from '@playwright/test';
 
+import { makePerson, signInByCall } from '../access/own-staff.ts';
 import { readSetting } from '../fixtures/settings.ts';
 import { ContentAdmin, siteAddress } from '../pages/content.ts';
 import { expect, test } from './content-test.ts';
@@ -106,6 +108,12 @@ test('staff read that only the owner can change the content', async ({
 
 test.describe('another owner', () => {
     test.describe.configure({ timeout: 240_000 });
+
+    test.beforeEach(async ({ ownerPage, request }) => {
+        const owner = await makePerson(request, Role.Owner);
+        await ownerPage.context().clearCookies();
+        await signInByCall(ownerPage, owner);
+    });
 
     test('is refused at the next click after becoming staff', async ({
         browser,
