@@ -3,7 +3,7 @@
 Before merging a PR, the agent runs `bun run check:pr` manually on the
 current head on the local computer. Nothing triggers it on GitHub, in CI,
 on commit or on push. It requires the local setup below, `SHOP_MODE=local`
-and a Mollie test key. It stops on the first failure. It runs the static
+and a Mollie test key. It checks the local database fixtures before starting. It runs the static
 checks, unit, integration, money and browser suites, including the Mollie
 test checkout and the simulator. The separate load exercise and live bank
 approvals are outside this command.
@@ -16,6 +16,16 @@ approvals are outside this command.
 | `bun run test:money`                  | Paying, refunds and rounding. `tests/money/kills` stops a program before every write and takes hours; `tests/money/real` needs internet and `MOLLIE_TEST_KEY`, and fails without it. For a part: `bun run test:money tests/money/<name>` |
 | `bun run test:e2e`                    | Builds the shop, then runs the browser on that build. For a part of the last build: `bun run playwright test tests/e2e/<name>`                                                                                                           |
 | `bun run test:load tests/load/<name>` | 50 people at once, with k6. First `cart.js` and `checkout.ts`, then `bun tests/load/fill-stock.ts`, `ordering.js`, `bun tests/load/check-after.ts` and `bun tests/load/fill-stock.ts away`                                               |
+
+The release gate uses disposable PostgreSQL copies of the local shop and
+content databases. Stop other clients before starting. Redis database 14
+must be empty and reserved for the browser. The preflight checks both
+migration histories, the social photo, menu references and newsletter key.
+The build and Mollie browser pass finish before the simulator and backend
+run in parallel. Both must pass. Integration and money stay sequential
+because they share the template. The browser only reads messages written
+under its current Playwright output directory. Standalone browser tests
+still need a disposable shop.
 
 The last four need `bun run compose up -d --wait` and a `.env`; the browser and load tests also a local shop with the data of the move: [spec.md](../specs/030-data-move/spec.md). The integration and money tests make their own databases beside it and remove them. Once: `bun run playwright install chromium`.
 

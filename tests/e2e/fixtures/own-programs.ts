@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { WorkerMode } from '@minomarkt/medusa/src/environment';
@@ -7,7 +8,7 @@ import { outsideSettings } from '@minomarkt/tests/fakes/outside/settings';
 import { dsnAt } from '@minomarkt/tests/fakes/reports/receiver';
 import type { PlaywrightTestConfig } from '@playwright/test';
 
-import { MEDUSA_BUILD } from './settings.ts';
+import { MEDUSA_BUILD, OUTPUT_FOLDER } from './settings.ts';
 
 type Program = Extract<
     NonNullable<PlaywrightTestConfig['webServer']>,
@@ -54,6 +55,10 @@ export const REPORTS_DSN = dsnAt(portOf('reports'));
 export const REPORTS_ADDRESS = new URL(REPORTS_DSN).origin;
 
 export const OWN_ADDRESSES = {
+    MESSAGES_FOLDER: path.join(OUTPUT_FOLDER, 'messages'),
+    ...(process.env.BROWSER_REDIS_URL && {
+        REDIS_URL: process.env.BROWSER_REDIS_URL,
+    }),
     DASHBOARD_ADDRESS: addressOf('medusa'),
     MEDUSA_URL: addressOf('medusa'),
     RENDER_PORT: portOf('render'),
