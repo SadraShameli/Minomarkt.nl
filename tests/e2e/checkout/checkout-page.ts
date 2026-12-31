@@ -1,7 +1,7 @@
 import { randomInt } from 'node:crypto';
 
 import type { Dish } from '@minomarkt/shared/shapes/catalogue';
-import type { Locator, Page } from '@playwright/test';
+import { type Locator, type Page, test } from '@playwright/test';
 
 import { CartPage } from '../cart/cart-page.ts';
 import { expect } from '../fixtures/shop.ts';
@@ -95,6 +95,12 @@ export class CheckoutPage {
     }
 
     public async chooseAnyTime(): Promise<void> {
+        const days = this.days.getByRole('radio');
+        const count = await days.count();
+        const { parallelIndex } = test.info();
+        if (count > 1 && (await days.first().isChecked())) {
+            await this.chooseDay(count - 1 - (parallelIndex % (count - 1)));
+        }
         await chooseAvailableTime(this.time);
     }
 

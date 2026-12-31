@@ -103,11 +103,18 @@ test('without internet the old list stays, with a message', async ({
 }) => {
     const { count, field } = partsOf(page);
     const all = await count.innerText();
+    await field.focus();
     await loadMessages(page);
+    await isDrawn(page);
     await context.setOffline(true);
+    await page.waitForFunction(() => !navigator.onLine);
     await field.fill(NOWHERE);
     await expect(
-        page.getByText('Er is geen internet. Probeer het zo nog eens.').first(),
+        page
+            .getByRole('region', { name: 'Meldingen' })
+            .getByText('Er is geen internet. Probeer het zo nog eens.')
+            .filter({ visible: true })
+            .first(),
     ).toBeVisible();
     await expect(count).toHaveText(all);
     await expect(page).toHaveURL(new RegExp(`${ARTICLES}$`));

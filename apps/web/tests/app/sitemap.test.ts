@@ -248,6 +248,11 @@ describe('the sitemap', () => {
         expect((await entry('/aanbiedingen/'))?.lastModified).toBe(LATER);
     });
 
+    it('dates the default empty offers list from its source menu', async () => {
+        showMenu({ dishes: [sampleDish('soep', { updatedAt: LATER })] });
+        expect((await entry('/aanbiedingen/'))?.lastModified).toBe(LATER);
+    });
+
     it('gives no date when there is none', async () => {
         expect((await entry('/pakketten/'))?.lastModified).toBeUndefined();
     });
