@@ -5,6 +5,7 @@ import type {
 } from '@minomarkt/shared/shapes/order';
 import {
     AttentionKind,
+    CancelCause,
     HistoryKind,
     JobState,
     LatePayment,
@@ -38,6 +39,32 @@ export const PRINT_TEXTS: Readonly<Record<JobState, string>> = {
     [JobState.Cancelled]: 'Afdrukken geannuleerd',
 };
 
+const CANCEL_TEXTS = {
+    [CancelCause.Changed]: 'De klant heeft het winkelmandje opnieuw geopend.',
+    [CancelCause.Customer]: 'Geannuleerd door de klant.',
+    [CancelCause.Staff]: 'Geannuleerd door de winkel.',
+    [CancelCause.Unpaid]: 'Niet op tijd betaald.',
+    [CancelCause.Refunded]: 'Volledig terugbetaald.',
+} as const satisfies Readonly<Record<CancelCause, string>>;
+
+export function cancellationText({
+    cancelCause,
+    cancelReason,
+    state,
+}: Pick<OrderForStaff, 'cancelCause' | 'cancelReason' | 'state'>): string {
+    if (state === OrderState.PaymentExpired) {
+        return CANCEL_TEXTS[CancelCause.Unpaid];
+    }
+    if (
+        state !== OrderState.Cancelled &&
+        state !== OrderState.CancelRequested
+    ) {
+        return '';
+    }
+    const cause = cancelCause ? CANCEL_TEXTS[cancelCause] : '';
+    return [cause, cancelReason].filter(Boolean).join(' ');
+}
+
 export const PAYMENT_TEXTS: Readonly<Record<PaymentState, string>> = {
     [PaymentState.Creating]: 'Betaling gestart',
     [PaymentState.Open]: 'Betaling gestart',
@@ -49,7 +76,7 @@ export const PAYMENT_TEXTS: Readonly<Record<PaymentState, string>> = {
     [PaymentState.Replaced]: 'Betaling vervangen door een nieuwe',
 };
 
-const REFUND_TEXTS: Readonly<Record<RefundState, string>> = {
+export const REFUND_TEXTS: Readonly<Record<RefundState, string>> = {
     [RefundState.Requested]: 'Terugbetaling aangevraagd',
     [RefundState.Waiting]: 'Terugbetaling wacht bij Mollie',
     [RefundState.AtMollie]: 'Terugbetaling onderweg',

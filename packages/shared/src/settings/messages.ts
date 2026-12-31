@@ -138,6 +138,8 @@ const chatAlerts = {
     [AlertKind.OrderingStillOff]: on,
     [AlertKind.ChoiceStockWrong]: on,
     [AlertKind.SearchRefreshRefused]: on,
+    [AlertKind.PaymentAvailability]: on,
+    [AlertKind.CardUnavailable]: on,
     [AlertKind.GoogleFailed]: on,
     [AlertKind.FiguresDiffer]: on,
     [AlertKind.EraseFailed]: on,

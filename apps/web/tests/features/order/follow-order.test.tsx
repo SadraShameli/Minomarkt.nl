@@ -233,7 +233,7 @@ describe('following an order', () => {
 });
 
 describe('the page without the key in the address', () => {
-    it('keeps the key in the history and goes on with it', async () => {
+    it('drops the previous view when authorization is lost', async () => {
         askOrder.mockResolvedValue(READY);
         const { rerender } = follow(RECEIVED);
         reviews.shown?.cleanAddress();
@@ -241,11 +241,11 @@ describe('the page without the key in the address', () => {
         expect(JSON.stringify(window.history.state)).toContain(KEY);
         window.history.replaceState({ other: 1 }, '');
         rerender(page(null));
-        expect(screen.queryByText('Niet te zien')).toBeNull();
+        expect(screen.getByText('Niet te zien')).toBeDefined();
+        expect(screen.queryByRole('heading')).toBeNull();
         await pass(LONG);
-        expect(askOrder).toHaveBeenCalledWith(ORDER, null, expect.anything());
+        expect(askOrder).not.toHaveBeenCalled();
         expect(window.history.state).toMatchObject({ other: 1 });
-        expect(JSON.stringify(window.history.state)).toContain(KEY);
     });
 
     it('puts the key back after a reload', () => {

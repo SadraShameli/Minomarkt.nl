@@ -29,8 +29,8 @@ import {
     isPaidButNotSettled,
     readAttempts,
 } from './attempts';
+import { beginPayment } from './begin-payment';
 import { askMollie } from './settle-payment';
-import { startPayment } from './start-payment';
 import { takeAgain } from './take-again';
 import {
     answerFor,
@@ -174,6 +174,6 @@ export async function retryPayment(
     await holdAgain(scope).run({
         input: { actor, cardToken, channel, orderId },
     });
-    const { result } = await startPayment(scope).run({ input });
-    return answerFor(scope, orderId, result.payAddress);
+    const payAddress = await beginPayment(scope, input);
+    return answerFor(scope, orderId, payAddress);
 }

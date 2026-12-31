@@ -1,5 +1,13 @@
 # Testing
 
+Before merging a PR, the agent runs `bun run check:pr` manually on the
+current head on the local computer. Nothing triggers it on GitHub, in CI,
+on commit or on push. It requires the local setup below, `SHOP_MODE=local`
+and a Mollie test key. It stops on the first failure. It runs the static
+checks, unit, integration, money and browser suites, including the Mollie
+test checkout and the simulator. The separate load exercise and live bank
+approvals are outside this command.
+
 | Command                               | Runs                                                                                                                                                                                                                                     |
 | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `bun run check`                       | Types, lint, format, stylelint and knip                                                                                                                                                                                                  |
@@ -39,11 +47,28 @@ Never for a fixed time. For what appears, `expect` or `expect.poll`. For "nothin
 
 The pretend services stand in `tests/fakes/`. `bun run fakes` starts Mollie, Telegram, and Google with Brevo, on the addresses in `.env`. The first two have a page to choose what they answer.
 
+## Payment returns
+
+The browser command runs the built checkout with the simulator. With
+`MOLLIE_TEST_KEY` it first runs the return cases on both Chromium projects
+against Mollie test mode, with no external mail or Telegram receivers.
+The provider pass uses the same local build, restores the stored key and
+does not record traces. Without a key the browser command reports the missing
+provider coverage. The money command still requires the key. Neither pass
+uses a live key or requires a human to approve a transaction.
+
+For a loopback test shop, Mollie cannot call the webhook. Omit that URL only
+in test mode. The payment return loads the actual order page, which asks
+Mollie for the result. Replay notifications through the shop separately.
+The money suite intentionally interrupts the return and exercises the
+server-side notifications independently. Live network delivery of a webhook
+is a separate production check.
+
 ## What no test proves
 
 - Safari on an iPhone and a Mac: order, pay, sign in and change the cart. Apple Pay shows only where it works.
 - Order, pay and sign in with VoiceOver or NVDA.
-- Mollie's own pages, with a real test key: iDEAL and a card.
+- Real bank and wallet authorization, including mobile app switching.
 - A receipt from the real printer, with the name and the amounts, also after the computer was restarted. On a `tcp:` printer also one with a note in Arabic.
 - The six menu designs on the screens in the shop, and one print of each.
 - One page of every kind in Google's test for rich results.
@@ -51,3 +76,63 @@ The pretend services stand in `tests/fakes/`. `bun run fakes` starts Mollie, Tel
 - On the server: an address with double slashes, such as `//contact//`, goes to the right page in one step.
 - On the server: a build that fails keeps the old version, and a copy of Dokploy can be put back.
 - Read the lines marked "look" in [inventory-check.md](../specs/030-data-move/inventory-check.md) and try each one.
+
+## Owner verification of live checkout
+
+Run these checks only after the release is live. The owner makes each purchase
+and decides on refunds. Tell the kitchen which orders are checks before paying.
+Use the private dashboard to record the order number, method, result and time.
+Keep links, customer details, tokens and provider screenshots out of Git.
+
+| Method     | What to verify                                                                                             |
+| ---------- | ---------------------------------------------------------------------------------------------------------- |
+| iDEAL      | The bank selection or banking app opens and authorizes the payment.                                        |
+| Card       | The hosted fields load. Complete any bank challenge.                                                       |
+| Bancontact | Open the Belgian payment flow and approve it.                                                              |
+| Apple Pay  | Use a supported device with a provisioned card. Check the wallet actually used in Mollie.                  |
+| Google Pay | Select Google Pay on Mollie's card page with a supported wallet. Check the wallet actually used in Mollie. |
+| Cash       | Confirm the order without a Mollie redirect. Check the outstanding amount before collecting it once.       |
+
+For each online payment, compare the amount and method at Mollie and in the
+dashboard. Verify the webhook was received and handled, one payment was booked,
+and the order reached the kitchen once. For one payment, close the bank page
+without returning to the site. Check that the webhook still completes the order.
+For a separate unpaid attempt, reopen the order and use **Verder met betalen**.
+Check the first unpaid warning after five to ten minutes, with no repeat for
+the same reason on the next reconciliation. A pending bank check is excluded.
+
+For each owner-approved refund check the provider's final refund status, the
+matching entry in the order and the receipt. A queued refund is insufficient.
+Record unavailable devices and untested methods separately. Leave PayPal out
+while disabled. A method listed by the live API is only eligible for testing.
+
+### Entry links and order access
+
+Open checkout with HTTP and HTTPS, each with and without WWW. Confirm the
+final address is the HTTPS shop and preserves the path, encoded values and
+repeated tags. Use only invented parameters on HTTP. Always send private
+order links over HTTPS. On the test shop put tracking parameters before and
+after the access code, refresh the return page, and check the same order
+appears. A second access code must never grant access. Check the browser Back
+button after successful and interrupted payments.
+
+### Mobile and connection changes
+
+Use the same order number throughout a retry. Record the device, browser,
+connection, method and outcome in private. Never record the checkout URL.
+
+- Check Safari on iPhone and Chrome on Android, with both Wi-Fi and mobile
+  data. Confirm the selected method opens the intended provider and that
+  returning from the banking app opens the same order in the same language.
+- Switch networks while the bank is open. If the return fails, restore the
+  connection and open the order again. Check Mollie before pressing pay again.
+  A completed payment must show one booking and one kitchen order.
+- In the test environment interrupt the response after submitting checkout,
+  reload, and resume the existing order. Check that repeated presses and a
+  duplicate webhook result in one booking. Test blocked navigation and the
+  return to the private order page separately from a bank decline.
+- In a configured test chat and test mailbox, reopen an unpaid cart. Confirm
+  staff can see contact details, notes, choices, payment and campaign on both
+  channels. The customer should receive no cancellation email for this edit.
+  Let another hold expire and check the unpaid card and shop email. Check
+  provider delivery separately from inbox placement.

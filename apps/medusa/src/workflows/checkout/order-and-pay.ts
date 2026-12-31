@@ -7,7 +7,7 @@ import type {
 
 import { describeError } from '~/lib/describe-error';
 import { readProblem } from '~/lib/problem';
-import { startPayment } from '~/workflows/payments/start-payment';
+import { beginPayment } from '~/workflows/payments/begin-payment';
 import { placeOrder } from '~/workflows/place/place-order';
 
 export async function orderAndPay(
@@ -20,18 +20,16 @@ export async function orderAndPay(
     }
     const { actor, channel, expectedTotalCents, key, method } = order;
     try {
-        const { result } = await startPayment(scope).run({
-            input: {
-                actor,
-                cardToken,
-                channel,
-                key,
-                method,
-                orderId: placed.orderId,
-                placedForCents: expectedTotalCents,
-            },
+        const payAddress = await beginPayment(scope, {
+            actor,
+            cardToken,
+            channel,
+            key,
+            method,
+            orderId: placed.orderId,
+            placedForCents: expectedTotalCents,
         });
-        return { ...placed, payAddress: result.payAddress };
+        return { ...placed, payAddress };
     } catch (error) {
         if (readProblem(error) === null) {
             captureError(

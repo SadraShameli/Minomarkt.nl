@@ -23,6 +23,7 @@ import {
     forgottenCard,
     markOf,
     messageOfCard,
+    orderAlertText,
     orderScreen,
     readMark,
     writeMark,
@@ -109,16 +110,16 @@ describe('the card of an open order', () => {
         );
     });
 
-    it('shows 25 dishes and how many more there are', () => {
+    it('keeps dishes beyond the first 25', () => {
         const order = orderIn(OrderState.Received);
         const [line] = order.lines;
         if (!line) {
             throw new Error('The invented order has no dish');
         }
         const lines = Array.from({ length: 27 }, () => line);
-        expect(toText(cardOf({ ...order, lines }, BEFORE))).toContain(
-            'Bekijk de overige 2 in het dashboard.',
-        );
+        expect(
+            toText(cardOf({ ...order, lines }, BEFORE)).split(line.name),
+        ).toHaveLength(28);
     });
 });
 
@@ -186,19 +187,50 @@ describe('a finished order', () => {
         OrderState.PickedUp,
         OrderState.Cancelled,
         OrderState.NotPickedUp,
-    ])('%s shows no personal data', (state) => {
+    ])('%s keeps details until the card is forgotten', (state) => {
         const order = orderIn(state, {}, at('18:00'));
-        for (const screen of [
-            cardOf(order, AFTER),
-            orderScreen(order, AFTER),
-            forgottenCard({
-                number: order.number,
-                state,
-                totalCents: order.amounts.total.netCents,
-            }),
+        order.origin = { source: 'campaign', detail: 'example / menu' };
+        order.cancelCause = 'changed';
+        const alert = orderAlertText(order, 'Controleer de betaling');
+        for (const text of [
+            toText(cardOf(order, AFTER)),
+            toText(orderScreen(order, AFTER)),
+            alert,
         ]) {
-            expect(toText(screen)).not.toMatch(PERSONAL);
+            for (const part of [
+                'Anna Voorbeeld',
+                'anna@example.test',
+                order.contact.phone,
+                'Zonder ui',
+                'example / menu',
+            ]) {
+                expect(text).toContain(part);
+            }
         }
+        if (state === OrderState.Cancelled) {
+            expect(alert).toContain('het winkelmandje opnieuw geopend');
+        }
+        const forgotten = forgottenCard({
+            number: order.number,
+            state,
+            totalCents: order.amounts.total.netCents,
+        });
+        expect(toText(forgotten)).not.toMatch(PERSONAL);
+    });
+
+    it('keeps long notes available on protected pages', () => {
+        const order = orderIn(OrderState.Cancelled);
+        const note = order.notes[0];
+        if (!note) {
+            throw new Error('Missing invented note');
+        }
+        note.text = 'Keuken 🥙 '.repeat(500) + 'Laatste regel';
+        const first = orderScreen(order, AFTER);
+        expect(first.pages?.total).toBe(2);
+        expect(first.isProtected).toBe(true);
+        expect(toText(orderScreen(order, AFTER, null, 2))).toContain(
+            'Laatste regel',
+        );
     });
 
     it.each([RefundState.AtMollie, RefundState.Done])(

@@ -1,9 +1,12 @@
 import type * as Emails from '@minomarkt/emails';
 import { alertSamples } from '@minomarkt/emails/samples/shop';
-import { MAIL_MONTHS, MailMonth } from '@minomarkt/shared/mail-month';
-import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { AlertKind } from '@minomarkt/shared/values/message-kinds';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { PEOPLE_MODULE } from '~/modules/people/index';
+import type { PeopleService } from '~/modules/people/service';
+import { SYSTEM_MODULE } from '~/modules/system/index';
+import type { SystemService } from '~/modules/system/service';
 import {
     type AlertInput,
     raiseAlertAlone,
@@ -73,10 +76,6 @@ async function raise(input: AlertInput): Promise<void> {
     await raiseAlertAlone(shop.scope).run({ input });
 }
 
-function useMonth(kind: MessageKind, number: number): void {
-    shop.mailsOfMonth.push(...Array.from({ length: number }, () => ({ kind })));
-}
-
 function places(): (string | null)[] {
     return shop.rows.map(({ place }) => place);
 }
@@ -93,15 +92,22 @@ describe('raiseAlert', () => {
     it('queues one row per place with the place in the key', async () => {
         await raise(inputOf(AlertKind.RefundFailed));
         expect(shop.rows.map(({ key }) => key)).toEqual(
-            ['dashboard', 'mailbox', ...IN_EVERY_CHAT].map(
+            ['dashboard', ...IN_EVERY_CHAT, 'mailbox'].map(
                 (place) => `alert:refund_failed:subject_1:event_1:${place}`,
             ),
         );
-        expect(shop.rows[1]).toMatchObject({
+        expect(shop.rows.at(-1)).toMatchObject({
             kind: 'shop_refund_failed',
             receiver: 'mailbox@example.test',
             subject: 'order:subject_1',
         });
+    });
+
+    it('keeps Telegram payment warnings without a shop mailbox', async () => {
+        state.settings = pretendSettings({ shopMailbox: '' });
+        await raise(inputOf(AlertKind.PaymentCheck));
+        const open = shop.rows.filter(({ state }) => state === 'open');
+        expect(open.map(({ place }) => place)).toEqual(IN_EVERY_CHAT);
     });
 
     it('gives nothing twice for one event, and a new one again', async () => {
@@ -130,9 +136,8 @@ describe('raiseAlert', () => {
 
     it('adds the kind for a mail that several alerts share', async () => {
         await raise(inputOf(AlertKind.Chargeback));
-        expect(openContent(shop.rows[1]?.values ?? '').values).toMatchObject({
-            alert: 'chargeback',
-        });
+        const content = openContent(shop.rows.at(-1)?.values ?? '');
+        expect(content.values).toMatchObject({ alert: 'chargeback' });
     });
 
     it.each([
@@ -146,7 +151,7 @@ describe('raiseAlert', () => {
 
     it('tells only owners what is only for them', async () => {
         await raise(inputOf(AlertKind.EraseFailed));
-        expect(places()).toEqual(['dashboard', 'mailbox', 'tgchat_owner']);
+        expect(places()).toEqual(['dashboard', 'tgchat_owner', 'mailbox']);
     });
 
     it('tells of a request only where its form was chosen', async () => {
@@ -191,9 +196,9 @@ describe('raiseAlert', () => {
         await raise(inputOf(AlertKind.BotBlocked));
         expect(places()).toEqual([
             'dashboard',
-            'mailbox',
             'tgchat_group',
             'tgchat_owner',
+            'mailbox',
         ]);
         shop.rows.length = 0;
         await raise(inputOf(AlertKind.RefundFailed));
@@ -206,17 +211,31 @@ describe('raiseAlert', () => {
                 mailbox: 'new@example.test',
             }),
         );
-        expect(shop.rows[1]?.receiver).toBe('new@example.test');
+        expect(shop.rows.at(-1)?.receiver).toBe('new@example.test');
     });
 
-    it('follows the switch of each place', async () => {
+    it('keeps order mail on when the chat alert is off', async () => {
         state.settings = pretendSettings({
             chatAlerts: { refund_failed: false },
             kinds: { shop_refund_failed: false },
         });
         await raise(inputOf(AlertKind.RefundFailed));
-        expect(places()).toEqual(['dashboard']);
+        expect(places()).toEqual(['dashboard', 'mailbox']);
     });
+
+    it.each([AlertKind.PaymentCheck, AlertKind.OrderCancelled])(
+        'keeps %s in the shop mailbox despite an older off setting',
+        async (kind) => {
+            state.settings = pretendSettings({
+                kinds: {
+                    shop_payment_check: false,
+                    shop_order_cancelled: false,
+                },
+            });
+            await raise(inputOf(kind));
+            expect(places()).toContain('mailbox');
+        },
+    );
 
     it.each(Object.values(AlertKind))('can raise %s', async (kind) => {
         await raise(inputOf(kind));
@@ -224,51 +243,29 @@ describe('raiseAlert', () => {
     });
 });
 
-describe('an alert when the mails of its part are used', () => {
-    const LIMIT = 'alert:mail_limit_reached:mail_month_shop:2027-01';
-
-    beforeEach(() => {
-        vi.useFakeTimers({
-            now: new Date('2027-01-09T12:00:00Z'),
-            toFake: ['Date'],
-        });
-    });
-
-    afterEach(() => {
-        vi.useRealTimers();
-    });
-
-    it('goes to the dashboard and the chats, and tells that once', async () => {
-        useMonth(MessageKind.ShopTechnical, MAIL_MONTHS[MailMonth.Shop]);
-        const input = inputOf(AlertKind.JobFailed);
-        for (const event of ['event_1', 'event_2']) {
-            await raise({ ...input, subject: { ...input.subject, event } });
-        }
-        expect(places()).not.toContain('mailbox');
-        const told = shop.rows.filter(({ key }) => key.startsWith(LIMIT));
-        expect(told.map(({ place }) => place)).toEqual([
-            'dashboard',
-            ...IN_EVERY_CHAT,
-        ]);
-    });
-
-    it('is still mailed when no chat gets it', async () => {
-        useMonth(MessageKind.ShopTechnical, MAIL_MONTHS[MailMonth.Shop]);
-        shop.chats.length = 0;
+describe('secondary email work', () => {
+    it('never waits for mailbox or quota reads before Telegram', async () => {
+        const system = shop.scope.resolve<SystemService>(SYSTEM_MODULE);
+        const people = shop.scope.resolve<PeopleService>(PEOPLE_MODULE);
+        const quota = vi.spyOn(system, 'listMessages');
+        const blocked = vi.spyOn(people, 'listBlockedAddresses');
         await raise(inputOf(AlertKind.JobFailed));
-        expect(places()).toEqual(['dashboard', 'mailbox']);
+        expect(quota).not.toHaveBeenCalled();
+        expect(blocked).not.toHaveBeenCalled();
+        expect(places()).toEqual(['dashboard', ...IN_EVERY_CHAT, 'mailbox']);
+        expect(openContent(shop.rows.at(-1)?.values ?? '').checkMailLimit).toBe(
+            true,
+        );
     });
 
-    it('is not mailed about a visitor, also without a chat', async () => {
-        useMonth(MessageKind.ShopReviewNew, MAIL_MONTHS[MailMonth.Strangers]);
+    it.each([
+        [AlertKind.JobFailed, false],
+        [AlertKind.ReviewNew, true],
+        [AlertKind.RefundFailed, false],
+    ] as const)('keeps %s quota without chats', async (kind, check) => {
         shop.chats.length = 0;
-        await raise(inputOf(AlertKind.ReviewNew));
-        expect(places()).toEqual(['dashboard', 'dashboard']);
-    });
-
-    it('is always mailed about an order', async () => {
-        useMonth(MessageKind.OrderConfirmed, 1000);
-        await raise(inputOf(AlertKind.RefundFailed));
-        expect(places()).toContain('mailbox');
+        await raise(inputOf(kind));
+        const mail = shop.rows.find(({ place }) => place === 'mailbox');
+        expect(openContent(mail?.values ?? '').checkMailLimit).toBe(check);
     });
 });

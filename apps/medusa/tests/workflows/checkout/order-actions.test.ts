@@ -16,6 +16,7 @@ import {
 } from '~/workflows/checkout/order-actions';
 
 const calls = vi.hoisted(() => ({
+    checkPaymentReturn: vi.fn(),
     askMollie: vi.fn(),
     changeWayOfPaying: vi.fn(),
     readCustomerOrder: vi.fn(),
@@ -37,6 +38,9 @@ vi.mock('~/workflows/orders/read/customer-order', () => ({
 }));
 vi.mock('~/workflows/payments/change-way-of-paying', () => ({
     changeWayOfPaying: calls.changeWayOfPaying,
+}));
+vi.mock('~/workflows/payments/checkout-warning', () => ({
+    checkPaymentReturn: calls.checkPaymentReturn,
 }));
 vi.mock('~/workflows/payments/retry-payment', () => ({
     retryPayment: calls.retryPayment,
@@ -98,7 +102,7 @@ function toCash() {
 beforeEach(() => {
     vi.resetAllMocks();
     calls.startPayment.mockResolvedValue({
-        result: { payAddress: 'https://pay.example.test' },
+        result: { payAddress: 'https://pay.example.test/' },
     });
 });
 
@@ -123,7 +127,7 @@ describe('paying', () => {
         given(OrderState.Received);
         expect(await payOrder(scope, ONLINE)).toEqual({
             orderId: 'order_1',
-            payAddress: 'https://pay.example.test',
+            payAddress: 'https://pay.example.test/',
         });
         expect(calls.startPayment).toHaveBeenCalledWith({ input: ONLINE });
         expect(calls.retryPayment).not.toHaveBeenCalled();
@@ -181,6 +185,17 @@ describe('cancelling', () => {
 });
 
 describe('coming back from Mollie', () => {
+    it('never books a payment from a browser failure report', async () => {
+        await settleReturned(scope, 'order_1', true);
+        expect(calls.askMollie).not.toHaveBeenCalled();
+        expect(calls.checkPaymentReturn).toHaveBeenCalledExactlyOnceWith(
+            scope,
+            'order_1',
+            true,
+            expect.any(Number),
+        );
+    });
+
     it('still shows the order when Mollie gives no answer', async () => {
         calls.askMollie.mockImplementation(async () =>
             throwProblem(ProblemCode.PaymentUnanswered, {}),

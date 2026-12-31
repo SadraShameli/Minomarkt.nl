@@ -31,7 +31,14 @@ async function secondsLeft(address: string): Promise<number> {
     const redis = new Bun.RedisClient(readSetting('REDIS_URL'));
     try {
         const [key] = await redis.keys(`*content-code:${hash}`);
-        return key === undefined ? 0 : await redis.ttl(key);
+        if (key === undefined) {
+            return 0;
+        }
+        const remaining = await redis.ttl(key);
+        if (remaining === -2) {
+            return 0;
+        }
+        return remaining === 0 ? 1 : remaining;
     } finally {
         redis.close();
     }

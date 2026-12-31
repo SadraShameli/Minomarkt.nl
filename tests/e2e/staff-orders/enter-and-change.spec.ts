@@ -145,7 +145,8 @@ test('scenario 21, a lost answer: placing again gives the same order', async ({
     await ownerPage.route(
         '**/admin/shop/orders',
         async (route) => {
-            await route.fetch();
+            const response = await route.fetch();
+            expect(response.status(), 'the shop placed the order').toBe(200);
             await route.abort('connectionreset');
         },
         { times: 1 },

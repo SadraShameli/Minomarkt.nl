@@ -18,7 +18,6 @@ import { Channel, Role } from '@minomarkt/shared/values/people';
 
 import { openPersonal } from '~/telegram/access';
 import { HOME_BUTTON, orMissing } from '~/telegram/answer';
-import { isFinished } from '~/telegram/card';
 import {
     customerNoteLines,
     historyText,
@@ -67,7 +66,7 @@ export function notesScreen(
     place: ListPlace | null = null,
 ): Screen {
     const { number } = order;
-    const customer = isFinished(order) ? [] : customerNoteLines(order);
+    const customer = customerNoteLines(order);
     const recent = recentLines(order);
     const sections: Section[] = [
         ...(customer.length === 0

@@ -8,6 +8,16 @@ export const ON_THE_CARD: ReadonlySet<string> = new Set([
 ]);
 
 const WITHOUT_SWITCH: ReadonlySet<string> = new Set([
+    MessageKind.ShopOrderNew,
+    MessageKind.ShopOrderCancelled,
+    MessageKind.ShopOrderFailed,
+    MessageKind.ShopOrderDue,
+    MessageKind.ShopPaymentCheck,
+    MessageKind.ShopPaymentLate,
+    MessageKind.ShopPaymentOutside,
+    MessageKind.ShopRefundFailed,
+    MessageKind.ShopWelcomeTwice,
+    MessageKind.ShopSmsFailed,
     MessageKind.NewsletterConfirm,
     MessageKind.StockAlertBack,
     MessageKind.StockAlertConfirmed,

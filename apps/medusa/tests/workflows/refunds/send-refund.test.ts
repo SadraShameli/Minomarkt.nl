@@ -27,6 +27,7 @@ import {
 } from '~/workflows/refunds/save-refund-records';
 import {
     answerOf,
+    awaitsDifference,
     canGoThroughMedusa,
     equalRefundWaitsUntil,
     leftAtMedusa,
@@ -88,6 +89,7 @@ function money(
         totalCents: 2500,
         ledgerCents,
         online: payments.map((amount, index) => ({
+            attempt: index + 1,
             id: `molpay_${index + 1}`,
             amount_cents: amount,
             made_at: NOW,
@@ -284,7 +286,7 @@ describe('canGoThroughMedusa', () => {
     ) =>
         canGoThroughMedusa(
             atMedusa(amounts, ofRefund),
-            { amount_cents: amountCents },
+            { amount_cents: amountCents, key },
             2500,
             new Set([key]),
         );
@@ -297,15 +299,15 @@ describe('canGoThroughMedusa', () => {
         expect(isPossible(['3'], 300)).toBe(true);
     });
 
-    it('goes around Medusa, which never takes a whole refund twice', () => {
-        expect(isPossible(['25'], 2500)).toBe(false);
+    it('resumes a full refund at Medusa with its existing key', () => {
+        expect(isPossible(['25'], 2500)).toBe(true);
     });
 
     it('goes around Medusa when others are on their way there', () => {
         expect(
             canGoThroughMedusa(
                 atMedusa(['20'], 'mino-refund:other'),
-                { amount_cents: 2500 },
+                { amount_cents: 2500, key },
                 2500,
                 new Set([key, 'mino-refund:other']),
             ),
@@ -314,6 +316,37 @@ describe('canGoThroughMedusa', () => {
 
     it('goes around Medusa when it already gave everything (32)', () => {
         expect(isPossible(['25'], 2500, 'mino-refund:old')).toBe(false);
+    });
+});
+
+describe('a price reduction before another refund', () => {
+    const difference = refund({
+        id: 'refrec_change',
+        purpose: RefundPurpose.Difference,
+        amount_cents: 500,
+    });
+    it.each([RefundState.Requested, RefundState.Waiting])(
+        'keeps the order refund queued while the difference is %s',
+        (state) => {
+            expect(awaitsDifference(refund(), [{ ...difference, state }])).toBe(
+                true,
+            );
+            expect(awaitsDifference(difference, [difference])).toBe(false);
+        },
+    );
+    it('releases the order refund after acceptance or refusal', () => {
+        for (const state of [
+            RefundState.AtMollie,
+            RefundState.Done,
+            RefundState.Failed,
+        ]) {
+            expect(awaitsDifference(refund(), [{ ...difference, state }])).toBe(
+                false,
+            );
+        }
+        expect(
+            awaitsDifference(refund(), [{ ...difference, order_id: 'other' }]),
+        ).toBe(false);
     });
 });
 

@@ -1,13 +1,17 @@
-import { useEffect } from 'react';
+import { useEffect, useEffectEvent } from 'react';
 
-function readAgain({ persisted }: PageTransitionEvent): void {
-    if (persisted) {
-        window.location.reload();
-    }
+function reload(): void {
+    window.location.reload();
 }
 
-export function useFreshPage(): void {
+export function useFreshPage(onRestore: () => void = reload): void {
+    const restore = useEffectEvent(onRestore);
     useEffect(() => {
+        function readAgain({ persisted }: PageTransitionEvent): void {
+            if (persisted) {
+                restore();
+            }
+        }
         window.addEventListener('pageshow', readAgain);
         return () => {
             window.removeEventListener('pageshow', readAgain);

@@ -50,6 +50,8 @@ const METHOD_NAMES = {
     [PaymentMethod.Ideal]: 'iDEAL',
     [PaymentMethod.Card]: 'Kaart',
     [PaymentMethod.ApplePay]: 'Apple Pay',
+    [PaymentMethod.Bancontact]: 'Bancontact',
+    [PaymentMethod.PayPal]: 'PayPal',
 } as const satisfies Record<PaymentMethod, string>;
 
 const CHOICES = {

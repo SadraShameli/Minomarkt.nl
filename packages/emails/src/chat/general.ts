@@ -214,6 +214,20 @@ export const generalAlerts: readonly ChatMessage[] = [
             links: [toPage(DashboardPage.Status)],
         }),
     }),
+    defineAlert(AlertKind.PaymentAvailability, {
+        label: 'Beschikbaarheid betaalmethoden',
+        tell: (values) => ({
+            ...technicalText(values),
+            links: [toSettings(SettingGroup.Ordering)],
+        }),
+    }),
+    defineAlert(AlertKind.CardUnavailable, {
+        label: 'Kaartbetaling niet beschikbaar',
+        tell: (values) => ({
+            ...technicalText(values),
+            links: [toSettings(SettingGroup.Ordering)],
+        }),
+    }),
     defineAlert(AlertKind.GoogleFailed, {
         label: 'Google niet bijgewerkt',
         tell: (values) => ({

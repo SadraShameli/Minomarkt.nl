@@ -4,6 +4,7 @@ import {
     ProductStatus,
 } from '@medusajs/framework/utils';
 import type { CustomerOrder as MailOrder } from '@minomarkt/emails/lib/values';
+import { paymentAddress } from '@minomarkt/shared/payment-address';
 import { OrderedPackage } from '@minomarkt/shared/shapes/catalogue';
 import { OrderedChoices } from '@minomarkt/shared/shapes/choices';
 import type { OrderLine, OrderView } from '@minomarkt/shared/shapes/order';
@@ -323,7 +324,9 @@ function lastAttemptOf(
               state: last.state,
               startedAt: (last.made_at ?? last.created_at).toISOString(),
               payAddress:
-                  last.state === PaymentState.Open ? last.pay_address : null,
+                  last.state === PaymentState.Open
+                      ? paymentAddress(last.pay_address)
+                      : null,
           };
 }
 

@@ -18,6 +18,7 @@ import {
     createPayment,
     findPayment,
     MollieResult,
+    readAvailableMethods,
     readChargeback,
     readChargebacksSince,
     readPayment,
@@ -159,6 +160,18 @@ describe('keys', () => {
     });
 });
 
+describe('live availability', () => {
+    it('never sends a test key for a live check', async () => {
+        const server = answerWith(() => new Response(null, { status: 500 }));
+        try {
+            expect(await readAvailableMethods([2500])).toBeNull();
+            expect(server.requests).toHaveLength(0);
+        } finally {
+            await server.stop();
+        }
+    });
+});
+
 describe('a payment', () => {
     it('is made with our ids and an address to pay', async () => {
         const payment = valueOf(await pay());
@@ -219,7 +232,7 @@ describe('a payment', () => {
         }
     });
 
-    it('without our ids has no metadata', async () => {
+    it('reads legacy payments without trusting metadata', async () => {
         const server = answerWith(() =>
             hal({
                 resource: 'payment',
@@ -240,7 +253,7 @@ describe('a payment', () => {
             amountCents: 1245,
             currency: 'EUR',
             method: null,
-            metadata: null,
+            metadata: { key: '', orderId: '', attemptId: '' },
             payAddress: null,
             createdAt: '2027-01-09T12:00:00.000Z',
             paidAt: '2027-01-09T12:01:00.000Z',
@@ -251,6 +264,25 @@ describe('a payment', () => {
 });
 
 describe('what is sent', () => {
+    it('keeps the return but omits an unreachable test webhook', async () => {
+        vi.stubEnv('SHOP_MODE', 'test');
+        const bodies: unknown[] = [];
+        const server = answerWith(async (request) => {
+            bodies.push(await request.json());
+            return new Response(null, { status: 422 });
+        });
+        try {
+            await pay();
+            expect(bodies[0]).toHaveProperty(
+                'redirectUrl',
+                `${SHOP}/bestelling`,
+            );
+            expect(bodies[0]).not.toHaveProperty('webhookUrl');
+        } finally {
+            await server.stop();
+        }
+    });
+
     it('holds no more than the plan allows', async () => {
         const bodies: unknown[] = [];
         const keys: (string | null)[] = [];
@@ -289,9 +321,13 @@ describe('what is sent', () => {
     });
 
     it.each([
+        [PayMethod.Ideal, PayMethod.Ideal],
+        [PayMethod.Bancontact, PayMethod.Bancontact],
+        [PayMethod.PayPal, PayMethod.PayPal],
         [PayMethod.GooglePay, PayMethod.CreditCard],
         [PayMethod.ApplePay, PayMethod.ApplePay],
-    ] as const)('opens %s without a card token', async (wallet, method) => {
+    ] as const)('opens %s without a card token', async (chosen, method) => {
+        const href = `https://${chosen}.example.test/pay?flow=abc`;
         const bodies: unknown[] = [];
         const server = answerWith(async (request) => {
             bodies.push(await request.json());
@@ -301,17 +337,17 @@ describe('what is sent', () => {
                     id: 'tr_wallet',
                     amount: { currency: 'EUR', value: '25.00' },
                     createdAt: '2027-01-09T12:00:00Z',
-                    method: PayMethod.CreditCard,
+                    method,
                     status: 'open',
                     metadata: null,
-                    _links: { checkout: LINK },
+                    _links: { checkout: { ...LINK, href } },
                 },
                 201,
             );
         });
         try {
-            const answer = await pay('molpay_1', wallet, 'tkn_invented');
-            expect(valueOf(answer).payAddress).toBe(LINK.href);
+            const answer = await pay('molpay_1', chosen, 'tkn_invented');
+            expect(valueOf(answer).payAddress).toBe(href);
             expect(bodies[0]).toMatchObject({ method });
             expect(bodies[0]).not.toHaveProperty('cardToken');
         } finally {

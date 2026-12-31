@@ -11,6 +11,7 @@ import {
 } from '../values/message-kinds.ts';
 import {
     AttentionKind,
+    CancelCause,
     DocumentKind,
     HistoryKind,
     JobState,
@@ -264,6 +265,8 @@ export const HistoryEntry = z.discriminatedUnion('kind', [
 export type HistoryEntry = z.infer<typeof HistoryEntry>;
 
 export const OrderForStaff = z.object({
+    cancelCause: z.enum(CancelCause).nullable().default(null),
+    cancelReason: z.string().default(''),
     ...shared,
     id: Id,
     customerId: Id.nullable(),
@@ -399,6 +402,10 @@ export const PlaceOrderInput = ActorInput.extend({
     { path: ['method'], error: 'method_missing' },
 );
 export type PlaceOrderInput = z.infer<typeof PlaceOrderInput>;
+
+export const PaymentReturn = z.object({
+    redirectFailed: z.boolean().default(false),
+});
 
 export const PlacedOrder = z.object({
     orderId: Id,

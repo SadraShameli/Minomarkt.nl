@@ -18,6 +18,7 @@ import { Collapsible, CollapsibleContent } from '~/components/ui/collapsible';
 import { Field, FieldError, FieldGroup } from '~/components/ui/field';
 import type { Translator } from '~/lib/i18n/translator';
 
+import { cardUnavailable } from './card-unavailable';
 import {
     CardField,
     type CardFieldChange,
@@ -83,6 +84,12 @@ const FRAME = [
     '[&_.mollie-component.has-focus]:field-focus',
 ].join(' ');
 
+function reportCardFailure(): void {
+    void cardUnavailable().catch(() => {
+        reportError(new Error('Card form report failed'));
+    });
+}
+
 export function CardFields({
     isShown,
     onUnavailable,
@@ -105,8 +112,8 @@ export function CardFields({
         setWasShown(true);
     }
 
-    const tellUnavailable = useEffectEvent((error: unknown) => {
-        reportError(error);
+    const tellUnavailable = useEffectEvent(() => {
+        reportCardFailure();
         onUnavailable();
     });
 
@@ -142,9 +149,9 @@ export function CardFields({
                         })),
                 );
                 form.current = opened;
-            } catch (error) {
+            } catch {
                 if (!isLeft) {
-                    tellUnavailable(error);
+                    tellUnavailable();
                 }
             }
         };
@@ -167,7 +174,7 @@ export function CardFields({
             try {
                 answer = await active.askToken();
             } catch {
-                reportError(new Error('Mollie card token request failed'));
+                reportCardFailure();
                 return { fault: t('notPossible'), token: null };
             }
             if (active !== form.current) {

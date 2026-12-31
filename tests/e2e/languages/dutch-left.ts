@@ -1,6 +1,10 @@
 import type { Menu } from '@minomarkt/shared/shapes/catalogue';
 import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
-import { SHOP_NAME } from '@minomarkt/shared/shop-name';
+import {
+    FORMER_NAMES,
+    SHOP_NAME,
+    STORE_NAME,
+} from '@minomarkt/shared/shop-name';
 import type { Page } from '@playwright/test';
 
 const FEWEST_WORDS = 2;
@@ -11,7 +15,8 @@ const KEPT = 'address, code, noscript, script, style, [lang]:not(html)';
 
 const NAMES = [
     SHOP_NAME,
-    'Mino Markt',
+    STORE_NAME,
+    ...FORMER_NAMES,
     'Apple Maps',
     'Döner Kebab',
     'Mondial Relay',

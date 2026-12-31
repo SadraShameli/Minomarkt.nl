@@ -29,6 +29,7 @@ export interface Subject {
 }
 
 interface PersonMessage {
+    readonly checkMailLimit?: boolean;
     readonly dueAt: Date;
     readonly key: string;
     readonly language?: Locale;
@@ -86,6 +87,7 @@ function personOf(
 }
 
 export function personMessage({
+    checkMailLimit = false,
     dueAt,
     key,
     language,
@@ -121,6 +123,12 @@ export function personMessage({
               about: peopleIn(values, sms),
               result: null,
               state: MessageState.Open,
-              values: sealContent({ language, shop, sms, values }),
+              values: sealContent({
+                  checkMailLimit,
+                  language,
+                  shop,
+                  sms,
+                  values,
+              }),
           };
 }

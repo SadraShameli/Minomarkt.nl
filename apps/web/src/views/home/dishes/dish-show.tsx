@@ -298,9 +298,7 @@ export function DishShow({
                                     depositMode={depositMode}
                                     dish={slide.dish}
                                     isEarly={
-                                        Math.abs(order - place) <=
-                                            (reach === 0 ? IN_SIGHT : READY) ||
-                                        slide.order < reach
+                                        Math.abs(order - place) <= IN_SIGHT
                                     }
                                     isFirst={order === 0}
                                     isSmall={reach === 0 && order !== place}

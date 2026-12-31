@@ -66,7 +66,7 @@ const OrdersToCheck = z.array(z.object({ canceled_at: z.unknown() }));
 export const CancelMessage = {
     Cancelled: 'cancelled',
     Unpaid: 'unpaid',
-    None: 'none',
+    ShopOnly: 'shop_only',
 } as const;
 
 export type CancelMessage = (typeof CancelMessage)[keyof typeof CancelMessage];
@@ -86,7 +86,7 @@ export function messageOfCancel(
     { paidCents }: Pick<OrderMoney, 'paidCents'>,
 ): CancelMessage {
     if (cause === CancelCause.Changed) {
-        return CancelMessage.None;
+        return CancelMessage.ShopOnly;
     }
     return record.received_at === null && paidCents === 0
         ? CancelMessage.Unpaid
@@ -97,7 +97,7 @@ export function cancellationOf({
     message,
     requestId,
 }: Pick<CancelPlan, 'message' | 'requestId'>): string {
-    return message === CancelMessage.Unpaid ? NEVER_RECEIVED : requestId;
+    return message === CancelMessage.Cancelled ? requestId : NEVER_RECEIVED;
 }
 
 export function rowsToReverse(
@@ -228,9 +228,7 @@ export const finishCancel = createWorkflow(
             when(
                 'somebody-hears-of-the-cancel',
                 { plan },
-                (given) =>
-                    !given.plan.isCancelled &&
-                    given.plan.message !== CancelMessage.None,
+                (given) => !given.plan.isCancelled,
             ).then(() => {
                 tellCancel.runAsStep({
                     input: transform({ input, plan }, (given) => ({

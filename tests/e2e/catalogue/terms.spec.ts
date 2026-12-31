@@ -94,9 +94,12 @@ test('two terms become one, on every dish', async ({ make, onSite, owner }) => {
     const dish = await make.dish({ change: { term_ids: [goes.id] } });
     const drawer = await openTerm(owner, TermKind.Ingredient, stays.name);
     await drawer.getByLabel('Kenmerk dat verdwijnt').click();
-    await owner.page
-        .getByRole('option', { exact: true, name: goes.name })
-        .click();
+    const option = owner.page.getByRole('option', {
+        exact: true,
+        name: goes.name,
+    });
+    await option.evaluate((item) => item.scrollIntoView({ block: 'center' }));
+    await option.click();
     await drawer.getByRole('button', { name: 'Samenvoegen' }).click();
     await expect(owner.question()).toContainText(
         `${goes.name} verdwijnt en wordt overal ${stays.name}.`,

@@ -958,7 +958,16 @@ describe('money check 3: money that moves outside the shop', () => {
         const { orderId } = await shop.order(dishes());
         checked.push(orderId);
         const oldId = await shop.answerPayment(orderId, PaymentChoice.Late);
-        const { pay_address: oldAddress } = await shop.newestPayment(orderId);
+        const { id, pay_address: oldAddress } =
+            await shop.newestPayment(orderId);
+        await shop.scope
+            .resolve<PaymentsService>(PAYMENTS_MODULE)
+            .updateMolliePayments({
+                id,
+                state: PaymentState.Replaced,
+                pay_address: null,
+                ended_at: new Date(),
+            });
         await retryPayment(shop.scope, {
             actor: { kind: ActorKind.Guest },
             cardToken: null,
@@ -997,7 +1006,16 @@ describe('money check 3: money that moves outside the shop', () => {
         const { orderId } = await shop.order(dishes());
         checked.push(orderId);
         const oldId = await shop.answerPayment(orderId, PaymentChoice.Late);
-        const { pay_address: oldAddress } = await shop.newestPayment(orderId);
+        const { id, pay_address: oldAddress } =
+            await shop.newestPayment(orderId);
+        await shop.scope
+            .resolve<PaymentsService>(PAYMENTS_MODULE)
+            .updateMolliePayments({
+                id,
+                state: PaymentState.Replaced,
+                pay_address: null,
+                ended_at: new Date(),
+            });
         await retryPayment(shop.scope, {
             actor: { kind: ActorKind.Guest },
             cardToken: null,

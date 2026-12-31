@@ -42,6 +42,8 @@ export const PaymentMethod = {
     Ideal: 'ideal',
     Card: 'creditcard',
     ApplePay: 'applepay',
+    Bancontact: 'bancontact',
+    PayPal: 'paypal',
 } as const;
 export type PaymentMethod = (typeof PaymentMethod)[keyof typeof PaymentMethod];
 

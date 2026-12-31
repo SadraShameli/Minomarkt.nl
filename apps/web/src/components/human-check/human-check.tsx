@@ -87,6 +87,8 @@ export function HumanCheck({
     const [siteKey, setSiteKey] = useState<string | null>(null);
     const [isAsking, setIsAsking] = useState(false);
     const [isReady, setIsReady] = useState(false);
+    const [attempt, setAttempt] = useState(0);
+    const taking = useRef(false);
     const place = useRef<HTMLDivElement>(null);
     const widget = useRef<string | null>(null);
     const slot = useRef<Slot | null>(null);
@@ -97,9 +99,20 @@ export function HumanCheck({
         return slot.current;
     }
 
+    function failed(): void {
+        hasStarted.current = false;
+        setSiteKey(null);
+        setIsReady(false);
+        setAttempt((previous) => previous + 1);
+        present().give(null);
+    }
+
     function start(): void {
         if (hasStarted.current) {
             return;
+        }
+        if (slot.current?.isGiven) {
+            slot.current = null;
         }
         hasStarted.current = true;
         void readSiteKey().then((key) => {
@@ -115,6 +128,10 @@ export function HumanCheck({
     useImperativeHandle(ref, () => ({
         start,
         takeToken: async () => {
+            if (taking.current) {
+                return null;
+            }
+            taking.current = true;
             start();
             let timer: number | undefined;
             const token = await Promise.race([
@@ -125,6 +142,10 @@ export function HumanCheck({
             ]);
             window.clearTimeout(timer);
             slot.current = null;
+            taking.current = false;
+            if (widget.current === null && hasStarted.current) {
+                failed();
+            }
             if (widget.current !== null) {
                 window.turnstile?.reset(widget.current);
             }
@@ -151,6 +172,7 @@ export function HumanCheck({
             },
             'error-callback': () => present().give(null),
             'expired-callback': () => {
+                slot.current?.give(null);
                 slot.current = null;
             },
             language: locale,
@@ -178,9 +200,10 @@ export function HumanCheck({
             <div ref={place} />
             {siteKey !== null && (
                 <Script
-                    onError={() => present().give(null)}
+                    key={attempt}
+                    onError={failed}
                     onReady={() => setIsReady(true)}
-                    src={SCRIPT}
+                    src={attempt === 0 ? SCRIPT : `${SCRIPT}&retry=${attempt}`}
                 />
             )}
         </div>

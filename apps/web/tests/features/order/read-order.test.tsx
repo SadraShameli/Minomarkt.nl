@@ -3,7 +3,7 @@ import { isProblem } from '@minomarkt/shared/shapes/answers';
 import type { OrderView } from '@minomarkt/shared/shapes/order';
 import { Locale } from '@minomarkt/shared/values/locale';
 import { MessageChannel } from '@minomarkt/shared/values/message-kinds';
-import { OrderState } from '@minomarkt/shared/values/order';
+import { OrderState, PaymentState } from '@minomarkt/shared/values/order';
 import { translatorIn } from '@minomarkt/web/tests/translator-in';
 import { withMessages } from '@minomarkt/web/tests/with-messages';
 import { render, screen, within } from '@testing-library/react';
@@ -247,6 +247,51 @@ describe('reading an order', () => {
         const answer = await readShownOrder(ORDER, { isReturning: true });
         expect(readers.settlePayment).toHaveBeenCalledExactlyOnceWith(ORDER);
         expect(answer).toMatchObject({ isReceived: true });
+    });
+
+    it('recovers a paid attempt still waiting for booking', async () => {
+        readers.readOrder.mockResolvedValue({
+            ...waiting,
+            lastAttempt: { ...waiting.lastAttempt, state: PaymentState.Paid },
+        });
+        readers.settlePayment.mockResolvedValue(received);
+        const shown = await readShownOrder(ORDER, { isReturning: true });
+        expect(shown).toMatchObject({ isReceived: true });
+        expect(readers.settlePayment).toHaveBeenCalledExactlyOnceWith(ORDER);
+    });
+
+    it.each([OrderState.Received, OrderState.Preparing, OrderState.Ready])(
+        'settles an outstanding paid difference in %s',
+        async (state) => {
+            readers.readOrder.mockResolvedValue({
+                ...waiting,
+                state,
+                openCents: 500,
+                lastAttempt: {
+                    ...waiting.lastAttempt,
+                    state: PaymentState.Paid,
+                },
+            });
+            readers.settlePayment.mockResolvedValue(received);
+            await readShownOrder(ORDER, { isReturning: true });
+            expect(readers.settlePayment).toHaveBeenCalledExactlyOnceWith(
+                ORDER,
+            );
+        },
+    );
+
+    it('drops a revoked link after settlement failed', async () => {
+        readers.readOrder.mockResolvedValueOnce(waiting).mockResolvedValueOnce({
+            ...waiting,
+            lastAttempt: { ...waiting.lastAttempt, payAddress: null },
+        });
+        readers.settlePayment.mockResolvedValue({
+            code: ProblemCode.Busy,
+            values: {},
+        });
+        const answer = await readShownOrder(ORDER, { isReturning: true });
+        expect(readers.readOrder).toHaveBeenCalledTimes(2);
+        expect(JSON.stringify(answer)).not.toContain('Verder met betalen');
     });
 
     it('does not look at the payment of a received order', async () => {

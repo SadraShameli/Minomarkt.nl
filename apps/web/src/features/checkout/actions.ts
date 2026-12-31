@@ -1,5 +1,6 @@
 'use server';
 
+import { LinkParameter } from '@minomarkt/shared/link-parameters';
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import { TotalChange } from '@minomarkt/shared/shapes/amounts';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
@@ -9,6 +10,7 @@ import { PayMethod, WayToPay } from '@minomarkt/shared/values/order';
 import { headers } from 'next/headers';
 import * as z from 'zod';
 
+import { environment } from '~/environment';
 import type { CartAnswer } from '~/features/cart/cart-answer';
 import { changeCart, refuseOther } from '~/features/cart/server/cart-calls';
 import { readCartOfVisitor } from '~/features/cart/server/cart-cookie';
@@ -60,7 +62,13 @@ async function orderCart(
         origin: readOrderOrigin(cookies),
     });
     if (!isProblem(answer)) {
-        return { next: whereToPay(answer) };
+        const next = whereToPay(answer);
+        const { searchParams } = new URL(
+            answer.address,
+            environment.SITE_ADDRESS,
+        );
+        const key = searchParams.get(LinkParameter.Key);
+        return { next, order: { number: answer.number, key } };
     }
     const { cart, ...problem } = answer;
     return {

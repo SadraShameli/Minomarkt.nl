@@ -53,6 +53,8 @@ import {
     wayOf,
     type WaysThatAreOn,
 } from '~/features/order';
+import { useOpenPayment } from '~/features/order/pay/open-payment';
+import { PaymentRecovery } from '~/features/order/pay/payment-recovery';
 import { openAddress, replaceAddress } from '~/lib/i18n/open-address';
 import { neverChanges } from '~/lib/never-changes';
 import { useLatePart } from '~/lib/on-demand';
@@ -64,7 +66,6 @@ import {
 } from '~/lib/phone-check';
 import { holdPress } from '~/lib/press-guard';
 import { routes } from '~/lib/routes';
-import { useFreshPage } from '~/lib/use-fresh-page';
 
 import { saveDetails, type SentOrder, submitOrder } from './actions';
 import { type ChangedTotal, ChangesWindow } from './changes-window';
@@ -440,7 +441,7 @@ export function CheckoutForm({
         }
     }, [isMoving]);
 
-    useFreshPage();
+    const { openPayment, recovery } = useOpenPayment();
 
     function showFaults(shown: readonly FieldFault[]): void {
         for (const { field, text } of shown) {
@@ -516,6 +517,10 @@ export function CheckoutForm({
         }
         if ('next' in answer) {
             forgetDraft();
+            if (answer.order) {
+                await openPayment(answer.next, answer.order);
+                return true;
+            }
             return leaveFor(answer.next);
         }
         const { kept: present, problem } = answer;
@@ -676,6 +681,7 @@ export function CheckoutForm({
                     </PayPart>
                 </CheckoutSection>
             </form>
+            <PaymentRecovery order={recovery} />
             <ChangesWindow
                 buttonText={lastButtonText(
                     orderWords,

@@ -20,10 +20,11 @@ import { readProblem, throwProblem } from '~/lib/problem';
 import { readSettings } from '~/modules/system/settings/read';
 import { requireWayThatIsOn } from '~/workflows/cart/set-details';
 import { readCustomerOrder } from '~/workflows/orders/read/customer-order';
+import { beginPayment } from '~/workflows/payments/begin-payment';
 import { changeWayOfPaying } from '~/workflows/payments/change-way-of-paying';
+import { checkPaymentReturn } from '~/workflows/payments/checkout-warning';
 import { retryPayment } from '~/workflows/payments/retry-payment';
 import { askMollie } from '~/workflows/payments/settle-payment';
-import { startPayment } from '~/workflows/payments/start-payment';
 import { answerFor, isUnpaid } from '~/workflows/payments/unpaid-order';
 import { readOrderRecord } from '~/workflows/place/change-state';
 import { startCancel } from '~/workflows/refunds/cancel-order';
@@ -73,8 +74,8 @@ export async function payOrder(
         return changeWayOfPaying(scope, { ...input, way: WayToPay.Online });
     }
     await askMollie(scope, orderId);
-    const { result } = await startPayment(scope).run({ input });
-    return answerFor(scope, orderId, result.payAddress);
+    const payAddress = await beginPayment(scope, input);
+    return answerFor(scope, orderId, payAddress);
 }
 
 export async function changeOrderWay(
@@ -108,12 +109,18 @@ export async function cancelOwnOrder(
 export async function settleReturned(
     scope: MedusaContainer,
     orderId: string,
+    redirectFailed = false,
 ): Promise<void> {
-    try {
-        await askMollie(scope, orderId);
-    } catch (error) {
-        if (readProblem(error)?.code !== ProblemCode.PaymentUnanswered) {
-            throw error;
+    const returnedAt = Date.now();
+    if (!redirectFailed) {
+        try {
+            await askMollie(scope, orderId);
+        } catch (error) {
+            if (readProblem(error)?.code !== ProblemCode.PaymentUnanswered) {
+                throw error;
+            }
+            return;
         }
     }
+    await checkPaymentReturn(scope, orderId, redirectFailed, returnedAt);
 }

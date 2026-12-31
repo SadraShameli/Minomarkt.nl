@@ -5,13 +5,9 @@ import { forgetSettings } from '@minomarkt/medusa/src/modules/system/settings/re
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { type StartedShop, startShop } from '../integration/start.ts';
-import {
-    PretendMollie,
-    RealMollie,
-    requireTestKey,
-    type TestMollie,
-} from './mollie.ts';
+import { PretendMollie, RealMollie, type TestMollie } from './mollie.ts';
 import { MoneyShop } from './shop.ts';
+import { requireTestKey } from './test-key.ts';
 
 export async function saveMollieKey(
     { scope }: StartedShop,

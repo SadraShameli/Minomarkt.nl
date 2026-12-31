@@ -5,7 +5,10 @@ import { fromPerson, pickupText } from '@minomarkt/emails/lib/dutch';
 import { PAY_METHOD_NAMES, SOURCE_NAMES } from '@minomarkt/emails/lib/names';
 import {
     attentionText,
+    cancellationText,
     historyText as textOfEntry,
+    PAYMENT_TEXTS,
+    REFUND_TEXTS,
 } from '@minomarkt/emails/lib/order-texts';
 import { amountText } from '@minomarkt/shared/amounts';
 import { choiceText } from '@minomarkt/shared/choices/choice-text';
@@ -18,7 +21,6 @@ import { HistoryKind, WayToPay } from '@minomarkt/shared/values/order';
 
 import { shorten } from './screen';
 
-const MOST_DISHES = 25;
 const LONGEST_NOTE = 300;
 const SHOWN_ACTIVITY = 3;
 const BETWEEN = ' · ';
@@ -44,41 +46,36 @@ export function timingLines({
     ];
 }
 
-export function dishLines(
-    { lines }: Pick<OrderForStaff, 'lines'>,
-    withChoices: boolean,
-): Line[] {
-    const shown = lines.slice(0, MOST_DISHES).flatMap((line): Line[] => {
+export function dishLines({ lines }: Pick<OrderForStaff, 'lines'>): Line[] {
+    const packages = new Set<string>();
+    return lines.flatMap((line): Line[] => {
         const { choices, name, pieces, refundedPieces } = line;
         const back =
             refundedPieces > 0 ? ` (${refundedPieces} terugbetaald)` : '';
         const answers = choices.map(choiceText).join(', ');
+        const part = line.package;
+        const heading: Line[] = [];
+        if (part && !packages.has(part.key)) {
+            packages.add(part.key);
+            heading.push([bold(part.name)]);
+        }
         return [
-            [bold(`${pieces}×`), ` ${name}${back}`],
-            ...(withChoices && answers !== ''
-                ? [[' '.repeat(4), italic(answers)]]
-                : []),
+            ...heading,
+            [
+                bold(`${pieces}×`),
+                ` ${name}${back} · ${amountText(line.pieceCents)} per stuk`,
+            ],
+            ...(answers === '' ? [] : [[' '.repeat(4), italic(answers)]]),
         ];
     });
-    const hidden = lines.length - MOST_DISHES;
-    return hidden > 0
-        ? [
-              ...shown,
-              [
-                  italic(
-                      hidden === 1
-                          ? 'Bekijk het overige gerecht in het dashboard.'
-                          : `Bekijk de overige ${hidden} in het dashboard.`,
-                  ),
-              ],
-          ]
-        : shown;
 }
 
 export function allergenLines({
     allergensToAvoid,
 }: Pick<OrderForStaff, 'allergensToAvoid'>): Line[] {
-    const names = allergensToAvoid.map(({ name }) => name.toLowerCase());
+    const names = allergensToAvoid.map(({ name }) =>
+        name.toLocaleLowerCase('nl'),
+    );
     return names.length === 0
         ? []
         : [[`${Sign.Warning} `, bold(`Vermijdt: ${names.join(', ')}`)]];
@@ -89,19 +86,13 @@ export function customerNoteLines({
 }: Pick<OrderForStaff, 'notes'>): Line[] {
     return notes
         .filter(({ fromCustomer, text }) => fromCustomer && text !== '')
-        .map(({ text }) => [
-            `${Sign.Note} `,
-            bold(fromPerson(shorten(text, LONGEST_NOTE))),
-        ]);
+        .map(({ text }) => [`${Sign.Note} `, bold(fromPerson(text))]);
 }
 
 export function shopNoteLines({ notes }: Pick<OrderForStaff, 'notes'>): Line[] {
     return notes
-        .filter(
-            ({ fromCustomer, person, visibleToCustomer }) =>
-                person === null && !fromCustomer && !visibleToCustomer,
-        )
-        .map(({ text }) => `${Sign.Note} ${text}`);
+        .filter(({ fromCustomer, text }) => !fromCustomer && text !== '')
+        .map(({ text }) => `${Sign.Note} Winkel: ${fromPerson(text)}`);
 }
 
 export function moneyLine({
@@ -138,9 +129,13 @@ export function moneyLine({
 }
 
 export function contactLine({
-    contact: { firstName, lastName, phone },
+    contact: { email, firstName, lastName, phone },
 }: Pick<OrderForStaff, 'contact'>): Line {
-    return join(fromPerson(`${firstName} ${lastName}`.trim()), phone);
+    return join(
+        fromPerson(`${firstName} ${lastName}`.trim()),
+        phone || 'Geen telefoonnummer',
+        email ?? 'Geen e-mailadres',
+    );
 }
 
 export function languageLines({
@@ -179,15 +174,46 @@ export function extraLines({
                   `Afhaler: ${join(fromPerson(collector.name), collector.phone)}`,
               ]),
         `Betaalmethode: ${name}`,
-        `Besteld via ${SOURCE_NAMES[origin.source]}`,
+        join(
+            `Besteld via ${SOURCE_NAMES[origin.source]}`,
+            fromPerson(origin.detail),
+        ),
+    ];
+}
+
+export function transactionLines(order: OrderForStaff): Line[] {
+    return [
+        ...order.payments.map((payment) =>
+            join(
+                PAYMENT_TEXTS[payment.state],
+                payment.method ? PAY_METHOD_NAMES[payment.method] : 'Mollie',
+                amountText(payment.amountCents),
+                shortMomentText(payment.startedAt),
+                payment.mollieNumber,
+            ),
+        ),
+        ...order.refunds.map((refund) =>
+            join(
+                REFUND_TEXTS[refund.state],
+                amountText(refund.amountCents),
+                shortMomentText(refund.at),
+                fromPerson(refund.reason),
+            ),
+        ),
+        ...order.amounts.coupons.map(({ code, cents }) =>
+            join(code, amountText(-cents)),
+        ),
+        ...order.removedDishes.map(({ name }) => `Verwijderd: ${name}`),
     ];
 }
 
 export function attentionLines(order: OrderForStaff): Line[] {
-    return order.attention.flatMap((attention) => {
+    const reason = cancellationText(order);
+    const warnings = order.attention.flatMap((attention) => {
         const text = attentionText(attention, order);
         return text === null ? [] : [[`${Sign.Warning} `, bold(text)]];
     });
+    return reason ? [fromPerson(reason), ...warnings] : warnings;
 }
 
 function messageName(

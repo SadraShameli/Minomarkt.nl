@@ -42,7 +42,6 @@ function tellCheck(values: PaymentCheckValues) {
 
 export const orderAlerts: readonly ChatMessage[] = [
     defineAlert(AlertKind.OrderFailed, {
-        isSilent: true,
         isStillUseful: whileOrderIs(OrderState.WaitingForPayment),
         label: 'Betaling mislukt',
         tell: ({ order: { heldUntil, number, openCents } }) => ({

@@ -20,15 +20,36 @@ const REAL_CHOICES: ReadonlySet<PaymentChoice> = new Set([
 export class MolliePage {
     public constructor(private readonly page: Page) {}
 
-    public async answer(choice: PaymentChoice): Promise<void> {
+    public async choose(choice: PaymentChoice): Promise<void> {
         await ((await this.opensPretendPage())
             ? this.page
                   .locator(`button[name="choice"][value="${choice}"]`)
                   .click({ noWaitAfter: true })
             : this.answerOnRealPage(choice));
+    }
+
+    public async answer(choice: PaymentChoice): Promise<void> {
+        await this.choose(choice);
         await this.page.waitForURL(`${readSetting('SITE_ADDRESS')}/**`, {
             timeout: PAY_TIME,
         });
+    }
+
+    public async interruptReturn(
+        choice: PaymentChoice,
+        origin: string,
+    ): Promise<void> {
+        const back = (url: URL) =>
+            url.origin === origin &&
+            url.pathname.includes('/bestelling-ontvangen/');
+        await this.page.route(back, (route) => route.abort('aborted'));
+        const [request] = await Promise.all([
+            this.page.waitForRequest((req) => back(new URL(req.url()))),
+            this.choose(choice),
+        ]);
+        if (!new URL(request.url()).searchParams.get('code')) {
+            throw new Error('Missing private order key on the return');
+        }
     }
 
     public async answerRefunds(answer: RefundAnswer): Promise<void> {
@@ -75,7 +96,9 @@ export class MolliePage {
         );
         await this.page.locator('label', { has: state }).click();
         await expect(state).toBeChecked();
-        await this.page.locator('button[name="submit"]').click();
+        await this.page
+            .locator('button[name="submit"]')
+            .click({ noWaitAfter: true });
     }
 
     private async opensPretendPage(): Promise<boolean> {

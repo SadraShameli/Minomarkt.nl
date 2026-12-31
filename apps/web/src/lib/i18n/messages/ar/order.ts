@@ -95,6 +95,7 @@ export const order: Translated<typeof source> = {
             'يحتاج الدفع في هذه الصفحة إلى JavaScript. فعّله أو اتصل بنا على ⁦{phone}⁩.',
         none: 'لا توجد طريقة دفع متاحة الآن. تواصل معنا أو حاول لاحقًا.',
         privacy: 'بالمتابعة فإنك توافق على <link>سياسة الخصوصية</link>.',
+        recovery: 'لم تفتح صفحة الدفع؟ اعرض طلبك',
         sentence: {
             applepay: 'عبر Apple Pay',
             bancontact: 'عبر Bancontact',

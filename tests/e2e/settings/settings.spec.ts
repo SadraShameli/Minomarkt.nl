@@ -146,12 +146,18 @@ test.describe('the settings of the shop', () => {
         await expect
             .poll(
                 async () =>
-                    (await store.freeTimes(other.cartId)).findLast(
+                    (await store.pickupDays(other.cartId)).find(
                         ({ day }) => day === cart.pickup.day,
-                    )?.end,
+                    )?.closes,
                 { timeout: ON_SITE_WITHIN_MS },
             )
             .toBe(cart.pickup.start);
+        expect(
+            (await store.freeTimes(other.cartId)).some(
+                ({ day, start }) =>
+                    day === cart.pickup.day && start >= cart.pickup.start,
+            ),
+        ).toBe(false);
         const order = await page.request.get(
             dashboard(`/admin/shop/orders/${orderId}`),
         );

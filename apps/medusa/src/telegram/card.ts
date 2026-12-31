@@ -6,7 +6,13 @@ import {
     ScreenCode,
     writeButton,
 } from '@minomarkt/emails/chat/buttons';
-import type { Line, Section } from '@minomarkt/emails/chat/markup';
+import {
+    type Line,
+    LONGEST_TEXT,
+    type Section,
+    writeHtml,
+    writePlain,
+} from '@minomarkt/emails/chat/markup';
 import {
     delayButtons,
     nextStepButtons,
@@ -20,7 +26,7 @@ import { shortMomentText } from '@minomarkt/shared/format';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import { shownRefunds } from '@minomarkt/shared/shown-sums';
 import { ChatEvent } from '@minomarkt/shared/values/message-kinds';
-import { HistoryKind, OrderState } from '@minomarkt/shared/values/order';
+import { OrderState } from '@minomarkt/shared/values/order';
 import {
     ORDER_STEPS,
     UNPAID_STATES,
@@ -40,11 +46,13 @@ import {
     noMessagesLines,
     shopNoteLines,
     timingLines,
+    transactionLines,
 } from './card-lines';
 import {
     type Screen,
     type ScreenButton,
     type ScreenMessage,
+    sectionsOf,
     toMessage,
 } from './screen';
 
@@ -57,6 +65,7 @@ const EVENT_OF_STATE: Readonly<Partial<Record<OrderState, ChatEvent>>> = {
     [OrderState.Ready]: ChatEvent.Ready,
     [OrderState.PickedUp]: ChatEvent.PickedUp,
     [OrderState.Cancelled]: ChatEvent.Cancelled,
+    [OrderState.PaymentExpired]: ChatEvent.Cancelled,
 };
 
 export function eventOf(state: OrderState): ChatEvent | null {
@@ -121,17 +130,6 @@ function rowsOfCard(order: OrderForStaff, now: Date): ScreenButton[][] {
     ].filter((row) => row.length > 0);
 }
 
-export function isFinished({
-    endedAt,
-    state,
-}: Pick<OrderForStaff, 'endedAt' | 'state'>): boolean {
-    return (
-        endedAt !== null ||
-        state === OrderState.PickedUp ||
-        state === OrderState.Cancelled
-    );
-}
-
 function refundedLines({ amounts, refunds }: OrderForStaff): Line[] {
     const { differenceBackCents, differenceOnItsWayCents, refundedCents } =
         shownRefunds(refunds);
@@ -152,31 +150,14 @@ function refundedLines({ amounts, refunds }: OrderForStaff): Line[] {
     ].flatMap((text) => (text === null ? [] : [`${Sign.Money} ${text}`]));
 }
 
-function finishedSections(order: OrderForStaff): Section[] {
-    return [
-        { lines: timingLines(order) },
-        {
-            lines: [
-                `${Sign.Money} ${amountText(order.amounts.total.netCents)}`,
-                ...refundedLines(order),
-                ...attentionLines(order),
-            ],
-        },
-        {
-            foldsOut: true,
-            heading: 'Bestelde gerechten',
-            lines: dishLines(order, false),
-        },
-    ];
-}
-
 function heldLine(heldUntil: string): Line {
     return `De afhaaltijd is vastgehouden tot ${shortMomentText(heldUntil)}.`;
 }
 
-function openSections(order: OrderForStaff): Section[] {
+function orderSections(order: OrderForStaff): Section[] {
     const notes: Line[] = customerNoteLines(order);
     const held = order.heldUntil;
+    const details = transactionLines(order);
     return [
         {
             lines: [
@@ -186,28 +167,74 @@ function openSections(order: OrderForStaff): Section[] {
                     : []),
             ],
         },
-        { lines: [...attentionLines(order), ...shopNoteLines(order)] },
-        {
-            heading: 'Bestelde gerechten',
-            lines: [...allergenLines(order), ...dishLines(order, true)],
-        },
-        ...(notes.length === 0
-            ? []
-            : [{ heading: 'Opmerking van de klant', lines: notes }]),
         {
             lines: [
                 contactLine(order),
                 ...languageLines(order),
-                ...noMessagesLines(order),
+                ...extraLines(order),
                 moneyLine(order),
+                ...refundedLines(order),
+                ...attentionLines(order),
+                ...noMessagesLines(order),
             ],
         },
+        { lines: shopNoteLines(order) },
         {
-            foldsOut: true,
-            heading: 'Meer bestelgegevens',
-            lines: extraLines(order),
+            heading: 'Bestelde gerechten',
+            lines: [...allergenLines(order), ...dishLines(order)],
         },
+        ...(notes.length === 0
+            ? []
+            : [{ heading: 'Opmerking van de klant', lines: notes }]),
+        ...(details.length === 0
+            ? []
+            : [
+                  {
+                      foldsOut: true,
+                      heading: 'Meer bestelgegevens',
+                      lines: details,
+                  },
+              ]),
     ];
+}
+
+const PAGE_LENGTH = LONGEST_TEXT - 120;
+
+function pagedOrder(screen: Screen, subject: string, wanted: number): Screen {
+    const text = writePlain(screen.sections);
+    if (text.length <= PAGE_LENGTH) {
+        return screen;
+    }
+    const parts: string[] = [];
+    let part = '';
+    for (const sign of text) {
+        if (part.length + sign.length > PAGE_LENGTH) {
+            parts.push(part);
+            part = '';
+        }
+        part += sign;
+    }
+    parts.push(part);
+    const page = Math.max(1, Math.min(parts.length, wanted));
+    return {
+        ...screen,
+        pages: { code: ScreenCode.Order, page, subject, total: parts.length },
+        sections: [{ lines: [parts[page - 1] ?? ''] }],
+    };
+}
+
+export function orderAlertText(order: OrderForStaff, text: string): string {
+    const sections = sectionsOf(cardOf(order, new Date()));
+    const room = LONGEST_TEXT - text.length - 2;
+    if (writePlain(sections).length <= room) {
+        return [text, writeHtml(sections)].join('\n\n');
+    }
+    const more = 'Alle gegevens staan bij de bestelling.';
+    if (room < more.length + 20) {
+        return text;
+    }
+    const summary = writeHtml(sections, room - more.length - 2);
+    return [text, summary, more].join('\n\n');
 }
 
 export function cardOf(order: OrderForStaff, now: Date): Screen {
@@ -215,9 +242,7 @@ export function cardOf(order: OrderForStaff, now: Date): Screen {
         isPrivate: false,
         isProtected: true,
         rows: rowsOfCard(order, now),
-        sections: isFinished(order)
-            ? finishedSections(order)
-            : openSections(order),
+        sections: orderSections(order),
         sign: STATE_SIGNS[order.state],
         title: `Bestelling #${order.number} · ${ORDER_STATE_NAMES[order.state]}`,
     };
@@ -227,14 +252,11 @@ export function orderScreen(
     order: OrderForStaff,
     now: Date,
     list: ScreenButton | null = null,
+    page = 1,
 ): Screen {
     const card = cardOf(order, now);
-    const activity = activityLines({
-        history: isFinished(order)
-            ? order.history.filter(({ kind }) => kind !== HistoryKind.Note)
-            : order.history,
-    });
-    return {
+    const activity = activityLines(order);
+    const screen: Screen = {
         ...card,
         back: [...(list === null ? [] : [list]), HOME_BUTTON],
         isPrivate: true,
@@ -251,6 +273,7 @@ export function orderScreen(
                   ]),
         ],
     };
+    return pagedOrder(screen, order.number, page);
 }
 
 export interface ForgottenOrder extends Pick<
@@ -305,5 +328,5 @@ export function readMark(fingerprint: string | null): CardMark | null {
 export const FORGOTTEN_MARK = writeMark({ mark: FORGOTTEN, state: FORGOTTEN });
 
 export function messageOfCard(order: OrderForStaff, now: Date): ScreenMessage {
-    return toMessage(cardOf(order, now));
+    return toMessage(pagedOrder(cardOf(order, now), order.number, 1));
 }

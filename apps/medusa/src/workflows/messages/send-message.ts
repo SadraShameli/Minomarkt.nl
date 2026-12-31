@@ -1,20 +1,24 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { MessageGroup } from '@minomarkt/emails/define';
 import { SmsFault } from '@minomarkt/emails/lib/alerts';
 import { captureError } from '@minomarkt/observability/logger';
 import { DAYS_OF_MAIL_MONTH } from '@minomarkt/shared/mail-month';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import {
     MessageChannel,
+    MessageKind,
     MessageResult,
     MessageState,
 } from '@minomarkt/shared/values/message-kinds';
 import { addDays, addMinutes } from 'date-fns';
+import { z } from 'zod';
 
-import { throwProblem } from '~/lib/problem';
+import { readProblem, throwProblem } from '~/lib/problem';
 import { readSendFault, type SendFault, SendFaultName } from '~/lib/sending';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
 import { isSmsOn } from '~/modules/system/settings/services-on';
+import { readOrderToTell } from '~/workflows/staff-orders/read/read-order';
 
 import { LAST_ATTEMPT, mayComeTwice, nextAttemptAt } from './backoff';
 import { makeChatMessage, makeMail, makeSms } from './make-sending';
@@ -32,11 +36,11 @@ import {
     sendNow,
 } from './notification';
 import { readOpenChats } from './open-chats';
-import { readUsable, subjectOf } from './person-message';
+import { readUsable, subjectOf, SubjectType } from './person-message';
 import { isRefused } from './refused';
 import { openContent, type SavedContent, sealContent } from './saved-content';
 import { switchToSms } from './switch-to-sms';
-import { tellNearlyUsed } from './tell-mail-limit';
+import { hasMonthRoom, tellNearlyUsed } from './tell-mail-limit';
 import { readPresent, waitedTooLong, withPresentPickup } from './useful';
 
 const UNKNOWN_FAULT = 'unknown';
@@ -46,6 +50,7 @@ const MINUTES_FOR_ROOM = 60;
 
 const NotNeeded = {
     Late: 'late',
+    MailLimit: 'mail_limit',
     PlaceIsOff: 'place_is_off',
     Refused: 'refused',
     SmsIsOff: 'sms_is_off',
@@ -241,6 +246,36 @@ async function waitForSender(
     await waitLonger(scope, attempt, MINUTES_FOR_A_SENDER, NO_SENDER);
 }
 
+const AlertOrder = z.object({
+    orderId: z.string().optional(),
+    orderNumber: z.string().nullable().optional(),
+});
+
+async function staffOrderOf(
+    scope: MedusaContainer,
+    row: MessageRow,
+    content: SavedContent,
+) {
+    const { type, id } = subjectOf(row.subject);
+    if (!isAlert(row) && type !== SubjectType.Order) {
+        return undefined;
+    }
+    const { orderId, orderNumber } = AlertOrder.parse(content.values);
+    const reference =
+        type === SubjectType.Order ? id : (orderId ?? orderNumber);
+    if (!reference) {
+        return undefined;
+    }
+    try {
+        return await readOrderToTell(scope, reference);
+    } catch (error) {
+        if (readProblem(error)?.code === ProblemCode.NotFound) {
+            return undefined;
+        }
+        throw error;
+    }
+}
+
 async function makeForPerson(
     scope: MedusaContainer,
     attempt: Attempt & { readonly content: SavedContent },
@@ -259,7 +294,21 @@ async function makeForPerson(
     }
     const { email } = await readUsable(scope, { email: row.receiver });
     if (email !== null) {
-        const mail = await makeMail(row, message, content, email);
+        if (
+            content.checkMailLimit &&
+            !(await hasMonthRoom(scope, message.kind, row.id))
+        ) {
+            await closeNotNeeded(scope, attempt, NotNeeded.MailLimit);
+            return null;
+        }
+        const order =
+            message.group === MessageGroup.Shop &&
+            message.kind !== MessageKind.ShopOrderNew &&
+            message.kind !== MessageKind.ShopOrderFailed &&
+            message.kind !== MessageKind.ShopOrderCancelled
+                ? await staffOrderOf(scope, row, content)
+                : undefined;
+        const mail = await makeMail(row, message, content, email, order);
         if (mail === null) {
             await waitForSender(scope, attempt);
         }
@@ -292,7 +341,8 @@ async function makeForPlace(
         await closeNotNeeded(scope, attempt, NotNeeded.PlaceIsOff);
         return null;
     }
-    return makeChatMessage(row, message, content, chat);
+    const order = await staffOrderOf(scope, row, content);
+    return makeChatMessage(row, message, content, chat, order);
 }
 
 async function trySending(

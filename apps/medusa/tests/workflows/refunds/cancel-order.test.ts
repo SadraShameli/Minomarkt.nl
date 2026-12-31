@@ -95,14 +95,20 @@ describe('messageOfCancel', () => {
         ).toBe(CancelMessage.Cancelled);
     });
 
-    it('stays silent for an order that the customer changes (44)', () => {
+    it('tells only the shop when a customer reopens the cart', () => {
         expect(
             messageOfCancel(
                 CancelCause.Changed,
                 { received_at: null },
                 { paidCents: 0 },
             ),
-        ).toBe(CancelMessage.None);
+        ).toBe(CancelMessage.ShopOnly);
+        expect(
+            cancellationOf({
+                message: CancelMessage.ShopOnly,
+                requestId: 'request_1',
+            }),
+        ).toBe(NEVER_RECEIVED);
     });
 
     it('uses one key per attempt, so a second mail is never sent', () => {

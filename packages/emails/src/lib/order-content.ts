@@ -1,5 +1,10 @@
 import { amountText } from '@minomarkt/shared/amounts';
-import { dateText, momentText, percentText } from '@minomarkt/shared/format';
+import {
+    dateText,
+    foreignLanguageName,
+    momentText,
+    percentText,
+} from '@minomarkt/shared/format';
 import { isolated } from '@minomarkt/shared/isolated';
 import type { Photo } from '@minomarkt/shared/shapes/catalogue';
 import type { OrderLine } from '@minomarkt/shared/shapes/order';
@@ -18,6 +23,11 @@ import type { ShopDetails } from '../define.ts';
 import { DashboardPage, inDashboard, pageOnSite } from './addresses.ts';
 import { pickupText } from './dutch.ts';
 import { ORDER_STATE_NAMES, PAY_METHOD_NAMES, SOURCE_NAMES } from './names.ts';
+import {
+    cancellationText,
+    PAYMENT_TEXTS,
+    REFUND_TEXTS,
+} from './order-texts.ts';
 import { textIn } from './text-in.ts';
 import { type CustomerOrder, fullName, type ShopOrder } from './values.ts';
 
@@ -249,7 +259,37 @@ function shopRows(order: MailOrder): Row[] {
             label: 'Bestelbron',
             value: [SOURCE_NAMES[source], detail].filter(Boolean).join(' · '),
         },
+        { label: 'Reden', value: cancellationText(order) },
+        {
+            label: 'Taal klant',
+            value: foreignLanguageName(order.language) ?? 'Nederlands',
+        },
+        {
+            label: 'Vermijdt',
+            value: order.allergensToAvoid.map(({ name }) => name).join(', '),
+        },
         { label: 'Transactiereferentie', value: payments.join('\n') },
+        ...order.payments.map(({ state, startedAt, amountCents, method }) => ({
+            label: method ? PAY_METHOD_NAMES[method] : 'Mollie',
+            value: [
+                PAYMENT_TEXTS[state],
+                amountText(amountCents),
+                momentText(startedAt),
+            ].join(' · '),
+        })),
+        ...order.refunds.map(({ state, amountCents, reason, at }) => ({
+            label: REFUND_TEXTS[state],
+            value: [amountText(amountCents), momentText(at), reason]
+                .filter(Boolean)
+                .join(' · '),
+        })),
+        {
+            label: 'Notities winkel',
+            value: order.notes
+                .filter(({ fromCustomer }) => !fromCustomer)
+                .map(({ text }) => text)
+                .join('\n'),
+        },
     ];
 }
 

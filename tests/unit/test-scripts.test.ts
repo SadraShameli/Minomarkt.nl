@@ -92,6 +92,17 @@ async function readTestFiles(): Promise<readonly string[]> {
 }
 
 describe('every test file', () => {
+    it('runs every suite after the local Mollie preflight', async () => {
+        const { scripts } = Package.parse(
+            JSON.parse(await readFile(path.join(SHOP, 'package.json'), 'utf8')),
+        );
+        expect(scripts['check:pr']?.split(' && ')).toEqual([
+            'bun --env-file=.env tests/money/test-key.ts',
+            'bun run check',
+            ...SCRIPTS.map((name) => `bun run ${name}`),
+        ]);
+    });
+
     it('is reached by exactly one script, once', async () => {
         const { scripts } = Package.parse(
             JSON.parse(await readFile(path.join(SHOP, 'package.json'), 'utf8')),

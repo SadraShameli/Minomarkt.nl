@@ -100,6 +100,7 @@ export const order: Translated<typeof source> = {
         none: 'الان هیچ روش پرداختی در دسترس نیست. با ما تماس بگیرید یا بعداً دوباره امتحان کنید.',
         privacy:
             'با ادامه دادن، <link>سیاست حریم خصوصی</link> ما را می‌پذیرید.',
+        recovery: 'صفحه پرداخت باز نشد؟ سفارشت را ببین',
         sentence: {
             applepay: 'با Apple Pay',
             bancontact: 'با Bancontact',

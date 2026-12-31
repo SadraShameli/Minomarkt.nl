@@ -33,8 +33,9 @@ export async function tellMailLimit(
 export async function hasMonthRoom(
     scope: MedusaContainer,
     kind: MessageKind,
+    excludeId?: string,
 ): Promise<boolean> {
-    const usedUp = await findUsedUp(scope, kind);
+    const usedUp = await findUsedUp(scope, kind, excludeId);
     if (usedUp !== null) {
         await tellMailLimit(scope, usedUp);
     }

@@ -18,7 +18,7 @@ import {
     signInByCall,
 } from '../access/own-staff.ts';
 import { readSetting } from '../fixtures/settings.ts';
-import { expect, test } from '../fixtures/shop.ts';
+import { expect, inventVisitorAddress, test } from '../fixtures/shop.ts';
 import { BOT, withPretendBot } from './pretend-bot.ts';
 import {
     confirmIn,
@@ -30,6 +30,7 @@ import {
 
 const STAFF = '/admin/shop/staff';
 const CHATS = '/admin/shop/telegram/chats';
+const WRONG_SECRETS = 10;
 const STRANGER = 1003;
 const NUMBERS = 'Telegram-nummers';
 const ORDERS = /\/app\/orders$/;
@@ -179,6 +180,39 @@ test.describe('staff', () => {
                 { timeout: 1000 },
             );
         }).toPass();
+    });
+
+    test('wrong secrets of one caller leave Telegram alone', async ({
+        request,
+    }) => {
+        test.skip(
+            readMode() !== ShopMode.Local,
+            'Requires the local Telegram simulator.',
+        );
+        await withPretendBot(owner.page, async () => {
+            const address = new URL(
+                `/api/webhooks/telegram/${BOT}`,
+                readSetting('SITE_ADDRESS'),
+            ).href;
+            const call = async (from: string) => {
+                const response = await request.post(address, {
+                    data: { update_id: 1 },
+                    headers: {
+                        'x-forwarded-for': from,
+                        'x-site-key': 'verzonnen-sleutel',
+                        'x-telegram-bot-api-secret-token': 'verkeerd',
+                        'x-visitor-ip': '192.0.2.1',
+                    },
+                });
+                return response.status();
+            };
+            const caller = inventVisitorAddress();
+            for (let turn = 0; turn < WRONG_SECRETS; turn += 1) {
+                expect(await call(caller)).toBe(401);
+            }
+            expect(await call(caller)).toBe(429);
+            expect(await call(inventVisitorAddress())).toBe(401);
+        });
     });
 
     test('get the commands of their role after their number is filled in', async ({

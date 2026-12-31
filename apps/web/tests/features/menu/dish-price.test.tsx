@@ -47,6 +47,19 @@ function textOf(
 describe('the badge of an offer', () => {
     const offer = { endsAt: null, priceCents: 765, wasCents: 850 };
 
+    it('keeps the home slide price dark with the old price struck out', () => {
+        const { container } = render(
+            <DishPrice
+                depositMode={DepositMode.Off}
+                dish={{ ...DISH, offer }}
+            />,
+        );
+        expect(container.querySelector('.text-primary-700')).toBeNull();
+        const old = container.querySelector('del');
+        expect(old?.textContent).toContain('€8,50');
+        expect(container.textContent).toContain('€7,65');
+    });
+
     it('names the saving, for every piece', () => {
         const { container } = render(
             <DishSaving dish={{ ...DISH, offer }} pieces={2} />,

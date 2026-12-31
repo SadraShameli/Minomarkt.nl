@@ -3,7 +3,11 @@ import { centsOfPieces } from '@minomarkt/money';
 import { StoredLocale } from '@minomarkt/shared/shapes/locale';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import type { NamedPerson } from '@minomarkt/shared/shapes/staff';
-import { OrderSource, PaymentOutcome } from '@minomarkt/shared/values/order';
+import {
+    OrderSource,
+    OrderState,
+    PaymentOutcome,
+} from '@minomarkt/shared/values/order';
 import { Channel } from '@minomarkt/shared/values/people';
 
 import { textOrNull } from '~/lib/text-or-null';
@@ -36,6 +40,9 @@ function momentOf(date: Date | null): string | null {
 
 export function assembleOrder(facts: OrderFacts): OrderForStaff {
     const { booking, changes, money: rows, order, people, record } = facts;
+    const cancellation = changes.findLast(
+        ({ to_state }) => to_state === OrderState.CancelRequested,
+    );
     const nameOf = (person: string | null): NamedPerson | null =>
         person === null ? null : (people.get(person) ?? null);
     const lines = orderLines(facts);
@@ -54,6 +61,8 @@ export function assembleOrder(facts: OrderFacts): OrderForStaff {
     );
     return {
         id: record.order_id,
+        cancelCause: cancellation?.cause ?? null,
+        cancelReason: cancellation?.reason ?? '',
         number: String(record.visible_number),
         state: record.state,
         payState: money.payState,

@@ -4,6 +4,7 @@ import {
 } from '@minomarkt/shared/values/message-kinds';
 
 import { expectAccessible } from '../fixtures/accessibility.ts';
+import { openReady } from '../fixtures/ready.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import {
     inNewsletterTurn,
@@ -62,7 +63,7 @@ test('3.4 an address that signs up again stays one request', async ({
     const email = inventEmail();
     await inNewsletterTurn(async () => {
         for (const visitor of [page, await newVisitor()]) {
-            await visitor.goto('/contact/');
+            await openReady(visitor, '/contact/');
             await signUp(visitor, email);
             await expect(visitor.getByText(ALMOST_DONE)).toBeVisible();
         }
@@ -120,7 +121,7 @@ test('5.6 on a full day the mail comes later', async ({
         await expect(page.getByText(ALMOST_DONE)).toBeVisible();
         await withFullDay(async () => {
             const visitor = await newVisitor();
-            await visitor.goto('/contact/');
+            await openReady(visitor, '/contact/');
             await signUp(visitor, late);
             await expect(
                 visitor.getByText(/Op een drukke dag is dat morgen\./),

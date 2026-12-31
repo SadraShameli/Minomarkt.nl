@@ -20,7 +20,6 @@ import { mayPrint } from '~/modules/printing/job-machine';
 import { openPersonal } from '~/telegram/access';
 import { orMissing } from '~/telegram/answer';
 import { toTimes } from '~/telegram/ask-new-time';
-import { isFinished } from '~/telegram/card';
 import { timingLines } from '~/telegram/card-lines';
 import type { ShopContext } from '~/telegram/context';
 import { type ListPlace, listPlaceOn, toOrder } from '~/telegram/list-place';
@@ -41,7 +40,7 @@ function contactButtons(
 ): ScreenButton[] {
     const { phone } = order.contact;
     return [
-        ...(isFinished(order) || phone === ''
+        ...(phone === ''
             ? []
             : [
                   {
@@ -111,7 +110,7 @@ export function orderMoreScreen(
     place: ListPlace | null = null,
 ): Screen {
     const { contact, id, number } = order;
-    const name = isFinished(order) ? '' : fullName(contact);
+    const name = fullName(contact);
     const lines: Line[] = [
         ...timingLines(order),
         ...(name === '' ? [] : [fromPerson(name)]),

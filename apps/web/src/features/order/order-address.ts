@@ -10,7 +10,9 @@ export const AskedOrder = z.object({
     key: z.nullable(z.string().check(z.minLength(1), z.maxLength(LONGEST_KEY))),
     number: z.string().check(z.regex(/^\d{1,12}$/)),
 });
-export type AskedOrder = z.infer<typeof AskedOrder>;
+export type AskedOrder = z.infer<typeof AskedOrder> & {
+    readonly accessId?: string;
+};
 
 interface OrderPlace {
     readonly params: Promise<{ readonly number: string }>;

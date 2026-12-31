@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { decryptText, encryptText } from '~/modules/system/settings/cipher';
 
 const SavedContent = z.object({
+    checkMailLimit: z.boolean().default(false),
     language: StoredLocale,
     mayBeSent: z.boolean().default(false),
     shop: ShopDetails,

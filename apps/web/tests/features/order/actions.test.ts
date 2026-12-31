@@ -6,6 +6,7 @@ import {
     cancelWithoutScripts,
     changeWithoutScripts,
     claimReviewQuestion,
+    reportPaymentRedirect,
     submitCancel,
     submitChange,
     submitPayment,
@@ -35,6 +36,7 @@ const { cookie, doors, passMessages, readSession, redirect } = vi.hoisted(
             readCustomer: vi.fn(),
             reopenCart: vi.fn(),
             retryPayment: vi.fn(),
+            settlePayment: vi.fn(),
         },
         readSession: vi.fn(),
     }),
@@ -86,7 +88,22 @@ describe('paying an order', () => {
         });
     });
 
-    it.each([null, 'https://other.example.test/pay'])(
+    it.each(Object.values(PayMethod))(
+        'retries %s at the destination returned by the shop',
+        async (method) => {
+            const payAddress = `https://${method}.example.test/retry`;
+            doors.retryPayment.mockResolvedValue({ ...PLACED, payAddress });
+            const sent = { ...online, method, payAddress: 'javascript:1' };
+            await expect(submitPayment(sent)).resolves.toEqual({
+                next: payAddress,
+            });
+            expect(doors.retryPayment.mock.lastCall?.[1]).not.toHaveProperty(
+                'payAddress',
+            );
+        },
+    );
+
+    it.each([null, 'http://other.example.test/pay'])(
         'goes to the private page for %s',
         async (payAddress) => {
             doors.retryPayment.mockResolvedValue({ ...PLACED, payAddress });
@@ -95,6 +112,16 @@ describe('paying an order', () => {
             });
         },
     );
+
+    it('reports a blocked redirect for the accessed order only', async () => {
+        doors.settlePayment.mockResolvedValue({ number: ORDER.number });
+        await reportPaymentRedirect({ ...ORDER, number: 'invalid' });
+        await reportPaymentRedirect(ORDER);
+        expect(doors.settlePayment).toHaveBeenCalledExactlyOnceWith(
+            ORDER,
+            true,
+        );
+    });
 
     it('confirms paying in the shop without a payment', async () => {
         doors.changeWayOfPaying.mockResolvedValue(PLACED);

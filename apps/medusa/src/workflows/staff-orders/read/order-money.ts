@@ -47,6 +47,7 @@ const COUNTED = {
         'id',
         'order_id',
         'amount_cents',
+        'attempt',
         'made_at',
         'method',
         'outcome',

@@ -102,6 +102,7 @@ export const order: Translated<typeof source> = {
         none: 'Gerade ist keine Zahlungsart verfügbar. Melde dich bei uns oder versuch es später noch mal.',
         privacy:
             'Wenn du fortfährst, stimmst du unserer <link>Datenschutzerklärung</link> zu.',
+        recovery: 'Die Zahlung öffnet sich nicht? Bestellung ansehen',
         sentence: {
             applepay: 'mit Apple Pay',
             bancontact: 'mit Bancontact',

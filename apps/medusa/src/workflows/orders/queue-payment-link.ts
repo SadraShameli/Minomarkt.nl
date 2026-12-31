@@ -13,10 +13,8 @@ import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { readProblem } from '~/lib/problem';
 import { SubjectType } from '~/workflows/messages/person-message';
 import { queueMessage } from '~/workflows/messages/queue-message';
-import {
-    type PaymentToStart,
-    startPayment,
-} from '~/workflows/payments/start-payment';
+import { beginPayment } from '~/workflows/payments/begin-payment';
+import type { PaymentToStart } from '~/workflows/payments/start-payment';
 
 import { readMessageOrder } from './order-messages';
 
@@ -74,18 +72,15 @@ export async function startByLink(
     }: Omit<PaymentToStart, 'cardToken'>,
 ): Promise<string | null> {
     try {
-        const { result } = await startPayment(scope).run({
-            input: {
-                actor,
-                cardToken: null,
-                channel,
-                key,
-                method,
-                orderId,
-                ...(placedForCents !== undefined && { placedForCents }),
-            },
+        return await beginPayment(scope, {
+            actor,
+            cardToken: null,
+            channel,
+            key,
+            method,
+            orderId,
+            ...(placedForCents !== undefined && { placedForCents }),
         });
-        return result.payAddress;
     } catch (error) {
         if (!PAYMENT_CAN_FOLLOW.has(readProblem(error)?.code)) {
             throw error;

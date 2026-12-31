@@ -8,6 +8,7 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
+import { paymentAddress } from '@minomarkt/shared/payment-address';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { StartPaymentInput } from '@minomarkt/shared/shapes/order';
 import {
@@ -46,6 +47,7 @@ export interface PaymentToStart extends StartPaymentInput {
 }
 
 export interface StartedPayment {
+    readonly state: PaymentState;
     readonly attemptId: string;
     readonly payAddress: string | null;
 }
@@ -90,20 +92,42 @@ function isForAnotherCard(
     return cardToken !== null && state === PaymentState.Open;
 }
 
+function lacksLink(attempt: AttemptRow): boolean {
+    return (
+        attempt.state === PaymentState.Open &&
+        paymentAddress(attempt.pay_address) === null
+    );
+}
+
 export async function openAttempt(
     scope: MedusaContainer,
     order: OrderRow,
     wanted: WantedPayment,
     cardToken: string | null,
     isAlreadyPlaced = false,
+    actionKey?: string,
 ): Promise<AttemptRow> {
     const attempts = await readAttempts(scope, order.order_id);
     const paid = attempts.find(isPaidButNotSettled);
     if (paid) {
         return paid;
     }
-    const samePress = findSamePress(attempts, order.order_id, cardToken);
+    const samePress = findSamePress(
+        attempts,
+        order.order_id,
+        cardToken,
+        actionKey,
+    );
     if (samePress) {
+        if (
+            samePress.amount_cents !== wanted.amountCents ||
+            (wanted.method !== null && samePress.method !== wanted.method)
+        ) {
+            return throwProblem(ProblemCode.PaymentNotPossible, {});
+        }
+        if (!isAlreadyPlaced && lacksLink(samePress)) {
+            return throwProblem(ProblemCode.PaymentNotPossible, {});
+        }
         return samePress.state === PaymentState.Creating
             ? repeatAttempt(scope, samePress, order)
             : samePress;
@@ -116,20 +140,37 @@ export async function openAttempt(
         if (
             isAlreadyPlaced ||
             attempt.state === PaymentState.Creating ||
-            (isWanted(attempt, wanted) && !isForAnotherCard(attempt, cardToken))
+            attempt.state === PaymentState.Pending ||
+            (isWanted(attempt, wanted) &&
+                !lacksLink(attempt) &&
+                !isForAnotherCard(attempt, cardToken))
         ) {
             return attempt;
         }
         if (!isOpenAttempt(attempt)) {
             continue;
         }
-        const closed = await closeOneAttempt(scope, attempt);
-        if (closed.state === PaymentState.Paid) {
+        const closed = await closeOneAttempt(scope, attempt, true);
+        if (closed.state === PaymentState.Open) {
+            if (
+                isWanted(closed, wanted) &&
+                !lacksLink(closed) &&
+                !isForAnotherCard(closed, cardToken)
+            ) {
+                return closed;
+            }
+            return throwProblem(ProblemCode.PaymentUnanswered, {});
+        }
+        if (
+            closed.state === PaymentState.Paid ||
+            closed.state === PaymentState.Pending
+        ) {
             return closed;
         }
     }
     const attempt = await makeAttempt(scope, {
         ...wanted,
+        actionKey,
         cardToken,
         orderId: order.order_id,
     });
@@ -169,6 +210,7 @@ const openAttemptStep = createStep(
         {
             cardToken,
             expectedOpenCents,
+            key,
             method,
             orderId,
             placedForCents,
@@ -203,6 +245,7 @@ const openAttemptStep = createStep(
             { amountCents: money.openCents, method, purpose },
             cardToken,
             placedForCents !== undefined,
+            key,
         );
         return new StepResponse({
             attemptId: attempt.id,
@@ -254,6 +297,7 @@ export const startPayment = createWorkflow(
         });
         return new WorkflowResponse(
             transform({ attempt }, (given): StartedPayment => ({
+                state: given.attempt.state,
                 attemptId: given.attempt.attemptId,
                 payAddress: given.attempt.payAddress,
             })),

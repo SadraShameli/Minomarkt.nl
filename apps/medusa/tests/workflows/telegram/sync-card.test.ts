@@ -175,6 +175,26 @@ describe('one card per order and chat', () => {
         expect(cards).toHaveLength(1);
     });
 
+    it('shows expiry to cancellation subscribers', async () => {
+        show(chat({ events: [ChatEvent.Cancelled] }));
+        const state = OrderState.PaymentExpired;
+        const order = assembleOrder(
+            inventFacts({
+                changes: [
+                    inventChange(null, OrderState.WaitingForPayment, '10:02'),
+                    inventChange(OrderState.WaitingForPayment, state, '10:17'),
+                ],
+                record: inventRecord({ state, received_at: null }),
+            }),
+        );
+        vi.mocked(readOrder).mockResolvedValue(order);
+        await sync();
+        await sync();
+        expect(methods()).toEqual(['sendMessage']);
+        expect(calls[0]?.payload.text).toContain('Niet betaald');
+        expect(calls[0]?.payload.text).toContain('anna@example.test');
+    });
+
     it('is changed, not posted again, after a delay', async () => {
         await sync();
         orderIs(1, 15);

@@ -156,17 +156,16 @@ export function writePlain(sections: readonly Section[]): string {
     return writeSections(sections, new Room(Infinity), PLAIN);
 }
 
-export function writeHtml(sections: readonly Section[]): string {
-    const whole = new Room(LONGEST_TEXT);
+export function writeHtml(
+    sections: readonly Section[],
+    maximum = LONGEST_TEXT,
+): string {
+    const whole = new Room(maximum);
     const text = writeSections(sections, whole, HTML);
     if (!whole.isFull) {
         return text;
     }
     const end = `${BETWEEN_LINES}${CUT_SIGN}`;
-    const start = writeSections(
-        sections,
-        new Room(LONGEST_TEXT - end.length),
-        HTML,
-    );
+    const start = writeSections(sections, new Room(maximum - end.length), HTML);
     return `${start.trimEnd()}${BETWEEN_LINES}${HTML.part(italic(CUT_SIGN))}`;
 }

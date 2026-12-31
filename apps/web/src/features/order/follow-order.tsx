@@ -49,6 +49,7 @@ function OrderInSight({ around, first, owner }: SeenOrder) {
     const { data: shown } = useQuery({
         ...asked,
         ...useAskedAgain(),
+        ...(order.key !== null && { gcTime: 0 }),
         refetchInterval: pauseUntilNext,
     });
     const live = useLiveView(asked.queryKey, shown, lateOrder);
@@ -111,10 +112,7 @@ export function FollowOrder({
     readonly children?: ReactNode;
     readonly seen: SeenOrder | null;
 }) {
-    const [seen, setSeen] = useState(given);
-    if (seen === null && given !== null) {
-        setSeen(given);
-    }
+    const seen = given;
 
     useEffect(() => {
         if (seen === null) {

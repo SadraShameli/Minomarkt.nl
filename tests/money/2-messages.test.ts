@@ -6,6 +6,7 @@ import { POINTS_MODULE } from '@minomarkt/medusa/src/modules/points/index';
 import type { PointsService } from '@minomarkt/medusa/src/modules/points/service';
 import { PRINTING_MODULE } from '@minomarkt/medusa/src/modules/printing/index';
 import type { PrintingService } from '@minomarkt/medusa/src/modules/printing/service';
+import { orderAndPay } from '@minomarkt/medusa/src/workflows/checkout/order-and-pay';
 import { retryPayment } from '@minomarkt/medusa/src/workflows/payments/retry-payment';
 import { syncPayments } from '@minomarkt/medusa/src/workflows/payments/sync-payments';
 import { placeOrder } from '@minomarkt/medusa/src/workflows/place/place-order';
@@ -123,6 +124,30 @@ afterEach(async () => {
 afterAll(() => shop.stop());
 
 describe('money check 2: messages of Mollie', () => {
+    it('books a paid response before a webhook or return', async () => {
+        const cartId = await shop.newCart({ dishes: [{ dishId: dish.id }] });
+        const input = await shop.readOrderInput(cartId, WayToPay.Online);
+        shop.mollie.payNextWithoutWebhook();
+        const placed = await orderAndPay(shop.scope, {
+            ...input,
+            cardToken: null,
+        });
+        checked.push(placed.orderId);
+        expect(placed.payAddress).toBeNull();
+        expect(await shop.readState(placed.orderId)).toBe(OrderState.Received);
+        await expectPaidOnce(placed.orderId);
+        const { mollie_id } = await shop.newestPayment(placed.orderId);
+        const received = await payments().listMollieMessages({ mollie_id });
+        expect(received).toHaveLength(0);
+        await shop.sendMessage(mollie_id);
+        await waitFor(
+            'Late callback processed',
+            () => payments().listMollieMessages({ mollie_id }),
+            (rows) => rows.some((row) => row.handled_at !== null),
+        );
+        await expectPaidOnce(placed.orderId);
+    });
+
     it(
         'scenario 11: three messages, all late, count once',
         async () => {

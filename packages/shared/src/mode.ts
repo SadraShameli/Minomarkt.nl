@@ -38,6 +38,7 @@ const Permission = {
 
 type Permission = (typeof Permission)[keyof typeof Permission];
 
+export const LIVE_KEY_PREFIX = 'live_';
 export const TEST_KEY_PREFIX = 'test_';
 const SHOP_AT_ALGOLIA = 'minomarkt';
 const OWN_COMPUTER: ReadonlySet<string> = new Set(['127.0.0.1', 'localhost']);
@@ -146,7 +147,7 @@ function isTestReceiver(receiver: string): boolean {
         .some((entry) => entry !== '' && entry === wanted);
 }
 
-function isOwnComputer(receiver: string): boolean {
+export function isOwnComputer(receiver: string): boolean {
     return (
         URL.canParse(receiver) && OWN_COMPUTER.has(new URL(receiver).hostname)
     );

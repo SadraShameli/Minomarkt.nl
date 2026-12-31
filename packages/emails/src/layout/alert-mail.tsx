@@ -14,9 +14,10 @@ import { DashboardPage, inDashboard } from '../lib/addresses.ts';
 import type { AlertText } from '../lib/alert-texts.ts';
 import { fromPerson } from '../lib/dutch.ts';
 import { withShopName } from '../lib/subject.ts';
-import type { MailDish } from '../lib/values.ts';
+import type { MailDish, ShopOrder } from '../lib/values.ts';
 import {
     Action,
+    ContactDetails,
     Dish,
     type Fact,
     Facts,
@@ -26,6 +27,7 @@ import {
     TextLink,
 } from './blocks.tsx';
 import { Mail } from './layout.tsx';
+import { Order } from './order.tsx';
 
 export interface OpeningLine extends Fact {
     isStrong?: boolean;
@@ -62,9 +64,11 @@ function Opening({ line }: { line: OpeningLine }) {
 
 function AlertMail({
     content,
+    order,
     shop,
 }: {
     content: AlertContent;
+    order?: ShopOrder | undefined;
     shop: ShopDetails;
 }) {
     const {
@@ -94,6 +98,12 @@ function AlertMail({
                 </Section>
             )}
             {facts && <Facts hasColons={hasColons} rows={facts} />}
+            {order && (
+                <>
+                    <Order order={order} shop={shop} />
+                    <ContactDetails contact={order.contact} />
+                </>
+            )}
             {button && <Action href={button.href}>{button.text}</Action>}
             {smallPrint && <SmallPrint>{smallPrint}</SmallPrint>}
         </Mail>
@@ -124,8 +134,12 @@ export function defineAlertMail<Schema extends z.ZodType>({
             const { subject, title } = content(values, shop, locale);
             return subject ?? withShopName(title, shop);
         },
-        body: (values, shop, locale) => (
-            <AlertMail content={content(values, shop, locale)} shop={shop} />
+        body: (values, shop, locale, order) => (
+            <AlertMail
+                content={content(values, shop, locale)}
+                order={order}
+                shop={shop}
+            />
         ),
     });
 }

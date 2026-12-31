@@ -16,10 +16,9 @@ import { Client } from 'mollie-api-typescript';
 import { MolliePage } from '../e2e/fixtures/mollie.ts';
 import { findFreePort } from '../integration/places.ts';
 import type { Settings } from '../integration/run-command.ts';
+import { requireTestKey } from './test-key.ts';
 
-const KEY_SETTING = 'MOLLIE_TEST_KEY';
 const PRETEND_KEY = `${TEST_KEY_PREFIX}pretend_mollie_of_the_money_checks`;
-const ADDRESS_THAT_EXISTS = 'https://example.com';
 const CURRENCY = 'EUR';
 
 export interface SeenAtMollie {
@@ -41,15 +40,6 @@ export interface TestMollie {
     ) => Promise<void>;
     readonly settings: Settings;
     readonly stop: () => Promise<void>;
-}
-
-export function requireTestKey(key: string | undefined): string {
-    if (!key?.startsWith(TEST_KEY_PREFIX)) {
-        throw new Error(
-            `${KEY_SETTING} must hold a test key of Mollie, which starts with "${TEST_KEY_PREFIX}". Another key is never used.`,
-        );
-    }
-    return key;
 }
 
 export function mollieClient({
@@ -87,18 +77,18 @@ async function readAtMollie(
 
 export class RealMollie implements TestMollie {
     public readonly mode = ShopMode.Test;
-    public readonly settings: Settings = {
-        SITE_ADDRESS: ADDRESS_THAT_EXISTS,
-    };
-
     private constructor(
         public readonly key: string,
         private readonly browser: Browser,
+        public readonly settings: { readonly SITE_ADDRESS: string },
     ) {}
 
     public static async start(): Promise<RealMollie> {
-        const key = requireTestKey(process.env[KEY_SETTING]);
-        return new RealMollie(key, await chromium.launch());
+        const key = requireTestKey(process.env.MOLLIE_TEST_KEY);
+        const port = await findFreePort();
+        return new RealMollie(key, await chromium.launch(), {
+            SITE_ADDRESS: `http://localhost:${port}`,
+        });
     }
 
     public readonly answer = async (
@@ -107,11 +97,11 @@ export class RealMollie implements TestMollie {
     ): Promise<void> => {
         const page = await this.browser.newPage();
         try {
-            await page.route(`${ADDRESS_THAT_EXISTS}/**`, (route) =>
-                route.fulfill({ body: 'Terug in de winkel' }),
-            );
             await page.goto(payAddress);
-            await new MolliePage(page).answer(choice);
+            await new MolliePage(page).interruptReturn(
+                choice,
+                this.settings.SITE_ADDRESS,
+            );
         } finally {
             await page.close();
         }
@@ -146,6 +136,10 @@ export class PretendMollie implements TestMollie {
         private readonly folder: string,
     ) {
         this.settings = { MOLLIE_API_ENDPOINT: `${server.address}/v2/` };
+    }
+
+    public payNextWithoutWebhook(): void {
+        this.server.payNextWithoutWebhook();
     }
 
     public static async start(): Promise<PretendMollie> {

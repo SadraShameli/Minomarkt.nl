@@ -10,7 +10,6 @@ import { ORDER_STATE_NAMES } from '@minomarkt/emails/lib/names';
 import { amountText } from '@minomarkt/shared/amounts';
 import { shortDayText, shortMomentText } from '@minomarkt/shared/format';
 import type { OrderInShort } from '@minomarkt/shared/shapes/order';
-import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 
 import { AskedKind } from './access';
 import type { ShopContext } from './context';
@@ -93,7 +92,6 @@ export function orderListLine({
     toCollectCents,
     totalCents,
 }: OrderInShort): string {
-    const isOpen = TO_BE_PICKED_UP.includes(state);
     const line = [
         `${STATE_SIGNS[state]} #${number}`,
         ...(pickup === null
@@ -103,7 +101,7 @@ export function orderListLine({
               ]
             : [`Afhalen ${shortDayText(pickup.day)} ${pickup.start}`]),
         ORDER_STATE_NAMES[state],
-        isOpen ? fromPerson(shortName(name)) : '',
+        fromPerson(shortName(name)),
         amountText(totalCents),
         toCollectCents > 0
             ? `nog te ontvangen ${amountText(toCollectCents)}`

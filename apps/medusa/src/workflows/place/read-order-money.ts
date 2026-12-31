@@ -26,7 +26,7 @@ import { readRows, standingRows, type StoredRow } from './write-amount-rows';
 
 type MollieRow = Pick<
     InferTypeOf<typeof MolliePayment>,
-    'amount_cents' | 'id' | 'made_at' | 'outcome' | 'paid_at'
+    'amount_cents' | 'attempt' | 'id' | 'made_at' | 'outcome' | 'paid_at'
 >;
 type CashRow = Pick<
     InferTypeOf<typeof CashPayment>,
@@ -186,9 +186,14 @@ export function moneyPerPayment(
                 [],
             ),
         );
+    const attempts = new Map(
+        facts.online.map(({ id, attempt }) => [id, attempt]),
+    );
     return [...online, ...cash].toSorted(
         (first, second) =>
             (second.paidAt?.getTime() ?? 0) - (first.paidAt?.getTime() ?? 0) ||
+            (attempts.get(second.paymentId) ?? 0) -
+                (attempts.get(first.paymentId) ?? 0) ||
             second.paymentId.localeCompare(first.paymentId),
     );
 }

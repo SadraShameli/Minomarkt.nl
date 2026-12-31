@@ -1,7 +1,11 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules, PromotionStatus } from '@medusajs/framework/utils';
 import { CHAT_MESSAGES, MESSAGES } from '@minomarkt/emails';
-import { readMode, type ShopMode } from '@minomarkt/shared/mode';
+import {
+    LIVE_KEY_PREFIX,
+    readMode,
+    type ShopMode,
+} from '@minomarkt/shared/mode';
 import {
     AlertKind,
     MessageChannel,
@@ -22,7 +26,6 @@ import {
     ON_THE_CARD,
 } from '~/workflows/messages/message-switches';
 
-const LIVE_KEY_PREFIX = 'live_';
 const BREVO_PATH = '/api/webhooks/brevo';
 
 const MollieKey = {

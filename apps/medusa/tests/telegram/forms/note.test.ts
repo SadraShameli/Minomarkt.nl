@@ -137,7 +137,7 @@ describe('/notities', () => {
         expect(text.match(/Graag heet/g)).toHaveLength(1);
     });
 
-    it('hides the note of the customer of a finished order', () => {
+    it('keeps the note of the customer of a finished order', () => {
         const facts = inventFacts({
             notes: [note('Graag heet', { from_customer: true, person: null })],
         });
@@ -149,6 +149,6 @@ describe('/notities', () => {
                 state: OrderState.PickedUp,
             },
         });
-        expect(toText(notesScreen(order))).not.toContain('Graag heet');
+        expect(toText(notesScreen(order))).toContain('Graag heet');
     });
 });

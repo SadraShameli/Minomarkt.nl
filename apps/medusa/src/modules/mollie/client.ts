@@ -1,8 +1,12 @@
 import { toEuros } from '@minomarkt/money';
 import { captureError } from '@minomarkt/observability/logger';
 import {
+    isOwnComputer,
+    LIVE_KEY_PREFIX,
     mayLeave,
     OutsideService,
+    readMode,
+    ShopMode,
     TEST_KEY_PREFIX,
 } from '@minomarkt/shared/mode';
 import { mollieLocale } from '@minomarkt/shared/mollie-locale';
@@ -22,6 +26,7 @@ import { readKey } from '~/modules/system/settings/read';
 import { KeyFault } from '~/modules/system/settings/row';
 
 import {
+    AvailableMethods,
     ChargebackAtMollie,
     ListAtMollie,
     OUR_KEY_PREFIX,
@@ -177,10 +182,13 @@ export async function isMollieOff(): Promise<boolean> {
     return key.ok ? !mayUse(key.value) : key.reason === KeyFault.Missing;
 }
 
-async function openMollie(): Promise<Answer<MollieClient>> {
+async function openMollie(liveOnly = false): Promise<Answer<MollieClient>> {
     const key = await readKey('keys', 'mollieKey');
     if (!key.ok) {
         return fault(`The key of Mollie is ${key.reason}`, false);
+    }
+    if (liveOnly && !key.value.startsWith(LIVE_KEY_PREFIX)) {
+        return fault('Expected a live key for availability', false);
     }
     if (!mayUse(key.value)) {
         return fault('This key may not be used in this mode', false);
@@ -318,6 +326,35 @@ function methodAtMollie(method: PayMethod | null) {
         : (method ?? undefined);
 }
 
+export async function readAvailableMethods(
+    amounts: readonly number[],
+): Promise<ReadonlyMap<number, ReadonlySet<string>> | null> {
+    const client = await openMollie(true);
+    if (client.result !== MollieResult.Done) {
+        return null;
+    }
+    const wallets = [PayMethod.ApplePay, PayMethod.GooglePay] as const;
+    const available = new Map<number, ReadonlySet<string>>();
+    try {
+        const check = async (cents: number) => {
+            const amount = { currency: CURRENCY, value: toEuros(cents) };
+            const list = async (includeWallets: (typeof wallets)[number]) => {
+                const answer = await readAccepted(
+                    client.value.methods.list({ amount, includeWallets }),
+                );
+                return AvailableMethods.parse(answer);
+            };
+            const lists = await Promise.all(wallets.map(list));
+            available.set(cents, new Set(lists.flat()));
+        };
+        await Promise.all(amounts.map(check));
+        return available;
+    } catch (error) {
+        readFault(error);
+        return null;
+    }
+}
+
 export async function createPayment(
     payment: NewPayment,
 ): Promise<WriteAnswer<PaymentAtMollie>> {
@@ -325,6 +362,8 @@ export async function createPayment(
     const key = payKey(attemptId);
     const amount = { currency: CURRENCY, value: toEuros(payment.amountCents) };
     const webhookUrl = new URL(MESSAGE_PATH, readEnvironment().SITE_ADDRESS);
+    const localTest =
+        readMode() === ShopMode.Test && isOwnComputer(webhookUrl.href);
     return toWriteAnswer(
         await askOne(PaymentAtMollie, (mollie) =>
             mollie.payments.create({
@@ -334,7 +373,7 @@ export async function createPayment(
                     description: `Bestelling ${payment.orderNumber}`,
                     locale: mollieLocale(payment.language),
                     redirectUrl: payment.returnAddress,
-                    webhookUrl: webhookUrl.href,
+                    ...(!localTest && { webhookUrl: webhookUrl.href }),
                     metadata: { key, orderId, attemptId },
                     method: methodAtMollie(method),
                     cardToken:
@@ -378,7 +417,8 @@ export async function findPayment(
     const key = payKey(attemptId);
     return findRow(
         await readPaymentsSince(subMinutes(madeAt, CLOCK_DIFFERENCE_MINUTES)),
-        ({ metadata }) => metadata?.key === key,
+        ({ metadata }) =>
+            metadata?.key === key || metadata?.attemptId === attemptId,
     );
 }
 

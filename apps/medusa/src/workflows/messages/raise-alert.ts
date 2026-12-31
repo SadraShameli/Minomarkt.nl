@@ -27,21 +27,16 @@ import {
 import { Role } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
+import { textOrNull } from '~/lib/text-or-null';
 import { STAFF_MODULE } from '~/modules/staff/index';
 import type { StaffService } from '~/modules/staff/service';
 import type { NewMessage } from '~/modules/system/service';
 import { readSettings } from '~/modules/system/settings/read';
 
-import { findUsedUp, mailLimitAlert } from './mail-month';
 import { isMessageOn, ON_THE_CARD } from './message-switches';
 import { type OpenChat, readOpenChats } from './open-chats';
 import { peopleIn } from './people-in-content';
-import {
-    personMessage,
-    readUsable,
-    type Subject,
-    subjectText,
-} from './person-message';
+import { personMessage, type Subject, subjectText } from './person-message';
 import { saveMessages, undoMessages } from './save-messages';
 import { sealContent } from './saved-content';
 import { readShopDetails } from './shop-details';
@@ -116,10 +111,7 @@ function isAboutMail({ kind, values }: AlertInput): boolean {
     return kind === AlertKind.MailLimitReached;
 }
 
-async function mailboxMessages(
-    scope: MedusaContainer,
-    alert: Alert,
-): Promise<NewMessage[]> {
+function mailboxMessages(alert: Alert, inChat: boolean): NewMessage[] {
     const { key, kind, mailbox, now, settings, shop, subject, values } = alert;
     const mailKind = ALERT_MAILS[kind];
     if (
@@ -130,11 +122,13 @@ async function mailboxMessages(
         return [];
     }
     const message = MESSAGES.find(mailKind);
-    const { email } = await readUsable(scope, {
-        email: mailbox ?? settings.shopMailbox,
-    });
+    const email = textOrNull((mailbox ?? settings.shopMailbox).trim());
+    const part = PART_OF_MAIL[mailKind];
+    const checkMailLimit =
+        part !== null && (inChat || part === MailMonth.Strangers);
     return [
         personMessage({
+            checkMailLimit,
             dueAt: now,
             key: `${key}:${AlertPlace.Mailbox}`,
             message,
@@ -143,7 +137,7 @@ async function mailboxMessages(
             shop,
             sms: null,
             subject,
-            values: message.values.parse(values),
+            values,
         }),
     ];
 }
@@ -257,18 +251,6 @@ async function chatMessages(
     );
 }
 
-async function findMailLimit(
-    scope: MedusaContainer,
-    kind: AlertKind,
-    isInChat: boolean,
-): Promise<MailMonth | null> {
-    const mailKind = ALERT_MAILS[kind];
-    const mayBeHeldBack =
-        mailKind !== null &&
-        (isInChat || PART_OF_MAIL[mailKind] === MailMonth.Strangers);
-    return mayBeHeldBack ? findUsedUp(scope, mailKind) : null;
-}
-
 export async function prepareAlert(
     scope: MedusaContainer,
     input: AlertInput,
@@ -286,19 +268,12 @@ export async function prepareAlert(
         shop,
         values: ALERT_VALUES[kind].parse({ ...input.values, alert: kind }),
     };
-    const [toMailbox, toChats] = await Promise.all([
-        mailboxMessages(scope, alert),
-        chatMessages(scope, alert),
-    ]);
-    const usedUp =
-        toMailbox.length === 0
-            ? null
-            : await findMailLimit(scope, kind, toChats.length > 0);
-    const mails =
-        usedUp === null
-            ? toMailbox
-            : await prepareAlert(scope, mailLimitAlert(usedUp));
-    return [dashboardMessage(alert), ...mails, ...toChats];
+    const chats = await chatMessages(scope, alert);
+    return [
+        dashboardMessage(alert),
+        ...chats,
+        ...mailboxMessages(alert, chats.length > 0),
+    ];
 }
 
 const raiseAlertStep = createStep(

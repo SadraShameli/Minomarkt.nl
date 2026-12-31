@@ -75,11 +75,16 @@ export function makeRoad() {
     const logger = { error: vi.fn(), warn: vi.fn() };
 
     const system = {
-        listMessages: async (wanted: { id?: string; key?: string }) =>
+        listMessages: async (wanted: {
+            id?: string | { $ne: string };
+            key?: string;
+        }) =>
             rows
                 .filter(
                     ({ id, key }) =>
-                        (wanted.id === undefined || id === wanted.id) &&
+                        (typeof wanted.id === 'object'
+                            ? id !== wanted.id.$ne
+                            : wanted.id === undefined || id === wanted.id) &&
                         (wanted.key === undefined || key === wanted.key),
                 )
                 .map((row) => ({ ...row })),

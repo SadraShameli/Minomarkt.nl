@@ -1,3 +1,4 @@
+import { readMode, ShopMode } from '@minomarkt/shared/mode';
 import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import type { Page } from '@playwright/test';
 
@@ -28,9 +29,12 @@ async function startWithCard(
     const checkout = new CheckoutPage(page);
     await checkout.start(await menu.dish());
     test.skip(
-        await checkout.ways.getByRole('radio', { name: Way.Card }).isDisabled(),
+        readMode() === ShopMode.Local,
         'The pretend Mollie has no card fields.',
     );
+    await expect(
+        checkout.ways.getByRole('radio', { name: Way.Card }),
+    ).toBeEnabled();
     await checkout.fill(Way.Card);
     return checkout;
 }
@@ -48,7 +52,13 @@ test('a card is typed in the fields of Mollie and never reaches us', async ({
         }
     });
     for (const { field, text } of TYPED) {
-        await cardField(page, field).pressSequentially(text);
+        const input = cardField(page, field);
+        await input.fill(text);
+        await expect
+            .poll(async () =>
+                (await input.inputValue()).replaceAll(/[^a-zA-Z0-9]/g, ''),
+            )
+            .toBe(text.replaceAll(' ', ''));
     }
     await checkout.submit.click();
     await mollie.answer(PaymentChoice.Paid);

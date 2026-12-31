@@ -213,6 +213,7 @@ export function DishPrice({
                 <>
                     <span
                         className={leadVariants({ look })}
+                        data-price-before={saving ? '' : undefined}
                         data-slot="price-lead"
                     >
                         {saving ? (
@@ -223,7 +224,11 @@ export function DishPrice({
                     </span>{' '}
                 </>
             )}
-            <span className={cn(saving && 'text-primary-700')}>
+            <span
+                className={cn(
+                    saving && look !== PriceLook.Plain && 'text-primary-700',
+                )}
+            >
                 {amountText(nowCents * pieces, { locale })}
             </span>
             {showsUnit && (

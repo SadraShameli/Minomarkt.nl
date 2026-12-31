@@ -1,5 +1,5 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
-import { WayToPay } from '@minomarkt/shared/values/order';
+import { PayMethod, WayToPay } from '@minomarkt/shared/values/order';
 import { answerAsShop } from '@minomarkt/web/tests/server/answer-as-shop';
 import { beforeEach, expect, it, vi } from 'vitest';
 
@@ -57,7 +57,7 @@ beforeEach(() => {
 
 it.each([
     ['a safe address to pay', MOLLIE, MOLLIE],
-    ['an unsafe address', 'https://evil.example.test/pay', ADDRESS],
+    ['an unsafe address', 'http://evil.example.test/pay', ADDRESS],
     ['nothing to pay online', null, ADDRESS],
 ])('sends the customer on with %s', async (_, payAddress, next) => {
     placeOrder.mockResolvedValue({
@@ -66,8 +66,35 @@ it.each([
         orderId: 'order_1',
         payAddress,
     });
-    await expect(submitOrder(SENT)).resolves.toEqual({ next });
+    await expect(submitOrder(SENT)).resolves.toEqual({
+        next,
+        order: { number: '1', key: 'abc' },
+    });
 });
+
+it.each(Object.values(PayMethod))(
+    'uses the server link for %s and ignores a visitor destination',
+    async (method) => {
+        const payAddress = `https://${method}.example.test/pay`;
+        placeOrder.mockResolvedValue({
+            address: ADDRESS,
+            number: '1',
+            orderId: 'order_1',
+            payAddress,
+        });
+        const sent = {
+            ...SENT,
+            method,
+            payAddress: 'https://evil.example.test/',
+            way: WayToPay.Online,
+        };
+        await expect(submitOrder(sent)).resolves.toEqual({
+            next: payAddress,
+            order: { number: '1', key: 'abc' },
+        });
+        expect(placeOrder.mock.lastCall?.[1]).not.toHaveProperty('payAddress');
+    },
+);
 
 it('sends whose page it is no further than the site', async () => {
     placeOrder.mockResolvedValue({

@@ -10,14 +10,22 @@ import {
 } from '~/components/human-check/human-check';
 import { HumanAction } from '~/lib/human-action';
 
-function LoadedScript({ onReady }: { readonly onReady: () => void }) {
-    useEffect(() => onReady(), [onReady]);
+let blocked = false;
+function LoadedScript({
+    onReady,
+    onError,
+}: {
+    readonly onReady: () => void;
+    readonly onError: () => void;
+}) {
+    useEffect(() => (blocked ? onError() : onReady()), [onReady, onError]);
     return null;
 }
 
 vi.mock('next/script', () => ({ default: LoadedScript }));
 
 interface Settings {
+    readonly 'expired-callback': () => void;
     readonly callback: (token: string) => void;
     readonly 'error-callback': () => void;
 }
@@ -76,6 +84,25 @@ describe('HumanCheck', () => {
         expect(reset).toHaveBeenCalledExactlyOnceWith('widget-1');
         act(() => shown[0]?.callback('second'));
         await expect(take()).resolves.toBe('second');
+    });
+
+    it('loads again after a blocked script', async () => {
+        blocked = true;
+        await show();
+        blocked = false;
+        await act(async () => check.current?.start());
+        act(() => shown[0]?.callback('recovered'));
+        await expect(take()).resolves.toBe('recovered');
+    });
+
+    it('gives a fresh token to one caller only', async () => {
+        await show();
+        act(() => shown[0]?.callback('expired'));
+        act(() => shown[0]?.['expired-callback']());
+        const first = take();
+        await expect(take()).resolves.toBeNull();
+        act(() => shown[0]?.callback('fresh'));
+        await expect(first).resolves.toBe('fresh');
     });
 
     it('takes a token that comes after a fault', async () => {

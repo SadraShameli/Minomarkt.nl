@@ -155,7 +155,16 @@ export function SessionWatch({
             }
         };
         document.addEventListener('visibilitychange', see, { signal });
-        for (const name of ['focus', 'pageshow', 'popstate']) {
+        window.addEventListener(
+            'pageshow',
+            ({ persisted }) => {
+                if (persisted || isOfOther()) {
+                    see();
+                }
+            },
+            { signal },
+        );
+        for (const name of ['focus', 'popstate']) {
             window.addEventListener(name, see, { signal });
         }
         window.addEventListener('pagehide', hideWhenKept, { signal });

@@ -23,7 +23,7 @@ bun run dev
 
 A phone on the same Wi-Fi opens the site at the address of this computer, such as `http://192.168.1.10:3300`. `bun run email:preview` starts the preview through `packages/emails/tests/stubs/email-preview.ts`: by itself react-email sends each opened mail to react.email for a spam check, and that file stops it. No message leaves this computer: each one is kept in `.local/messages`. `make reset` empties the shop, also the moved data, and asks first.
 
-**Paying with test money.** Mollie refuses `localhost`, and the cart and signing in on a phone need https as well. Put an https address that leads to this computer in `.env` as `SITE_ADDRESS`, with `SHOP_MODE=test` and the four pretend addresses empty, and a test key of Mollie in the dashboard under "Instellingen".
+**Paying with test money.** Mollie cannot deliver webhooks to `localhost`. The [automated browser tests](docs/testing.md#payment-returns) use the built shop and `MOLLIE_TEST_KEY` for the payment return. To receive external webhooks and use the shop on a phone, use HTTPS. Put an https address that leads to this computer in `.env` as `SITE_ADDRESS`, with `SHOP_MODE=test` and the four pretend addresses empty, and a test key of Mollie in the dashboard under "Instellingen".
 
 **The shop as it goes live.** `make preview` builds the images of [docker-compose.production.yml](docker/docker-compose.production.yml) and starts them in the steps of a deploy, with a copy of the local databases. [docker-compose.preview.yml](docker/docker-compose.preview.yml) and [preview.env](docker/preview.env) hold all that differs. Docker needs 8 GB of memory for the build.
 
@@ -48,6 +48,7 @@ With an own `COMPOSE_PROJECT_NAME`, that name stands in the place of `minomarkt`
 | `bun run check`, `bun run fix`       | All checks of the code, and repairing what can be repaired               |
 | `bun run verify`                     | Repairs first, then the checks that `fix` does not do                    |
 | `bun run test`, `bun run test:watch` | The unit tests. All others: [testing.md](docs/testing.md)                |
+| `bun run check:pr`                   | Manual local [pre-merge checks](docs/testing.md) with Mollie test mode   |
 | `bun run test:e2e`                   | Builds the shop and tests that build in a browser, on ports of its own   |
 | `bun run build`                      | Makes the generated files, then Medusa and the site                      |
 | `bun run start`                      | Starts what `build` made, on the ports of `dev`: stop `dev` first        |

@@ -254,12 +254,20 @@ test(
     async ({ mollie, page }) => {
         test.setTimeout(LONG);
         const order = new OrderPage(page);
-        await order.endHold(await store.order(WayToPay.Online));
+        await order.endHold(
+            await store.order(WayToPay.Online, {
+                chooseTime: (times) => times.at(-1),
+            }),
+        );
         await order.link('Contant of anders betalen').click();
         await order.payWith(Way.Cash);
         await order.says(OrderTitle.Placed);
 
-        await order.endHold(await store.order(WayToPay.Online));
+        await order.endHold(
+            await store.order(WayToPay.Online, {
+                chooseTime: (times) => times.at(-1),
+            }),
+        );
         await order.link('Opnieuw betalen').click();
         await order.payWith(Way.Ideal);
         await mollie.answer(PaymentChoice.Paid);

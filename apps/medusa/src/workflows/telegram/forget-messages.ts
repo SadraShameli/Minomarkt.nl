@@ -1,6 +1,7 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { CHAT_MESSAGES } from '@minomarkt/emails';
 import {
+    AlertKind,
     MessageChannel,
     MessageState,
 } from '@minomarkt/shared/values/message-kinds';
@@ -18,6 +19,7 @@ import {
     type Forgotten,
 } from '~/telegram/forget';
 import { forgetShown, readShownTooLong } from '~/telegram/session-store';
+import { SubjectType } from '~/workflows/messages/person-message';
 
 const MESSAGES_PER_TURN = 500;
 
@@ -26,9 +28,19 @@ async function forgetAlerts(scope: MedusaContainer): Promise<Forgotten> {
     const alerts = await system.listMessages(
         {
             channel: MessageChannel.Telegram,
-            kind: CHAT_MESSAGES.entries
-                .filter(({ isProtected }) => isProtected)
-                .map(({ kind }) => kind),
+            $or: [
+                { subject: { $like: `${SubjectType.Order}:%` } },
+                {
+                    kind: [
+                        AlertKind.StockBelow,
+                        AlertKind.PointsNegative,
+                        AlertKind.MessageFailed,
+                        ...CHAT_MESSAGES.entries
+                            .filter(({ isProtected }) => isProtected)
+                            .map(({ kind }) => kind),
+                    ],
+                },
+            ],
             sent_at: { $lte: subDays(new Date(), DAYS_WITH_PERSONAL_DATA) },
             service_number: { $ne: null },
             state: MessageState.Sent,

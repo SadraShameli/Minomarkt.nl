@@ -10,6 +10,8 @@ import type { OrderState } from '@minomarkt/shared/values/order';
 import type { ReactElement } from 'react';
 import * as z from 'zod';
 
+import type { ShopOrder } from './lib/values.ts';
+
 export const MessageGroup = {
     Orders: 'Bestellingen',
     Account: 'Account',
@@ -71,12 +73,14 @@ type Write<Values, Result> = (
     values: Values,
     shop: ShopDetails,
     locale: Locale,
+    staffOrder?: ShopOrder,
 ) => Result;
 
 type WriteIn<Written> = (
     values: unknown,
     shop: ShopDetails,
     locale?: Locale,
+    staffOrder?: ShopOrder,
 ) => Written;
 
 interface About<Kind> {
@@ -198,12 +202,12 @@ export function defineMessage<Schema extends z.ZodType>(
     return {
         ...about,
         channel: input.channel,
-        write: (values, shop, locale = DEFAULT_LOCALE) => {
+        write: (values, shop, locale = DEFAULT_LOCALE, staffOrder) => {
             const parsed = input.values.parse(values);
 
             return {
                 subject: input.subject(parsed, shop, locale),
-                body: input.body(parsed, shop, locale),
+                body: input.body(parsed, shop, locale, staffOrder),
                 headers: input.headers?.(parsed, shop, locale) ?? {},
             };
         },

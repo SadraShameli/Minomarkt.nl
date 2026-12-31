@@ -6,15 +6,23 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { readProblem, throwProblem } from '~/lib/problem';
 import { orderAndPay } from '~/workflows/checkout/order-and-pay';
 
-const { captureError, place, start } = vi.hoisted(() => ({
+const { captureError, place, settle, start, warn } = vi.hoisted(() => ({
     captureError: vi.fn(),
     place: vi.fn(),
+    settle: vi.fn(),
     start: vi.fn(),
+    warn: vi.fn(),
 }));
 
 vi.mock('@minomarkt/observability/logger', () => ({ captureError }));
 vi.mock('~/workflows/place/place-order', () => ({
     placeOrder: place,
+}));
+vi.mock('~/workflows/payments/checkout-warning', () => ({
+    warnDuringCheckout: warn,
+}));
+vi.mock('~/workflows/payments/settle-payment', () => ({
+    settlePayment: settle,
 }));
 vi.mock('~/workflows/payments/start-payment', () => ({
     startPayment: () => ({ run: start }),
@@ -56,7 +64,7 @@ beforeEach(() => {
     start.mockResolvedValue({
         result: {
             attemptId: 'molpay_1',
-            payAddress: 'https://pay.example.test',
+            payAddress: 'https://pay.example.test/',
         },
     });
 });
@@ -65,7 +73,7 @@ describe('ordering and paying', () => {
     it('gives the card token to the payment and nowhere else', async () => {
         expect(await order()).toEqual({
             ...PLACED,
-            payAddress: 'https://pay.example.test',
+            payAddress: 'https://pay.example.test/',
         });
         expect(JSON.stringify(place.mock.calls)).not.toContain(TOKEN);
         expect(start).toHaveBeenCalledExactlyOnceWith({
@@ -92,9 +100,52 @@ describe('ordering and paying', () => {
         async (code) => {
             start.mockImplementation(async () => throwProblem(code, {}));
             expect(await order()).toEqual(PLACED);
+            expect(warn).toHaveBeenCalledExactlyOnceWith(
+                {},
+                {
+                    issue: 'start',
+                    method: INPUT.method,
+                    orderId: PLACED.orderId,
+                },
+            );
             expect(captureError).not.toHaveBeenCalled();
         },
     );
+
+    it.each([null, 'http://bank.example.test/'])(
+        'reports an open payment without a usable link (%s)',
+        async (payAddress) => {
+            start.mockResolvedValue({ result: { state: 'open', payAddress } });
+            expect(await order()).toEqual(PLACED);
+            expect(warn).toHaveBeenCalledExactlyOnceWith(
+                {},
+                {
+                    issue: 'redirect',
+                    method: INPUT.method,
+                    orderId: PLACED.orderId,
+                },
+            );
+        },
+    );
+
+    it.each(['pending', 'paid'])('allows %s without a link', async (state) => {
+        start.mockResolvedValue({
+            result: { state, attemptId: 'molpay_1', payAddress: null },
+        });
+        expect(await order()).toEqual(PLACED);
+        if (state === 'paid') {
+            expect(settle).toHaveBeenCalledExactlyOnceWith(
+                {},
+                {
+                    orderId: PLACED.orderId,
+                    paymentId: 'molpay_1',
+                },
+            );
+        } else {
+            expect(settle).not.toHaveBeenCalled();
+        }
+        expect(warn).not.toHaveBeenCalled();
+    });
 
     it('reports an unknown fault without what it holds', async () => {
         start.mockRejectedValue(new Error(`Refused ${TOKEN}`));

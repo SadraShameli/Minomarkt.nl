@@ -109,7 +109,12 @@ test.describe('the log', () => {
         const { page, person } = owner;
         await page.goto(dashboard('/app/settings/medewerkers'));
         await expect(page.getByText(person.email)).toBeVisible();
-        await openLog(page, { person: person.id });
+        await expect(async () => {
+            await openLog(page, { person: person.id });
+            await expect(
+                page.getByRole('row').filter({ hasText: person.name }).first(),
+            ).toBeVisible({ timeout: 1000 });
+        }).toPass();
         const { name, text } = await downloadText(page, 'Downloaden');
         expect(name).toMatch(/^logboek-\d{4}-\d{2}-\d{2}\.csv$/);
         const [, ...lines] = text.trim().split(/\r?\n/);

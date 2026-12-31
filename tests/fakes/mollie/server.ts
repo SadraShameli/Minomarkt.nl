@@ -27,6 +27,8 @@ const METHOD_NAMES = {
     [PaymentMethod.Ideal]: 'iDEAL',
     [PaymentMethod.Card]: 'Card',
     [PaymentMethod.ApplePay]: 'Apple Pay',
+    [PaymentMethod.Bancontact]: 'Bancontact',
+    [PaymentMethod.PayPal]: 'PayPal',
 } as const satisfies Record<PaymentMethod, string>;
 
 interface Answer {
@@ -42,6 +44,7 @@ interface Settings {
 }
 
 interface PretendMollie {
+    readonly payNextWithoutWebhook: () => void;
     readonly address: string;
     readonly takeTurn: () => Promise<void>;
     readonly stop: () => Promise<void>;
@@ -268,6 +271,7 @@ function writeMethod(id: PaymentMethod, root: string): object {
 
 export function startMollie(settings: Settings): PretendMollie {
     const store = new MollieStore(settings.file, settings.now);
+    let instant = false;
 
     function writePayment(payment: Payment, root: string): object {
         const self = `${root}/v2/payments/${payment.id}`;
@@ -581,9 +585,14 @@ export function startMollie(settings: Settings): PretendMollie {
                     ),
                 POST: (request) =>
                     replyOnce(request, null, (body) => {
+                        const input = read(newPayment, body);
                         const payment = store.createPayment(
-                            read(newPayment, body),
+                            instant ? { ...input, webhookUrl: null } : input,
                         );
+                        if (instant) {
+                            instant = false;
+                            store.choose(payment.id, PaymentChoice.Paid);
+                        }
                         return {
                             status: 201,
                             paymentId: payment.id,
@@ -774,6 +783,9 @@ export function startMollie(settings: Settings): PretendMollie {
 
     return {
         address: `http://localhost:${server.port}`,
+        payNextWithoutWebhook: () => {
+            instant = true;
+        },
         takeTurn,
         stop: async () => {
             clearInterval(timer);

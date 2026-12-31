@@ -308,8 +308,14 @@ export class Desk {
 export function withTimeAfter(
     times: readonly ChosenTime[],
 ): ChosenTime | undefined {
-    const possible = times.filter(({ start }) => start < LAST_START);
-    return possible[randomInt(possible.length)];
+    const possible = times.filter(
+        ({ day, end, start }) =>
+            start < LAST_START &&
+            times.some((next) => next.day === day && next.start === end),
+    );
+    return possible.length > 0
+        ? possible[randomInt(possible.length)]
+        : undefined;
 }
 
 interface DeskFixtures {

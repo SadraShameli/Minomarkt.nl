@@ -191,6 +191,8 @@ function technicalPage(values: TechnicalValues, shop: ShopDetails): string {
         case AlertKind.FiguresDiffer: {
             return inDashboard(DashboardPage.Figures, shop);
         }
+        case AlertKind.PaymentAvailability:
+        case AlertKind.CardUnavailable:
         case AlertKind.GoogleFailed:
         case AlertKind.JobFailed:
         case AlertKind.MailLimitReached:
@@ -206,6 +208,8 @@ export const shopTechnical = defineAlertMail({
     values: z.discriminatedUnion('alert', [
         ALERT_VALUES[AlertKind.ChoiceStockWrong],
         ALERT_VALUES[AlertKind.SearchRefreshRefused],
+        ALERT_VALUES[AlertKind.PaymentAvailability],
+        ALERT_VALUES[AlertKind.CardUnavailable],
         ALERT_VALUES[AlertKind.GoogleFailed],
         ALERT_VALUES[AlertKind.FiguresDiffer],
         ALERT_VALUES[AlertKind.EraseFailed],

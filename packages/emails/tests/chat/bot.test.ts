@@ -19,6 +19,15 @@ describe('alerts about the bot, the keys and messages', () => {
         ]);
     });
 
+    it.each([
+        ['Ontbreekt', 'iDEAL bij €25,00'],
+        ['Onbekend', 'Betaalmethoden niet te controleren'],
+        ['Hersteld', 'Betaalmethoden weer beschikbaar'],
+    ])('reports availability changes in Dutch (%s)', (sample, expected) => {
+        const { text } = writtenAlert(AlertKind.PaymentAvailability, sample);
+        expect(text).toContain(expected);
+    });
+
     it('names the service of a key, never a key', () => {
         const { buttons, text } = writtenAlert(AlertKind.KeysUnreadable);
         expect(text).toContain('Mollie (betalen) werkt niet');

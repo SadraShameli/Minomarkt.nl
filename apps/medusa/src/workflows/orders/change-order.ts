@@ -30,6 +30,7 @@ import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
 import { HiddenProduct } from '~/lib/hidden-products';
+import { underCatalogueLock } from '~/lib/locks';
 import { readProblem } from '~/lib/problem';
 import {
     adjustmentsOf,
@@ -601,8 +602,16 @@ export async function changeOrder(
         async () => {
             await askMollie(scope, orderId);
             try {
-                const { result } = await changeOrderOnce(scope).run({ input });
-                return result;
+                const edit = async () => {
+                    const { result } = await changeOrderOnce(scope).run({
+                        input,
+                    });
+                    return result;
+                };
+                return await (input.newDishes.length > 0 ||
+                input.newPackages.length > 0
+                    ? underCatalogueLock(scope, edit)
+                    : edit());
             } catch (error) {
                 if (readProblem(error)?.code === ProblemCode.ChangedMeanwhile) {
                     await askMollie(scope, orderId);
