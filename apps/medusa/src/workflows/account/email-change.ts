@@ -46,13 +46,10 @@ interface AskedEmail {
 }
 
 export interface AddressChange {
+    readonly language: Locale;
     readonly customerId: string;
     readonly newEmail: string;
     readonly oldEmail: string;
-}
-
-interface AskedChange extends AddressChange {
-    readonly language: Locale;
 }
 
 interface ConfirmedChange extends AddressChange {
@@ -61,7 +58,7 @@ interface ConfirmedChange extends AddressChange {
 
 const askChange = createWorkflow(
     'ask-email-change',
-    (input: WorkflowData<AskedChange>) => {
+    (input: WorkflowData<AddressChange>) => {
         allowAccountMail(MessageKind.EmailChangeNotice);
         allowAccountMail(MessageKind.EmailChangeConfirm).config({
             name: 'allow-mail-to-new-address',
@@ -222,7 +219,12 @@ export async function confirmEmailChange(
     {
         code,
         customerId,
-    }: { readonly code: string; readonly customerId: string | null },
+        language,
+    }: {
+        readonly code: string;
+        readonly customerId: string | null;
+        readonly language: Locale;
+    },
 ): Promise<EmailChanged> {
     const { kind, subject, target } = await scope
         .resolve<PeopleService>(PEOPLE_MODULE)
@@ -245,7 +247,7 @@ export async function confirmEmailChange(
             throwProblem(ProblemCode.AddressInUse, {});
         }
         const { result } = await confirmChange(scope).run({
-            input: { code, customerId: subject, newEmail, oldEmail },
+            input: { code, customerId: subject, language, newEmail, oldEmail },
         });
         return result;
     });

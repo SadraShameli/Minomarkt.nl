@@ -7,8 +7,10 @@ import type { CustomerOrder as MailOrder } from '@minomarkt/emails/lib/values';
 import { paymentAddress } from '@minomarkt/shared/payment-address';
 import { OrderedPackage } from '@minomarkt/shared/shapes/catalogue';
 import { OrderedChoices } from '@minomarkt/shared/shapes/choices';
+import { StoredLocale } from '@minomarkt/shared/shapes/locale';
 import type { OrderLine, OrderView } from '@minomarkt/shared/shapes/order';
 import { DishUnit } from '@minomarkt/shared/values/catalogue';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import {
     AmountPart,
     BookingState,
@@ -304,8 +306,9 @@ function lineOf(
 }
 
 function lastAttemptOf(
-    { received_at, way_to_pay }: OrderRow,
+    { language, received_at, way_to_pay }: OrderRow,
     payments: readonly MollieRow[],
+    page: Locale | undefined,
 ): OrderView['lastAttempt'] {
     const attempts = payments.filter(
         ({ created_at }) =>
@@ -324,7 +327,9 @@ function lastAttemptOf(
               state: last.state,
               startedAt: (last.made_at ?? last.created_at).toISOString(),
               payAddress:
-                  last.state === PaymentState.Open
+                  last.state === PaymentState.Open &&
+                  (page === undefined ||
+                      StoredLocale.parse(last.language ?? language) === page)
                       ? paymentAddress(last.pay_address)
                       : null,
           };
@@ -462,6 +467,7 @@ async function wasMoved(
 export async function readCustomerOrder(
     scope: MedusaContainer,
     orderId: string,
+    page?: Locale,
 ): Promise<CustomerOrder> {
     const now = new Date();
     const ofOrder = { order_id: orderId };
@@ -582,7 +588,7 @@ export async function readCustomerOrder(
               : null;
     const number = String(record.visible_number);
     const { address, againAddress } = orderAddresses(number, record.access_key);
-    const lastAttempt = lastAttemptOf(record, attempts);
+    const lastAttempt = lastAttemptOf(record, attempts, page);
     const paid = wayPaid(record, { cash, online: attempts });
     const contact = stored.shipping_address;
     return {

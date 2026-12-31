@@ -82,11 +82,26 @@ describe('ordering and paying', () => {
                 cardToken: TOKEN,
                 channel: 'site',
                 key: 'invented-key-1',
+                language: INPUT.language,
                 method: 'creditcard',
                 orderId: 'order_1',
                 placedForCents: INPUT.expectedTotalCents,
             },
         });
+    });
+
+    it('returns to the order for a replay in another language', async () => {
+        start.mockResolvedValue({
+            result: {
+                attemptId: 'molpay_1',
+                differentLanguage: true,
+                payAddress: 'https://pay.example.test/',
+                state: 'open',
+            },
+        });
+        expect(await order()).toEqual(PLACED);
+        expect(warn).not.toHaveBeenCalled();
+        expect(start).toHaveBeenCalledOnce();
     });
 
     it('starts no payment when there is one, or none is due', async () => {

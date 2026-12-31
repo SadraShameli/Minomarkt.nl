@@ -1,6 +1,7 @@
 'use client';
 
 import { APIProvider, Map } from '@vis.gl/react-google-maps';
+import { useLocale } from 'next-intl';
 import { useEffect, useEffectEvent, useState } from 'react';
 
 import { cn } from '~/lib/utils';
@@ -36,6 +37,7 @@ export function StartedMap({
     placeId,
     zoom,
 }: StartedMapProps) {
+    const locale = useLocale();
     const [isDrawn, setIsDrawn] = useState(false);
     const show = useEffectEvent(onShown);
     const leave = useEffectEvent(onGone);
@@ -59,6 +61,7 @@ export function StartedMap({
         >
             <APIProvider
                 apiKey={apiKey}
+                language={locale}
                 libraries={LIBRARIES}
                 onError={onFail}
                 version="weekly"

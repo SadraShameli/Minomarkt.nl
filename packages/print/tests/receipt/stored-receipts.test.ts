@@ -12,7 +12,7 @@ import {
 } from '@minomarkt/shared/values/order';
 import { describe, expect, it } from 'vitest';
 
-import { DRINK, inventOrder, SOUP } from '../samples.ts';
+import { DRINK, inventOrder, inventReceipt, SOUP } from '../samples.ts';
 import stored from './stored-receipts.json';
 
 const PAPERS = Object.values(PaperLayout);
@@ -43,6 +43,23 @@ describe.each(stored)('a stored $kind, $number,', (old) => {
             total: old.total,
         });
     });
+});
+
+it('accepts both old lines and the same lines with translation ids', () => {
+    const old = Receipt.parse(stored[0]);
+    expect(old.lines[0]?.lineId).toBeNull();
+    const current = inventReceipt(inventOrder([SOUP]));
+    expect(Receipt.parse(current).lines[0]?.lineId).toBe(SOUP.id);
+});
+
+it('opens grouped amounts saved before source lines existed', () => {
+    const old = Receipt.parse({
+        ...stored[0],
+        removedDishes: [{ name: 'Soep', grossCents: 100 }],
+        packageDiscounts: [{ name: 'Pakket', cents: 50 }],
+    });
+    expect(old.removedDishes[0]?.sources).toEqual([]);
+    expect(old.packageDiscounts[0]?.sources).toEqual([]);
 });
 
 it('names money that is open now also on an old receipt', () => {

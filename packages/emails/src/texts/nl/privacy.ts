@@ -51,7 +51,7 @@ export const privacy = {
             expiresOn: 'Verloopt op',
             firstName: 'Voornaam',
             lastName: 'Achternaam',
-            madeOn: 'Gemaakt op',
+            madeOn: 'Uitgiftedatum',
             marketing: 'Toestemming voor marketing',
             measuringNumbers: 'Meetnummers',
             name: 'Naam',

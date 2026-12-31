@@ -32,7 +32,7 @@ export async function beginPayment(
                 orderId,
             });
         }
-        return address;
+        return result.differentLanguage ? null : address;
     } catch (error) {
         const problem = readProblem(error);
         if (

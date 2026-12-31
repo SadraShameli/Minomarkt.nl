@@ -21,7 +21,7 @@ import { ReopenedCart } from '@minomarkt/shared/shapes/cart';
 import { ReviewQuestion } from '@minomarkt/shared/shapes/checkout';
 import { OrderView, PlacedOrder } from '@minomarkt/shared/shapes/order';
 import { ShopProblem } from '@minomarkt/shared/shapes/problem';
-import { DEFAULT_LOCALE } from '@minomarkt/shared/values/locale';
+import { DEFAULT_LOCALE, Locale } from '@minomarkt/shared/values/locale';
 import {
     BookingState,
     OrderState,
@@ -87,6 +87,7 @@ async function press(
     { key, number }: Pick<Ordered, 'key' | 'number'>,
     action: string,
     body: object = {},
+    language: Locale = DEFAULT_LOCALE,
 ): Promise<unknown> {
     visitors += 1;
     const response = await shop.ask(
@@ -96,6 +97,7 @@ async function press(
             headers: {
                 'content-type': 'application/json',
                 'x-visitor-ip': `203.0.113.${visitors}`,
+                'x-medusa-locale': language,
             },
             method: 'POST',
         },
@@ -181,6 +183,53 @@ function payInTheShop(order: Ordered) {
 }
 
 describe('the buttons of an order that is not paid', () => {
+    it('keeps the contact language during automatic settlement', async () => {
+        const order = await newOrder(WayToPay.Online);
+        const before = await recordOf(order.orderId);
+        const view = await press(order, 'returned', {}, Locale.Persian);
+        expect(OrderView.parse(view).number).toBe(String(order.number));
+        const after = await recordOf(order.orderId);
+        expect(after.contact_language).toBe(before.contact_language);
+    });
+
+    it('keeps the contact language after invalid input', async () => {
+        const order = await newOrder(WayToPay.Cash);
+        const before = await recordOf(order.orderId);
+        for (const action of ['pay', 'way', 'cancel', 'returned']) {
+            const invalid = { key: '', redirectFailed: 'invalid' };
+            const response = await press(
+                order,
+                action,
+                invalid,
+                Locale.Persian,
+            );
+            expect(codeOf(response)).toBe(ProblemCode.DetailsMissing);
+            const after = await recordOf(order.orderId);
+            expect(after.contact_language).toBe(before.contact_language);
+        }
+    });
+
+    it('keeps one payment across languages for one press', async () => {
+        const order = await newOrder(WayToPay.Cash);
+        const { openCents } = await readOrderMoney(shop.scope, order.orderId);
+        const body = {
+            ...IDEAL,
+            expectedOpenCents: openCents,
+            key: crypto.randomUUID(),
+        };
+        const first = PlacedOrder.parse(await press(order, 'pay', body));
+        const again = PlacedOrder.parse(
+            await press(order, 'pay', body, Locale.Persian),
+        );
+        expect(first.payAddress).not.toBeNull();
+        expect(again.payAddress).toBeNull();
+        expect(again.address).toBe(first.address);
+        const attempts = await shop.scope
+            .resolve<PaymentsService>(PAYMENTS_MODULE)
+            .listMolliePayments({ order_id: order.orderId });
+        expect(attempts).toHaveLength(1);
+    });
+
     it('pays again after a failed payment', async () => {
         const order = await newOrder(WayToPay.Online);
         await chooseAtMollie(order, PaymentChoice.Failed);

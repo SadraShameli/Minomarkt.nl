@@ -2,7 +2,7 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { makeOnce } from '~/lib/make-once';
+import { makeOnce, scopedActionKey } from '~/lib/make-once';
 
 vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 
@@ -33,6 +33,18 @@ beforeEach(() => {
 });
 
 describe('makeOnce', () => {
+    it('keeps long keys distinct and repeatable after scoping', async () => {
+        const key = 'x'.repeat(200);
+        const first = scopedActionKey(`order-again:one:${key}`);
+        const second = scopedActionKey(`order-again:two:${key}`);
+        expect(scopedActionKey(KEY)).toBe(KEY);
+        expect(await makeOnce(scope, first, make)).toEqual(
+            await makeOnce(scope, first, make),
+        );
+        await makeOnce(scope, second, make);
+        expect(made).toBe(2);
+    });
+
     it('gives the first answer to the same press', async () => {
         const first = await makeOnce(scope, KEY, make);
         expect(await makeOnce(scope, KEY, make)).toEqual(first);

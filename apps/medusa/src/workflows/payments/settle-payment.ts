@@ -364,6 +364,7 @@ const readAttemptMessage = createStep(
                 key: `order:${orderId}:${kind}:${paymentId}`,
                 kind,
                 subject: { type: SubjectType.Order, id: orderId },
+                language: shop.language,
                 values: { order: customer, payAddress },
             },
         });

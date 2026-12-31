@@ -1,6 +1,5 @@
 import { amountText } from '@minomarkt/shared/amounts';
 import { choiceText } from '@minomarkt/shared/choices/choice-text';
-import { momentText } from '@minomarkt/shared/format';
 import type { Receipt } from '@minomarkt/shared/shapes/receipt';
 import { Locale } from '@minomarkt/shared/values/locale';
 import { DocumentKind } from '@minomarkt/shared/values/order';
@@ -9,6 +8,7 @@ import type { ReactNode } from 'react';
 import {
     detailRows,
     discountRows,
+    orderMoment,
     type ReceiptRow,
     sellerRows,
     settledRows,
@@ -97,7 +97,7 @@ export function ThermalReceipt({ receipt }: { readonly receipt: Receipt }) {
     return (
         <ThermalFrame
             brand={seller.name}
-            createdLabel={momentText(receipt.orderedAt)}
+            createdLabel={orderMoment(receipt)}
             number={`#${receipt.orderNumber}`}
         >
             {kind === DocumentKind.RefundReceipt && (

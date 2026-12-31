@@ -12,7 +12,7 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import { captureError } from '@minomarkt/observability/logger';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import type { CartNotes, ReopenedCart } from '@minomarkt/shared/shapes/cart';
+import { type CartNotes, ReopenedCart } from '@minomarkt/shared/shapes/cart';
 import type {
     ChangedOrder,
     ReopenCartInput,
@@ -31,7 +31,7 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { z } from 'zod';
 
 import { SmallLock, underSmallLock, withCartLock } from '~/lib/locks';
-import { makeOnce } from '~/lib/make-once';
+import { makeOnce, scopedActionKey } from '~/lib/make-once';
 import { readProblem, throwProblem } from '~/lib/problem';
 import { comingOpening } from '~/modules/system/settings/coming-opening';
 import { readSettings } from '~/modules/system/settings/read';
@@ -589,24 +589,14 @@ async function mayReopen(
     return isUnpaid(record.state) || givesCartBack(record);
 }
 
-async function answerFrom(
-    scope: MedusaContainer,
-    { cartId, oldCartId }: Reopening,
-    language: Locale,
-): Promise<ReopenedCart> {
-    const [cart, now, old] = await Promise.all([
-        readCartView(scope, cartId, language),
-        readCart(scope, cartId),
-        readCart(scope, oldCartId),
-    ]);
-    return { cart, cartId, lines: movedLines(now, old) };
-}
+const MovedCart = ReopenedCart.pick({ cartId: true, lines: true });
+const ReopenResult = z.union([MovedCart, z.object({ number: z.string() })]);
 
 async function reopenOnce(
     scope: MedusaContainer,
     request: AskedToReopen,
     orderId: string,
-): Promise<ChangedOrder> {
+): Promise<z.infer<typeof ReopenResult>> {
     const { actor, input, language } = request;
     await askMollie(scope, orderId);
     const [view, isPossible] = await Promise.all([
@@ -614,7 +604,7 @@ async function reopenOnce(
         mayReopen(scope, orderId),
     ]);
     if (!isPossible) {
-        return view;
+        return { number: view.number };
     }
     requireNoCheckByBank(view);
     if (!input.cancelsOrder) {
@@ -634,20 +624,44 @@ async function reopenOnce(
         if (await mayReopen(scope, orderId)) {
             throw error;
         }
-        return viewOfOrder(scope, orderId, language);
+        return { number: view.number };
     }
     await addOldDiscounts(scope).run({ input: reopening }).catch(captureError);
-    return answerFrom(scope, reopening, language);
+    const { cartId, oldCartId } = reopening;
+    const [now, old] = await Promise.all([
+        readCart(scope, cartId),
+        readCart(scope, oldCartId),
+    ]);
+    return { cartId, lines: movedLines(now, old) };
 }
 
 export async function reopenCart(
     scope: MedusaContainer,
     request: AskedToReopen,
 ): Promise<ChangedOrder> {
-    const orderId = await findAskedOrder(scope, request.asked);
-    return makeOnce(scope, `reopen-cart:${orderId}:${request.input.key}`, () =>
-        underSmallLock(scope, SmallLock.reopened(orderId), () =>
-            reopenOnce(scope, request, orderId),
-        ),
+    const { orderId, rememberLanguage } = await findAskedOrder(
+        scope,
+        request.asked,
     );
+    await rememberLanguage(request.language);
+    const result = await makeOnce(
+        scope,
+        scopedActionKey(`reopen-cart:${orderId}:${request.input.key}`),
+        () =>
+            underSmallLock(scope, SmallLock.reopened(orderId), () =>
+                reopenOnce(scope, request, orderId),
+            ),
+    );
+    const saved = ReopenResult.parse(result);
+    if ('number' in saved) {
+        return viewOfOrder(scope, orderId, request.language);
+    }
+    await requireOwnCart(scope, {
+        cartId: saved.cartId,
+        customerId: request.asked.customerId,
+    });
+    return {
+        ...saved,
+        cart: await readCartView(scope, saved.cartId, request.language),
+    };
 }

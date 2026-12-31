@@ -19,7 +19,7 @@ import {
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { Id } from '@minomarkt/shared/shapes/basics';
 import { readRenderRefusal } from '@minomarkt/shared/shapes/render-refusal';
-import { DEFAULT_LOCALE } from '@minomarkt/shared/values/locale';
+import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
 import { DocumentKind, PaperLayout } from '@minomarkt/shared/values/order';
 import { TO_BE_PICKED_UP } from '@minomarkt/shared/values/order-steps';
 import {
@@ -34,7 +34,6 @@ import { DOCUMENTS_MODULE } from '~/modules/documents/index';
 import type { DocumentsService } from '~/modules/documents/service';
 import { PrintRefusal } from '~/modules/printing/refusals';
 import { writeLog } from '~/modules/staff/access/log';
-import { languageOfOrder } from '~/workflows/messages/language-of';
 import { receiptAsCustomerRead } from '~/workflows/orders/read/as-customer-read';
 import { readCustomerOrder } from '~/workflows/orders/read/customer-order';
 import { type AskedAction, orRefuse } from '~/workflows/orders/staff-step';
@@ -176,25 +175,28 @@ export async function renderReceipt(
     {
         document: documentId,
         isForStaff,
+        language,
         ...question
-    }: ReceiptQuestion & { readonly isForStaff: boolean },
+    }: ReceiptQuestion & {
+        readonly isForStaff: boolean;
+        readonly language: Locale;
+    },
 ) {
-    const [document, order, language] = await Promise.all([
+    const [document, order] = await Promise.all([
         findDocument(scope, orderId, documentId),
         readCustomerOrder(scope, orderId),
-        isForStaff ? DEFAULT_LOCALE : languageOfOrder(scope, orderId),
     ]);
     const saved = withPresent(document.content, order);
     const present = isForStaff
         ? saved
-        : await receiptAsCustomerRead(scope, orderId, saved);
+        : await receiptAsCustomerRead(scope, orderId, saved, language, order);
     const isForPerson =
         document.kind === DocumentKind.Invoice ||
         (isForStaff && TO_BE_PICKED_UP.includes(order.state));
     const receipt = isForPerson ? present : withoutPerson(present);
     const file = await toFile(
         receiptPage(receipt, question.paper, language),
-        receiptFileName(receipt, question.paper),
+        receiptFileName(receipt, question.paper, language),
         question,
     );
     return { document, file };
@@ -211,7 +213,12 @@ export async function downloadReceipt(
     const { document, file } = await orRefuse(
         scope,
         { ...asked, action, subject: orderId },
-        () => renderReceipt(scope, orderId, { ...question, isForStaff: true }),
+        () =>
+            renderReceipt(scope, orderId, {
+                ...question,
+                isForStaff: true,
+                language: DEFAULT_LOCALE,
+            }),
     );
     if (question.kind !== FileKind.Html || question.print) {
         await writeLog(scope, {

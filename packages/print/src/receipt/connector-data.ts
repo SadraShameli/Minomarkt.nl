@@ -293,11 +293,19 @@ function cutRow({ label, value }: ReceiptRow): ReceiptRow {
     };
 }
 
+export function orderMoment(
+    { orderedAt }: Receipt,
+    locale: Locale = DEFAULT_LOCALE,
+): string {
+    const { orderedOn } = receiptTextsIn(locale);
+    return `${orderedOn} ${momentText(orderedAt, locale)}`;
+}
+
 export function connectorData(content: Receipt): ReceiptData {
     return {
         brand: content.seller.name,
         number: content.orderNumber,
-        createdLabel: momentText(content.orderedAt),
+        createdLabel: orderMoment(content),
         rows: [
             ...detailRows(content),
             ...settledRows(content),

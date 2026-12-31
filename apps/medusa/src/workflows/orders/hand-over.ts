@@ -242,11 +242,12 @@ const carryOutHandOver = createWorkflow(
             state: OrderState.PickedUp,
         });
         queueMessage(
-            transform({ order }, ({ order: { customer, orderId: id } }) => ({
-                key: `order:${id}:${MessageKind.OrderFinished}`,
+            transform({ order }, ({ order: given }) => ({
+                language: given.shop.language,
+                key: `order:${given.orderId}:${MessageKind.OrderFinished}`,
                 kind: MessageKind.OrderFinished,
-                subject: { type: SubjectType.Order, id },
-                values: { order: customer },
+                subject: { type: SubjectType.Order, id: given.orderId },
+                values: { order: given.customer },
             })),
         );
         finishStaffStep(input, OrderState.PickedUp, ShopEvent.OrderPickedUp);

@@ -71,6 +71,7 @@ interface CorrectDetailsInput extends CorrectionBase {
 }
 
 interface CorrectEmailInput extends CorrectionBase {
+    readonly language: Locale;
     readonly firstName: string;
     readonly linkSubjects: string[];
     readonly newEmail: string;
@@ -120,6 +121,7 @@ export const correctEmail = createWorkflow(
         putOnAddress(
             transform({ input }, ({ input: given }) => ({
                 customerId: given.customerId,
+                language: given.language,
                 newEmail: given.newEmail,
                 oldEmail: given.oldEmail,
             })),
@@ -140,6 +142,7 @@ export const correctEmail = createWorkflow(
             transform({ input }, ({ input: given }) => ({
                 key: `account:${MessageKind.EmailChanged}:${given.key}`,
                 kind: MessageKind.EmailChanged,
+                language: given.language,
                 receiver: given.oldEmail,
                 subject: { id: given.customerId, type: ActorKind.Customer },
                 values: { firstName: given.firstName },

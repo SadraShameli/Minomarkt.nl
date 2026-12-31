@@ -1,5 +1,7 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import type { Locale } from '@minomarkt/shared/values/locale';
 
+import { contactLanguage } from '~/modules/orders/contact-language';
 import { isSmsOn } from '~/modules/system/settings/services-on';
 import type { Usable } from '~/workflows/messages/channels';
 import { readUsable } from '~/workflows/messages/person-message';
@@ -16,6 +18,7 @@ import { readRefundsOfSale } from './queue-refund-message';
 import { type RefundMessage, refundMessage } from './refund-message';
 
 export interface OrderFacts {
+    readonly language: Locale;
     readonly order: CustomerOrder;
     readonly payAddress: string;
     readonly refund: RefundMessage | null;
@@ -54,8 +57,10 @@ export async function readOrderFacts(
         readLastRefund(scope, orderId),
         isSmsOn(),
     ]);
-    const order = await asCustomerRead(scope, orderId, dutch);
+    const language = contactLanguage(record);
+    const order = await asCustomerRead(scope, orderId, dutch, language);
     return {
+        language,
         order,
         payAddress: orderAddresses(order.number, record.access_key).payAddress,
         refund,

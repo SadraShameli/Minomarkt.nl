@@ -10,7 +10,11 @@ import type { DishService } from '~/modules/dish/service';
 import { LineWords } from '~/workflows/cart/read-cart';
 import { inLanguage } from '~/workflows/menu/in-language';
 import { readOwnAddresses } from '~/workflows/menu/local-addresses';
-import { linesInLanguage, withWords } from '~/workflows/menu/names-in-language';
+import {
+    choicesWithWords,
+    linesInLanguage,
+    withWords,
+} from '~/workflows/menu/names-in-language';
 import { termsInLanguage } from '~/workflows/menu/terms-in-language';
 import { languageOfOrder } from '~/workflows/messages/language-of';
 
@@ -52,6 +56,7 @@ async function readWords(
     orderId: string,
     language: Locale,
     { lines, removedDishes }: OrderedDishes,
+    historical: readonly ReceiptLine[] = [],
 ): Promise<ReadonlyMap<string, LineWords>> {
     const [orderLanguage, items] = await Promise.all([
         languageOfOrder(scope, orderId),
@@ -64,13 +69,20 @@ async function readWords(
                 : [],
         ),
     );
-    const removed = removedDishes.map(({ id, name }) => ({
-        choices: [],
-        dishId: items.find((item) => item.id === id)?.product_id ?? null,
-        id,
-        name,
-        package: null,
-    }));
+    const removed = removedDishes.map(({ id, name }) => {
+        const exact = historical.find((line) => line.lineId === id);
+        const older = historical.filter(
+            (line) => line.lineId === null && line.name === name,
+        );
+        const source = exact ?? (older.length === 1 ? older[0] : undefined);
+        return {
+            choices: source?.choices ?? [],
+            dishId: items.find((item) => item.id === id)?.product_id ?? null,
+            id,
+            name,
+            package: null,
+        };
+    });
     const added = [...lines, ...removed].filter(({ id }) => !kept.has(id));
     const words = await linesInLanguage(scope, language, added);
     return new Map([
@@ -112,9 +124,8 @@ export async function asCustomerRead<Order extends OrderedDishes>(
     scope: MedusaContainer,
     orderId: string,
     order: Order,
-    languageOfPage?: Locale,
+    language: Locale,
 ): Promise<Order> {
-    const language = languageOfPage ?? (await languageOfOrder(scope, orderId));
     if (language === DEFAULT_LOCALE) {
         return order;
     }
@@ -150,43 +161,85 @@ export async function asCustomerRead<Order extends OrderedDishes>(
     };
 }
 
+function legacyLineId(
+    line: ReceiptLine,
+    order: OrderedDishes,
+): string | undefined {
+    const matching = order.lines.filter(
+        (dish) =>
+            dish.name === line.name &&
+            (dish.package?.name ?? null) === line.packageName &&
+            dish.choices.length === line.choices.length &&
+            line.choices.every(({ choiceId, label, groupTitle }, index) => {
+                const choice = dish.choices[index];
+                return (
+                    choice?.choiceId === choiceId &&
+                    choice.label === label &&
+                    choice.groupTitle === groupTitle
+                );
+            }),
+    );
+    const candidates = [
+        ...matching,
+        ...order.removedDishes.filter((dish) => dish.name === line.name),
+    ];
+    return candidates.length === 1 ? candidates[0]?.id : undefined;
+}
+
+function uniqueNames(
+    entries: readonly (readonly [string, string | undefined])[],
+): ReadonlyMap<string, string | undefined> {
+    const names = new Map<string, string | undefined>();
+    for (const [original, translated] of entries) {
+        const conflict =
+            names.has(original) && names.get(original) !== translated;
+        names.set(original, conflict ? undefined : translated);
+    }
+    return names;
+}
+
+function translatedAmounts(
+    {
+        name,
+        sources,
+    }: Pick<Receipt['removedDishes'][number], 'name' | 'sources'>,
+    total: number,
+    fallback: ReadonlyMap<string, string | undefined>,
+    translate: (id: string) => string | null | undefined,
+) {
+    const sum = sources.reduce((n, row) => n + row.cents, 0);
+    if (sources.length === 0 || sum !== total) {
+        return [{ name: fallback.get(name) ?? name, cents: total }];
+    }
+    const amounts = new Map<string, number>();
+    for (const { lineId, cents } of sources) {
+        const label = translate(lineId) ?? name;
+        amounts.set(label, (amounts.get(label) ?? 0) + cents);
+    }
+    return [...amounts].flatMap(([label, cents]) =>
+        cents === 0 ? [] : [{ name: label, cents }],
+    );
+}
+
 function receiptLineAsRead(
     line: ReceiptLine,
-    pairs: readonly (readonly [OrderLine, OrderLine])[],
-    packages: ReadonlyMap<string, string>,
+    order: OrderedDishes,
+    words: ReadonlyMap<string, LineWords>,
+    packages: ReadonlyMap<string, string | undefined>,
 ): ReceiptLine {
-    const pair = pairs.find(
-        ([dutch]) =>
-            dutch.name === line.name &&
-            line.choices.every(({ choiceId, label }) =>
-                dutch.choices.some(
-                    (choice) =>
-                        choice.choiceId === choiceId && choice.label === label,
-                ),
-            ),
-    );
+    const id = line.lineId ?? legacyLineId(line, order);
+    const shown = id === undefined ? undefined : words.get(id);
     const { packageName } = line;
     return {
         ...line,
+        name: shown?.name ?? line.name,
         packageName:
             packageName === null
                 ? null
-                : (packages.get(packageName) ?? packageName),
-        ...(pair !== undefined && {
-            name: pair[1].name,
-            choices: line.choices.map((choice) => {
-                const shown = pair[1].choices.find(
-                    ({ choiceId }) => choiceId === choice.choiceId,
-                );
-                return shown === undefined
-                    ? choice
-                    : {
-                          ...choice,
-                          groupTitle: shown.groupTitle,
-                          label: shown.label,
-                      };
-            }),
-        }),
+                : (shown?.packageName ??
+                  packages.get(packageName) ??
+                  packageName),
+        choices: shown ? choicesWithWords(line.choices, shown) : line.choices,
     };
 }
 
@@ -194,41 +247,50 @@ export async function receiptAsCustomerRead(
     scope: MedusaContainer,
     orderId: string,
     receipt: Receipt,
+    language: Locale,
+    current?: OrderedDishes,
 ): Promise<Receipt> {
-    if ((await languageOfOrder(scope, orderId)) === DEFAULT_LOCALE) {
+    if (language === DEFAULT_LOCALE) {
         return receipt;
     }
-    const dutch = await readCustomerOrder(scope, orderId);
-    const shown = await asCustomerRead(scope, orderId, dutch);
-    const pairs = dutch.lines.flatMap((line, place) => {
-        const other = shown.lines[place];
-        return other === undefined ? [] : [[line, other] as const];
-    });
-    const packages = new Map(
-        pairs.flatMap(([{ package: one }, { package: other }]) =>
-            one === null || other === null
-                ? []
-                : [[one.name, other.name] as const],
-        ),
+    const dutch = current ?? (await readCustomerOrder(scope, orderId));
+    const words = await readWords(
+        scope,
+        orderId,
+        language,
+        dutch,
+        receipt.lines,
     );
-    const removed = new Map(
-        dutch.removedDishes.map(({ name }, place) => [
-            name,
-            shown.removedDishes[place]?.name,
-        ]),
+    const packages = uniqueNames(
+        dutch.lines.flatMap(({ id, package: ordered }) => {
+            const name = words.get(id)?.packageName ?? undefined;
+            return ordered ? [[ordered.name, name] as const] : [];
+        }),
+    );
+    const removed = uniqueNames(
+        dutch.removedDishes.map(({ id, name }) => [name, words.get(id)?.name]),
     );
     return {
         ...receipt,
-        removedDishes: receipt.removedDishes.map((dish) => ({
-            ...dish,
-            name: removed.get(dish.name) ?? dish.name,
-        })),
-        lines: receipt.lines.map((line) =>
-            receiptLineAsRead(line, pairs, packages),
+        removedDishes: receipt.removedDishes.flatMap((dish) =>
+            translatedAmounts(
+                dish,
+                dish.grossCents,
+                removed,
+                (id) => words.get(id)?.name,
+            ).map(({ name, cents }) => ({
+                name,
+                grossCents: cents,
+                sources: [],
+            })),
         ),
-        packageDiscounts: receipt.packageDiscounts.map((discount) => ({
-            ...discount,
-            name: packages.get(discount.name) ?? discount.name,
-        })),
+        lines: receipt.lines.map((line) =>
+            receiptLineAsRead(line, dutch, words, packages),
+        ),
+        packageDiscounts: receipt.packageDiscounts.flatMap((discount) =>
+            translatedAmounts(discount, discount.cents, packages, (id) =>
+                discount.name ? words.get(id)?.packageName : null,
+            ).map((row) => ({ ...row, sources: [] })),
+        ),
     };
 }

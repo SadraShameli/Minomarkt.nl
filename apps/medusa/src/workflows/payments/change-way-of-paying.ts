@@ -194,6 +194,7 @@ export async function changeWayOfPaying(
         channel,
         expectedOpenCents,
         key,
+        language: input.language,
         method,
         orderId,
     });

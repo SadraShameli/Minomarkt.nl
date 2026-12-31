@@ -7,6 +7,7 @@ import {
     SOUP,
 } from '@minomarkt/print/tests/samples';
 import { ProblemCode } from '@minomarkt/shared/problems';
+import { Locale } from '@minomarkt/shared/values/locale';
 import {
     DocumentKind,
     OrderState,
@@ -27,7 +28,6 @@ import {
 
 const known = vi.hoisted(() => ({
     documentFor: vi.fn(),
-    language: { current: 'nl' },
     receiptAsCustomerRead: vi.fn(),
     readCustomerOrder: vi.fn(),
     writeLog: vi.fn(),
@@ -36,7 +36,6 @@ const ask = vi.fn<typeof fetch>();
 const scope = {
     resolve: () => ({
         findOfOrder: async () => null,
-        listOrderRecords: async () => [{ language: known.language.current }],
     }),
 } as unknown as MedusaContainer;
 const STAFF = {
@@ -115,7 +114,6 @@ beforeEach(() => {
     vi.clearAllMocks();
     vi.stubGlobal('fetch', ask);
     ask.mockImplementation(async () => new Response('file'));
-    known.language.current = 'nl';
     known.receiptAsCustomerRead.mockImplementation(
         async (_scope: unknown, _orderId: string, one: unknown) => one,
     );
@@ -221,21 +219,26 @@ describe('the language of a receipt', () => {
         renderReceipt(scope, 'order_invented', {
             document: undefined,
             isForStaff,
+            language: isForStaff ? Locale.Dutch : Locale.Arabic,
             kind: FileKind.Html,
             paper: PaperLayout.A4,
             print: false,
         });
 
-    it('is that of the order for the customer', async () => {
-        known.language.current = 'ar';
+    it('uses the page language for the customer', async () => {
         const { file } = await forWhom(false);
         expect(file.content).toContain('<html dir="rtl" lang="ar">');
         expect(file.content).toContain('(Totaal)');
-        expect(known.receiptAsCustomerRead).toHaveBeenCalledOnce();
+        expect(known.receiptAsCustomerRead).toHaveBeenCalledWith(
+            scope,
+            'order_invented',
+            expect.anything(),
+            Locale.Arabic,
+            orderIn(OrderState.Received),
+        );
     });
 
     it('is Dutch for the staff', async () => {
-        known.language.current = 'ar';
         const { file } = await forWhom(true);
         expect(file.content).toContain('<html dir="ltr" lang="nl">');
         expect(known.receiptAsCustomerRead).not.toHaveBeenCalled();

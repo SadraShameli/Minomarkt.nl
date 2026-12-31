@@ -30,7 +30,7 @@ import { z } from 'zod';
 
 import { mapTogether } from '~/lib/do-each';
 import { SmallLock, underSmallLock } from '~/lib/locks';
-import { makeOnce } from '~/lib/make-once';
+import { makeOnce, scopedActionKey } from '~/lib/make-once';
 import { personKeys } from '~/lib/person-key';
 import { throwProblem } from '~/lib/problem';
 import { ORDERS_MODULE } from '~/modules/orders/index';
@@ -341,8 +341,10 @@ export async function claimOrders(
         throw new Error(`Customer ${customerId} has no address.`);
     }
     return underSmallLock(scope, SmallLock.address(emailKey), () =>
-        makeOnce(scope, `claim-orders:${customerId}:${key}`, () =>
-            claimOnce(scope, customerId, language),
+        makeOnce(
+            scope,
+            scopedActionKey(`claim-orders:${customerId}:${key}`),
+            () => claimOnce(scope, customerId, language),
         ),
     );
 }

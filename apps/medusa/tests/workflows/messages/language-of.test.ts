@@ -3,7 +3,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import { PEOPLE_MODULE } from '~/modules/people/index';
-import { languageOfPerson } from '~/workflows/messages/language-of';
+import {
+    languageOfOrder,
+    languageOfPerson,
+    orderMessageLanguage,
+} from '~/workflows/messages/language-of';
 
 vi.mock('~/lib/person-key', () => ({
     personKeys: ({
@@ -38,6 +42,14 @@ beforeEach(() => {
 });
 
 describe('the language of a person', () => {
+    it('keeps the original words separate from new messages', async () => {
+        listOrderRecords.mockResolvedValue([
+            { language: 'nl', contact_language: 'fa' },
+        ]);
+        expect(await orderMessageLanguage(scope, 'order_1')).toBe('fa');
+        expect(await languageOfOrder(scope, 'order_1')).toBe('nl');
+    });
+
     it('is that of the account', async () => {
         listCustomerProfiles.mockResolvedValue([{ language: 'tr' }]);
         listOrderRecords.mockResolvedValue([{ language: 'pl' }]);
@@ -62,7 +74,7 @@ describe('the language of a person', () => {
             { email_key: `key of ${EMAIL}` },
             {
                 order: { placed_at: 'DESC' },
-                select: ['id', 'language'],
+                select: ['id', 'language', 'contact_language'],
                 take: 1,
             },
         );

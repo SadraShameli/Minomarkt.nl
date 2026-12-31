@@ -94,6 +94,7 @@ export async function readMessageOrder(
             scope,
             orderId,
             customerOrderOf(order, addresses),
+            order.language,
         ),
         shop: order,
         payAddress: addresses.payAddress,
@@ -123,15 +124,16 @@ function smsOfCancel(order: CustomerOrder, unpaid: boolean) {
 }
 
 export function queueConfirmation(order: WorkflowData<MessageOrder>): void {
-    const mail = transform({ order }, ({ order: { customer, orderId } }) => ({
-        subject: { type: SubjectType.Order, id: orderId },
-        values: { order: customer },
+    const mail = transform({ order }, ({ order: given }) => ({
+        language: given.shop.language,
+        subject: { type: SubjectType.Order, id: given.orderId },
+        values: { order: given.customer },
         smsValues: {
-            address: customer.address,
-            late: customer.late,
-            name: customer.contact.firstName,
-            number: customer.number,
-            pickup: customer.pickup,
+            address: given.customer.address,
+            late: given.customer.late,
+            name: given.customer.contact.firstName,
+            number: given.customer.number,
+            pickup: given.customer.pickup,
         },
     }));
     const confirmed = queueMessage(
@@ -148,7 +150,8 @@ export function queueConfirmation(order: WorkflowData<MessageOrder>): void {
         (queued) => queued.confirmed === MESSAGE_OFF,
     ).then(() => {
         queueMessage(
-            transform({ mail }, ({ mail: { subject, values } }) => ({
+            transform({ mail }, ({ mail: { subject, values, language } }) => ({
+                language,
                 subject,
                 values,
                 key: `order:${subject.id}:${MessageKind.OrderReceivedShort}`,
@@ -168,7 +171,8 @@ export function queueCancelled(
         (given) => given.isWanted,
     ).then(() =>
         queueMessage(
-            transform({ order }, ({ order: { customer, orderId } }) => ({
+            transform({ order }, ({ order: { customer, orderId, shop } }) => ({
+                language: shop.language,
                 subject: { type: SubjectType.Order, id: orderId },
                 values: { order: customer },
                 smsValues: smsOfCancel(customer, false),
@@ -183,7 +187,8 @@ export function queueCancelled(
         (queued) => queued.cancelled === MESSAGE_OFF,
     ).then(() => {
         queueMessage(
-            transform({ order }, ({ order: { customer, orderId } }) => ({
+            transform({ order }, ({ order: { customer, orderId, shop } }) => ({
+                language: shop.language,
                 subject: { type: SubjectType.Order, id: orderId },
                 values: { order: customer },
                 key: `order:${orderId}:${MessageKind.OrderCancelledShort}`,
@@ -213,6 +218,7 @@ export function queueUnpaid(
                         payAddress: mayPay ? payAddress : null,
                     },
                     smsValues: smsOfCancel(customer, true),
+                    language: given.order.shop.language,
                     key: unpaidKey(orderId, attemptId),
                     kind: MessageKind.OrderUnpaid,
                 };

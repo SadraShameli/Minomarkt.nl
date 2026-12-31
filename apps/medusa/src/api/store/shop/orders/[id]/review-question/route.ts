@@ -10,7 +10,7 @@ export async function POST(
     response: MedusaResponse<ReviewQuestion>,
 ): Promise<void> {
     const { scope } = request;
-    const orderId = await findAskedOrder(scope, askedOrderOf(request));
+    const { orderId } = await findAskedOrder(scope, askedOrderOf(request));
     const { result } = await askReviewQuestion(scope).run({
         input: { orderId },
     });

@@ -84,6 +84,7 @@ vi.mock('~/workflows/messages/raise-alert', async () => {
 const EMAIL = 'sam@example.test';
 const ENDS = new Date('2027-01-10T12:00:00.000Z');
 const ASKED = {
+    language: 'tr',
     contact: EMAIL,
     id: 'privreq_1',
     kind: PrivacyKind.Erase,
@@ -102,8 +103,10 @@ async function ask(kind: PrivacyKind) {
 }
 
 async function confirm() {
-    return (await confirmPrivacy(scope).run({ input: { code: 'code' } }))
-        .result;
+    const { result } = await confirmPrivacy(scope).run({
+        input: { code: 'code', language: 'fa' },
+    });
+    return result;
 }
 
 beforeEach(() => {
@@ -256,6 +259,7 @@ describe('confirming', () => {
         });
         expect(people.updatePrivacyRequests).toHaveBeenCalledExactlyOnceWith({
             id: 'privreq_1',
+            language: 'fa',
             state: PrivacyState.Confirmed,
             waits_for_orders: false,
         });

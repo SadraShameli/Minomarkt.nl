@@ -19,6 +19,13 @@ approvals are outside this command.
 
 The last four need `bun run compose up -d --wait` and a `.env`; the browser and load tests also a local shop with the data of the move: [spec.md](../specs/030-data-move/spec.md). The integration and money tests make their own databases beside it and remove them. Once: `bun run playwright install chromium`.
 
+Integration and money files run in up to three independent forks. Each
+uses a fresh PostgreSQL clone, a Redis database selected by Vitest pool
+id and its own outside-service simulator. Start the server and worker
+together. The two directions of the change crash matrix run in different
+shops so repair jobs and forced lock cleanup cannot affect another case.
+Keep the provider browser pass and whole-shop mutations serial.
+
 Every test file belongs to exactly one of these commands: `tests/unit/test-scripts.test.ts`.
 
 ## The programs of the browser tests

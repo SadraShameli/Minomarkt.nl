@@ -25,6 +25,7 @@ export const OrderRecord = model
         handed_over_together: model.boolean().default(false),
         measuring: model.json().nullable(),
         google_review_asked_at: model.dateTime().nullable(),
+        contact_language: model.text().nullable(),
         language: model.text().default(DEFAULT_LOCALE),
         placed_at: model.dateTime(),
         received_at: model.dateTime().nullable(),

@@ -25,6 +25,7 @@ export async function orderAndPay(
             cardToken,
             channel,
             key,
+            language: order.language,
             method,
             orderId: placed.orderId,
             placedForCents: expectedTotalCents,

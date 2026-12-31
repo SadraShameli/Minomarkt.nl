@@ -54,7 +54,7 @@ export const privacy: Translated<typeof source> = {
             expiresOn: 'Expires on',
             firstName: 'First name',
             lastName: 'Last name',
-            madeOn: 'Created on',
+            madeOn: 'Issue date',
             marketing: 'Consent for marketing',
             measuringNumbers: 'Tracking numbers',
             name: 'Name',

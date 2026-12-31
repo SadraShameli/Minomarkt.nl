@@ -1,7 +1,7 @@
 import { Modules } from '@medusajs/framework/utils';
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
-import { directionOf, LOCALES } from '@minomarkt/shared/values/locale';
+import { directionOf, Locale, LOCALES } from '@minomarkt/shared/values/locale';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { z } from 'zod';
@@ -54,9 +54,13 @@ function ask(
     asked: number,
     question: string,
     token?: string,
+    language: Locale = Locale.Dutch,
 ): Promise<Response> {
     return shop.ask(`/store/shop/orders/${asked}/receipt?${question}`, {
-        headers: token ? { authorization: `Bearer ${token}` } : {},
+        headers: {
+            'x-medusa-locale': language,
+            ...(token && { authorization: `Bearer ${token}` }),
+        },
     });
 }
 
@@ -77,11 +81,15 @@ describe('the receipt of a customer', () => {
         expect(await answer.text()).toBe(PDF);
     });
 
-    it.each(LOCALES)('is drawn in %s for an order in it', async (language) => {
+    it.each(LOCALES)('follows the %s page', async (language) => {
         const orders = shop.scope.resolve<OrdersService>(ORDERS_MODULE);
         const [record] = await orders.listOrderRecords({ order_id: orderId });
-        await orders.updateOrderRecords({ id: record?.id ?? '', language });
-        expect((await ask(number, `key=${key}`)).status).toBe(200);
+        await orders.updateOrderRecords({
+            id: record?.id ?? '',
+            language: language === Locale.Dutch ? Locale.Persian : Locale.Dutch,
+        });
+        const response = await ask(number, `key=${key}`, undefined, language);
+        expect(response.status).toBe(200);
         const { html } = z
             .object({ html: z.string() })
             .parse(JSON.parse(asked));
@@ -89,6 +97,13 @@ describe('the receipt of a customer', () => {
             `<html dir="${directionOf(language)}" lang="${language}">`,
         );
         expect(html).toContain('Totaal');
+        if (language === Locale.Persian) {
+            expect(html).toContain('<title>minomarkt-رسید-');
+            expect(html).toContain('تاریخ سفارش');
+            expect(html).toContain('تاریخ صدور');
+            const header = response.headers.get('content-disposition') ?? '';
+            expect(header).toContain(encodeURIComponent('رسید'));
+        }
         expect(html).toContain("font-family:'Baloo Bhaijaan 2'");
     });
 

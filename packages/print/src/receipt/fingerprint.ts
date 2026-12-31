@@ -18,8 +18,21 @@ function fingerprintOf(content: object): string {
         .digest('hex');
 }
 
+function printedLines(lines: Receipt['lines']) {
+    return lines.map(({ lineId: _, ...printed }) => printed);
+}
+
+function printedRows<Row extends { sources: unknown }>(rows: Row[]) {
+    return rows.map(({ sources: _, ...printed }) => printed);
+}
+
 export function printFingerprint(receipt: Receipt): string {
-    return fingerprintOf(receipt);
+    return fingerprintOf({
+        ...receipt,
+        lines: printedLines(receipt.lines),
+        removedDishes: printedRows(receipt.removedDishes),
+        packageDiscounts: printedRows(receipt.packageDiscounts),
+    });
 }
 
 export function documentFingerprint({
@@ -39,11 +52,13 @@ export function documentFingerprint({
         coupons,
         depositCents,
         kind,
-        lines,
-        packageDiscounts,
+        lines: printedLines(lines),
+        packageDiscounts: printedRows(packageDiscounts),
         pointsCents,
         rates,
         total,
-        ...(removedDishes.length > 0 && { removedDishes }),
+        ...(removedDishes.length > 0 && {
+            removedDishes: printedRows(removedDishes),
+        }),
     });
 }

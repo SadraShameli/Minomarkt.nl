@@ -1,4 +1,6 @@
+import { LOCALES } from '@minomarkt/shared/values/locale';
 import { MeasuringChoice } from '@minomarkt/shared/values/people';
+import { withMessages } from '@minomarkt/web/tests/with-messages';
 import { act, render } from '@testing-library/react';
 import { useEffect } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -66,9 +68,21 @@ beforeEach(() => {
 
 afterEach(() => {
     delete window.gapi;
+    delete window.___gcfg;
 });
 
 describe("Google's question for a review", () => {
+    it.each(LOCALES)('sets %s before the script loads', async (locale) => {
+        const beforeLoad = vi.fn();
+        loaded.mockImplementationOnce(() => {
+            beforeLoad(window.___gcfg?.lang);
+        });
+        await act(async () => {
+            render(withMessages(locale, <CustomerReviews {...props} />));
+        });
+        expect(beforeLoad).toHaveBeenCalledWith(locale);
+    });
+
     it('is asked once, with its five fields', async () => {
         await show();
         expect(loaded).toHaveBeenCalledWith(

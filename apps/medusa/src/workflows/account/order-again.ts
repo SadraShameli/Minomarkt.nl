@@ -7,9 +7,11 @@ import {
     type WorkflowData,
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
+import { textIn } from '@minomarkt/emails/lib/text-in';
+import { receiptTextsIn } from '@minomarkt/print/texts/index';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import type {
-    OrderAgainInput,
+import {
+    type OrderAgainInput,
     OrderedAgain,
 } from '@minomarkt/shared/shapes/checkout';
 import type { ChoiceAnswers } from '@minomarkt/shared/shapes/choices';
@@ -17,12 +19,16 @@ import type { MeasuredItem } from '@minomarkt/shared/shapes/measuring';
 import type { OrderAgain, OrderLine } from '@minomarkt/shared/shapes/order';
 import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import type { Actor } from '@minomarkt/shared/shapes/staff';
-import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
+import {
+    DEFAULT_LOCALE,
+    type Locale,
+    LOCALES,
+} from '@minomarkt/shared/values/locale';
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { withCartLock } from '~/lib/locks';
-import { makeOnce } from '~/lib/make-once';
+import { makeOnce, scopedActionKey } from '~/lib/make-once';
 import { readProblem, throwProblem } from '~/lib/problem';
 import { comingOpening } from '~/modules/system/settings/coming-opening';
 import { readSettings } from '~/modules/system/settings/read';
@@ -44,8 +50,14 @@ import {
     type AskedOrder,
     findAskedOrder,
 } from '~/workflows/checkout/read-order-view';
-import { linesInLanguage } from '~/workflows/menu/names-in-language';
-import { problemInLanguage } from '~/workflows/menu/problem-in-language';
+import {
+    linesInLanguage,
+    namesInLanguage,
+} from '~/workflows/menu/names-in-language';
+import {
+    problemInLanguage,
+    restoreProblemNames,
+} from '~/workflows/menu/problem-in-language';
 import type { SalePackage } from '~/workflows/menu/read-catalogue';
 import { readCustomerOrder } from '~/workflows/orders/read/customer-order';
 
@@ -312,47 +324,148 @@ async function findCart(
     return startCart(scope, { actor, channel: Channel.Site, key });
 }
 
+function originalNames(lines: readonly OrderLine[]) {
+    const names = new Map<string, string>();
+    for (const line of lines) {
+        names.set(line.id, line.name);
+        if (line.dishId) {
+            names.set(line.dishId, line.name);
+        }
+        if (line.package?.packageId) {
+            names.set(line.package.packageId, line.package.name);
+        }
+        for (const choice of line.choices) {
+            if (choice.choiceId) {
+                names.set(choice.choiceId, choice.label);
+            }
+            if (choice.groupId) {
+                names.set(choice.groupId, choice.groupTitle);
+            }
+        }
+    }
+    return names;
+}
+
 async function againInLanguage(
     scope: MedusaContainer,
     language: Locale,
     lines: readonly OrderLine[],
     again: OrderAgain,
+    legacy: boolean,
 ): Promise<OrderAgain> {
-    if (language === DEFAULT_LOCALE) {
-        return again;
-    }
     const words = await linesInLanguage(scope, language, lines);
-    const names = new Map(
-        lines.flatMap(({ name, package: ordered }, place) => {
-            const shown = words[place];
-            return [
-                ...(ordered === null
-                    ? []
-                    : [[ordered.name, shown?.packageName] as const]),
-                [name, shown?.name] as const,
-            ];
-        }),
-    );
-    const inWords = (refused: readonly NotAdded[]): Promise<NotAdded[]> =>
+    const originals = originalNames(lines);
+    const candidates = lines.flatMap((line, index) => {
+        const shown = words[index];
+        const bundle = line.package;
+        const dish = {
+            id: line.dishId ?? line.id,
+            address: line.address,
+            name: line.name,
+            shown: shown?.name ?? line.name,
+            isPackage: false,
+        };
+        return bundle
+            ? [
+                  dish,
+                  {
+                      id: bundle.packageId ?? bundle.key,
+                      address: null,
+                      name: bundle.name,
+                      shown: shown?.packageName ?? bundle.name,
+                      isPackage: true,
+                  },
+              ]
+            : [dish];
+    });
+    function identified(row: NotAdded, separated: boolean) {
+        const { values } = row.problem;
+        if ('package' in values) {
+            return candidates.find(
+                (one) => one.isPackage && one.id === values.package.id,
+            );
+        }
+        if (separated) {
+            return undefined;
+        }
+        if (row.address) {
+            return candidates.find((one) => one.address === row.address);
+        }
+        if ('dish' in values) {
+            return candidates.find(
+                (one) => !one.isPackage && one.id === values.dish.id,
+            );
+        }
+        return undefined;
+    }
+    const aliases = candidates.map(({ name }) => new Set([name]));
+    const unresolved =
+        again.skipped.some((row) => !identified(row, false)) ||
+        again.separated.some((row) => !identified(row, true));
+    if (legacy && unresolved) {
+        await Promise.all(
+            LOCALES.filter((locale) => locale !== DEFAULT_LOCALE).map(
+                async (locale) => {
+                    const names = await namesInLanguage(
+                        scope,
+                        locale,
+                        candidates,
+                    );
+                    names.forEach((name, index) => aliases[index]?.add(name));
+                },
+            ),
+        );
+    }
+    function nameOf(row: NotAdded, separated: boolean) {
+        const known = identified(row, separated);
+        if (known) {
+            return known.shown;
+        }
+        const matches = new Set(
+            candidates.flatMap(({ isPackage, shown }, index) =>
+                (!separated || isPackage) && aliases[index]?.has(row.name)
+                    ? [shown]
+                    : [],
+            ),
+        );
+        if (matches.size === 1) {
+            return [...matches][0] ?? row.name;
+        }
+        if (!legacy) {
+            return row.name;
+        }
+        return separated || 'package' in row.problem.values
+            ? receiptTextsIn(language).package
+            : textIn(language, 'privacy')('file.titles.oldDish');
+    }
+    const inWords = (rows: readonly NotAdded[], isPackage: boolean) =>
         Promise.all(
-            refused.map(async ({ address, name, problem }) => ({
-                address,
-                name: names.get(name) ?? name,
-                problem: await problemInLanguage(scope, language, problem),
+            rows.map(async (row) => ({
+                address: row.address,
+                name: nameOf(row, isPackage),
+                problem: await problemInLanguage(
+                    scope,
+                    language,
+                    legacy
+                        ? restoreProblemNames(row.problem, originals)
+                        : row.problem,
+                ),
             })),
         );
     const [separated, skipped] = await Promise.all([
-        inWords(again.separated),
-        inWords(again.skipped),
+        inWords(again.separated, true),
+        inWords(again.skipped, false),
     ]);
     return { added: again.added, separated, skipped };
 }
+
+const AddedAgain = OrderedAgain.partial({ cart: true });
 
 async function addToCart(
     scope: MedusaContainer,
     request: AskedAgain,
     orderId: string,
-): Promise<OrderedAgain> {
+): Promise<Pick<OrderedAgain, 'again' | 'cartId'>> {
     const { fromLink, key } = request.input;
     const [{ lines }, cartId] = await Promise.all([
         readCustomerOrder(scope, orderId),
@@ -364,11 +477,7 @@ async function addToCart(
     if (fromLink && again.added.length > 0) {
         await rememberLink(scope, cartId);
     }
-    const [answer, cart] = await Promise.all([
-        againInLanguage(scope, request.language, lines, again),
-        readCartView(scope, cartId, request.language),
-    ]);
-    return { again: answer, cart, cartId };
+    return { again, cartId };
 }
 
 export async function orderAgain(
@@ -376,7 +485,7 @@ export async function orderAgain(
     request: AskedAgain,
 ): Promise<OrderedAgain> {
     const { asked, input } = request;
-    const [orderId, ordering] = await Promise.all([
+    const [access, ordering] = await Promise.all([
         findAskedOrder(scope, asked),
         readSettings(SettingGroup.Ordering),
     ]);
@@ -385,7 +494,32 @@ export async function orderAgain(
             reopensAt: comingOpening(ordering),
         });
     }
-    return makeOnce(scope, `order-again:${orderId}:${input.key}`, () =>
-        addToCart(scope, request, orderId),
+    const { orderId, rememberLanguage } = access;
+    await rememberLanguage(request.language);
+    const result = await makeOnce(
+        scope,
+        scopedActionKey(`order-again:${orderId}:${input.key}`),
+        () => addToCart(scope, request, orderId),
     );
+    const { again, cartId, cart: previous } = AddedAgain.parse(result);
+    await requireOwnCart(scope, { cartId, customerId: asked.customerId });
+    const { language } = request;
+    const needsNames =
+        (previous !== undefined || language !== DEFAULT_LOCALE) &&
+        (again.skipped.length > 0 || again.separated.length > 0);
+    const [cart, shown] = await Promise.all([
+        readCartView(scope, cartId, language),
+        needsNames
+            ? readCustomerOrder(scope, orderId).then(({ lines }) =>
+                  againInLanguage(
+                      scope,
+                      language,
+                      lines,
+                      again,
+                      previous !== undefined,
+                  ),
+              )
+            : again,
+    ]);
+    return { again: shown, cart, cartId };
 }

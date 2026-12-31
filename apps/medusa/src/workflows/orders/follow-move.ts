@@ -147,6 +147,7 @@ export const followMove = createWorkflow(
                 transform({ found, order }, (given) => ({
                     key: `order:${given.order.orderId}:${MessageKind.OrderDelayedSms}:${given.found.move.id}`,
                     kind: MessageKind.OrderDelayedSms,
+                    language: given.order.shop.language,
                     subject: {
                         type: SubjectType.Order,
                         id: given.order.orderId,

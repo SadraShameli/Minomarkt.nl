@@ -36,6 +36,7 @@ import {
 } from './password-identity';
 
 interface NewPassword {
+    readonly language: Locale;
     readonly account: AccountContact;
     readonly password: string;
     readonly staySignedIn: boolean;
@@ -46,6 +47,7 @@ interface PasswordByLink extends Omit<NewPassword, 'staySignedIn'> {
 }
 
 interface AskedChange extends ChangePasswordInput {
+    readonly language: Locale;
     readonly customerId: string;
     readonly staySignedIn: boolean;
 }
@@ -113,7 +115,8 @@ function replacePassword(
     );
     endSessions(input.account.customerId);
     queueMessage(
-        transform({ input }, ({ input: { account } }) => ({
+        transform({ input }, ({ input: { account, language } }) => ({
+            language,
             key: `account:${MessageKind.PasswordChanged}:${crypto.randomUUID()}`,
             kind: MessageKind.PasswordChanged,
             subject: { id: account.customerId, type: ActorKind.Customer },
@@ -141,9 +144,10 @@ const setByLink = createWorkflow(
             })),
         );
         const session = replacePassword(
-            transform({ input }, ({ input: { account, password } }) => ({
-                account,
-                password,
+            transform({ input }, ({ input: given }) => ({
+                account: given.account,
+                language: given.language,
+                password: given.password,
                 staySignedIn: false,
             })),
         );
@@ -172,6 +176,7 @@ const setByLink = createWorkflow(
 export async function setPassword(
     scope: MedusaContainer,
     { code, password: typed }: SetPasswordInput,
+    language: Locale,
 ): Promise<Session> {
     const password = requireNewPassword(typed);
     const link = await scope
@@ -183,7 +188,7 @@ export async function setPassword(
     return underAddressLocks(scope, [cleanAddress(link.target)], async () => {
         const account = await readContactOfLink(scope, link);
         const { result } = await setByLink(scope).run({
-            input: { account, code, password },
+            input: { account, code, language, password },
         });
         return result;
     });
@@ -208,7 +213,13 @@ export async function requireOwnPassword(
 
 export async function changePassword(
     scope: MedusaContainer,
-    { currentPassword, customerId, password: typed, staySignedIn }: AskedChange,
+    {
+        currentPassword,
+        customerId,
+        language,
+        password: typed,
+        staySignedIn,
+    }: AskedChange,
 ): Promise<Session> {
     const password = requireNewPassword(typed);
     const { email } = await readContact(scope, customerId);
@@ -216,7 +227,7 @@ export async function changePassword(
         const account = await readContact(scope, customerId);
         await requireOwnPassword(scope, account, currentPassword);
         const { result } = await changeOwnPassword(scope).run({
-            input: { account, password, staySignedIn },
+            input: { account, language, password, staySignedIn },
         });
         return result;
     });

@@ -46,11 +46,17 @@ async function confirm(code: string, signedInId = customerId) {
         'account/email/confirm',
         { code },
         await accounts.tokenOf(signedInId),
+        Locale.Persian,
     );
 }
 
 function undo(code: string) {
-    return accounts.post('account/email/undo', { code });
+    return accounts.post(
+        'account/email/undo',
+        { code },
+        undefined,
+        Locale.Turkish,
+    );
 }
 
 function signIn(email: string, password = PASSWORD) {
@@ -268,7 +274,10 @@ describe('the newsletter of an account that changes its address', () => {
         await switchNewsletterOn();
         await confirm(await makeCode(LinkKind.EmailChange, newEmail));
         expect(await signupsOf(newEmail)).toEqual([
-            expect.objectContaining({ state: SignupState.Confirming }),
+            expect.objectContaining({
+                language: Locale.Persian,
+                state: SignupState.Confirming,
+            }),
         ]);
         expect((await accounts.profileOf(customerId))?.newsletter_consent).toBe(
             false,
@@ -318,6 +327,9 @@ describe('"this was not me"', () => {
         await accounts.addGoogle(newEmail, crypto.randomUUID(), customerId);
         const token = await accounts.tokenOf(customerId);
         const { answer } = await undo(undoCode);
+        expect(
+            await accounts.mailLanguages(customerId, 'email_changed'),
+        ).toEqual([Locale.Turkish]);
         const { passwordCode, result } = EmailUndone.parse(answer);
         expect(result).toBe('put_back');
         expect(await addressOfAccount()).toBe(oldEmail);
@@ -325,9 +337,6 @@ describe('"this was not me"', () => {
         expect(await accounts.providersOf(customerId)).toEqual([]);
         expect((await signIn(newEmail)).status).toBe(401);
         expect((await signIn(oldEmail)).status).toBe(401);
-        expect(await accounts.kindsAbout(customerId)).toContain(
-            'email_changed',
-        );
         const chosen = await accounts.post('account/password/set', {
             code: passwordCode,
             password: 'een nieuw woord',

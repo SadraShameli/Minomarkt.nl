@@ -1,4 +1,5 @@
 import type { MedusaResponse } from '@medusajs/framework/http';
+import { ActionKey } from '@minomarkt/shared/shapes/basics';
 import {
     OrderAgainInput,
     type OrderedAgain,
@@ -12,7 +13,7 @@ import {
     languageOf,
     type VisitorRequest,
 } from '~/api/store/shop/visitor';
-import { makeOnce } from '~/lib/make-once';
+import { makeOnce, scopedActionKey } from '~/lib/make-once';
 import { orderAgain } from '~/workflows/account/order-again';
 
 const DOUBLE_CLICK_SECONDS = 10;
@@ -25,17 +26,17 @@ export async function POST(
     const input = readInput(OrderAgainInput, body);
     const asked = askedOrderOf(request);
     const person = customerIdOf(request) ?? input.cartId ?? input.key;
-    const again = await makeOnce(
+    const key = await makeOnce(
         scope,
-        `order-again:${person}:${asked.number}`,
-        () =>
-            orderAgain(scope, {
-                actor: actorOf(request),
-                asked,
-                input,
-                language: languageOf(request),
-            }),
+        scopedActionKey(`reorder-press:${person}:${asked.number}`),
+        async () => input.key,
         DOUBLE_CLICK_SECONDS,
     );
+    const again = await orderAgain(scope, {
+        actor: actorOf(request),
+        asked,
+        input: { ...input, key: ActionKey.parse(key) },
+        language: languageOf(request),
+    });
     response.set('cache-control', 'no-store').json(again);
 }

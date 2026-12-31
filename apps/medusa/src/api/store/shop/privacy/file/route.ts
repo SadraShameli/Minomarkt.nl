@@ -1,5 +1,6 @@
 import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
 import { CodeInput } from '@minomarkt/shared/shapes/basics';
+import { create } from 'content-disposition';
 
 import { readInput } from '~/api/read-input';
 import { languageOf } from '~/api/store/shop/visitor';
@@ -20,7 +21,7 @@ export async function POST(
     response
         .set({
             'cache-control': 'no-store',
-            'content-disposition': `attachment; filename="${name}"`,
+            'content-disposition': create(name),
             'content-type': CONTENT_TYPES[type],
             'x-content-type-options': 'nosniff',
         })

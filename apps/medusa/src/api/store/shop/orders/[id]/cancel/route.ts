@@ -20,10 +20,15 @@ export async function POST(
     response: MedusaResponse<OrderView>,
 ): Promise<void> {
     const { scope } = request;
-    const orderId = await findAskedOrder(scope, askedOrderOf(request));
+    const language = languageOf(request);
+    const { orderId, rememberLanguage } = await findAskedOrder(
+        scope,
+        askedOrderOf(request),
+    );
     const input = readInput(ActorInput, actionOf(request));
+    await rememberLanguage(language);
     await cancelOwnOrder(scope, { ...input, orderId });
     response
         .set('cache-control', 'no-store')
-        .json(await viewOfOrder(scope, orderId, languageOf(request)));
+        .json(await viewOfOrder(scope, orderId, language));
 }

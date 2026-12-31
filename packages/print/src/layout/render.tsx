@@ -6,10 +6,12 @@ import {
     directionOf,
     type Locale,
 } from '@minomarkt/shared/values/locale';
-import { DocumentKind, PaperLayout } from '@minomarkt/shared/values/order';
+import { PaperLayout } from '@minomarkt/shared/values/order';
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
+import { documentName } from '../receipt/texts.ts';
+import { receiptTextsIn } from '../texts/index.ts';
 import { A4_BODY, A4Receipt, A4Test } from './a4.tsx';
 import { THERMAL_BODY, ThermalReceipt, ThermalTest } from './thermal.tsx';
 
@@ -32,12 +34,6 @@ addEventListener('load', async () => {
 });
 `;
 
-const FILE_KINDS = {
-    [DocumentKind.Receipt]: 'bon',
-    [DocumentKind.RefundReceipt]: 'terugbetaalbon',
-    [DocumentKind.Invoice]: 'factuur',
-} as const satisfies Readonly<Record<DocumentKind, string>>;
-
 const FILE_ENDS = {
     [PaperLayout.A4]: 'a4',
     [PaperLayout.Thermal]: '80mm',
@@ -56,9 +52,17 @@ export interface TestReceipt {
 export function receiptFileName(
     { kind, orderedAt, orderNumber }: Receipt,
     paper: PaperLayout,
+    locale: Locale = DEFAULT_LOCALE,
 ): string {
-    const day = dayOf(new Date(orderedAt));
-    return `minomarkt-${FILE_KINDS[kind]}-${day}-bestelling-${orderNumber}-${FILE_ENDS[paper]}`;
+    const title = documentName(kind, locale).replace(/ \([^)]+\)$/, '');
+    return [
+        'minomarkt',
+        title.toLocaleLowerCase(locale).replaceAll(' ', '-'),
+        dayOf(new Date(orderedAt)),
+        receiptTextsIn(locale).order.toLocaleLowerCase(locale),
+        orderNumber,
+        FILE_ENDS[paper],
+    ].join('-');
 }
 
 export function testFileName(
@@ -100,7 +104,7 @@ export function receiptPage(
 ): string {
     const locale = paper === PaperLayout.Thermal ? DEFAULT_LOCALE : wanted;
     return toPage(
-        receiptFileName(receipt, paper),
+        receiptFileName(receipt, paper, locale),
         BODIES[paper],
         paper === PaperLayout.Thermal ? (
             <ThermalReceipt receipt={receipt} />

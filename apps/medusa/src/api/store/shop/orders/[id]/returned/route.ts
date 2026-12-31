@@ -18,10 +18,11 @@ export async function POST(
     response: MedusaResponse<OrderView>,
 ): Promise<void> {
     const { scope } = request;
-    const orderId = await findAskedOrder(scope, askedOrderOf(request));
+    const language = languageOf(request);
+    const { orderId } = await findAskedOrder(scope, askedOrderOf(request));
     const { redirectFailed } = readInput(PaymentReturn, request.body ?? {});
     await settleReturned(scope, orderId, redirectFailed);
     response
         .set('cache-control', 'no-store')
-        .json(await viewOfOrder(scope, orderId, languageOf(request)));
+        .json(await viewOfOrder(scope, orderId, language));
 }

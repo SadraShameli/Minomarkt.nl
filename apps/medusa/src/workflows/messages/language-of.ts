@@ -3,6 +3,7 @@ import { StoredLocale } from '@minomarkt/shared/shapes/locale';
 import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
 
 import { personKeys } from '~/lib/person-key';
+import { contactLanguage } from '~/modules/orders/contact-language';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { PEOPLE_MODULE } from '~/modules/people/index';
@@ -18,17 +19,33 @@ interface Person {
     readonly phone?: string | null;
 }
 
-export async function languageOfOrder(
-    scope: MedusaContainer,
-    orderId: string,
-): Promise<Locale> {
+async function orderLanguages(scope: MedusaContainer, orderId: string) {
     const [record] = await scope
         .resolve<OrdersService>(ORDERS_MODULE)
         .listOrderRecords(
             { order_id: orderId },
-            { select: ['id', 'language'], take: 1 },
+            {
+                select: ['id', 'language', 'contact_language'],
+                take: 1,
+            },
         );
+    return record;
+}
+
+export async function languageOfOrder(
+    scope: MedusaContainer,
+    orderId: string,
+): Promise<Locale> {
+    const record = await orderLanguages(scope, orderId);
     return StoredLocale.parse(record?.language);
+}
+
+export async function orderMessageLanguage(
+    scope: MedusaContainer,
+    orderId: string,
+): Promise<Locale> {
+    const record = await orderLanguages(scope, orderId);
+    return contactLanguage(record);
 }
 
 async function languageOfProfile(
@@ -52,10 +69,10 @@ async function languageOfNewestOrder(
         .resolve<OrdersService>(ORDERS_MODULE)
         .listOrderRecords(person, {
             order: { placed_at: 'DESC' },
-            select: ['id', 'language'],
+            select: ['id', 'language', 'contact_language'],
             take: 1,
         });
-    return record ? StoredLocale.parse(record.language) : null;
+    return record ? contactLanguage(record) : null;
 }
 
 export async function languageOfPerson(
@@ -91,7 +108,7 @@ export async function languageOfSubject(
 ): Promise<Locale> {
     switch (type) {
         case SubjectType.Order: {
-            return languageOfOrder(scope, id);
+            return orderMessageLanguage(scope, id);
         }
         case SubjectType.Customer: {
             return (await languageOfProfile(scope, id)) ?? DEFAULT_LOCALE;

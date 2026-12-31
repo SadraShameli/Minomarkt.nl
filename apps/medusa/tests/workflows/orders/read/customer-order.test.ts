@@ -3,6 +3,7 @@ import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { momentOf } from '@minomarkt/shared/dates';
 import { Settings } from '@minomarkt/shared/settings/groups';
 import { OrderView } from '@minomarkt/shared/shapes/order';
+import { Locale } from '@minomarkt/shared/values/locale';
 import {
     BookingState,
     OrderState,
@@ -338,6 +339,20 @@ describe('an order as its customer sees it', () => {
 });
 
 describe('payments', () => {
+    it('offers only links returning in the current language', async () => {
+        const open = { ...ATTEMPT, state: PaymentState.Open };
+        const scope = makeScope({
+            attempts: [{ ...open, language: Locale.Persian }],
+            record: { language: Locale.Dutch },
+        });
+        const readIn = (page: Locale) =>
+            readCustomerOrder(scope, 'order_1', page);
+        expect((await readIn(Locale.Dutch)).lastAttempt?.payAddress).toBeNull();
+        expect((await readIn(Locale.Persian)).lastAttempt?.payAddress).toBe(
+            open.pay_address,
+        );
+    });
+
     it('gives the page of Mollie only while it is open', async () => {
         const open = { ...ATTEMPT, attempt: 2, state: PaymentState.Open };
         const failed = { ...open, state: PaymentState.Failed };

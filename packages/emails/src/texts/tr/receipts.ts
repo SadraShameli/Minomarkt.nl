@@ -2,7 +2,7 @@ import type { receipts as source } from '@minomarkt/emails/texts/nl/receipts';
 import type { Translated } from '@minomarkt/shared/translated';
 
 export const receipts: Translated<typeof source> = {
-    date: 'Tarih',
+    date: 'Düzenleme tarihi',
     difference: {
         subject: '{shop} siparişindeki farkın iade fişi, sipariş no. {number}',
         text: '{shop} siparişin değişti. Bu, sana iade ettiğimiz farkın fişi.',

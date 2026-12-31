@@ -198,7 +198,7 @@ describe('Brevo after a pickup', () => {
         const customerId = await addCustomer('stopt@example.test');
         const orderId = await addOrder(customerId);
         await setNewsletter(shop.scope).run({
-            input: { customerId, on: false },
+            input: { customerId, language: 'nl', on: false },
         });
         await send(orderId);
         expect(outside.brevoCalls).toContainEqual({

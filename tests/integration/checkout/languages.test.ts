@@ -1,4 +1,5 @@
 import { Modules } from '@medusajs/framework/utils';
+import { makeOnce } from '@minomarkt/medusa/src/lib/make-once';
 import { ORDERS_MODULE } from '@minomarkt/medusa/src/modules/orders/index';
 import type { OrdersService } from '@minomarkt/medusa/src/modules/orders/service';
 import { readPrintContent } from '@minomarkt/medusa/src/workflows/printing/print-content';
@@ -102,7 +103,7 @@ async function orderIn(language: Locale) {
         );
         return OrderView.parse(seen.answer);
     };
-    return { ...placed, look };
+    return { ...placed, key, look };
 }
 
 beforeAll(async () => {
@@ -225,6 +226,65 @@ describe('an order', () => {
             ]);
         },
     );
+
+    it('replays a translated legacy answer without adding again', async () => {
+        const { key, number, orderId } = await orderIn(Locale.Dutch);
+        const { id: cartId, ...cart } = await fillCart(Locale.Turkish);
+        const press = crypto.randomUUID();
+        const dish = { id: dishId, name: WORDS.tr.dish };
+        const skipped = [
+            {
+                address: null,
+                name: dish.name,
+                problem: { code: ProblemCode.DishOff, values: { dish } },
+            },
+        ];
+        const cacheKey = `order-again:${orderId}:${press}`;
+        await makeOnce(shop.scope, cacheKey, async () => ({
+            cart,
+            cartId,
+            again: { added: [], separated: [], skipped },
+        }));
+        for (const [locale, name] of NAMES) {
+            const { answer } = await send(
+                locale,
+                `orders/${number}/again?key=${key ?? ''}`,
+                { cartId, fromLink: false, key: press },
+            );
+            expect(answer).toMatchObject({
+                cartId,
+                cart: { count: 2 },
+                again: {
+                    skipped: [
+                        { name, problem: { values: { dish: { name } } } },
+                    ],
+                },
+            });
+        }
+    });
+
+    it('replays a reorder in the current language only once', async () => {
+        const { key, number } = await orderIn(Locale.Dutch);
+        const path = `orders/${number}/again?key=${key ?? ''}`;
+        const input = {
+            cartId: null,
+            fromLink: true,
+            key: crypto.randomUUID().padEnd(200, 'a'),
+        };
+        const first = await send(Locale.Dutch, path, input);
+        const second = await send(Locale.Turkish, path, input);
+        const original = CartAnswer.parse(first.answer);
+        const replay = CartAnswer.parse(second.answer);
+        expect(replay.cartId).toBe(original.cartId);
+        expect(original.cart.lines[0]?.name).toBe(DISH);
+        expect(replay.cart.lines).toMatchObject([
+            {
+                choices: [{ label: WORDS.tr.label }],
+                name: WORDS.tr.dish,
+                pieces: 2,
+            },
+        ]);
+    });
 
     it('keeps its words when a translation changes later', async () => {
         const { look } = await orderIn(Locale.Turkish);

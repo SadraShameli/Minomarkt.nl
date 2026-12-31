@@ -86,6 +86,7 @@ let scope: MedusaContainer;
 
 function know(changes: object = {}, email: string | null = 'a@example.test') {
     calls.facts.mockResolvedValue({
+        language: 'fa',
         order: { ...ORDER, ...changes },
         payAddress: '/afrekenen/betalen/1042/?code=invented',
         refund: null,
@@ -145,7 +146,7 @@ describe('sending a message again', () => {
             'order:order_invented:order_details:again:invented-key-2',
         ]);
         expect(calls.queue).toHaveBeenCalledWith(
-            expect.objectContaining({ byHand: true, kind }),
+            expect.objectContaining({ byHand: true, kind, language: 'fa' }),
         );
     });
 

@@ -1,8 +1,9 @@
+import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
 import { defineConfig } from 'vitest/config';
 
-const SHOPS_AT_ONCE = 1;
+const SHOPS_AT_ONCE = Math.min(3, availableParallelism());
 
 function pathOf(name: string): string {
     return fileURLToPath(new URL(name, import.meta.url));

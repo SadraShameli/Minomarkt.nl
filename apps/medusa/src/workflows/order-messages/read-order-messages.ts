@@ -6,9 +6,7 @@ import {
     MessageResult,
 } from '@minomarkt/shared/values/message-kinds';
 
-import { languageOfSubject } from '~/workflows/messages/language-of';
 import { readMessagesOfOrder } from '~/workflows/messages/message-overview';
-import { SubjectType } from '~/workflows/messages/person-message';
 import { readShopDetails } from '~/workflows/messages/shop-details';
 
 import { readOrderFacts } from './order-facts';
@@ -19,10 +17,9 @@ export async function readOrderMessages(
     scope: MedusaContainer,
     orderId: string,
 ): Promise<OrderMessagesView> {
-    const [facts, sent, language, shop] = await Promise.all([
+    const [facts, sent, shop] = await Promise.all([
         readOrderFacts(scope, orderId),
         readMessagesOfOrder(scope, orderId),
-        languageOfSubject(scope, { id: orderId, type: SubjectType.Order }),
         readShopDetails(),
     ]);
     const { order, refund, smsEnabled, usable } = facts;
@@ -32,7 +29,7 @@ export async function readOrderMessages(
             label: MESSAGES.find(kind).label,
             way: wayOf(kind, usable, smsEnabled),
         })),
-        noteOpening: noteOpening(order.number, shop, language),
+        noteOpening: noteOpening(order.number, shop, facts.language),
         noteWay: wayOf(MessageKind.OrderNote, usable, smsEnabled),
         sent: sent.map((message) => ({
             at: (message.sentAt ?? message.queuedAt).toISOString(),

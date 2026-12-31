@@ -119,6 +119,7 @@ import {
 } from '@minomarkt/shared/shapes/sign-in';
 import { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
 import type { FormKind } from '@minomarkt/shared/values/requests';
+import { parse as parseDisposition } from 'content-disposition';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { io } from 'next/cache';
 import { cache } from 'react';
@@ -155,6 +156,10 @@ const NO_ADDRESS_PART = /^\.{0,2}$/;
 const NOT_ALLOWED_STATUS: ReadonlySet<number> = new Set([401, 403]);
 
 const PDF = ['application/pdf'] as const;
+const ReceiptName = z
+    .string()
+    .max(180)
+    .regex(/^minomarkt-[\p{L}\p{M}0-9-]+\.pdf$/u);
 
 function fieldsOf({ shape }: z.ZodObject): string[] {
     return Object.entries(shape).flatMap(([name, field]) =>
@@ -761,18 +766,25 @@ export function orderAgain(order: OrderAccess, input: OrderAgainInput) {
     return tellOrder('/again', order, input, OrderedAgain);
 }
 
-export function readReceipt(
+export async function readReceipt(
     { key, number }: OrderAccess,
     documentId: Id | null,
 ) {
-    return fileForVisitor(
+    return askMedusa(
         {
             address: `${OWN}/orders/:id/receipt`,
             parts: { id: number },
             query: { document: documentId, key },
             waitMs: LONGEST_WAIT_FOR_ORDER_MS,
         },
-        PDF,
+        await readAskingOfVisitor(),
+        async (response) => {
+            const header = response.headers.get('content-disposition');
+            const { parameters } = parseDisposition(header ?? '');
+            const name = ReceiptName.parse(parameters.filename);
+            const content = await readFile(PDF)(response);
+            return new File([content], name, { type: content.type });
+        },
     );
 }
 

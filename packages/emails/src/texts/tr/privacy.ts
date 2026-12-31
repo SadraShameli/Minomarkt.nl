@@ -54,7 +54,7 @@ export const privacy: Translated<typeof source> = {
             expiresOn: 'Son geçerlilik tarihi',
             firstName: 'Ad',
             lastName: 'Soyad',
-            madeOn: 'Oluşturulma tarihi',
+            madeOn: 'Düzenleme tarihi',
             marketing: 'Pazarlama onayı',
             measuringNumbers: 'Ölçüm numaraları',
             name: 'Ad',

@@ -47,7 +47,9 @@ let people: InventedPeople;
 let scope: MedusaContainer;
 
 function confirm() {
-    return confirmStockAlert(scope).run({ input: { code: 'invented' } });
+    return confirmStockAlert(scope).run({
+        input: { code: 'invented', language: 'fa' },
+    });
 }
 
 function stopCode(): string {
@@ -81,10 +83,12 @@ describe('confirming a stock alert', () => {
     it('writes the moment and tells that it is on', async () => {
         await confirm();
         expect(people.rows[0]?.confirmed_at).toBeInstanceOf(Date);
+        expect(people.rows[0]?.language).toBe('fa');
         expect(calls.queue).toHaveBeenCalledExactlyOnceWith(
             expect.objectContaining({
                 key: 'account:stock_alert_confirmed:link_1',
                 kind: 'stock_alert_confirmed',
+                language: 'fa',
             }),
         );
     });
@@ -103,6 +107,7 @@ describe('confirming a stock alert', () => {
         calls.queue.mockRejectedValue(new Error('no database'));
         await expect(confirm()).rejects.toThrow();
         expect(people.rows[0]?.confirmed_at).toBeNull();
+        expect(people.rows[0]?.language).toBe('nl');
         expect(calls.updateOneTimeLinks).toHaveBeenCalledWith({
             id: 'link_1',
             used_at: null,

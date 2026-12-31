@@ -50,7 +50,12 @@ const order = inventOrder([kept, added]);
 function scopeIn(language: Locale) {
     return translatedScope(
         Locale.Turkish,
-        { lemonade: { title: 'Limonata' }, soup: { title: 'Later changed' } },
+        {
+            lemonade: { title: 'Limonata' },
+            soup: { title: 'Later changed' },
+            bundle_a: { title: 'Bir' },
+            bundle_b: { title: 'İki' },
+        },
         {
             [CHOICES_MODULE]: { listDishChoices: async () => [] },
             [ORDERS_MODULE]: { listOrderRecords: async () => [{ language }] },
@@ -86,6 +91,7 @@ describe('an order as the customer read it', () => {
             scopeIn(Locale.Turkish),
             'order_1',
             order,
+            Locale.Turkish,
         );
         expect(shown.lines).toMatchObject([
             {
@@ -132,12 +138,170 @@ describe('an order as the customer read it', () => {
 
     it('is the same order in Dutch', async () => {
         expect(
-            await asCustomerRead(scopeIn(Locale.Dutch), 'order_1', order),
+            await asCustomerRead(
+                scopeIn(Locale.Dutch),
+                'order_1',
+                order,
+                Locale.Dutch,
+            ),
         ).toBe(order);
     });
 });
 
 describe('a receipt as the customer read it', () => {
+    it('uses the current language in both directions', async () => {
+        const receipt = inventReceipt(order);
+        const translated = await receiptAsCustomerRead(
+            scopeIn(Locale.Dutch),
+            'order_1',
+            receipt,
+            Locale.Turkish,
+        );
+        expect(translated.lines[1]?.name).toBe('Limonata');
+        expect(
+            await receiptAsCustomerRead(
+                scopeIn(Locale.Turkish),
+                'order_1',
+                receipt,
+                Locale.Dutch,
+            ),
+        ).toBe(receipt);
+    });
+
+    it('distinguishes identical Dutch names on a partial receipt', async () => {
+        const first = { ...kept, choices: [] };
+        const second = { ...added, name: first.name };
+        readCustomerOrder.mockResolvedValue(inventOrder([first, second]));
+        const receipt = inventReceipt(inventOrder([second]));
+        const shown = await receiptAsCustomerRead(
+            scopeIn(Locale.Turkish),
+            'order_1',
+            receipt,
+            Locale.Turkish,
+        );
+        expect(shown.lines[0]?.name).toBe('Limonata');
+    });
+
+    it('matches old lines by choices when names repeat', async () => {
+        const second = { ...added, name: kept.name };
+        readCustomerOrder.mockResolvedValue(inventOrder([kept, second]));
+        const receipt = inventReceipt(inventOrder([second]));
+        const shown = await receiptAsCustomerRead(
+            scopeIn(Locale.Turkish),
+            'order_1',
+            {
+                ...receipt,
+                lines: receipt.lines.map((line) => ({ ...line, lineId: null })),
+            },
+            Locale.Turkish,
+        );
+        expect(shown.lines[0]?.name).toBe('Limonata');
+    });
+
+    it('never guesses between identical old lines', async () => {
+        const first = { ...kept, choices: [] };
+        const second = { ...added, name: first.name };
+        readCustomerOrder.mockResolvedValue(inventOrder([first, second]));
+        const receipt = inventReceipt(inventOrder([second]));
+        const shown = await receiptAsCustomerRead(
+            scopeIn(Locale.Turkish),
+            'order_1',
+            {
+                ...receipt,
+                lines: receipt.lines.map((line) => ({ ...line, lineId: null })),
+            },
+            Locale.Turkish,
+        );
+        expect(shown.lines[0]?.name).toBe(second.name);
+    });
+
+    it('translates a receipt line removed after issue', async () => {
+        readCustomerOrder.mockResolvedValue({
+            ...order,
+            lines: [added],
+            removedDishes: [kept],
+        });
+        const shown = await receiptAsCustomerRead(
+            scopeIn(Locale.Turkish),
+            'order_1',
+            inventReceipt(order),
+            Locale.Turkish,
+        );
+        expect(shown.lines[0]?.name).toBe('Mercimek çorbası');
+        expect(shown.lines[0]?.choices[0]?.label).toBe('Büyük');
+    });
+
+    it('splits removed totals without guessing old names', async () => {
+        const removedDishes = [kept, added].map((line) => ({
+            ...line,
+            name: 'Soep',
+        }));
+        const current = inventOrder([], { removedDishes });
+        const receipt = inventReceipt(current);
+        const translate = (saved: typeof receipt) =>
+            receiptAsCustomerRead(
+                scopeIn(Locale.Dutch),
+                'order_1',
+                saved,
+                Locale.Turkish,
+                current,
+            );
+        expect((await translate(receipt)).removedDishes).toMatchObject([
+            { name: 'Later changed', grossCents: 1090 },
+            { name: 'Limonata', grossCents: 1090 },
+        ]);
+        const older = {
+            ...receipt,
+            removedDishes: [{ name: 'Soep', grossCents: 2180, sources: [] }],
+        };
+        expect((await translate(older)).removedDishes).toEqual(
+            older.removedDishes,
+        );
+    });
+
+    it('keeps discounts with their own same-named packages', async () => {
+        const lines = [kept, added].map((line, index) => ({
+            ...line,
+            package: {
+                name: 'Pakket',
+                key: line.id,
+                itemId: null,
+                items: null,
+                price: null,
+                pieces: 1,
+                packageId: index ? 'bundle_b' : 'bundle_a',
+            },
+            amounts: line.amounts.map((row) => ({ ...row, packageCents: 50 })),
+        }));
+        const current = inventOrder(lines);
+        const receipt = inventReceipt(current);
+        const shown = await receiptAsCustomerRead(
+            scopeIn(Locale.Dutch),
+            'order_1',
+            receipt,
+            Locale.Turkish,
+            current,
+        );
+        expect(shown.packageDiscounts).toMatchObject([
+            { name: 'Bir', cents: 50 },
+            { name: 'İki', cents: 50 },
+        ]);
+        expect(shown.total).toEqual(receipt.total);
+        const old = await receiptAsCustomerRead(
+            scopeIn(Locale.Dutch),
+            'order_1',
+            {
+                ...receipt,
+                packageDiscounts: [{ name: 'Pakket', cents: 100, sources: [] }],
+            },
+            Locale.Turkish,
+            current,
+        );
+        expect(old.packageDiscounts).toEqual([
+            { name: 'Pakket', cents: 100, sources: [] },
+        ]);
+    });
+
     it('changes words only, and leaves the kept receipt alone', async () => {
         const receipt = inventReceipt(order);
         const before = structuredClone(receipt);
@@ -145,6 +309,7 @@ describe('a receipt as the customer read it', () => {
             scopeIn(Locale.Turkish),
             'order_1',
             receipt,
+            Locale.Turkish,
         );
         expect(shown.lines.map(({ name }) => name)).toEqual([
             'Mercimek çorbası',

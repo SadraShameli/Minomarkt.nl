@@ -30,6 +30,7 @@ describe('mails with a receipt', () => {
         const text = await textOf(kind);
         expect(text).toContain(words);
         expect(text).toContain(RECEIPT);
+        expect(text).toContain('Uitgiftedatum');
         expect(text).toContain('V-2027-0042');
     });
 

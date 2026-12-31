@@ -46,11 +46,6 @@ const SOUP_CENTS = 500;
 const PAID_CENTS = DISH_CENTS + SOUP_CENTS;
 const PART_CENTS = 300;
 
-const DIRECTIONS = [
-    ['dearer', 2],
-    ['cheaper', 0],
-] as const;
-
 interface ChangedOrder {
     readonly backCents: number;
     readonly openCents: number;
@@ -178,75 +173,85 @@ const NEXT_ACTIONS = [
     ['two jobs together', TWO_JOBS],
 ] as const;
 
-beforeAll(async () => {
-    shop = await startPretendMoneyShop();
-    owner = await shop.newStaff(Role.Owner);
-});
+export function checkStoppedChanges(direction: string, wanted: number) {
+    beforeAll(async () => {
+        shop = await startPretendMoneyShop();
+        owner = await shop.newStaff(Role.Owner);
+    });
 
-afterAll(() => shop.stop());
+    afterAll(() => shop.stop());
 
-describe('a change that stops before any write', () => {
-    it.each(
-        DIRECTIONS.flatMap(([direction, wanted]) =>
-            NEXT_ACTIONS.map(
-                ([name, next]) => [direction, name, wanted, next] as const,
-            ),
-        ),
-    )(
-        '%s, then at once %s',
-        async (_direction, _name, wanted, { act, check }) => {
-            const faults = await stopBeforeEveryWrite(shop, {
-                check: async ({ orderId, readStock }, after) => {
-                    await act(orderId, after);
-                    await after.runJob();
-                    const soups = await readSoups(orderId);
-                    expect(after.isStopped ? [1, wanted] : [wanted]).toContain(
-                        soups,
-                    );
-                    const differenceCents = (soups - 1) * SOUP_CENTS;
-                    await check({
-                        backCents: Math.max(0, -differenceCents),
-                        openCents: Math.max(0, differenceCents),
-                        orderId,
-                        readStock,
-                        soups,
-                    });
-                    await expectSameAtMedusa(shop, orderId);
-                },
-                make: async () => {
-                    const dish = await shop.newDish({
-                        priceCents: DISH_CENTS,
-                        stock: STOCK,
-                    });
-                    const soup = await shop.newDish({
-                        priceCents: SOUP_CENTS,
-                        stock: STOCK,
-                    });
-                    const orderId = await orderUpTo(
-                        shop,
-                        owner,
-                        { dishes: [{ dishId: dish.id }, { dishId: soup.id }] },
-                        WayToPay.Online,
-                        OrderState.Preparing,
-                    );
-                    const { lines } = await readOrder(shop.scope, orderId);
-                    const line = lines.find(({ dishId }) => dishId === soup.id);
-                    const { input } = await prepareChange(
-                        shop,
-                        owner,
-                        orderId,
-                        { lines: [{ lineId: line?.id ?? '', pieces: wanted }] },
-                    );
-                    return {
-                        asked: { action: StoppedAction.ChangeOrder, input },
-                        orderId,
-                        readStock: () =>
-                            readStockOf(shop, [dish.variantId, soup.variantId]),
-                    };
-                },
-            });
-            expect(faults).toEqual([]);
-        },
-        LONG_TEST,
-    );
-});
+    describe('a change that stops before any write', () => {
+        it.each(NEXT_ACTIONS)(
+            direction + ', then at once %s',
+            async (_name, { act, check }) => {
+                const faults = await stopBeforeEveryWrite(shop, {
+                    check: async ({ orderId, readStock }, after) => {
+                        await act(orderId, after);
+                        await after.runJob();
+                        const soups = await readSoups(orderId);
+                        expect(
+                            after.isStopped ? [1, wanted] : [wanted],
+                        ).toContain(soups);
+                        const differenceCents = (soups - 1) * SOUP_CENTS;
+                        await check({
+                            backCents: Math.max(0, -differenceCents),
+                            openCents: Math.max(0, differenceCents),
+                            orderId,
+                            readStock,
+                            soups,
+                        });
+                        await expectSameAtMedusa(shop, orderId);
+                    },
+                    make: async () => {
+                        const dish = await shop.newDish({
+                            priceCents: DISH_CENTS,
+                            stock: STOCK,
+                        });
+                        const soup = await shop.newDish({
+                            priceCents: SOUP_CENTS,
+                            stock: STOCK,
+                        });
+                        const orderId = await orderUpTo(
+                            shop,
+                            owner,
+                            {
+                                dishes: [
+                                    { dishId: dish.id },
+                                    { dishId: soup.id },
+                                ],
+                            },
+                            WayToPay.Online,
+                            OrderState.Preparing,
+                        );
+                        const { lines } = await readOrder(shop.scope, orderId);
+                        const line = lines.find(
+                            ({ dishId }) => dishId === soup.id,
+                        );
+                        const { input } = await prepareChange(
+                            shop,
+                            owner,
+                            orderId,
+                            {
+                                lines: [
+                                    { lineId: line?.id ?? '', pieces: wanted },
+                                ],
+                            },
+                        );
+                        return {
+                            asked: { action: StoppedAction.ChangeOrder, input },
+                            orderId,
+                            readStock: () =>
+                                readStockOf(shop, [
+                                    dish.variantId,
+                                    soup.variantId,
+                                ]),
+                        };
+                    },
+                });
+                expect(faults).toEqual([]);
+            },
+            LONG_TEST,
+        );
+    });
+}
