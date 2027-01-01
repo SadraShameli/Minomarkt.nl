@@ -13,7 +13,11 @@ import { idsOf } from '~/lib/ids-of';
 import { readOrderNumbers } from '~/modules/orders/order-numbers';
 import { POINTS_MODULE } from '~/modules/points/index';
 import type { PointsEntry } from '~/modules/points/models/points-entry';
-import type { PointsService } from '~/modules/points/service';
+import {
+    balancesOf,
+    expiryOf,
+    type PointsService,
+} from '~/modules/points/service';
 import { readSettings } from '~/modules/system/settings/read';
 
 const PER_PAGE = 10;
@@ -71,16 +75,17 @@ export async function readPoints(
     customerId: string,
     { kind, page }: PointsQuestion,
 ): Promise<OwnPoints> {
-    const points = scope.resolve<PointsService>(POINTS_MODULE);
-    const settings = await readSettings(SettingGroup.Points);
-    const [{ balance, pending }, next, entries] = await Promise.all([
-        points.readBalance(customerId),
-        points.nextExpiry(customerId, settings),
-        points.listPointsEntries(
-            { customer_id: customerId },
-            { order: { created_at: 'ASC', id: 'ASC' } },
-        ),
+    const [settings, entries] = await Promise.all([
+        readSettings(SettingGroup.Points),
+        scope
+            .resolve<PointsService>(POINTS_MODULE)
+            .listPointsEntries(
+                { customer_id: customerId },
+                { order: { created_at: 'ASC', id: 'ASC' } },
+            ),
     ]);
+    const { balance, pending } = balancesOf(entries);
+    const next = expiryOf(entries, settings);
     const chosen = rowsOf(entries).filter(
         ({ entry }) => kind === null || entry.kind === kind,
     );

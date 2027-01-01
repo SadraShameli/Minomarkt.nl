@@ -14,7 +14,7 @@ vi.mock('~/modules/system/settings/read', () => ({
     readSettings: async () => calls.points,
 }));
 vi.mock('~/workflows/account/save-messages', () => ({
-    readMessages: async () => ({
+    readMessageChoices: async () => ({
         newsletter: false,
         reminder: true,
         reviewRequest: true,

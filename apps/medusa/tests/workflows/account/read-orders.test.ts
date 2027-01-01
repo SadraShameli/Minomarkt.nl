@@ -10,13 +10,12 @@ import { ORDERS_MODULE } from '~/modules/orders/index';
 import { readOrders } from '~/workflows/account/read-orders';
 
 vi.mock('~/workflows/messages/messages-way', () => ({
-    readMessagesWay: async () => null,
+    readMessagesWays: async (_: unknown, contacts: unknown[]) =>
+        contacts.map(() => null),
 }));
 vi.mock('~/workflows/orders/read/customer-order', () => ({
-    readCustomerOrder: async (_: unknown, orderId: string) => ({
-        orderId,
-        possible: {},
-    }),
+    readCustomerOrders: async (_: unknown, orderIds: string[]) =>
+        orderIds.map((orderId) => ({ orderId, possible: {} })),
 }));
 
 interface Row {

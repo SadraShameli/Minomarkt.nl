@@ -74,6 +74,30 @@ export async function readUsable(
     return usableOf(contact, await isBlockedAddress(scope, contact.email));
 }
 
+export async function readUsableOfAll(
+    scope: MedusaContainer,
+    contacts: readonly Contact[],
+): Promise<Usable[]> {
+    const people = contacts.map((contact) => ({
+        contact,
+        key: personKeys({ email: contact.email }).emailKey ?? '',
+    }));
+    const keys = new Set(people.flatMap(({ key }) => key || []));
+    const rows =
+        keys.size === 0
+            ? []
+            : await scope
+                  .resolve<PeopleService>(PEOPLE_MODULE)
+                  .listBlockedAddresses(
+                      { email_key: [...keys], released_by: null },
+                      { select: ['id', 'email_key'] },
+                  );
+    const blocked = new Set(rows.map(({ email_key }) => email_key));
+    return people.map(({ contact, key }) =>
+        usableOf(contact, blocked.has(key)),
+    );
+}
+
 function personOf(
     channel: MessageChannel,
     receiver: string | null,

@@ -130,8 +130,12 @@ export function makePretend(): Pretend {
             listBlockedAddresses: async ({
                 email_key,
             }: {
-                email_key: string;
-            }) => (blocked.has(email_key) ? [{ id: 'blocked_1' }] : []),
+                email_key: string | string[];
+            }) =>
+                [email_key]
+                    .flat()
+                    .filter((key) => blocked.has(key))
+                    .map((key) => ({ email_key: key, id: 'blocked_1' })),
             listCustomerProfiles: async () =>
                 languages.customer === null
                     ? []

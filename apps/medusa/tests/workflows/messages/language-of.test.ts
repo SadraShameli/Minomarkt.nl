@@ -4,8 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import { PEOPLE_MODULE } from '~/modules/people/index';
 import {
-    languageOfOrder,
     languageOfPerson,
+    languagesOfOrders,
     orderMessageLanguage,
 } from '~/workflows/messages/language-of';
 
@@ -44,10 +44,12 @@ beforeEach(() => {
 describe('the language of a person', () => {
     it('keeps the original words separate from new messages', async () => {
         listOrderRecords.mockResolvedValue([
-            { language: 'nl', contact_language: 'fa' },
+            { contact_language: 'fa', language: 'nl', order_id: 'order_1' },
         ]);
         expect(await orderMessageLanguage(scope, 'order_1')).toBe('fa');
-        expect(await languageOfOrder(scope, 'order_1')).toBe('nl');
+        expect(await languagesOfOrders(scope, ['order_1'])).toEqual(
+            new Map([['order_1', 'nl']]),
+        );
     });
 
     it('is that of the account', async () => {
