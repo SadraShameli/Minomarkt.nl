@@ -70,6 +70,11 @@ export const LineNotes = z.object({
 });
 export type LineNotes = z.infer<typeof LineNotes>;
 
+interface DishItem {
+    readonly item: Item;
+    readonly notes: LineNotes;
+}
+
 const DepositNotes = z.object({ kind: z.literal(LineKind.Deposit) });
 
 const Item = z.object({
@@ -123,6 +128,42 @@ const StoredCart = z.object({
         .nullish(),
     items: z.array(Item).nullish(),
 });
+type StoredCart = z.infer<typeof StoredCart>;
+
+const SAVED_FIELDS = [
+    'id',
+    'email',
+    'region_id',
+    'currency_code',
+    'metadata',
+    'customer.id',
+    'customer.email',
+    'customer.has_account',
+    'shipping_address.id',
+    'shipping_address.first_name',
+    'shipping_address.last_name',
+    'shipping_address.phone',
+    'promotions.id',
+    'promotions.code',
+    'items.id',
+    'items.is_custom_price',
+    'items.is_tax_inclusive',
+    'items.metadata',
+    'items.product_id',
+    'items.quantity',
+    'items.requires_shipping',
+    'items.title',
+    'items.unit_price',
+    'items.variant_id',
+] as const;
+
+const AMOUNT_FIELDS = [
+    'items.adjustments.amount',
+    'items.adjustments.code',
+    'items.adjustments.description',
+    'items.adjustments.id',
+    'items.tax_lines.rate',
+] as const;
 
 const OrderOfCart = z.array(z.object({ order_id: z.string() }));
 
@@ -167,54 +208,66 @@ export interface SavedPrice {
     readonly unitPrice: number;
 }
 
-export interface CartRow {
-    readonly categoryIds: readonly string[];
+export interface SavedRow {
     readonly choices: LineChoices;
-    readonly depositCents: number;
-    readonly dishCents: number;
     readonly dishId: string;
     readonly id: string;
-    readonly isOffer: boolean;
     readonly name: string;
     readonly package: PackageLine | null;
     readonly pieces: number;
     readonly position: number;
+}
+
+export interface CartRow extends SavedRow {
+    readonly categoryIds: readonly string[];
+    readonly depositCents: number;
+    readonly dishCents: number;
+    readonly isOffer: boolean;
     readonly requiresShipping: boolean;
     readonly saved: SavedPrice;
     readonly variantId: string;
     readonly vatRate: number | null;
 }
 
-export interface ShopCart extends PriceRegion {
+export interface SavedCart extends PriceRegion {
     readonly addressId: string | null;
-    readonly adjustments: readonly {
-        readonly amount: number;
-        readonly code: string | null;
-        readonly description: string | null;
-        readonly id: string;
-    }[];
     readonly customer: {
         readonly email: string | null;
         readonly id: string;
-    } | null;
-    readonly depositLine: {
-        readonly id: string;
-        readonly name: string;
-        readonly pieces: number;
-        readonly unitPrice: number;
     } | null;
     readonly email: string | null;
     readonly firstName: string | null;
     readonly id: string;
     readonly lastName: string | null;
-    readonly lines: readonly CartRow[];
-    readonly lostPackageKeys: readonly string[];
+    readonly lines: readonly SavedRow[];
     readonly notes: CartNotes;
     readonly phone: string | null;
     readonly promotions: readonly {
         readonly code: string;
         readonly id: string;
     }[];
+}
+
+export interface ShopCart extends SavedCart {
+    readonly adjustments: readonly {
+        readonly amount: number;
+        readonly code: string | null;
+        readonly description: string | null;
+        readonly id: string;
+    }[];
+    readonly depositLine: {
+        readonly id: string;
+        readonly name: string;
+        readonly pieces: number;
+        readonly unitPrice: number;
+    } | null;
+    readonly lines: readonly CartRow[];
+    readonly lostPackageKeys: readonly string[];
+}
+
+interface PricesNow {
+    readonly choiceCents: ReadonlyMap<string, number>;
+    readonly dishes: ReadonlyMap<string, TodayPrice>;
 }
 
 interface ChoiceOfDish {
@@ -273,13 +326,15 @@ async function readTodayPrices(
     );
 }
 
-async function readChoicePrices(
+async function readChosen(
     scope: MedusaContainer,
-    region: PriceRegion,
     chosen: readonly ChoiceOfDish[],
-): Promise<Map<string, number>> {
+) {
     if (chosen.length === 0) {
-        return new Map();
+        return {
+            ownCents: new Map<string, number | null>(),
+            variantIds: new Map<string, string>(),
+        };
     }
     const service = scope.resolve<ChoicesService>(CHOICES_MODULE);
     const choiceIds = [...new Set(chosen.map(({ choiceId }) => choiceId))];
@@ -291,30 +346,50 @@ async function readChoicePrices(
             product_id: dishIds,
         }),
     ]);
-    const variants = new Map(
-        choices.map(({ id, variant_id }) => [id, variant_id]),
-    );
-    const own = new Map(
-        ownRows.map((row) => [
-            keyOf({ choiceId: row.choice_id, dishId: row.product_id }),
-            row.price_cents,
-        ]),
-    );
-    const prices = await readTodayPrices(scope, region, [...variants.values()]);
-    return new Map(
-        chosen.flatMap((choice) => {
-            const key = keyOf(choice);
-            const price = prices.get(variants.get(choice.choiceId) ?? '');
-            return price === undefined
-                ? []
-                : [
-                      [
-                          key,
-                          choicePriceCents(price.cents, own.get(key) ?? null),
-                      ] as const,
-                  ];
-        }),
-    );
+    return {
+        ownCents: new Map(
+            ownRows.map((row) => [
+                keyOf({ choiceId: row.choice_id, dishId: row.product_id }),
+                row.price_cents,
+            ]),
+        ),
+        variantIds: new Map(
+            choices.map(({ id, variant_id }) => [id, variant_id]),
+        ),
+    };
+}
+
+async function readPricesNow(
+    scope: MedusaContainer,
+    region: PriceRegion,
+    dishVariantIds: readonly string[],
+    chosen: readonly ChoiceOfDish[],
+): Promise<PricesNow> {
+    const { ownCents, variantIds } = await readChosen(scope, chosen);
+    const prices = await readTodayPrices(scope, region, [
+        ...dishVariantIds,
+        ...variantIds.values(),
+    ]);
+    return {
+        choiceCents: new Map(
+            chosen.flatMap((choice) => {
+                const key = keyOf(choice);
+                const price = prices.get(variantIds.get(choice.choiceId) ?? '');
+                return price === undefined
+                    ? []
+                    : [
+                          [
+                              key,
+                              choicePriceCents(
+                                  price.cents,
+                                  ownCents.get(key) ?? null,
+                              ),
+                          ] as const,
+                      ];
+            }),
+        ),
+        dishes: prices,
+    };
 }
 
 export async function readDishRows(
@@ -363,75 +438,108 @@ function withPriceNow(
         : { ...copy, price: prices.get(copy.packageId) ?? copy.price };
 }
 
+async function readStoredCart(
+    scope: MedusaContainer,
+    cartId: string,
+    fields: readonly string[],
+): Promise<StoredCart> {
+    const { data } = await scope
+        .resolve(ContainerRegistrationKeys.QUERY)
+        .graph({
+            entity: 'cart',
+            fields: [...fields],
+            filters: { id: cartId },
+        });
+    return data[0] === undefined
+        ? throwProblem(ProblemCode.NotFound, {})
+        : StoredCart.parse(data[0]);
+}
+
+function depositOf({ items }: StoredCart): Item | undefined {
+    return items?.find(
+        ({ metadata }) => DepositNotes.safeParse(metadata).success,
+    );
+}
+
+function dishItemsOf(cart: StoredCart): DishItem[] {
+    const deposit = depositOf(cart);
+    return (cart.items ?? [])
+        .filter((item) => item !== deposit)
+        .map((item) => ({ item, notes: LineNotes.parse(item.metadata) }));
+}
+
+function savedRowOf({ item, notes }: DishItem): SavedRow {
+    return {
+        choices: notes.choices,
+        dishId: item.product_id,
+        id: item.id,
+        name: item.title,
+        package: notes.package,
+        pieces: item.quantity,
+        position: notes.position,
+    };
+}
+
+function inOrder<Row extends SavedRow>(lines: readonly Row[]): Row[] {
+    return lines.toSorted(
+        (first, second) =>
+            first.position - second.position ||
+            first.id.localeCompare(second.id),
+    );
+}
+
+function withoutLines(cart: StoredCart): Omit<SavedCart, 'lines'> {
+    return {
+        addressId: cart.shipping_address?.id ?? null,
+        currencyCode: cart.currency_code,
+        customer: cart.customer?.has_account
+            ? { email: cart.customer.email, id: cart.customer.id }
+            : null,
+        email: cart.email,
+        firstName: cart.shipping_address?.first_name ?? null,
+        id: cart.id,
+        lastName: cart.shipping_address?.last_name ?? null,
+        notes: cart.metadata?.shop ?? NEW_NOTES,
+        phone: cart.shipping_address?.phone ?? null,
+        promotions: (cart.promotions ?? []).filter(
+            (promotion) => promotion != null,
+        ),
+        regionId: cart.region_id,
+    };
+}
+
+export async function readSavedCart(
+    scope: MedusaContainer,
+    cartId: string,
+): Promise<SavedCart> {
+    const stored = await readStoredCart(scope, cartId, SAVED_FIELDS);
+    return {
+        ...withoutLines(stored),
+        lines: inOrder(dishItemsOf(stored).map(savedRowOf)),
+    };
+}
+
 export async function readCart(
     scope: MedusaContainer,
     cartId: string,
 ): Promise<ShopCart> {
-    const query = scope.resolve(ContainerRegistrationKeys.QUERY);
-    const { data } = await query.graph({
-        entity: 'cart',
-        fields: [
-            'id',
-            'email',
-            'region_id',
-            'currency_code',
-            'metadata',
-            'customer.id',
-            'customer.email',
-            'customer.has_account',
-            'shipping_address.id',
-            'shipping_address.first_name',
-            'shipping_address.last_name',
-            'shipping_address.phone',
-            'promotions.id',
-            'promotions.code',
-            'items.id',
-            'items.is_custom_price',
-            'items.is_tax_inclusive',
-            'items.metadata',
-            'items.product_id',
-            'items.quantity',
-            'items.requires_shipping',
-            'items.title',
-            'items.unit_price',
-            'items.variant_id',
-            'items.adjustments.amount',
-            'items.adjustments.code',
-            'items.adjustments.description',
-            'items.adjustments.id',
-            'items.tax_lines.rate',
-        ],
-        filters: { id: cartId },
-    });
-    if (data[0] === undefined) {
-        throwProblem(ProblemCode.NotFound, {});
-    }
-    const cart = StoredCart.parse(data[0]);
-    const region = {
-        currencyCode: cart.currency_code,
-        regionId: cart.region_id,
-    };
-    const items = cart.items ?? [];
-    const deposit = items.find(
-        ({ metadata }) => DepositNotes.safeParse(metadata).success,
-    );
-    const dishItems = items
-        .filter((item) => item !== deposit)
-        .map((item) => ({ item, notes: LineNotes.parse(item.metadata) }));
+    const stored = await readStoredCart(scope, cartId, [
+        ...SAVED_FIELDS,
+        ...AMOUNT_FIELDS,
+    ]);
+    const cart = withoutLines(stored);
+    const deposit = depositOf(stored);
+    const dishItems = dishItemsOf(stored);
 
-    const [dishes, prices, choicePrices, packages] = await Promise.all([
+    const [dishes, prices, packages] = await Promise.all([
         readDishRows(
             scope,
             dishItems.map(({ item }) => item.product_id),
         ),
-        readTodayPrices(
+        readPricesNow(
             scope,
-            region,
+            cart,
             dishItems.map(({ item }) => item.variant_id),
-        ),
-        readChoicePrices(
-            scope,
-            region,
             dishItems.flatMap(({ item, notes }) =>
                 notes.choices.map(({ choiceId }) => ({
                     choiceId,
@@ -447,13 +555,14 @@ export async function readCart(
 
     const lines = dishItems.map(({ item, notes }): CartRow => {
         const dish = dishes.get(item.product_id);
-        const price = prices.get(item.variant_id);
+        const price = prices.dishes.get(item.variant_id);
         return {
+            ...savedRowOf({ item, notes }),
             categoryIds: categoryIdsOf(dish?.categories ?? []),
             choices: notes.choices.map((choice): LineChoice => ({
                 ...choice,
                 priceCents:
-                    choicePrices.get(
+                    prices.choiceCents.get(
                         keyOf({
                             choiceId: choice.choiceId,
                             dishId: item.product_id,
@@ -462,13 +571,8 @@ export async function readCart(
             })),
             depositCents: dish?.dish_details?.deposit_cents ?? 0,
             dishCents: price?.cents ?? savedDishCents(item, notes.choices),
-            dishId: item.product_id,
-            id: item.id,
             isOffer: price?.isOffer ?? false,
-            name: item.title,
             package: withPriceNow(notes.package, packages),
-            pieces: item.quantity,
-            position: notes.position,
             requiresShipping: item.requires_shipping,
             saved: {
                 choices: notes.choices,
@@ -483,12 +587,10 @@ export async function readCart(
     });
 
     return {
-        ...region,
-        addressId: cart.shipping_address?.id ?? null,
-        adjustments: items.flatMap(({ adjustments }) => adjustments ?? []),
-        customer: cart.customer?.has_account
-            ? { email: cart.customer.email, id: cart.customer.id }
-            : null,
+        ...cart,
+        adjustments: (stored.items ?? []).flatMap(
+            ({ adjustments }) => adjustments ?? [],
+        ),
         depositLine: deposit
             ? {
                   id: deposit.id,
@@ -497,21 +599,8 @@ export async function readCart(
                   unitPrice: deposit.unit_price,
               }
             : null,
-        email: cart.email,
-        firstName: cart.shipping_address?.first_name ?? null,
-        id: cart.id,
-        lastName: cart.shipping_address?.last_name ?? null,
-        lines: lines.toSorted(
-            (first, second) =>
-                first.position - second.position ||
-                first.id.localeCompare(second.id),
-        ),
+        lines: inOrder(lines),
         lostPackageKeys: packages.lostKeys,
-        notes: cart.metadata?.shop ?? NEW_NOTES,
-        phone: cart.shipping_address?.phone ?? null,
-        promotions: (cart.promotions ?? []).filter(
-            (promotion) => promotion != null,
-        ),
     };
 }
 
@@ -547,6 +636,17 @@ async function requireNoOrder(
     const { access_key: key, visible_number: number } = record;
     const { address } = orderAddresses(String(number), key);
     throwProblem(ProblemCode.CartAlreadyOrdered, { address });
+}
+
+export async function readOpenSavedCart(
+    scope: MedusaContainer,
+    cartId: string,
+): Promise<SavedCart> {
+    const [cart] = await Promise.all([
+        readSavedCart(scope, cartId),
+        requireNoOrder(scope, cartId),
+    ]);
+    return cart;
 }
 
 export async function readOpenCart(

@@ -26,7 +26,12 @@ import {
 import { requireLooseLine } from './change-line';
 import { answersFrom, requireLines } from './check-line';
 import { equalCopies } from './package-lines';
-import { type CartRow, readOpenCart, type ShopCart } from './read-cart';
+import {
+    type CartRow,
+    readOpenCart,
+    readOpenSavedCart,
+    type ShopCart,
+} from './read-cart';
 
 const MOST_REMOVED = 50;
 
@@ -123,7 +128,7 @@ export function notesAfterRestoring(
 const planRestoredLine = createStep(
     'plan-restored-line',
     async ({ cartId, removedKey }: RestoreLineInput, { container }) => {
-        const cart = await readOpenCart(container, cartId);
+        const cart = await readOpenSavedCart(container, cartId);
         const removed = cart.notes.removedLines.find(
             ({ key }) => key === removedKey,
         );

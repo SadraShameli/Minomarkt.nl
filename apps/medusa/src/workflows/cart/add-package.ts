@@ -15,7 +15,7 @@ import {
 } from './change-cart';
 import { requireLines } from './check-line';
 import { linesOfCopy, newCopyKey, readPackageForSale } from './package-lines';
-import { readOpenCart } from './read-cart';
+import { readOpenSavedCart } from './read-cart';
 
 const planAddedPackage = createStep(
     'plan-added-package',
@@ -24,7 +24,7 @@ const planAddedPackage = createStep(
         { container },
     ) => {
         const [cart, forSale] = await Promise.all([
-            readOpenCart(container, cartId),
+            readOpenSavedCart(container, cartId),
             readPackageForSale(container, packageId),
         ]);
         const keys = Array.from({ length: pieces }, newCopyKey);

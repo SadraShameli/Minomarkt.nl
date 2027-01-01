@@ -1,5 +1,8 @@
-import type { MedusaContainer } from '@medusajs/framework/types';
-import { Modules } from '@medusajs/framework/utils';
+import type {
+    ConfirmVariantInventoryWorkflowInputDTO,
+    MedusaContainer,
+} from '@medusajs/framework/types';
+import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
 import {
     createStep,
     StepResponse,
@@ -9,10 +12,10 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import {
     addToCartWorkflow,
+    confirmVariantInventoryWorkflow,
     deleteLineItemsStep,
     refreshCartItemsWorkflow,
     updateCartsStep,
-    updateLineItemInCartWorkflow,
 } from '@medusajs/medusa/core-flows';
 import { toEuros } from '@minomarkt/money';
 import { ProblemCode } from '@minomarkt/shared/problems';
@@ -26,12 +29,35 @@ import { readSettings } from '~/modules/system/settings/read';
 
 import { laterEndOfCart, readCartStay } from './cart-end';
 import { type AcceptedLine, isSameDish } from './check-line';
-import { LineNotes, NEW_NOTES, type ShopCart } from './read-cart';
+import { LineNotes, NEW_NOTES, type SavedCart } from './read-cart';
 import { changeNotes, readNotes, writeNotes } from './write-notes';
 
 const MOST_REMEMBERED = 50;
 const REFILL = 'reopen-';
 const { keptUntil: _, ...EMPTIED_NOTES } = NEW_NOTES;
+
+const FIELDS_OF_STOCK = [
+    'id',
+    'allow_backorder',
+    'manage_inventory',
+    'inventory_items.inventory_item_id',
+    'inventory_items.required_quantity',
+    'inventory_items.inventory.location_levels.location_id',
+    'inventory_items.inventory.location_levels.raw_reserved_quantity',
+    'inventory_items.inventory.location_levels.raw_stocked_quantity',
+    'inventory_items.inventory.location_levels.reserved_quantity',
+    'inventory_items.inventory.location_levels.stocked_quantity',
+    'inventory_items.inventory.location_levels.stock_locations.id',
+    'inventory_items.inventory.location_levels.stock_locations.name',
+    'inventory_items.inventory.location_levels.stock_locations.sales_channels.id',
+    'inventory_items.inventory.location_levels.stock_locations.sales_channels.name',
+];
+
+const CartWithChannel = z.object({ sales_channel_id: z.string() });
+
+const VariantsWithStock = z.custom<
+    ConfirmVariantInventoryWorkflowInputDTO['variants']
+>(Array.isArray);
 
 const StoredLines = z.array(
     z.object({
@@ -86,6 +112,7 @@ export interface CartChange {
             readonly quantity: number;
             readonly unit_price?: string;
         };
+        readonly variantId: string;
     } | null;
     readonly contact: CartContact;
     readonly emptiedCartId: string | null;
@@ -127,7 +154,7 @@ export function changeOf(
 export function nextPosition({
     lines,
     notes,
-}: Pick<ShopCart, 'lines' | 'notes'>): number {
+}: Pick<SavedCart, 'lines' | 'notes'>): number {
     const taken = [
         ...lines,
         ...notes.removedLines.flatMap((removed) => removed.lines),
@@ -136,7 +163,7 @@ export function nextPosition({
 }
 
 export function addingLines(
-    cart: ShopCart,
+    cart: Pick<SavedCart, 'lines'>,
     lines: readonly AcceptedLine[],
     positionOf: (index: number) => number,
 ): Pick<CartChange, 'added' | 'changed'> {
@@ -151,6 +178,7 @@ export function addingLines(
             changed: {
                 lineId: same.id,
                 update: { quantity: same.pieces + first.pieces },
+                variantId: first.variantId,
             },
         };
     }
@@ -207,6 +235,39 @@ async function updateLines(
     );
 }
 
+const readStockToConfirm = createStep(
+    'read-stock-to-confirm',
+    async (
+        { cartId, changed }: Pick<CartChange, 'cartId' | 'changed'>,
+        { container },
+    ) => {
+        const query = container.resolve(ContainerRegistrationKeys.QUERY);
+        const [{ data: carts }, { data: variants }] = await Promise.all([
+            query.graph({
+                entity: 'cart',
+                fields: ['sales_channel_id'],
+                filters: { id: cartId },
+            }),
+            query.graph({
+                entity: 'product_variant',
+                fields: FIELDS_OF_STOCK,
+                filters: { id: changed?.variantId ?? '' },
+            }),
+        ]);
+        const stock: ConfirmVariantInventoryWorkflowInputDTO = {
+            items: [
+                {
+                    quantity: changed?.update.quantity ?? 0,
+                    variant_id: changed?.variantId ?? '',
+                },
+            ],
+            sales_channel_id: CartWithChannel.parse(carts[0]).sales_channel_id,
+            variants: VariantsWithStock.parse(variants),
+        };
+        return new StepResponse(stock);
+    },
+);
+
 const rewriteLines = createStep(
     'rewrite-lines',
     async (lines: RewrittenLine[], { container }) => {
@@ -226,7 +287,7 @@ const rewriteLines = createStep(
         );
         await updateLines(container, lines);
         return new StepResponse(
-            undefined,
+            lines.map(({ lineId }) => lineId),
             before.map(({ id, ...data }): RewrittenLine => ({
                 data,
                 lineId: id,
@@ -359,13 +420,18 @@ function saveChange(change: WorkflowData<CartChange> | undefined): void {
         'a-line-is-changed',
         ({ changed }) => changed !== null,
         () => {
-            updateLineItemInCartWorkflow.runAsStep({
-                input: partOf(({ cartId, changed }) => ({
-                    cart_id: cartId,
-                    item_id: changed?.lineId ?? '',
-                    update: { ...changed?.update },
-                })),
+            confirmVariantInventoryWorkflow.runAsStep({
+                input: readStockToConfirm(
+                    partOf(({ cartId, changed }) => ({ cartId, changed })),
+                ),
             });
+            rewriteLines(
+                partOf(({ changed }) =>
+                    changed === null
+                        ? []
+                        : [{ data: changed.update, lineId: changed.lineId }],
+                ),
+            ).config({ name: 'rewrite-changed-line' });
         },
     );
     whenChange(
@@ -388,7 +454,7 @@ function saveChange(change: WorkflowData<CartChange> | undefined): void {
     );
     whenChange(
         'the-amounts-are-made-again',
-        ({ refresh }) => refresh !== null,
+        ({ changed, refresh }) => changed !== null || refresh !== null,
         () => {
             refreshCartItemsWorkflow.runAsStep({
                 input: partOf(({ cartId, refresh }) => ({

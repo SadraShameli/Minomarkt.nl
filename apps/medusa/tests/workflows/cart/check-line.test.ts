@@ -379,7 +379,11 @@ describe('equal lines', () => {
     it('become one line with more pieces', () => {
         expect(addingLines(cartWith([same]), [accepted], () => 9)).toEqual({
             added: [],
-            changed: { lineId: 'line_grill', update: { quantity: 3 } },
+            changed: {
+                lineId: 'line_grill',
+                update: { quantity: 3 },
+                variantId: 'variant_grill',
+            },
         });
     });
 

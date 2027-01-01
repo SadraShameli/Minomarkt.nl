@@ -35,7 +35,7 @@ import {
 } from '~/workflows/menu/stored-catalogue';
 
 import { checkLimits, type OrderLimits } from './check-limits';
-import type { CartRow, ShopCart } from './read-cart';
+import type { SavedCart, SavedRow } from './read-cart';
 
 export interface DishForSale<SoldDish extends SaleDish = SaleDish> {
     readonly choiceVariantIds: ReadonlyMap<string, string>;
@@ -66,7 +66,7 @@ export interface AcceptedLine {
 
 export interface LineChange {
     readonly allergenIdsToAvoid: readonly string[];
-    readonly cart: Pick<ShopCart, 'lines'>;
+    readonly cart: Pick<SavedCart, 'lines'>;
     readonly leavingIds: readonly string[];
     readonly limits: OrderLimits;
     readonly sale: SaleNow;
@@ -80,7 +80,7 @@ export interface ShopNow extends Pick<
     readonly packages: readonly SalePackage[];
 }
 
-type PlacedLine = Pick<CartRow, 'choices' | 'dishId' | 'name' | 'pieces'>;
+type PlacedLine = Pick<SavedRow, 'choices' | 'dishId' | 'name' | 'pieces'>;
 
 type LineCheck =
     { readonly line: AcceptedLine } | { readonly problem: ShopProblem };
@@ -399,7 +399,7 @@ async function readSaleNow(
 
 export async function readAllergensToAvoid(
     scope: MedusaContainer,
-    { customer }: ShopCart,
+    { customer }: Pick<SavedCart, 'customer'>,
 ): Promise<string[]> {
     if (customer === null) {
         return [];
@@ -436,7 +436,7 @@ export async function nameMissingDish(
 
 export async function readShopNow(
     scope: MedusaContainer,
-    cart: ShopCart,
+    cart: SavedCart,
 ): Promise<ShopNow> {
     const now = new Date();
     const [stored, contents, limits, allergenIdsToAvoid] = await Promise.all([
@@ -469,7 +469,7 @@ async function acceptLines(
 export function requireLinesNow(
     scope: MedusaContainer,
     { allergenIdsToAvoid, limits, sale }: ShopNow,
-    cart: ShopCart,
+    cart: SavedCart,
     wanted: readonly WantedLine[],
 ): Promise<readonly AcceptedLine[]> {
     return acceptLines(scope, {
@@ -488,7 +488,7 @@ function dishIdsOf(lines: readonly { readonly dishId: string }[]): string[] {
 
 export async function requireLines(
     scope: MedusaContainer,
-    cart: ShopCart,
+    cart: SavedCart,
     wanted: readonly WantedLine[],
     leavingIds: readonly string[] = [],
 ): Promise<readonly AcceptedLine[]> {
@@ -509,7 +509,7 @@ export async function requireLines(
 
 export async function requireLinesToOrder(
     scope: MedusaContainer,
-    { lines }: Pick<ShopCart, 'lines'>,
+    { lines }: Pick<SavedCart, 'lines'>,
 ): Promise<void> {
     const [limits, sale] = await Promise.all([
         readSettings(SettingGroup.Ordering),
