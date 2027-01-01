@@ -38,7 +38,9 @@ async function readList(page: Page): Promise<RegExp[]> {
     const services = page.locator('[data-fold]');
     await expect(services.first()).toBeVisible();
     for (const service of await services.all()) {
-        await service.getByRole('button').first().press('Enter');
+        const opener = service.getByRole('button').first();
+        await opener.press('Enter');
+        await expect(opener).toHaveAttribute('aria-expanded', 'true');
     }
     const names = await services
         .getByRole('rowheader')

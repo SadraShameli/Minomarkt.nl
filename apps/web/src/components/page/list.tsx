@@ -121,6 +121,7 @@ export function List({
     const [asked, setAsked] = useOptimistic<string | null>(null);
     const [isTyping, setTyping] = useState(false);
     const [isLate, setLate] = useState(false);
+    const [moves, setMoves] = useState(0);
     const [good, setGood] = useState(children);
     const waitsFor = answeredHere?.waitsFor ?? null;
     const isBusy = isMoving || waitsFor !== null;
@@ -145,6 +146,7 @@ export function List({
     };
 
     const move = (address: string, step: ListStep) => {
+        setMoves((before) => before + 1);
         const here = answeredHere ? addressHere(address, locale) : null;
         if (here !== null) {
             writeAddress(address, here, step);
@@ -258,7 +260,7 @@ export function List({
         }
         const timer = window.setTimeout(() => giveUp(), LONGEST_WAIT);
         return () => window.clearTimeout(timer);
-    }, [isBusy]);
+    }, [isBusy, moves]);
 
     return (
         <ListContext value={state}>

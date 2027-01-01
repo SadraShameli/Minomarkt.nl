@@ -1,4 +1,5 @@
 import { Locale } from '@minomarkt/shared/values/locale';
+import type { Page } from '@playwright/test';
 
 import { expect, test } from '../fixtures/shop.ts';
 import { expectNothingSideways } from '../fixtures/sideways.ts';
@@ -26,45 +27,45 @@ test.beforeEach(({}, { project }) => {
     test.setTimeout(LONGEST_MS);
 });
 
-for (const locale of [Locale.German, Locale.Ukrainian, Locale.Polish]) {
+async function fitsOnEveryScreen(page: Page): Promise<void> {
     for (const screen of SCREENS) {
-        test.describe(`${locale} on ${screen.width} pixels`, () => {
-            test.use({ viewport: screen });
-
-            test('every page fits, with whole words', async ({
-                context,
-                menu,
-                page,
-                pages,
-                store,
-            }) => {
-                await chooseBefore(context, NOTHING);
-                await putInCart(page, locale, await menu.dish());
-                const { address: order } = await store.order();
-                for (const address of [
-                    ...(await readKindsOfPage(menu, pages)).map(
-                        (shown) => shown.address,
-                    ),
-                    order,
-                ]) {
-                    await test.step(address, async () => {
-                        await openIn(page, locale, address);
-                        await expectNothingSideways(page);
-                        await hasWholeWords(page);
-                    });
-                }
-            });
-
-            test('the cookie notice fits, with whole words', async ({
-                page,
-            }) => {
-                await openIn(page, locale, '/contact/');
-                await expect(noticeOf(page)).toBeVisible();
-                await expectNothingSideways(page);
-                await hasWholeWords(page);
-            });
-        });
+        await page.setViewportSize(screen);
+        await expectNothingSideways(page);
+        await hasWholeWords(page);
     }
+}
+
+for (const locale of [Locale.German, Locale.Ukrainian, Locale.Polish]) {
+    test(`every page fits with whole words in ${locale}`, async ({
+        context,
+        menu,
+        page,
+        pages,
+        store,
+    }) => {
+        await chooseBefore(context, NOTHING);
+        await putInCart(page, locale, await menu.dish());
+        const { address: order } = await store.order();
+        for (const address of [
+            ...(await readKindsOfPage(menu, pages)).map(
+                (shown) => shown.address,
+            ),
+            order,
+        ]) {
+            await test.step(address, async () => {
+                await openIn(page, locale, address);
+                await fitsOnEveryScreen(page);
+            });
+        }
+    });
+
+    test(`the cookie notice fits with whole words in ${locale}`, async ({
+        page,
+    }) => {
+        await openIn(page, locale, '/contact/');
+        await expect(noticeOf(page)).toBeVisible();
+        await fitsOnEveryScreen(page);
+    });
 }
 
 test.describe('a narrow and high phone', () => {

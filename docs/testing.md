@@ -45,7 +45,7 @@ Every test file belongs to exactly one of these commands: `tests/unit/test-scrip
 ## The programs of the browser tests
 
 - Playwright starts them from `tests/e2e/fixtures/own-programs.ts`: the pretend services, among them a receiver of error reports, the built Medusa, its worker, the render service and the compiled site, as the images start them. It stops them at the end.
-- Four Medusa servers share the work behind one address, `tests/e2e/share-medusa.ts`: one alone keeps twelve browsers waiting.
+- Three Medusa servers share the work behind one address, `tests/e2e/share-medusa.ts`: one alone keeps ten browsers waiting.
 - Each checkout has twelve ports of its own, from 11000 to 18799. That file changes the addresses of `.env` for the programs and for the tests. A port that is taken stops the run; nothing that runs already is used.
 - The keys come from `.env`; the databases, Redis, photos and messages are the own ones of the run. A development shop may keep running.
 - `bun run test:e2e` builds the site with the address of that receiver. After a plain `bun run build` the test of the reports is skipped.
@@ -74,7 +74,7 @@ Never for a fixed time. For what appears, `expect` or `expect.poll`. For "nothin
 - Staff, customers, orders and coupons are invented, with `example.test`. The two people who sign in are made at the start and removed at the end. No test opens or changes an order or account of a real customer, but lists of staff show them: what stands in `test-results/` after a failure stays on this computer.
 - Ordering must be on. A moved shop starts with ordering off: switch it on under "Instellingen", "Online bestellen".
 - The pretend Mollie takes only a key that starts with `test_`. The setup saves one and the end puts the moved key back. After a run that was broken off, the next run does that. The own mailbox and the VAT number of the shop must be filled in, the photo for shared links ("Standaardplaatje voor social media" under "Site" in Payload) must be chosen and the jobs must run ("Instellingen", "Onderhoud"). A newsletter form of the footer that is off, the setup switches on and the end off again; with `--no-deps` nothing does that. The tests of the settings connect a pretend Telegram bot, with the shop's own bots off, and put the setting back; the test of wrong secrets for a bot is skipped without one.
-- The setup gives a pickup time room for 50 orders. In the evening all tests order for the next day, and would fill it.
+- The setup gives a pickup time room for 15 orders. In the evening all tests order for the next day, and would fill it.
 - On another computer: a copy made by hand, never in git, with the menu, the coupon of the welcome offer, the pages with their photos, and the settings without keys. No people, orders, messages, reviews or staff. It needs the row of `MEDUSA_PUBLISHABLE_KEY` of the `.env` there.
 
 The pretend services stand in `tests/fakes/`. `bun run fakes` starts Mollie, Telegram, and Google with Brevo, on the addresses in `.env`. The first two have a page to choose what they answer.

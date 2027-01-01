@@ -28,6 +28,7 @@ const NAMES = [
     'iDEAL | Wero',
     'De Mare',
     'Mollie',
+    'Tri-fold A4',
     'patat oorlog',
     'patat speciaal',
     'Sentry',

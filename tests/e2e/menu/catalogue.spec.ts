@@ -66,7 +66,7 @@ test('a category changes everything without a new page, and back undoes it', asy
     const [category] = await twoCategories(menu);
     const names = await namesIn(menu, category);
     const steps = new CatalogueSteps(page);
-    await page.goto(ORDER_PAGE);
+    await openReady(page, ORDER_PAGE);
     const title = await steps.title.innerText();
     const before = await steps.shownNames();
     const drawings = await drawingsIn(page);
@@ -105,9 +105,10 @@ test('filters stand in an address that another visitor can open', async ({
     page,
 }) => {
     const steps = new CatalogueSteps(page);
-    const { category, fitting: wanted, term } = await narrowed(menu);
+    const { category, fitting: wanted, names, term } = await narrowed(menu);
     await page.goto(ORDER_PAGE);
     await steps.chooseCategory(category.name);
+    await steps.shows(names);
     const sheet = await steps.openFilters();
     await sheet.getByRole('checkbox', { exact: true, name: term.name }).click();
     await sheet.getByRole('button', { name: /^Toon \d/ }).press('Enter');

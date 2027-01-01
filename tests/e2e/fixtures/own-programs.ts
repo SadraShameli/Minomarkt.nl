@@ -37,9 +37,8 @@ const PLACES = [
     'medusa 1',
     'medusa 2',
     'medusa 3',
-    'medusa 4',
 ] as const;
-const MEDUSAS = ['medusa 1', 'medusa 2', 'medusa 3', 'medusa 4'] as const;
+const MEDUSAS = ['medusa 1', 'medusa 2', 'medusa 3'] as const;
 
 function portOf(place: (typeof PLACES)[number]): string {
     const checkout =

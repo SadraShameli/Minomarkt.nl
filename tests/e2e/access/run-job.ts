@@ -5,10 +5,11 @@ import { MEDUSA_BUILD } from '../fixtures/settings.ts';
 import { inDatabase, type OwnPerson } from './own-staff.ts';
 
 const JOB_TIME = 120_000;
+const STARTED_BY_THE_CLOCK = 'al gelukt of is nu bezig';
 
 const execute = promisify(execFile);
 
-export async function runJob(
+async function startJob(
     job: string,
     owner: Pick<OwnPerson, 'email'>,
 ): Promise<string> {
@@ -34,4 +35,18 @@ export async function runJob(
         },
     );
     return stdout;
+}
+
+export async function runJob(
+    job: string,
+    owner: Pick<OwnPerson, 'email'>,
+): Promise<string> {
+    try {
+        return await startJob(job, owner);
+    } catch (error) {
+        if (String(error).includes(STARTED_BY_THE_CLOCK)) {
+            return startJob(job, owner);
+        }
+        throw error;
+    }
 }

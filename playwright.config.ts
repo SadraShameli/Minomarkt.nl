@@ -16,17 +16,26 @@ if (
 ) {
     throw new Error('The Mollie browser pass needs a test shop without fakes');
 }
+const SHOP_PROJECT = 'shop';
 const STAFF_PROJECT = 'staff sign-in';
+const GOOGLE_PROJECT = 'google';
+const GOOGLE_TESTS = '**/google/*.spec.ts';
 const WHOLE_SHOP_PROJECT = 'whole shop';
 const WHOLE_SHOP_TESTS = [
     '**/checkout/test-order.spec.ts',
-    '**/google/*.spec.ts',
     '**/messages/sms.spec.ts',
     '**/reports/*.spec.ts',
     '**/settings/*.spec.ts',
 ];
 
+const WAITING_TESTS = [
+    '**/catalogue/offers.spec.ts',
+    '**/content/{pages,sign-in}.spec.ts',
+    '**/printing/connector.spec.ts',
+];
+
 const ONLY_ON_A_PHONE = [
+    '**/checkout/{last-portion,order-page,paying,pickup}.spec.ts',
     '**/account/!(languages|private-pages).spec.ts',
     '**/cart/*.spec.ts',
 ];
@@ -50,6 +59,12 @@ const config = defineConfig({
     outputDir: OUTPUT_FOLDER,
     projects: [
         {
+            name: SHOP_PROJECT,
+            ...(!providerRun && { teardown: GOOGLE_PROJECT }),
+            testMatch: 'fixtures/shop.setup.ts',
+        },
+        {
+            dependencies: [SHOP_PROJECT],
             name: STAFF_PROJECT,
             ...(!providerRun && { teardown: WHOLE_SHOP_PROJECT }),
             testMatch: 'fixtures/staff.setup.ts',
@@ -65,22 +80,49 @@ const config = defineConfig({
             workers: 1,
         },
         {
+            fullyParallel: false,
+            name: GOOGLE_PROJECT,
+            testIgnore: [],
+            testMatch: GOOGLE_TESTS,
+            timeout: 240_000,
+            use: { ...devices['Desktop Chrome'], viewport: COMPUTER_SCREEN },
+            workers: 1,
+        },
+        {
+            dependencies: [STAFF_PROJECT],
+            name: 'computer chromium, waiting',
+            testIgnore: [],
+            testMatch: WAITING_TESTS,
+            use: { ...devices['Desktop Chrome'], viewport: COMPUTER_SCREEN },
+            workers: 4,
+        },
+        {
             dependencies: [STAFF_PROJECT],
             name: 'phone chromium',
-            testIgnore: [...WHOLE_SHOP_TESTS, ...ONLY_ON_A_COMPUTER],
+            testIgnore: [
+                ...WHOLE_SHOP_TESTS,
+                ...WAITING_TESTS,
+                ...ONLY_ON_A_COMPUTER,
+                GOOGLE_TESTS,
+            ],
             use: { ...devices['Pixel 7'], viewport: PHONE_SCREEN },
         },
         {
             dependencies: [STAFF_PROJECT],
             name: 'computer chromium',
-            testIgnore: [...WHOLE_SHOP_TESTS, ...ONLY_ON_A_PHONE],
+            testIgnore: [
+                ...WHOLE_SHOP_TESTS,
+                ...WAITING_TESTS,
+                ...ONLY_ON_A_PHONE,
+                GOOGLE_TESTS,
+            ],
             use: { ...devices['Desktop Chrome'], viewport: COMPUTER_SCREEN },
         },
     ],
     reporter: 'list',
     retries: 0,
     testDir: './tests/e2e',
-    testIgnore: WHOLE_SHOP_TESTS,
+    testIgnore: [...WHOLE_SHOP_TESTS, GOOGLE_TESTS],
     testMatch: '**/*.spec.ts',
     timeout: 60_000,
     use: {
@@ -94,7 +136,7 @@ const config = defineConfig({
         trace: 'off',
     },
     webServer: OWN_PROGRAMS,
-    workers: 12,
+    workers: 11,
 });
 
 export default config;

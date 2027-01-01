@@ -164,6 +164,7 @@ export class CatalogueSteps {
             .getByRole('link')
             .filter({ hasText: name })
             .click();
+        await expect(this.page.getByRole('dialog')).toHaveCount(0);
     }
 
     public async closeSearch(): Promise<void> {
