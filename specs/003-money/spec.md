@@ -106,20 +106,20 @@ This part is the ground under all others. It has no page of its own.
 
 ## What Medusa does, and what we add
 
-| Need                   | Medusa, used as it is                                                                                                   | Ours, and why                                                       |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Cart, lines, prices    | Cart module, `addToCartWorkflow`, `updateLineItemInCartWorkflow`, `deleteLineItemsWorkflow`, `refreshCartItemsWorkflow` | Choices, packages, limits: Medusa has none                          |
-| If a coupon counts     | Promotions with their rules and dates                                                                                   | The amount of every discount (M9, M10) and the use per person (M15) |
-| Order                  | `completeCartWorkflow`, order module                                                                                    | State, own page key, fixed line amounts                             |
-| Payment                | Payment collection, session, payment, capture, refund                                                                   | Provider for Mollie, every attempt in an own table (M1)             |
-| Refund                 | `refundPaymentWorkflow`                                                                                                 | State at Mollie, division over payments, VAT rows                   |
-| Cancel                 | `cancelOrderFulfillmentWorkflow`, `cancelOrderWorkflow`                                                                 | The order of work around it (M6)                                    |
-| Order change           | Medusa's order edit                                                                                                     | Discounts, choice stock, difference (M13)                           |
-| Ready, picked up       | Fulfilment with pickup                                                                                                  | Preparing, not picked up, delay, move                               |
-| Stock                  | Inventory items and reservations                                                                                        | Stock of choices, freeing at the end of a hold                      |
-| VAT                    | Tax region, rates, rule per dish                                                                                        | The percentage by date (FR-053)                                     |
-| Locks                  | Locking Module on Redis                                                                                                 | Names and order of the locks                                        |
-| First set-up of a shop | Migration scripts, which `db:migrate` runs once                                                                         | The content of that script                                          |
+| Need                   | Medusa, used as it is                                                                                                      | Ours, and why                                                       |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Cart, lines, prices    | Cart module, `addToCartWorkflow`, `confirmVariantInventoryWorkflow`, `deleteLineItemsWorkflow`, `refreshCartItemsWorkflow` | Choices, packages, limits: Medusa has none                          |
+| If a coupon counts     | Promotions with their rules and dates                                                                                      | The amount of every discount (M9, M10) and the use per person (M15) |
+| Order                  | `completeCartWorkflow`, order module                                                                                       | State, own page key, fixed line amounts                             |
+| Payment                | Payment collection, session, payment, capture, refund                                                                      | Provider for Mollie, every attempt in an own table (M1)             |
+| Refund                 | `refundPaymentWorkflow`                                                                                                    | State at Mollie, division over payments, VAT rows                   |
+| Cancel                 | `cancelOrderFulfillmentWorkflow`, `cancelOrderWorkflow`                                                                    | The order of work around it (M6)                                    |
+| Order change           | Medusa's order edit                                                                                                        | Discounts, choice stock, difference (M13)                           |
+| Ready, picked up       | Fulfilment with pickup                                                                                                     | Preparing, not picked up, delay, move                               |
+| Stock                  | Inventory items and reservations                                                                                           | Stock of choices, freeing at the end of a hold                      |
+| VAT                    | Tax region, rates, rule per dish                                                                                           | The percentage by date (FR-053)                                     |
+| Locks                  | Locking Module on Redis                                                                                                    | Names and order of the locks                                        |
+| First set-up of a shop | Migration scripts, which `db:migrate` runs once                                                                            | The content of that script                                          |
 
 ## Mollie
 

@@ -77,7 +77,9 @@ const planChangedLine = createStep(
         return new StepResponse(
             changeOf(cartId, {
                 answer: lineId,
-                changed: isMore ? { lineId, update } : null,
+                changed: isMore
+                    ? { lineId, update, variantId: accepted.variantId }
+                    : null,
                 refresh: isMore ? null : REFRESH,
                 removedIds: equal.map(({ id }) => id),
                 rewritten: [

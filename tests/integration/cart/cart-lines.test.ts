@@ -129,6 +129,37 @@ describe('a line', () => {
         });
     });
 
+    it('takes no more pieces than Medusa confirms', async () => {
+        const { scope } = shop;
+        const bread = await makeDish(scope, 'Brood', 3);
+        const inventory = scope.resolve(Modules.INVENTORY);
+        const [place] = await scope
+            .resolve(Modules.STOCK_LOCATION)
+            .listStockLocations({});
+        const item = await inventory.createInventoryItems({ title: 'Brood' });
+        await inventory.createInventoryLevels({
+            inventory_item_id: item.id,
+            location_id: place?.id ?? '',
+            stocked_quantity: 5,
+        });
+        await scope.resolve(ContainerRegistrationKeys.LINK).create({
+            [Modules.PRODUCT]: { variant_id: bread.variantId },
+            [Modules.INVENTORY]: { inventory_item_id: item.id },
+            data: { required_quantity: 2 },
+        });
+        await scope
+            .resolve(Modules.PRODUCT)
+            .updateProductVariants(bread.variantId, { manage_inventory: true });
+        const visitor = await Visitor.withCart(shop);
+        const { lines } = await visitor.order(bread.productId);
+        const line = `lines/${lines[0]?.id}`;
+        expect((await visitor.change(line, { pieces: 2 })).count).toBe(2);
+        expect(await visitor.statusOfPost(line, { pieces: 3 })).not.toBe(200);
+        expect((await visitor.read()).lines).toMatchObject([
+            { pieces: 2, totalCents: 600 },
+        ]);
+    });
+
     it('changes once for one key', async () => {
         const visitor = await Visitor.withCart(shop);
         const key = crypto.randomUUID();
