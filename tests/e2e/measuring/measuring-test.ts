@@ -132,6 +132,8 @@ export class PretendServices {
     public recordings = 0;
     private readonly visitorAddress = inventVisitorAddress();
     private isMapSilent = false;
+    private isClosing = false;
+    private readonly pendingPages = new Set<Promise<void>>();
     private readonly waitingMaps: (() => Promise<void>)[] = [];
 
     public constructor(
@@ -142,14 +144,25 @@ export class PretendServices {
     public async connect(context: BrowserContext): Promise<void> {
         await context.route(/^https?:/, async (route) => {
             const request = route.request();
-            if (isPage(request)) {
-                await this.answerPage(route);
+            if (isPage(request) && !this.isClosing) {
+                const pending = this.answerPage(route);
+                this.pendingPages.add(pending);
+                try {
+                    await pending;
+                } finally {
+                    this.pendingPages.delete(pending);
+                }
             } else if (this.keeps(request)) {
                 await this.answerService(route);
             } else {
                 await route.fallback();
             }
         });
+    }
+
+    public async finish(): Promise<void> {
+        this.isClosing = true;
+        await Promise.all(this.pendingPages);
     }
 
     public countOf(service: Outside): number {
@@ -337,7 +350,11 @@ export const test = base.extend<{ services: PretendServices }>({
             settings.restaurant.deliveryUrl,
         );
         await services.connect(context);
-        await use(services);
+        try {
+            await use(services);
+        } finally {
+            await services.finish();
+        }
     },
 });
 
