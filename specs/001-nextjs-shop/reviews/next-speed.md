@@ -148,10 +148,11 @@ All the script of a first visit, until 4.5 seconds after loading, gzip, in Chrom
 | Account, signed out | 464 to 437 kB | 441 to 458 kB |
 
 - The menu of the header comes after the page. Until then its links and hidden panels are plain HTML. A computer loads it right after opening. A phone loads it with the first press on the search: 60 kB that most visits never need.
-- The newsletter line and the amount of a dish are plain fields. They brought the forms of Base UI to every page: 10 to 15 kB.
-- The links of the account no longer use the navigation menu: about 45 kB.
+- The newsletter line and the amount of a dish are plain fields. They brought the forms of Base UI to every page.
+- The links of the account no longer use the navigation menu: about 37 kB.
 - The page of a broken site had the button a second time: 5 kB on every page.
 - The texts about the cart load when the page is at rest: 4 kB.
+- The window of the phone menu, about 39 kB, still loads on every phone right after opening, so that the first press on Menu does not wait.
 - **Heavier than before:** a computer loads 12 to 42 kB more in total. Turbopack puts parts that several late windows share in more than one file.
 
 Left as it is: zod, 23 kB. The common code already uses `zod/mini`; less is only possible with own checks of cookies instead of a shape. TanStack Query, the joining of Tailwind classes (9 kB), the dates (9 kB) and the speed measuring (4 kB) stay as well.
