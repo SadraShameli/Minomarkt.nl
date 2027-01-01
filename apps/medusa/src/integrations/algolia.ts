@@ -18,7 +18,7 @@ import {
 } from '~/lib/outside-copy';
 import { isOverQuota } from '~/lib/over-quota';
 import { raiseAlertAlone } from '~/workflows/messages/raise-alert';
-import { fingerprintLists, withOneMenu } from '~/workflows/search/fill-list';
+import { fingerprintLists, withOneReading } from '~/workflows/search/fill-list';
 import { refreshSearch, statusOf } from '~/workflows/search/refresh-search';
 import { SEARCH_LISTS, SearchList } from '~/workflows/search/search-lists';
 
@@ -60,6 +60,8 @@ async function rebuildAll(scope: MedusaContainer): Promise<SentCopy | null> {
     return result.refused.length > 0 ? null : { fingerprint: null };
 }
 
+let hasCompared = false;
+
 async function sendChanges(scope: MedusaContainer): Promise<SentCopy | null> {
     const began = new Date();
     const last = await readOutsideCopy(scope, {
@@ -68,9 +70,11 @@ async function sendChanges(scope: MedusaContainer): Promise<SentCopy | null> {
     });
     const since = last?.sent_at ?? new Date(0);
     const againAt = addMinutes(began, MINUTES_BETWEEN_TURNS);
-    const { fingerprint, sent } = await withOneMenu(scope, async () => {
+    const { fingerprint, sent } = await withOneReading(scope, async () => {
         const content = await fingerprintLists(scope);
         const isHeld =
+            hasCompared &&
+            content !== null &&
             last !== null &&
             last.error === null &&
             last.fingerprint === content;
@@ -88,7 +92,7 @@ async function sendChanges(scope: MedusaContainer): Promise<SentCopy | null> {
         };
     });
     if (sent === null) {
-        return { fingerprint, sentAt: began, againAt };
+        return { fingerprint, sentAt: since, againAt };
     }
     const reasons = sent.map((one): unknown =>
         one.status === 'rejected' ? one.reason : null,
@@ -110,6 +114,7 @@ async function sendChanges(scope: MedusaContainer): Promise<SentCopy | null> {
     if (faults.length > 0) {
         throw faults[0];
     }
+    hasCompared = true;
     return { fingerprint, sentAt: began, againAt };
 }
 

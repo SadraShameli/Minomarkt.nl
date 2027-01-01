@@ -90,13 +90,40 @@ describe('the turn of every 5 minutes', () => {
     });
 
     it('asks Algolia nothing when nothing changed', async () => {
+        await algolia.send(scope, CHANGED_DOCUMENTS);
+        reindex.mockClear();
         fingerprintLists.mockResolvedValue('old');
         await expect(algolia.send(scope, CHANGED_DOCUMENTS)).resolves.toEqual({
             fingerprint: 'old',
-            sentAt: NOW,
+            sentAt: LAST,
             againAt: new Date('2027-01-09T12:04:00.000Z'),
         });
         expect(reindex).not.toHaveBeenCalled();
+    });
+
+    it('compares once after every start, also when nothing changed', async () => {
+        vi.resetModules();
+        const { default: started } = await vi.importActual<{
+            default: typeof algolia;
+        }>('~/integrations/algolia');
+        fingerprintLists.mockResolvedValue('old');
+        await started.send(scope, CHANGED_DOCUMENTS);
+        expect(reindex).toHaveBeenCalledTimes(SEARCH_LISTS.length);
+        await started.send(scope, CHANGED_DOCUMENTS);
+        expect(reindex).toHaveBeenCalledTimes(SEARCH_LISTS.length);
+    });
+
+    it('compares again when the pages could not be read', async () => {
+        readOutsideCopy.mockResolvedValue({
+            error: null,
+            fingerprint: null,
+            sent_at: LAST,
+        });
+        fingerprintLists.mockResolvedValue(null);
+        await algolia.send(scope, CHANGED_DOCUMENTS);
+        reindex.mockClear();
+        await algolia.send(scope, CHANGED_DOCUMENTS);
+        expect(reindex).toHaveBeenCalledTimes(SEARCH_LISTS.length);
     });
 
     it('compares again after a fault, also when nothing changed', async () => {
