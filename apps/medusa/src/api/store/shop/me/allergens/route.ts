@@ -12,24 +12,10 @@ import { readInput } from '~/api/read-input';
 import { languageOf } from '~/api/store/shop/visitor';
 import { requireCustomer } from '~/modules/people/access/require-customer';
 import {
+    allergensInLanguage,
     readOwnAllergens,
     saveAllergens,
 } from '~/workflows/menu/save-allergens';
-import { termsInLanguage } from '~/workflows/menu/terms-in-language';
-
-async function shownTo(
-    request: AuthenticatedMedusaRequest,
-    own: OwnAllergens,
-): Promise<OwnAllergens> {
-    return {
-        ...own,
-        allergens: await termsInLanguage(
-            request.scope,
-            languageOf(request),
-            own.allergens,
-        ),
-    };
-}
 
 export async function GET(
     request: AuthenticatedMedusaRequest,
@@ -40,7 +26,11 @@ export async function GET(
     response
         .set('cache-control', 'no-store')
         .json(
-            await shownTo(request, await readOwnAllergens(scope, customerId)),
+            await allergensInLanguage(
+                scope,
+                languageOf(request),
+                await readOwnAllergens(scope, customerId),
+            ),
         );
 }
 
@@ -56,5 +46,7 @@ export async function POST(
             wish: readInput(SaveAllergensInput, body),
         },
     });
-    response.json(await shownTo(request, result));
+    response.json(
+        await allergensInLanguage(scope, languageOf(request), result),
+    );
 }

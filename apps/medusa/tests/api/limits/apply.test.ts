@@ -173,6 +173,7 @@ const EXPECTED: readonly (readonly [string, string, readonly LimitName[]])[] = [
     ['POST', `${CART}/details`, [LimitName.CartChange]],
     ['GET', '/store/shop/me/dishes', [LimitName.CartChange]],
     ['POST', '/store/shop/me/dishes', [LimitName.CartChange]],
+    ['GET', '/store/shop/me/visitor', [LimitName.CartChange]],
     ['GET', '/store/shop/me/allergens', [LimitName.CartChange]],
     ['POST', '/store/shop/me/allergens', [LimitName.CartChange]],
     ['POST', `${CART}/place`, [LimitName.CheckoutSubmit]],

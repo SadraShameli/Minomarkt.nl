@@ -80,6 +80,7 @@ import {
     type SaveAllergensInput,
     SavedDishes,
     type SaveDishInput,
+    SignedInVisitor,
     type StockAlertInput,
 } from '@minomarkt/shared/shapes/own-dishes';
 import type {
@@ -891,6 +892,10 @@ export function savePickupTime(input: PreferredTime) {
 
 export function claimOrders(input: ActionInput) {
     return tell(`${OWN}/me/claim`, input, ClaimedOrders);
+}
+
+export function readSignedInVisitor() {
+    return askForVisitor({ address: `${OWN}/me/visitor` }, SignedInVisitor);
 }
 
 export function readSavedDishes() {

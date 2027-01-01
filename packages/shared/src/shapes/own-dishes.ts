@@ -24,6 +24,13 @@ export const OwnAllergens = z.object({
 });
 export type OwnAllergens = z.infer<typeof OwnAllergens>;
 
+export const SignedInVisitor = z.object({
+    allergens: OwnAllergens,
+    customerId: Id,
+    savedDishIds: z.array(Id),
+});
+export type SignedInVisitor = z.infer<typeof SignedInVisitor>;
+
 export const SaveAllergensInput = z.discriminatedUnion('consent', [
     z.object({
         consent: z.literal(true),
