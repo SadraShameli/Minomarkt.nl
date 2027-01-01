@@ -26,6 +26,19 @@ const WHOLE_SHOP_TESTS = [
     '**/settings/*.spec.ts',
 ];
 
+const ONLY_ON_A_PHONE = [
+    '**/account/!(languages|private-pages).spec.ts',
+    '**/cart/*.spec.ts',
+];
+const ONLY_ON_A_COMPUTER = [
+    '**/access/*.spec.ts',
+    '**/content/*.spec.ts',
+    '**/customers/*.spec.ts',
+    '**/messages/*.spec.ts',
+    '**/printing/*.spec.ts',
+    '**/running/*.spec.ts',
+];
+
 const PHONE_SCREEN = { height: 844, width: 390 };
 const COMPUTER_SCREEN = { height: 900, width: 1440 };
 
@@ -54,11 +67,13 @@ const config = defineConfig({
         {
             dependencies: [STAFF_PROJECT],
             name: 'phone chromium',
+            testIgnore: [...WHOLE_SHOP_TESTS, ...ONLY_ON_A_COMPUTER],
             use: { ...devices['Pixel 7'], viewport: PHONE_SCREEN },
         },
         {
             dependencies: [STAFF_PROJECT],
             name: 'computer chromium',
+            testIgnore: [...WHOLE_SHOP_TESTS, ...ONLY_ON_A_PHONE],
             use: { ...devices['Desktop Chrome'], viewport: COMPUTER_SCREEN },
         },
     ],
@@ -79,7 +94,7 @@ const config = defineConfig({
         trace: 'off',
     },
     webServer: OWN_PROGRAMS,
-    workers: 10,
+    workers: 12,
 });
 
 export default config;

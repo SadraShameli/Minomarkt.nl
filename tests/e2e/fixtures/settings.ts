@@ -18,6 +18,16 @@ export function readSetting(name: string): string {
     return value;
 }
 
+const LOCAL = new Set(['localhost', '127.0.0.1', '[::1]']);
+
+export function localAddress(setting: string): URL {
+    const address = new URL(readSetting(setting));
+    if (!LOCAL.has(address.hostname)) {
+        throw new Error(`${setting} must refer to the local test shop`);
+    }
+    return address;
+}
+
 export function secureSite(): string {
     return readSetting('SITE_ADDRESS').replace(/^http:/, 'https:');
 }

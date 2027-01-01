@@ -21,10 +21,10 @@ test('the answer is read out', async ({ page }) => {
     );
 });
 
-test('the hidden side cannot be reached', async ({ page }) => {
+test('the question is gone once it is answered', async ({ page }) => {
     await sendUnknownLink(page);
     const sign = page.locator('[data-slot="notice-sign"]');
-    await expect(sign.getByText(QUESTION)).toHaveCount(1);
+    await expect(sign.getByText(QUESTION)).toHaveCount(0);
     await expect(sign.getByRole('heading')).toHaveCount(1);
     await expect(sign.getByRole('button')).toHaveCount(0);
     await page.keyboard.press('Tab');

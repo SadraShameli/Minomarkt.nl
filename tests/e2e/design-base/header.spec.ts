@@ -8,6 +8,7 @@ const WIDE = { height: 800, width: 1081 };
 const MENUS = 'menus';
 const MAIN_MENU = 'main';
 const LOOK_AGAIN_MS = 1000;
+const LOADED = '[data-slot=navigation-menu-trigger]';
 
 const Items = z.object({ items: z.array(z.unknown()) });
 
@@ -17,13 +18,13 @@ function partsOf(page: Page) {
     const header = page.getByRole('banner');
     const menu = header.getByRole('navigation', { name: 'Hoofdnavigatie' });
     return {
-        first: menu.getByRole('button').first(),
+        first: menu.locator(LOADED).first(),
         header,
         menu,
         panel: page.locator('[data-slot=navigation-menu-popup]').filter({
             has: page.locator('[data-layout]'),
         }),
-        second: menu.getByRole('button').nth(1),
+        second: menu.locator(LOADED).nth(1),
     };
 }
 
@@ -40,6 +41,7 @@ test('the page has one banner', async ({ page }) => {
 });
 
 async function pointAt(page: Page, part: Locator): Promise<void> {
+    await expect(page.locator(LOADED).first()).toBeVisible();
     const box = await part.boundingBox();
     if (box === null) {
         throw new Error('The part is not on the screen.');

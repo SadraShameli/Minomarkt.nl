@@ -113,6 +113,7 @@ test('without a word it asks what you look for', async ({ page }) => {
 
 test.describe('words that type themselves', () => {
     test('stop when the visitor does something', async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: 'no-preference' });
         await page.clock.install();
         await page.goto('/zoeken/');
         const input = page.locator('main input[name=zoek][type=search]');

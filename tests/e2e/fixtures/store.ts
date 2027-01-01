@@ -75,6 +75,8 @@ function inventPhone(): string {
     return `0${randomInt(FIRST_PHONE, LAST_PHONE)}`;
 }
 
+let plain: Promise<Dish | undefined> | null = null;
+
 export class Store {
     public constructor(private readonly request: APIRequestContext) {}
 
@@ -196,10 +198,18 @@ export class Store {
         return PlacedOrder.parse(await placed.json());
     }
 
+    private plainDish(): Promise<Dish | undefined> {
+        plain ??= this.menu().then(({ dishes }) => dishes.find(isPlain));
+        return plain;
+    }
+
     private async findDish(address?: string): Promise<string> {
-        const dish = (await this.menu()).dishes.find((one) =>
-            address === undefined ? isPlain(one) : one.address === address,
-        );
+        const dish =
+            address === undefined
+                ? await this.plainDish()
+                : (await this.menu()).dishes.find(
+                      (one) => one.address === address,
+                  );
         if (dish === undefined) {
             throw new Error(
                 `The menu has no ${address ?? 'dish without choices'}.`,

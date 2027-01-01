@@ -1,5 +1,3 @@
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 import { decryptText } from '@minomarkt/medusa/src/modules/system/settings/cipher';
@@ -7,10 +5,8 @@ import { readMode, ShopMode } from '@minomarkt/shared/mode';
 import { SQL } from 'bun';
 import { z } from 'zod';
 
-import { readSetting } from './e2e/fixtures/settings.ts';
-import { localAddress, withCopy, withEmptyRedis } from './shop-copies.ts';
+import { localAddress, readSetting } from './e2e/fixtures/settings.ts';
 
-const REDIS_DATABASE = 14;
 const Names = z.array(z.object({ name: z.string() }));
 
 async function requireMigrations(
@@ -73,40 +69,19 @@ async function requireFixtures(shop: SQL, site: SQL): Promise<void> {
     }
 }
 
-async function run(): Promise<void> {
-    if (readMode() !== ShopMode.Local) {
-        throw new Error('The release gate requires a local shop');
-    }
-    const medusa = localAddress('MEDUSA_DATABASE_URL');
-    const payload = localAddress('PAYLOAD_DATABASE_URL');
-    {
-        await using shop = new SQL(medusa.href, { max: 1 });
-        await using site = new SQL(payload.href, { max: 1 });
-        await requireFixtures(shop, site);
-    }
-    const folder = await mkdtemp(path.join(tmpdir(), 'mino-check-'));
-    try {
-        await withEmptyRedis(REDIS_DATABASE, (redis) =>
-            withCopy(medusa, (shop) =>
-                withCopy(payload, async (site) => {
-                    const gate = Bun.spawn(['bun', 'run', 'check:shop'], {
-                        env: {
-                            ...process.env,
-                            MEDUSA_DATABASE_URL: shop,
-                            PAYLOAD_DATABASE_URL: site,
-                            MESSAGES_FOLDER: folder,
-                            GATE_FOLDER: folder,
-                            BROWSER_REDIS_URL: redis,
-                        },
-                        stdio: ['inherit', 'inherit', 'inherit'],
-                    });
-                    process.exitCode = await gate.exited;
-                }),
-            ),
-        );
-    } finally {
-        await rm(folder, { recursive: true, force: true });
-    }
+if (readMode() !== ShopMode.Local) {
+    throw new Error('The release gate requires a local shop');
 }
-
-await run();
+{
+    await using shop = new SQL(localAddress('MEDUSA_DATABASE_URL').href, {
+        max: 1,
+    });
+    await using site = new SQL(localAddress('PAYLOAD_DATABASE_URL').href, {
+        max: 1,
+    });
+    await requireFixtures(shop, site);
+}
+const gate = Bun.spawn(['bun', 'run', 'check:shop'], {
+    stdio: ['inherit', 'inherit', 'inherit'],
+});
+process.exitCode = await gate.exited;

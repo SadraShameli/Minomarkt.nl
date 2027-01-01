@@ -86,7 +86,7 @@ test('ordering takes the step of the window away, and no other', async ({
     const steps = new OrderSteps(page);
     await page.goto('/');
     await steps.open(dishPage(own.otherPizza));
-    await steps.submit.click();
+    await steps.send();
     await steps.isGone();
     await steps.cartHolds(1);
     await expect(page).toHaveURL(dishPage(own.otherPizza));
@@ -186,12 +186,12 @@ test('the same dish ordered twice from one page counts twice', async ({
 }) => {
     const steps = new OrderSteps(page);
     await steps.open(dishPage(own.otherPizza));
-    await steps.submit.click();
+    await steps.send();
     await steps.isGone();
     await steps.cartHolds(1);
     await steps.orderButton().click();
     await steps.isReady();
-    await steps.submit.click();
+    await steps.send();
     await steps.isGone();
     await steps.cartHolds(2);
 });

@@ -18,8 +18,8 @@ type Program = Extract<
 const SHOP_FOLDER = fileURLToPath(new URL('../../../', import.meta.url));
 
 const FIRST_PORT = 11_000;
-const CHECKOUTS = 700;
-const PORTS_PER_CHECKOUT = 11;
+const CHECKOUTS = 650;
+const PORTS_PER_CHECKOUT = 12;
 const LONGEST_START_MS = 120_000;
 const LONGEST_STOP_MS = 20_000;
 const LOCALHOST = '127.0.0.1';
@@ -37,8 +37,9 @@ const PLACES = [
     'medusa 1',
     'medusa 2',
     'medusa 3',
+    'medusa 4',
 ] as const;
-const MEDUSAS = ['medusa 1', 'medusa 2', 'medusa 3'] as const;
+const MEDUSAS = ['medusa 1', 'medusa 2', 'medusa 3', 'medusa 4'] as const;
 
 function portOf(place: (typeof PLACES)[number]): string {
     const checkout =
@@ -60,9 +61,6 @@ export const REPORTS_ADDRESS = new URL(REPORTS_DSN).origin;
 
 export const OWN_ADDRESSES = {
     MESSAGES_FOLDER: path.join(OUTPUT_FOLDER, 'messages'),
-    ...(process.env.BROWSER_REDIS_URL && {
-        REDIS_URL: process.env.BROWSER_REDIS_URL,
-    }),
     DASHBOARD_ADDRESS: addressOf('medusa'),
     MEDUSA_URL: addressOf('medusa'),
     RENDER_PORT: portOf('render'),
@@ -105,7 +103,11 @@ export const OWN_PROGRAMS: Program[] = [
         program(place, {
             command: START_MEDUSA,
             cwd: MEDUSA_BUILD,
-            env: { PORT: portOf(place), WORKER_MODE: WorkerMode.Server },
+            env: {
+                PORT: portOf(place),
+                SENTRY_DSN: '',
+                WORKER_MODE: WorkerMode.Server,
+            },
             url: `${addressOf(place)}/health`,
         }),
     ),
@@ -118,7 +120,11 @@ export const OWN_PROGRAMS: Program[] = [
     program('worker', {
         command: START_MEDUSA,
         cwd: MEDUSA_BUILD,
-        env: { PORT: portOf('worker'), WORKER_MODE: WorkerMode.Worker },
+        env: {
+            PORT: portOf('worker'),
+            SENTRY_DSN: '',
+            WORKER_MODE: WorkerMode.Worker,
+        },
         url: `${addressOf('worker')}/health`,
     }),
     program('render', {

@@ -42,7 +42,7 @@ async function orderWithChoice(
     const steps = new OrderSteps(page);
     await steps.open(address);
     await steps.choice(group, SMOKE).check();
-    await steps.submit.click();
+    await steps.send();
     await steps.isGone();
     await steps.cartHolds(1);
     const checkout = new CheckoutPage(page);

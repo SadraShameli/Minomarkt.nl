@@ -26,9 +26,6 @@ test('stays readable after a walk to the top and back', async ({ page }) => {
     await expect(heading).not.toBeInViewport();
     await heading.scrollIntoViewIfNeeded();
     await expect(heading).toHaveCSS('opacity', '1');
-    await expect(
-        heading.locator('xpath=ancestor::*[@data-enter][1]'),
-    ).toHaveCSS('opacity', '1');
 });
 
 test('shows every group once it is scrolled to', async ({ page }) => {

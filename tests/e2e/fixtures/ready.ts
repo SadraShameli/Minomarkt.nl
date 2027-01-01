@@ -2,6 +2,7 @@ import { PRESSES_READY } from '@minomarkt/web/src/components/frame/keep-presses'
 import { type BrowserContext, expect, type Page } from '@playwright/test';
 
 const MARK = 'isShopReady';
+const PRESS_RESTS_MS = 500;
 const LATE_FIELDS =
     'footer form input[type=email], main [data-slot=search-field] input[type=search]:not([role=combobox])';
 
@@ -47,6 +48,14 @@ export async function loadLateFields(page: Page): Promise<void> {
             );
         }).toPass();
     }
+}
+
+export async function pressCounts(page: Page): Promise<void> {
+    const from = await page.evaluate(() => performance.now());
+    await page.waitForFunction(
+        (until) => performance.now() > until,
+        from + PRESS_RESTS_MS,
+    );
 }
 
 export async function isDrawn(page: Page): Promise<void> {

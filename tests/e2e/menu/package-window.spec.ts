@@ -29,7 +29,7 @@ test('goes dish by dish and adds everything as one', async ({ own, page }) => {
     await steps.costs(amountText(THIN_CENTS + CENTS.Filled).slice(1));
     await steps.scrollsNotSideways();
     await expectAccessible(page);
-    await steps.submit.click();
+    await steps.send();
     await expect(stepButton(page, compass.name)).toHaveAttribute(
         'aria-current',
         'step',
@@ -52,7 +52,7 @@ test('keeps every choice when going back', async ({ own, page }) => {
     await expect(back).toHaveCount(0);
     await steps.choice('Bodem', 'Dun').click();
     await steps.costs(amountText(THIN_CENTS).slice(1));
-    await steps.submit.click();
+    await steps.send();
     await expect(back).toBeVisible();
     await back.click();
     await expect(steps.choice('Bodem', 'Dun')).toBeChecked();
