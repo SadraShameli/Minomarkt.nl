@@ -10,6 +10,7 @@ import { cn } from '~/lib/utils';
 import type { NavigationItem } from './navigation';
 
 export const SEARCH_PANEL = 'search';
+export const EARLY_FIELD_MARK = 'data-early-search';
 
 export const ROUND_BUTTON =
     'relative grid size-touch flex-none place-items-center rounded-full transition-colors hover:bg-primary-100 focus-visible:rounded-full aria-expanded:bg-primary-950 aria-expanded:text-white desktop:size-13 [&_svg]:size-size-22-24';

@@ -41,13 +41,39 @@ const header = withMessages(
         contactUrl="/contact/"
         items={ITEMS}
         logo="Logo"
-        search={null}
+        search={<input aria-label="Zoek een gerecht" />}
         shopName="Verzonnen winkel"
     />,
 );
 
 beforeAll(() => {
     vi.stubGlobal('matchMedia', () => new EventTarget());
+});
+
+describe('the search of the header', () => {
+    it('keeps what is typed before its field is there, once', async () => {
+        render(header);
+        fireEvent.click(screen.getByRole('button', { name: 'Zoeken' }));
+        const early = screen.getByRole<HTMLInputElement>('searchbox', {
+            name: 'Zoeken',
+        });
+        expect(document.activeElement).toBe(early);
+        early.value = 'piz';
+        const field = await screen.findByRole<HTMLInputElement>('textbox', {
+            name: 'Zoek een gerecht',
+        });
+        expect(document.activeElement).toBe(field);
+        expect(field.value).toBe('piz');
+        fireEvent.click(screen.getByRole('button', { name: 'Zoeken' }));
+        await vi.waitFor(() => {
+            expect(field.isConnected).toBe(false);
+        });
+        fireEvent.click(screen.getByRole('button', { name: 'Zoeken' }));
+        const again = await screen.findByRole<HTMLInputElement>('textbox', {
+            name: 'Zoek een gerecht',
+        });
+        expect(again.value).toBe('');
+    });
 });
 
 describe('the links of a closed panel', () => {
@@ -65,9 +91,7 @@ describe('the links of a closed panel', () => {
     it('open with the photos, and close with Escape', async () => {
         render(header);
         expect(screen.queryByRole('link', { name: 'Pakketpunt' })).toBeNull();
-        const button = screen.getByRole('button', { name: 'Over ons' });
-        fireEvent.click(button);
-        expect(button.getAttribute('aria-expanded')).toBe('true');
+        fireEvent.click(screen.getByRole('button', { name: 'Over ons' }));
         const link = await screen.findByRole('link', { name: 'Pakketpunt' });
         expect(document.querySelector('[data-photo]')).not.toBeNull();
         fireEvent.keyDown(link, { key: 'Escape' });

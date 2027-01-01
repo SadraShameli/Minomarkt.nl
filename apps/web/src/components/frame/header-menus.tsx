@@ -7,6 +7,7 @@ import {
     type ReactNode,
     type Ref,
     useEffect,
+    useEffectEvent,
     useImperativeHandle,
     useLayoutEffect,
     useRef,
@@ -23,11 +24,13 @@ import {
     NavigationMenuTrigger,
 } from '~/components/ui/navigation-menu';
 import { routes } from '~/lib/routes';
+import { typeInto } from '~/lib/type-into';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
 import { HeaderPanel } from './header-panel';
 import {
+    EARLY_FIELD_MARK,
     leaveToBrowser,
     LinkItem,
     SEARCH_LOOK,
@@ -40,6 +43,7 @@ import { PANEL_BOX } from './panel-box';
 
 const HIGH_BAR = 60;
 const TRIGGER = 'a[data-press-waits]';
+const EARLY_FIELD = `[${EARLY_FIELD_MARK}]`;
 
 export type ChangePanel = NonNullable<
     ComponentProps<typeof NavigationMenu>['onValueChange']
@@ -59,6 +63,10 @@ function focusedAddress(): string | null {
     const focused = document.activeElement;
 
     return focused?.matches(TRIGGER) ? focused.getAttribute('href') : null;
+}
+
+function earlyLetters(): string {
+    return document.querySelector<HTMLInputElement>(EARLY_FIELD)?.value ?? '';
 }
 
 function OpeningLink({ children, ...props }: ComponentProps<'a'>) {
@@ -114,19 +122,30 @@ function MainItem({
     );
 }
 
-function SearchPlace({ children }: { readonly children: ReactNode }) {
+interface SearchProps {
+    readonly children: ReactNode;
+    readonly letters: string;
+    readonly onTaken: () => void;
+}
+
+function SearchPlace({ children, letters, onTaken }: SearchProps) {
     const place = useRef<HTMLDivElement>(null);
 
-    useEffect(() => {
+    const start = useEffectEvent(() => {
         const field = place.current?.querySelector('input');
         field?.focus({ preventScroll: true });
         field?.select();
-    }, []);
+        if (field && letters !== '') {
+            typeInto(field, letters);
+            onTaken();
+        }
+    });
+    useEffect(() => start(), []);
 
     return <div ref={place}>{children}</div>;
 }
 
-function SearchButton({ search }: { readonly search: ReactNode }) {
+function SearchButton(search: SearchProps) {
     const t = useTranslations('frame');
     const locale = useLocale();
 
@@ -150,7 +169,7 @@ function SearchButton({ search }: { readonly search: ReactNode }) {
                 <NavigationMenuContent
                     className={cn(PANEL_BOX, 'w-(--anchor-width)')}
                 >
-                    <SearchPlace>{search}</SearchPlace>
+                    <SearchPlace {...search} />
                 </NavigationMenuContent>
             </NavigationMenuItem>
         </NavigationMenuList>
@@ -181,6 +200,7 @@ export function HeaderMenus({
     searchPlace,
 }: HeaderMenusProps) {
     const [focused] = useState(focusedAddress);
+    const [letters, setLetters] = useState(earlyLetters);
     const [isPlaced, setIsPlaced] = useState(false);
 
     useLayoutEffect(() => {
@@ -215,7 +235,12 @@ export function HeaderMenus({
                 </NavigationMenuList>,
                 menuPlace,
             )}
-            {createPortal(<SearchButton search={search} />, searchPlace)}
+            {createPortal(
+                <SearchButton letters={letters} onTaken={() => setLetters('')}>
+                    {search}
+                </SearchButton>,
+                searchPlace,
+            )}
         </NavigationMenu>
     );
 }

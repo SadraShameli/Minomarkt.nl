@@ -12,7 +12,6 @@ import { Link, usePathname } from '~/lib/i18n/navigation';
 import { onDemand, useLatePart } from '~/lib/on-demand';
 import { routes } from '~/lib/routes';
 import { useBackCloses } from '~/lib/use-back-closes';
-import { useIdle } from '~/lib/use-idle';
 import { useMatches } from '~/lib/use-mobile';
 import { cn } from '~/lib/utils';
 
@@ -40,6 +39,10 @@ const menus = onDemand(async () => {
     ]);
     return loaded;
 });
+
+function loadAhead(): void {
+    menus.load().catch(() => undefined);
+}
 
 const HOVER = 'trigger-hover';
 const PRESS_BESIDE = 'outside-press';
@@ -75,7 +78,6 @@ export function HeaderBar({
     const [isMenuOpen, setMenuOpen] = useState(false);
     const [wasOpened, setWasOpened] = useState(false);
     const isWide = useMatches(WIDE);
-    const isIdle = useIdle();
     const pathname = usePathname();
     const [shownPage, setShownPage] = useState(pathname);
     if (shownPage !== pathname) {
@@ -88,8 +90,12 @@ export function HeaderBar({
     }
     const isOpen = panel !== null || isMenuOpen;
     useBackCloses(!isWide && panel !== null, () => setPanel(null));
-    useLatePart(menus, isWide || isIdle);
+    const focusOpener = (): void => {
+        bar?.querySelector<HTMLElement>(OPENED)?.focus({ preventScroll: true });
+    };
+    useLatePart(menus, isWide);
     const loaded = useLatePart(menus, panel !== null, () => {
+        focusOpener();
         setPanel(null);
         showMissingPart();
     });
@@ -150,9 +156,7 @@ export function HeaderBar({
             return;
         }
         if (details.reason === PRESS_BESIDE) {
-            bar?.querySelector<HTMLElement>(OPENED)?.focus({
-                preventScroll: true,
-            });
+            focusOpener();
         }
         setPanel(typeof value === 'string' ? value : null);
     };
@@ -195,6 +199,7 @@ export function HeaderBar({
                             {!isReplaced && (
                                 <StillMainMenu
                                     items={items}
+                                    onReach={loadAhead}
                                     onShow={setPanel}
                                     panel={panel}
                                 />
@@ -205,6 +210,7 @@ export function HeaderBar({
                             <div className="contents" ref={setSearchPlace}>
                                 {!isReplaced && (
                                     <StillSearchButton
+                                        onReach={loadAhead}
                                         onShow={setPanel}
                                         panel={panel}
                                     />

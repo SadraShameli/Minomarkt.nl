@@ -11,6 +11,7 @@ import { unbroken } from '~/lib/unbroken';
 import { useInBrowser } from '~/lib/use-in-browser';
 
 import {
+    EARLY_FIELD_MARK,
     leaveToBrowser,
     LinkItem,
     SEARCH_LOOK,
@@ -22,6 +23,7 @@ import type { NavigationItem } from './navigation';
 const OPENING_KEYS: ReadonlySet<string> = new Set([' ', 'ArrowDown']);
 
 interface StillMenuProps {
+    readonly onReach: () => void;
     readonly onShow: (panel: string | null) => void;
     readonly panel: string | null;
 }
@@ -29,6 +31,7 @@ interface StillMenuProps {
 function StillTrigger({
     children,
     id,
+    onReach,
     onShow,
     panel,
     ...link
@@ -55,6 +58,7 @@ function StillTrigger({
             data-press-waits=""
             onClick={press}
             onKeyDown={openWithKey}
+            onPointerDown={onReach}
         >
             {children}
         </a>
@@ -108,14 +112,25 @@ export function StillSearchButton(menu: StillMenuProps) {
     const locale = useLocale();
 
     return (
-        <StillTrigger
-            {...menu}
-            aria-label={t('search')}
-            className={SEARCH_LOOK}
-            href={localizedPath(routes.search, locale)}
-            id={SEARCH_PANEL}
-        >
-            <SearchIcons />
-        </StillTrigger>
+        <>
+            <StillTrigger
+                {...menu}
+                aria-label={t('search')}
+                className={SEARCH_LOOK}
+                href={localizedPath(routes.search, locale)}
+                id={SEARCH_PANEL}
+            >
+                <SearchIcons />
+            </StillTrigger>
+            {menu.panel === SEARCH_PANEL && (
+                <input
+                    aria-label={t('search')}
+                    autoFocus
+                    className="sr-only text-[16px]"
+                    type="search"
+                    {...{ [EARLY_FIELD_MARK]: '' }}
+                />
+            )}
+        </>
     );
 }
