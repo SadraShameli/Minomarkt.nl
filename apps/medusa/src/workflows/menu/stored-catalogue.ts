@@ -95,6 +95,67 @@ const StoredProduct = z.object({
 });
 export type StoredProduct = z.infer<typeof StoredProduct>;
 
+const StoredProducts = z.object({ rows: z.array(StoredProduct) });
+
+const PRODUCTS = `
+    select "product"."id", "product"."title", "product"."updated_at",
+        "product"."subtitle", "product"."description", "product"."handle",
+        "product"."weight", "product"."metadata",
+        (
+            select jsonb_build_object('value', "type"."value")
+            from "product_type" as "type"
+            where "type"."id" = "product"."type_id"
+                and "type"."deleted_at" is null
+        ) as "type",
+        (
+            select jsonb_agg(jsonb_build_object(
+                'id', "image"."id",
+                'url', "image"."url",
+                'rank', "image"."rank",
+                'metadata', "image"."metadata"
+            ) order by "image"."rank", "image"."id")
+            from "image"
+            where "image"."product_id" = "product"."id"
+                and "image"."deleted_at" is null
+        ) as "images",
+        (
+            select jsonb_agg(
+                jsonb_build_object('id', "link"."product_category_id")
+            )
+            from "product_category_product" as "link"
+            where "link"."product_id" = "product"."id"
+        ) as "categories",
+        (
+            select jsonb_agg(
+                jsonb_build_object('id', "tag"."id", 'value', "tag"."value")
+                order by "tag"."id"
+            )
+            from "product_tags" as "link"
+            join "product_tag" as "tag" on "tag"."id" = "link"."product_tag_id"
+            where "link"."product_id" = "product"."id"
+                and "tag"."deleted_at" is null
+        ) as "tags",
+        (
+            select jsonb_agg(jsonb_build_object('id', "link"."dish_term_id"))
+            from "product_product_dish_dish_term" as "link"
+            where "link"."product_id" = "product"."id"
+                and "link"."deleted_at" is null
+        ) as "dish_terms",
+        (
+            select jsonb_agg(
+                jsonb_build_object('id', "variant"."id", 'sku', "variant"."sku")
+                order by "variant"."id"
+            )
+            from "product_variant" as "variant"
+            where "variant"."product_id" = "product"."id"
+                and "variant"."deleted_at" is null
+        ) as "variants"
+    from "product"
+    where "product"."deleted_at" is null
+        and ("product"."status" = :published or "product"."id" = :draftId)
+        and (:onlyIds::text[] is null or "product"."id" = any(:onlyIds))
+    order by "product"."id"`;
+
 const ProductNow = StoredProduct.pick({
     id: true,
     handle: true,
@@ -144,10 +205,9 @@ const StoredVariant = z.object({
     ),
 });
 
-const ChoiceWithTerms = z.object({
-    id: z.string(),
-    dish_terms: manyOf(WithId),
-});
+const TermsOfChoices = z.array(
+    z.object({ choice_id: z.string(), dish_term_id: z.string() }),
+);
 
 export type StoredGroup = InferTypeOf<typeof ChoiceGroup> & {
     readonly is_size: boolean;
@@ -277,42 +337,14 @@ async function readProducts(
     draftId: string | null,
     onlyIds: readonly string[] | null,
 ): Promise<StoredProduct[]> {
-    const { data } = await queryOf(scope).graph({
-        entity: 'product',
-        fields: [
-            'id',
-            'title',
-            'updated_at',
-            'subtitle',
-            'description',
-            'handle',
-            'weight',
-            'metadata',
-            'type.value',
-            'images.id',
-            'images.url',
-            'images.rank',
-            'images.metadata',
-            'categories.id',
-            'tags.id',
-            'tags.value',
-            'dish_terms.id',
-            'variants.id',
-            'variants.sku',
-        ],
-        filters: {
-            ...(onlyIds !== null && { id: [...onlyIds] }),
-            ...(draftId === null
-                ? { status: ProductStatus.PUBLISHED }
-                : {
-                      $or: [
-                          { status: ProductStatus.PUBLISHED },
-                          { id: draftId },
-                      ],
-                  }),
-        },
-    });
-    return z.array(StoredProduct).parse(data).filter(isShown);
+    const found: unknown = await scope
+        .resolve(ContainerRegistrationKeys.PG_CONNECTION)
+        .raw(PRODUCTS, {
+            draftId,
+            onlyIds: onlyIds && [...onlyIds],
+            published: ProductStatus.PUBLISHED,
+        });
+    return StoredProducts.parse(found).rows.filter(isShown);
 }
 
 async function readProductsNow(scope: MedusaContainer): Promise<ProductNow[]> {
@@ -351,17 +383,18 @@ async function readChoiceTermIds(
     scope: MedusaContainer,
 ): Promise<ReadonlyMap<string, readonly string[]>> {
     const { data } = await queryOf(scope).graph({
-        entity: 'choice',
-        fields: ['id', 'dish_terms.id'],
+        entity: 'choice_dish_term',
+        fields: ['choice_id', 'dish_term_id'],
     });
+    const links = Map.groupBy(
+        TermsOfChoices.parse(data),
+        ({ choice_id }) => choice_id,
+    );
     return new Map(
-        z
-            .array(ChoiceWithTerms)
-            .parse(data)
-            .map(({ dish_terms, id }) => [
-                id,
-                dish_terms.map((term) => term.id),
-            ]),
+        [...links].map(([id, rows]) => [
+            id,
+            rows.map(({ dish_term_id }) => dish_term_id),
+        ]),
     );
 }
 
@@ -575,8 +608,9 @@ export function readStoredSale(
     scope: MedusaContainer,
     now: Date,
     onlyIds: readonly string[] | null = null,
+    draftId: string | null = null,
 ): Promise<StoredSale> {
-    return readSale(scope, null, onlyIds, now);
+    return readSale(scope, draftId, onlyIds, now);
 }
 
 export async function readStoredPackages(

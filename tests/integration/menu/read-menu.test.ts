@@ -24,6 +24,7 @@ import {
     MenuNow,
 } from '@minomarkt/shared/shapes/catalogue';
 import {
+    AddressKind,
     ChoiceKind,
     DishAvailability,
     PriceRule,
@@ -243,6 +244,48 @@ it('gives the 20 newest approved reviews of a dish', async () => {
     );
     expect(reviews).toHaveLength(20);
     expect(reviews[0]?.text).toBe(`Verzonnen ${REVIEWS - 1}`);
+});
+
+it('knows the languages, addresses, photos and tags of a dish', async () => {
+    const products = shop.scope.resolve(Modules.PRODUCT);
+    await shop.scope.resolve(Modules.TRANSLATION).createTranslations([
+        {
+            locale_code: 'en',
+            reference: 'product',
+            reference_id: pizzaId,
+            translations: { title: 'Invented pizza' },
+        },
+        {
+            locale_code: 'de',
+            reference: 'product',
+            reference_id: pizzaId,
+            translations: { title: ' ' },
+        },
+    ]);
+    await shop.scope.resolve<DishService>(DISH_MODULE).createLocalAddresses({
+        address: 'invented-pizza',
+        kind: AddressKind.Dish,
+        locale: 'en',
+        thing_id: pizzaId,
+    });
+    const [kept, removed] = await products.createProductTags([
+        { value: 'Proef pittig' },
+        { value: 'Proef weg' },
+    ]);
+    await products.updateProducts(pizzaId, {
+        images: [{ url: '/twee.jpg' }, { url: '/een.jpg' }],
+        tag_ids: [kept?.id ?? '', removed?.id ?? ''],
+    });
+    await products.softDeleteProductTags([removed?.id ?? '']);
+
+    const { addresses, dishes } = Menu.parse(await readCatalogue(shop.scope));
+    const pizza = dishes.find(({ id }) => id === pizzaId);
+    expect(pizza).toMatchObject({
+        photos: [{ address: '/twee.jpg' }, { address: '/een.jpg' }],
+        tags: [{ address: 'proef-pittig', name: 'Proef pittig' }],
+        titleLanguages: ['en'],
+    });
+    expect(addresses?.current[pizzaId]).toEqual({ en: 'invented-pizza' });
 });
 
 it('gives a draft only by its own id', async () => {

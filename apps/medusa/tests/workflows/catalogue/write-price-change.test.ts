@@ -34,9 +34,9 @@ import type {
 const NOW = new Date('2027-01-05T12:00:00.000Z');
 
 const PRICE = {
-    currency_code: 'eur',
-    id: 'price_1',
-    price_set_id: 'pset_1',
+    list: null,
+    product_id: 'prod_1',
+    variant_id: 'variant_1',
 };
 
 function day(number: number): Date {
@@ -170,47 +170,27 @@ describe('writing prices', () => {
         rows = [];
         scope = createMedusaContainer();
         scope.register({
-            [ContainerRegistrationKeys.QUERY]: asValue({
-                graph: async ({ entity }: { entity: string }) => ({
-                    data:
-                        entity === 'variant'
-                            ? [
-                                  {
-                                      id: 'variant_1',
-                                      product_id: 'prod_1',
-                                      price_set: { id: 'pset_1' },
-                                  },
-                                  {
-                                      id: 'variant_2',
-                                      product_id: 'prod_2',
-                                      price_set: null,
-                                  },
-                              ]
-                            : [{ id: 'prod_1', handle: 'soup', type: null }],
+            [ContainerRegistrationKeys.PG_CONNECTION]: asValue({
+                raw: async () => ({
+                    rows: [
+                        { ...PRICE, amount: String(amount) },
+                        {
+                            ...PRICE,
+                            amount: '2',
+                            list: {
+                                endsAt: null,
+                                startsAt: null,
+                                status: 'draft',
+                                type: 'sale',
+                            },
+                        },
+                    ],
                 }),
             }),
-            [Modules.PRICING]: asValue({
-                listPrices: async () => [
-                    { ...PRICE, amount, price_list: null },
-                    {
-                        ...PRICE,
-                        amount: 1,
-                        min_quantity: 10,
-                        price_list: null,
-                    },
-                    {
-                        ...PRICE,
-                        amount: 2,
-                        price_list: {
-                            ends_at: null,
-                            id: 'plist_1',
-                            starts_at: null,
-                            status: 'draft',
-                            title: 'Winteractie',
-                            type: 'sale',
-                        },
-                    },
-                ],
+            [ContainerRegistrationKeys.QUERY]: asValue({
+                graph: async () => ({
+                    data: [{ id: 'prod_1', handle: 'soup', type: null }],
+                }),
             }),
             [Modules.EVENT_BUS]: asValue(pretendEventBus(emit)),
             [PACKAGES_MODULE]: asValue({
