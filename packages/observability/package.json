@@ -10,6 +10,7 @@
         "./choices": "./src/choices.ts",
         "./figures": "./src/figures.ts",
         "./limit-counters": "./src/limit-counters.ts",
+        "./log-lines": "./src/log-lines.ts",
         "./logger": "./src/logger.ts",
         "./logs": "./src/logs.ts",
         "./profiles": "./src/profiles.ts",

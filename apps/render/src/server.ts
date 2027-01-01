@@ -2,6 +2,7 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 
 import { CHOICES } from '@minomarkt/observability/choices';
 import { noteRequest, startFigures } from '@minomarkt/observability/figures';
+import { startLogLines } from '@minomarkt/observability/log-lines';
 import { logger } from '@minomarkt/observability/logger';
 import { cleanLogs } from '@minomarkt/observability/logs';
 import { aboutRequest } from '@minomarkt/observability/requests';
@@ -21,6 +22,7 @@ import {
 } from './schemas.ts';
 
 cleanLogs();
+startLogLines('render');
 await startFigures('render');
 
 const environment = readEnvironment();

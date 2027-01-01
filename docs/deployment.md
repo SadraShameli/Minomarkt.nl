@@ -129,7 +129,7 @@ On a new server: "Set up", then this list. The old server stays off, or two work
 
 What it shows and why: [spec.md](../specs/033-telemetry/spec.md). The release that brings it changes nothing by itself. To switch it on, with the shop closed, because `web`, `medusa`, `worker` and `render` start again:
 
-1. Look at the room: `free -g` and `df -h /`. It may take 1 GB of memory. On the disk the figures stop at 2 GB; traces and profiles are kept 7 days without a limit in size, less than 1 GB a day even under constant load, so at most about 9 GB together.
+1. Look at the room: `free -g` and `df -h /`. It may take 1 GB of memory. On the disk the figures stop at 2 GB; traces, profiles and log lines are kept 7 days without a limit in size, less than 1 GB a day even under constant load, so at most about 9 GB together.
 2. At Cloudflare: an address record `grafana` of the shop's domain to this server, through the proxy, as the other two hosts. Otherwise everybody gets a 403.
 3. In Telegram: a bot of its own for the developer, made at BotFather, never the shop's. Send it a message, and read the number of the chat at `https://api.telegram.org/bot<token>/getUpdates`. May also come later.
 4. "Environment", and the same in the owner's store:

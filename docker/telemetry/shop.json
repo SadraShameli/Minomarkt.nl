@@ -2399,13 +2399,73 @@
             ],
             "title": "Functies van de worker",
             "type": "flamegraph"
+        },
+        {
+            "collapsed": false,
+            "gridPos": {
+                "h": 1,
+                "w": 24,
+                "x": 0,
+                "y": 102
+            },
+            "id": 29,
+            "panels": [],
+            "title": "Logregels",
+            "type": "row"
+        },
+        {
+            "datasource": {
+                "type": "loki",
+                "uid": "loki"
+            },
+            "description": "Zoek op een woord met het veld bovenaan. Namen, adressen en nummers staan er nooit in.",
+            "gridPos": {
+                "h": 14,
+                "w": 24,
+                "x": 0,
+                "y": 103
+            },
+            "id": 30,
+            "options": {
+                "dedupStrategy": "numbers",
+                "enableLogDetails": true,
+                "showLabels": false,
+                "showTime": true,
+                "sortOrder": "Descending",
+                "wrapLogMessage": true
+            },
+            "targets": [
+                {
+                    "datasource": {
+                        "type": "loki",
+                        "uid": "loki"
+                    },
+                    "expr": "{service_name=~\"web|medusa|worker|render\"} |~ `(?i)${zoek}` | line_format `{{.service_name}}: {{__line__}}`",
+                    "maxLines": 500,
+                    "queryType": "range",
+                    "refId": "A"
+                }
+            ],
+            "title": "Logregels van de winkel",
+            "type": "logs"
         }
     ],
     "refresh": "1m",
     "schemaVersion": 42,
     "tags": [],
     "templating": {
-        "list": []
+        "list": [
+            {
+                "current": {
+                    "text": "",
+                    "value": ""
+                },
+                "label": "Zoek in de logregels",
+                "name": "zoek",
+                "query": "",
+                "type": "textbox"
+            }
+        ]
     },
     "time": {
         "from": "now-24h",

@@ -2,6 +2,7 @@ import { subscribe } from 'node:diagnostics_channel';
 import { type IncomingMessage, Server } from 'node:http';
 
 import { startFigures } from '@minomarkt/observability/figures';
+import { startLogLines } from '@minomarkt/observability/log-lines';
 import { cleanLogs } from '@minomarkt/observability/logs';
 import { startProfiles } from '@minomarkt/observability/profiles';
 import { watchRequests } from '@minomarkt/observability/requests';
@@ -54,6 +55,7 @@ subscribe(LISTENS, (message) => {
 });
 
 cleanLogs();
+startLogLines(program);
 startReports(program, ADDRESS_WORDS);
 await startFigures(program);
 watchRequests(({ request }) => routeOf(request));
