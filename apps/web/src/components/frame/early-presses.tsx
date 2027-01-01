@@ -3,31 +3,8 @@ import { useTranslations } from 'next-intl';
 
 import { Button } from '~/components/ui/button';
 
-import {
-    keepPresses,
-    MISSING_PART_ID,
-    PRESSES_READY,
-    type PressSettings,
-    TYPED_FIELD,
-} from './keep-presses';
+import { MISSING_PART_ID } from './keep-presses';
 import { PressesReady } from './presses-ready';
-
-const SETTINGS: PressSettings = {
-    missingPartId: MISSING_PART_ID,
-    readyEvent: PRESSES_READY,
-    typedField: TYPED_FIELD,
-};
-
-export function EarlyPresses({ nonce }: { nonce?: string | undefined }) {
-    return (
-        <script
-            dangerouslySetInnerHTML={{
-                __html: `(${keepPresses.toString()})(${JSON.stringify(SETTINGS)})`,
-            }}
-            nonce={nonce}
-        />
-    );
-}
 
 export function EarlyPressesAnswer() {
     const t = useTranslations();
