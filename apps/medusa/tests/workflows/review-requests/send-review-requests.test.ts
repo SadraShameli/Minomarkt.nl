@@ -1,6 +1,10 @@
 import { asValue } from '@medusajs/framework/awilix';
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { createMedusaContainer, Modules } from '@medusajs/framework/utils';
+import {
+    ContainerRegistrationKeys,
+    createMedusaContainer,
+    Modules,
+} from '@medusajs/framework/utils';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { OrderState } from '@minomarkt/shared/values/order';
 import {
@@ -132,6 +136,17 @@ beforeEach(() => {
     });
     calls.usable.mockResolvedValue({ email: 'noor@example.test', phone: null });
     scope = createMedusaContainer();
+    scope.register(
+        ContainerRegistrationKeys.QUERY,
+        asValue({
+            graph: async () => ({
+                data: records.map(({ order_id: id }) => ({
+                    email: 'noor@example.test',
+                    id,
+                })),
+            }),
+        }),
+    );
     scope.register(
         ORDERS_MODULE,
         asValue({
@@ -290,6 +305,19 @@ describe('an order that cannot be read', () => {
         ]);
     });
 
+    it('is left out of the figures when it is gone', async () => {
+        scope.register(
+            ContainerRegistrationKeys.QUERY,
+            asValue({
+                graph: async () => ({
+                    data: [{ email: 'noor@example.test', id: ORDER_ID }],
+                }),
+            }),
+        );
+        const judged = await judgeReviewRequests(scope, NOW);
+        expect(judged.map(({ orderId }) => orderId)).toEqual([ORDER_ID]);
+    });
+
     it('is left out of the figures', async () => {
         const judged = await judgeReviewRequests(scope, NOW);
         expect(judged.map(({ orderId }) => orderId)).toEqual([ORDER_ID]);
@@ -382,6 +410,17 @@ describe('a customer who is not asked', () => {
         calls.queue.mockResolvedValue(answer);
         await sendReviewRequests(scope, NOW);
         expect(requests[0]?.state).toBe(ReviewRequestState.Planned);
+    });
+
+    it('is judged without the whole order when Google has a page', async () => {
+        calls.settings.mockResolvedValue({
+            delayHours: 12,
+            googleUrl: 'https://reviews.example.test/',
+            pauseDays: 30,
+        });
+        const [judged] = await judgeReviewRequests(scope, NOW);
+        expect(judged?.skip).toBeNull();
+        expect(calls.order).not.toHaveBeenCalled();
     });
 
     it('is asked with only the page of Google', async () => {
