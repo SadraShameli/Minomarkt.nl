@@ -1,3 +1,4 @@
+import { withMessages } from '@minomarkt/web/tests/with-messages';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -39,6 +40,39 @@ describe('the navigation of the account', () => {
         expect(document.activeElement).toBe(first);
         fireEvent.keyDown(first ?? document, { key: 'ArrowLeft' });
         expect(document.activeElement).toBe(first);
+    });
+
+    it('leaves an arrow with a held key to the browser', () => {
+        render(
+            <AccountNavigation section={AccountSection.Overview} showsPoints />,
+        );
+        const [first] = within(
+            screen.getByRole('navigation', { name: 'Accountnavigatie' }),
+        ).getAllByRole('link');
+        first?.focus();
+        expect(
+            fireEvent.keyDown(first ?? document, {
+                altKey: true,
+                key: 'ArrowRight',
+            }),
+        ).toBe(true);
+        expect(document.activeElement).toBe(first);
+    });
+
+    it('turns the arrow keys around from right to left', () => {
+        render(
+            withMessages(
+                'ar',
+                <AccountNavigation
+                    section={AccountSection.Overview}
+                    showsPoints
+                />,
+            ),
+        );
+        const [first, second] = screen.getAllByRole('link');
+        first?.focus();
+        fireEvent.keyDown(first ?? document, { key: 'ArrowLeft' });
+        expect(document.activeElement).toBe(second);
     });
 
     it('leaves the points out when the programme is off', () => {

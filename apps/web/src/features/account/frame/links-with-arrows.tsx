@@ -14,7 +14,11 @@ export function LinksWithArrows(props: ComponentProps<'ul'>) {
     const forward = forwardOf(useLocale());
 
     const move = (event: KeyboardEvent<HTMLUListElement>): void => {
-        const step = STEPS.get(event.key);
+        const { altKey, ctrlKey, key, metaKey, shiftKey } = event;
+        if (altKey || ctrlKey || metaKey || shiftKey) {
+            return;
+        }
+        const step = STEPS.get(key);
         const links = [...event.currentTarget.querySelectorAll('a')];
         const place = links.findIndex((link) => link === event.target);
         if (step !== undefined && place !== -1) {
