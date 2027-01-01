@@ -246,6 +246,14 @@ describe('writing prices', () => {
         );
     });
 
+    it('tells nothing itself when a version follows', async () => {
+        await keepPrices(scope, ['variant_1'], 'group_1', {
+            versionFollows: true,
+        });
+        expect(rows).toHaveLength(1);
+        expect(emit).not.toHaveBeenCalled();
+    });
+
     it('leaves no trace of a price when a later step fails', async () => {
         const fail = createStep(
             'price-test-fail',

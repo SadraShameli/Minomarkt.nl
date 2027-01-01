@@ -247,8 +247,12 @@ export async function keepPrices(
     scope: MedusaContainer,
     variantIds: readonly string[],
     eventGroupId?: string,
+    { versionFollows = false }: { readonly versionFollows?: boolean } = {},
 ): Promise<WrittenPrices> {
     const written = await recordPrices(scope, variantIds);
+    if (versionFollows) {
+        return written;
+    }
     try {
         await sendDishChanged(
             scope,
