@@ -19,7 +19,7 @@ import type { PickupService } from '~/modules/pickup/service';
 import { readSettings } from '~/modules/system/settings/read';
 import { readCartStay } from '~/workflows/cart/cart-end';
 
-import { forEachRow, ROWS_AT_ONCE, StoredRows } from './batches';
+import { forEachRow, ROWS_AT_ONCE } from './batches';
 import { linksOf, SideOf } from './module-links';
 
 const Collections = z.array(z.object({ payment_collection_id: z.string() }));
@@ -32,6 +32,14 @@ const StoredCarts = z.array(
 );
 
 const HOURS_AFTER_COOKIE = 1;
+
+const OldCarts = z.array(
+    z.object({ id: z.string(), kept_until: z.string().nullable() }),
+);
+
+function isKept(keptUntil: string | null): boolean {
+    return new Date(keptUntil ?? 0) >= subHours(new Date(), HOURS_AFTER_COOKIE);
+}
 
 export async function removeCarts(
     scope: MedusaContainer,
@@ -85,12 +93,7 @@ async function removeCart(
         readCartStay(scope, cartId),
         linksOf(scope, SideOf.Order, SideOf.Cart).list({ cart_id: cartId }),
     ]);
-    if (
-        stay === null ||
-        orders.length > 0 ||
-        new Date(stay.keptUntil ?? 0) >=
-            subHours(new Date(), HOURS_AFTER_COOKIE)
-    ) {
+    if (stay === null || orders.length > 0 || isKept(stay.keptUntil)) {
         return false;
     }
     await removeCarts(scope, [cartId]);
@@ -117,9 +120,14 @@ export async function removeOldCarts(scope: MedusaContainer): Promise<number> {
     const before = subDays(new Date(), cartDays);
     return forEachRow(
         async ({ id: { $gt: last } }) =>
-            StoredRows.parse(
+            OldCarts.parse(
                 await database('cart')
-                    .select('id')
+                    .select(
+                        'id',
+                        database.raw(
+                            `"metadata" #>> '{shop,keptUntil}' as "kept_until"`,
+                        ),
+                    )
                     .whereNull('completed_at')
                     .whereNull('deleted_at')
                     .where('updated_at', '<', before)
@@ -127,7 +135,10 @@ export async function removeOldCarts(scope: MedusaContainer): Promise<number> {
                     .orderBy('id')
                     .limit(ROWS_AT_ONCE),
             ),
-        async ({ id: cartId }) => {
+        async ({ id: cartId, kept_until: keptUntil }) => {
+            if (isKept(keptUntil)) {
+                return false;
+            }
             const { result } = await removeOldCart(scope).run({
                 input: { cartId },
             });
