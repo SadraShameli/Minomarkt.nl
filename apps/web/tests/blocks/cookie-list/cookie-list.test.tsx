@@ -5,9 +5,6 @@ import { CookieList } from '~/blocks/cookie-list/cookie-list';
 
 const { readSettings } = vi.hoisted(() => ({ readSettings: vi.fn() }));
 
-vi.mock('~/components/motion/fold-content', () => ({
-    enterFoldContent: vi.fn(),
-}));
 vi.mock('~/server/shop', () => ({ readSettings }));
 
 const CART_COOKIES = [

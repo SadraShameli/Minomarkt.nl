@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import type { FoundMenu } from '../fixtures/found-menu.ts';
 import type { FoundPages } from '../fixtures/found-pages.ts';
-import { openReady } from '../fixtures/ready.ts';
+import { isAlive, openReady } from '../fixtures/ready.ts';
 import {
     expect,
     foundCard,
@@ -27,9 +27,10 @@ function resultsOf(page: Page) {
 async function sharedWord(menu: FoundMenu, pages: FoundPages) {
     const dishes = await menu.listed();
     for (const article of await pages.articles()) {
-        const words = article.isPublished
-            ? (article.title.toLowerCase().match(/[a-z]{5,}/g) ?? [])
-            : [];
+        const words =
+            article.isPublished && !article.isInvented
+                ? (article.title.toLowerCase().match(/[a-z]{5,}/g) ?? [])
+                : [];
         for (const word of words) {
             const dish = dishes.find(({ name }) =>
                 name.toLowerCase().split(/\s+/).includes(word),
@@ -63,7 +64,9 @@ test('a chosen kind stands alone, and in the address', async ({
     const { word } = await sharedWord(menu, pages);
     await openReady(page, `/zoeken/?zoek=${word}`);
     const kinds = page.getByRole('group', { name: 'Soort' });
-    await kinds.getByRole('link', { name: 'Kennisbank' }).click();
+    const articles = kinds.getByRole('link', { name: 'Kennisbank' });
+    await isAlive(articles);
+    await articles.click();
     await expect(page).toHaveURL(/soort=artikel/);
     await expect(page.getByRole('region', { name: 'Gerechten' })).toHaveCount(
         0,
@@ -113,6 +116,7 @@ test('without a word it asks what you look for', async ({ page }) => {
 
 test.describe('words that type themselves', () => {
     test('stop when the visitor does something', async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: 'no-preference' });
         await page.clock.install();
         await page.goto('/zoeken/');
         const input = page.locator('main input[name=zoek][type=search]');
@@ -227,7 +231,9 @@ test('many dishes come in pages, and page 9 is the last one', async ({
         .getByRole('heading', { level: 3 })
         .filter({ visible: true });
     await expect(cards).toHaveCount(DISHES_PER_PAGE);
-    await page.getByRole('link', { name: 'Pagina 2' }).click();
+    const second = page.getByRole('link', { name: 'Pagina 2' });
+    await isAlive(second);
+    await second.click();
     await expect(page).toHaveURL(/pagina=2/);
     await expect(cards.last()).toBeVisible();
     await expect(

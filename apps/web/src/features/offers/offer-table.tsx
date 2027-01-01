@@ -50,11 +50,9 @@ function useTable(count: number) {
     const drag = useRef<Drag | null>(null);
     const turn = useRef(0);
     const [chosen, setChosen] = useState(0);
-    const [hasTurned, setHasTurned] = useState(false);
     const step = ROUND / count;
 
     function turnTo(angle: number): void {
-        setHasTurned(true);
         turn.current = angle;
         table.current?.style.setProperty('--turn', `${angle}deg`);
     }
@@ -129,7 +127,7 @@ function useTable(count: number) {
         }
     }
 
-    return { choose, chosen, grab, hasTurned, letGo, next, pull, table };
+    return { choose, chosen, grab, letGo, next, pull, table };
 }
 
 export function OfferTable({
@@ -140,13 +138,13 @@ export function OfferTable({
     readonly offers: readonly TableOffer[];
 }) {
     const t = useTranslations('offers');
-    const { choose, chosen, grab, hasTurned, letGo, next, pull, table } =
-        useTable(offers.length);
+    const { choose, chosen, grab, letGo, next, pull, table } = useTable(
+        offers.length,
+    );
 
     return (
         <Tabs
             className="grid min-w-0 grid-cols-[minmax(0,1fr)] desktop:grid-cols-2 desktop:items-center desktop:gap-x-12"
-            data-turned={hasTurned ? '' : undefined}
             onValueChange={(place: number) => choose(place)}
             value={chosen}
         >
@@ -171,7 +169,7 @@ export function OfferTable({
                 {offers.map(({ content, key }, place) => (
                     <TabsContent
                         className={cn(
-                            'mt-5 [--enter-time:500ms] [--enter-wait:0ms] motion-safe:in-data-turned:animate-enter-fade desktop:mt-8 desktop:min-h-[330px]',
+                            'mt-5 desktop:mt-8 desktop:min-h-[330px]',
                             place !== chosen && 'hidden',
                         )}
                         keepMounted
@@ -185,7 +183,7 @@ export function OfferTable({
             <div className="relative mt-6 w-full max-w-[430px] justify-self-center desktop:mt-0 desktop:max-w-[min(100%,780px,calc(100svh-200px))] desktop:justify-self-end">
                 <div
                     aria-hidden
-                    className="relative aspect-square cursor-grab touch-pan-y drop-shadow-[0_22px_26px] drop-shadow-primary-950/30 select-none [--table-start:-90deg] data-held:cursor-grabbing motion-safe:animate-table-spin motion-safe:not-data-held:transition-[--turn] motion-safe:not-data-held:duration-1000 motion-safe:not-data-held:ease-spring desktop:[--table-start:180deg] desktop:rtl:[--table-start:0deg]"
+                    className="relative aspect-square cursor-grab touch-pan-y drop-shadow-[0_22px_26px] drop-shadow-primary-950/30 select-none [--table-start:-90deg] data-held:cursor-grabbing motion-safe:not-data-held:transition-[--turn] motion-safe:not-data-held:duration-1000 motion-safe:not-data-held:ease-spring desktop:[--table-start:180deg] desktop:rtl:[--table-start:0deg]"
                     onPointerCancel={letGo}
                     onPointerDown={grab}
                     onPointerMove={pull}

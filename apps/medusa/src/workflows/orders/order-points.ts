@@ -184,6 +184,18 @@ export function readTarget(
     };
 }
 
+export function isSettled(
+    position: PointsPosition,
+    target: PointsTarget,
+): boolean {
+    return (
+        position.held === 0 &&
+        position.earned === target.earned &&
+        position.pending === target.pending &&
+        position.spent === target.spent
+    );
+}
+
 function readEntries(
     points: PointsService,
     { customerId, orderId }: Pick<BookingInput, 'customerId' | 'orderId'>,

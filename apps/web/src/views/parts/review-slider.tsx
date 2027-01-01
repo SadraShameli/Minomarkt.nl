@@ -4,8 +4,7 @@ import { DEFAULT_LOCALE } from '@minomarkt/shared/values/locale';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 
-import { EntranceEffect, play } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
+import { play } from '~/components/motion/play';
 import { hasReducedMotion } from '~/components/motion/reduced';
 import { Easing, type MotionStyle } from '~/components/motion/timing';
 import { ArrowLink, type PageLink } from '~/components/page/arrow-link';
@@ -189,17 +188,12 @@ export function ReviewSlider({
                     />
                 )}
             </div>
-            <Enter
+            <ul
                 className="mt-2 grid touch-pan-y touch-pinch-zoom grid-cols-[minmax(0,1fr)] desktop:mt-10 low:mt-5"
-                effect={EntranceEffect.Rise}
+                aria-live="polite"
+                data-dragged={drag === null ? undefined : ''}
+                style={dragged}
                 ref={list}
-                render={
-                    <ul
-                        aria-live="polite"
-                        data-dragged={drag === null ? undefined : ''}
-                        style={dragged}
-                    />
-                }
             >
                 {quotes.map((quote, place) => (
                     <Quote
@@ -209,7 +203,7 @@ export function ReviewSlider({
                         quote={quote}
                     />
                 ))}
-            </Enter>
+            </ul>
             {(link !== null || googleUrl !== '') && (
                 <div className="mt-3.5 flex flex-wrap items-center gap-x-space-23-28 gap-y-space-14-16 desktop:mt-8 low:mt-2">
                     {link && <ArrowLink link={link} />}

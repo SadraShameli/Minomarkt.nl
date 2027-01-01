@@ -18,7 +18,7 @@ async function lowestPartIsWhole(panel: Locator): Promise<boolean> {
     return panel.evaluate(async (section) => {
         const parts = [
             ...section.querySelectorAll<HTMLElement>(
-                'a, button, h3, img, li, p, svg, [data-enter]',
+                'a, button, h3, img, li, p, svg',
             ),
         ].filter((part) => {
             const { left, right, width } = part.getBoundingClientRect();

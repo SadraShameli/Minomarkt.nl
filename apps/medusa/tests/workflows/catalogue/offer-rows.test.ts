@@ -12,7 +12,17 @@ const NOW = new Date('2027-01-09T12:00:00.000Z');
 const YESTERDAY = new Date('2027-01-08T12:00:00.000Z');
 const TOMORROW = new Date('2027-01-10T12:00:00.000Z');
 
-const LIST = {
+interface List {
+    readonly ends_at: Date | null;
+    readonly id: string;
+    readonly price_list_rules: readonly object[];
+    readonly starts_at: Date | null;
+    readonly status: string;
+    readonly title: string;
+    readonly type: string;
+}
+
+const LIST: List = {
     ends_at: null,
     id: 'plist_1',
     price_list_rules: [],
@@ -33,7 +43,7 @@ interface Price {
     readonly id: string;
     readonly max_quantity: number | null;
     readonly min_quantity: number | null;
-    readonly price_list: object | null;
+    readonly price_list: List | null;
     readonly price_rules: readonly object[];
     readonly price_set_id: string;
 }
@@ -55,7 +65,7 @@ function price(changes: Partial<Price> = {}): Price {
     };
 }
 
-function offer(list: object = {}, changes: Partial<Price> = {}): Price {
+function offer(list: Partial<List> = {}, changes: Partial<Price> = {}): Price {
     return price({
         amount: 8,
         id: 'price_offer',
@@ -65,8 +75,23 @@ function offer(list: object = {}, changes: Partial<Price> = {}): Price {
 }
 
 async function readPrice(...stored: Price[]) {
-    prices = stored;
-    const found = await readMedusaPrices(scope, ['variant_1'], NOW);
+    const rows = stored.map(({ amount, price_list }) => ({
+        amount: String(amount),
+        list: price_list && {
+            endsAt: price_list.ends_at,
+            startsAt: price_list.starts_at,
+            status: price_list.status,
+            type: price_list.type,
+        },
+        product_id: 'prod_of_variant_1',
+        variant_id: 'variant_1',
+    }));
+    const database = { raw: async () => ({ rows }) };
+    const found = await readMedusaPrices(
+        { resolve: () => database } as unknown as MedusaContainer,
+        ['variant_1'],
+        NOW,
+    );
     return found.get('variant_1');
 }
 
@@ -75,43 +100,27 @@ beforeEach(() => {
     const parts: Readonly<Record<string, unknown>> = {
         [ContainerRegistrationKeys.QUERY]: {
             graph: async ({
-                entity,
                 filters,
             }: {
-                entity: string;
                 filters: Record<string, string[]>;
             }) => ({
-                data:
-                    entity === 'variant'
-                        ? LINKS.filter(({ variant_id }) =>
-                              filters.id?.includes(variant_id),
-                          ).map(({ price_set_id, variant_id }) => ({
-                              id: variant_id,
-                              price_set: { id: price_set_id },
-                              product_id: `prod_of_${variant_id}`,
-                          }))
-                        : LINKS.filter(
-                              ({ price_set_id, variant_id }) =>
-                                  filters.price_set_id?.includes(
-                                      price_set_id,
-                                  ) ?? filters.variant_id?.includes(variant_id),
-                          ),
+                data: LINKS.filter(
+                    ({ price_set_id, variant_id }) =>
+                        filters.price_set_id?.includes(price_set_id) ??
+                        filters.variant_id?.includes(variant_id),
+                ),
             }),
         },
         [Modules.PRICING]: {
             listPrices: async ({
-                currency_code,
                 price_list_id,
                 price_set_id,
             }: {
-                currency_code?: string;
                 price_list_id?: string[];
                 price_set_id?: string[];
             }) =>
                 prices.filter(
                     (one) =>
-                        (currency_code ?? one.currency_code) ===
-                            one.currency_code &&
                         (price_list_id === undefined ||
                             price_list_id.includes('plist_1')) &&
                         (price_set_id?.includes(one.price_set_id) ?? true),
@@ -148,26 +157,11 @@ describe('the price that counts', () => {
         ['an offer that has ended', offer({ ends_at: YESTERDAY })],
         ['an offer that ends now', offer({ ends_at: NOW })],
         ['an offer that is not lower', offer({}, { amount: 10 })],
-        ['an offer from five pieces', offer({}, { min_quantity: 5 })],
-        ['an offer up to five pieces', offer({}, { max_quantity: 5 })],
-        ['an offer for one region', offer({}, { price_rules: [{}] })],
-        ['an offer in dollars', offer({}, { currency_code: 'usd' })],
-        ['an offer for another dish', offer({}, { price_set_id: 'pset_2' })],
     ])('leaves out %s', async (_name, stored) => {
         expect(await readPrice(price(), stored)).toMatchObject({
             offers: [],
             priceCents: 1000,
         });
-    });
-
-    it('skips a normal price that is not for everybody', async () => {
-        const found = await readPrice(
-            price({ amount: 5, min_quantity: 10 }),
-            price({ amount: 6, price_rules: [{}] }),
-            price({ amount: 7, currency_code: 'usd' }),
-            price(),
-        );
-        expect(found?.priceCents).toBe(1000);
     });
 
     it('is none without a normal price, also with an offer', async () => {

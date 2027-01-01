@@ -183,12 +183,8 @@ export const common = {
         previousPhotos: 'Vorige foto’s',
         previousReview: 'Vorige beoordeling',
         rateUs: 'Beoordeel ons op Google',
-        slicesLeft:
-            'Nog {count, plural, one {{count} punt} other {{count} punten}} {dish, select, baklava {baklava} turkish {Turkse pizza} other {pizza}}',
         table: 'Tabel',
         tableOf: 'Tabel: {title}',
-        takeSlice:
-            'Neem een punt {dish, select, baklava {baklava} turkish {Turkse pizza} other {pizza}}',
     },
     wait: 'Even geduld',
     window: {

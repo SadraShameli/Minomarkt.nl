@@ -211,7 +211,7 @@ it.each([
     const text = JSON.stringify(error);
 
     expect(text).toContain('server-sentry.test.ts');
-    expect(text).not.toMatch(/Noor|acct|planted|48251/i);
+    expect(text).not.toMatch(/Noor|acct|planted|\b48251\b/i);
 });
 
 it('takes no words for a place when the message was changed or is no error', async () => {
@@ -222,7 +222,7 @@ it('takes no words for a place when the message was changed or is no error', asy
 
     expect(text).toContain('"tag":"changed"');
     expect(text).toContain('"tag":"a text"');
-    expect(text).not.toMatch(/acct|planted|48251|van Voorbeeld/i);
+    expect(text).not.toMatch(/acct|planted|\b48251\b|van Voorbeeld/i);
 });
 
 it('names nobody for work that outlives the visit that began it', async () => {

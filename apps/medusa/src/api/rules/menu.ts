@@ -24,6 +24,12 @@ export const menu: PartRules = {
             role: Access.Site,
         },
         {
+            address: '/store/shop/me/visitor',
+            limit: [LimitName.CartChange],
+            method: Method.Get,
+            role: Access.Customer,
+        },
+        {
             address: '/store/shop/me/dishes',
             limit: [LimitName.CartChange],
             method: Method.Get,

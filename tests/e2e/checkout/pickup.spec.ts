@@ -56,17 +56,16 @@ async function leavePlaces(
                 and "starts_at" < ${until} and "ends_at" > ${from}
         `;
         const { taken } = Taken.parse(row);
-        for (let place = taken; place < ordersPerSlot - left; place += 1) {
-            const id = crypto.randomUUID();
-            await sql`
-                insert into "pickup_booking"
-                    ("id", "day", "starts_at", "ends_at", "order_id", "state")
-                values (
-                    ${`pickbook_${id}`}, ${day}, ${from}, ${until},
-                    ${`order_${id}`}, 'active'
-                )
-            `;
-        }
+        await sql`
+            insert into "pickup_booking"
+                ("id", "day", "starts_at", "ends_at", "order_id", "state")
+            select 'pickbook_' || "id", ${day}, ${from}, ${until},
+                'order_' || "id", 'active'
+            from (
+                select gen_random_uuid() as "id"
+                from generate_series(1, ${ordersPerSlot - left - taken}::int)
+            ) as "taken"
+        `;
     });
 }
 

@@ -13,7 +13,7 @@ For the owner: 13 page blocks to fill in, the texts of the 404 page, and the cho
 1. **Given** a phone, **When** the home page opens, **Then** the first favourite dish shows with name, text, price, photo and "Bestellen", without waiting for a script.
 2. **Given** the dishes are on screen, **When** the visitor scrolls, **Then** the page just scrolls on: all parts stand under each other with round corners, and nothing stays in place or slides over something else.
 3. **Given** a category is chosen, **When** its dishes appear, **Then** at most 6 dishes with a photo show, a screen reader hears the name and "1 van 6", and the browser stays at the same place.
-4. **Given** the visitor swipes, uses the arrows, the dots or the keyboard, **When** the dish changes, **Then** the page stays where it is. The words stay in their place and fade, the photo fades out and shows the next one of the pile below it. After the last dish of a category comes the first of the next.
+4. **Given** the visitor swipes, uses the arrows, the dots or the keyboard, **When** the dish changes, **Then** the page stays where it is, the dish fades out and the next one fades in at the same place. After the last dish of a category comes the first of the next.
    The categories are the shop's own drawings on a wooden counter: a mouse chooses one by pointing at it, a finger by a tap.
 5. **Given** no scripts, **When** the page is read, **Then** the first six favourites and all parts below can be read. The other categories are links to their own pages.
 6. **Given** the shop closes in the evening, **When** the page is open, **Then** the title of the shop part changes by itself.
@@ -51,10 +51,9 @@ For the owner: 13 page blocks to fill in, the texts of the 404 page, and the cho
 
 ### 6. Pages that are not there or are closed
 
-1. **Given** an unknown address, **When** it is opened, **Then** the answer is 404 with the sliced dish between two fours, a search field and the categories.
-2. **Given** the dish on the 404 page, **When** a slice is taken with mouse, finger or keyboard, **Then** the rest is said out loud ("Nog 5 punten pizza"), and after the last one the next dish rolls in: pizza, Turkse pizza, baklava.
-3. **Given** a page behind a password, **When** a wrong word is sent, **Then** the sign says "Dit wachtwoord klopt niet. Probeer het opnieuw." and nothing of the page is in the answer.
-4. **Given** a part of a page breaks, **When** the visitor sees it, **Then** they read one sentence in Dutch with "Opnieuw proberen" and the phone number, and the frame still works.
+1. **Given** an unknown address, **When** it is opened, **Then** the answer is 404 with a drawn pizza between two fours, a search field and the categories.
+2. **Given** a page behind a password, **When** a wrong word is sent, **Then** the sign says "Dit wachtwoord klopt niet. Probeer het opnieuw." and nothing of the page is in the answer.
+3. **Given** a part of a page breaks, **When** the visitor sees it, **Then** they read one sentence in Dutch with "Opnieuw proberen" and the phone number, and the frame still works.
 
 ## Edge cases
 
@@ -78,14 +77,12 @@ For the owner: 13 page blocks to fill in, the texts of the 404 page, and the cho
 
 ## Own code, and why
 
-| Own code                    | What was looked at first               | Why it does not fit                                                                                                         |
-| --------------------------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Dish show on the home page  | shadcn Carousel (Embla)                | It is used. Own is only how photo and words follow its place, and the way to a category far away without passing all others |
-| Sliced dish on the 404 page | Nothing like it exists                 | The shop's own joke; stays small in its own folder                                                                          |
-| Dome, loupe                 | Nothing like it exists                 | The shop's own drawings                                                                                                     |
-| Dish names as links         | Payload's `LinkFeature` for rich text  | It makes links the owner sets, or from typed web addresses, not from names. The names come from Medusa and change           |
-| Contents list               | shadcn has none in its components list | A list of links with one marker                                                                                             |
-| `pick-view.ts`              | Payload's page template field          | The owner would have to choose a design per page; today the page's place decides                                            |
+| Own code                   | What was looked at first               | Why it does not fit                                                                                                                                                                                                          |
+| -------------------------- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dish show on the home page | shadcn Carousel (Embla)                | It moves a track sideways. Since 1 January 2027 the dishes fade in one place, which Embla does not do. Own are the place, the swipe (`lib/use-pan.ts`) and the trackpad (`lib/use-trackpad.ts`, shared with the moving rows) |
+| Dish names as links        | Payload's `LinkFeature` for rich text  | It makes links the owner sets, or from typed web addresses, not from names. The names come from Medusa and change                                                                                                            |
+| Contents list              | shadcn has none in its components list | A list of links with one marker                                                                                                                                                                                              |
+| `pick-view.ts`             | Payload's page template field          | The owner would have to choose a design per page; today the page's place decides                                                                                                                                             |
 
 Everything else is made of shadcn parts and P05's page parts.
 

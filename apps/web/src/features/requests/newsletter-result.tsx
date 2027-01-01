@@ -5,8 +5,6 @@ import { SignupState } from '@minomarkt/shared/values/requests';
 import { useTranslations } from 'next-intl';
 
 import { Envelope } from '~/components/drawings/envelope';
-import { MovementName } from '~/components/drawings/motions';
-import { MovingDrawing } from '~/components/drawings/moving-drawing';
 import { ArrowLink } from '~/components/page/arrow-link';
 import { NoticePage } from '~/components/page/notice-page';
 import { NoticeActions, NoticeSign } from '~/components/page/notice-sign';
@@ -92,9 +90,9 @@ export function NewsletterResult({ result }: { readonly result: ResultKind }) {
                             </NoticeActions>
                         ),
                     drawing: (
-                        <MovingDrawing movement={MovementName.Envelope}>
+                        <span className="block [&>svg]:overflow-visible">
                             <Envelope />
-                        </MovingDrawing>
+                        </span>
                     ),
                     text: t(`${result}.text`),
                     title: resultTitle(result, t, common),

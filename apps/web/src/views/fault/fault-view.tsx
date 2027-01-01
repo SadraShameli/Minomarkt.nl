@@ -4,8 +4,6 @@ import { useTranslations } from 'next-intl';
 import type { ErrorInfo } from 'next/error';
 import { useSyncExternalStore } from 'react';
 
-import { MovementName } from '~/components/drawings/motions';
-import { MovingDrawing } from '~/components/drawings/moving-drawing';
 import { Phone } from '~/components/drawings/phone';
 import { ArrowLink } from '~/components/page/arrow-link';
 import { ErrorNumber } from '~/components/page/error-number';
@@ -89,9 +87,9 @@ export function FaultView({ number, retry }: FaultViewProps) {
                         </>
                     ),
                     drawing: (
-                        <MovingDrawing movement={MovementName.Phone}>
+                        <span className="block [&>svg]:overflow-visible">
                             <Phone />
-                        </MovingDrawing>
+                        </span>
                     ),
                     text: t('page'),
                     title: t('title'),

@@ -12,7 +12,11 @@ import {
 } from '@medusajs/ui';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { TelegramSettings } from '@minomarkt/shared/settings/telegram';
-import { ChatEvent } from '@minomarkt/shared/values/message-kinds';
+import {
+    AlertGroup,
+    ChatEvent,
+    GROUPS_OF_NEW_CHAT,
+} from '@minomarkt/shared/values/message-kinds';
 import { FormKind } from '@minomarkt/shared/values/requests';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { useQuery } from '@tanstack/react-query';
@@ -34,6 +38,7 @@ const CHATS = '/admin/shop/telegram/chats';
 const TEXTS = 'fields.telegram.chats';
 
 const Chat = z.object({
+    alerts: z.array(z.enum(AlertGroup)),
     bot: z.string(),
     chatId: z.string(),
     events: z.array(z.enum(ChatEvent)),
@@ -61,7 +66,7 @@ interface ManyProps<Choice extends string> {
     readonly choices: readonly Choice[];
     readonly chosen: readonly Choice[];
     readonly labelOf: (choice: Choice) => string;
-    readonly name: 'events' | 'forms';
+    readonly name: 'alerts' | 'events' | 'forms';
     readonly onChange: (chosen: Choice[]) => void;
 }
 
@@ -84,9 +89,9 @@ function Many<Choice extends string>({
                 labelOf={labelOf}
                 onChange={onChange}
             />
-            {name === 'forms' && (
+            {name !== 'events' && (
                 <Text className="text-ui-fg-subtle" size="small">
-                    {t(`${TEXTS}.forms.hint`)}
+                    {t(`${TEXTS}.${name}.hint`)}
                 </Text>
             )}
         </fieldset>
@@ -181,6 +186,13 @@ function ChatFields({
                 onChange={(events) => onChange({ events })}
             />
             <Many
+                choices={Object.values(AlertGroup)}
+                chosen={chat.alerts}
+                labelOf={(group) => t(`${TEXTS}.alerts.choices.${group}`)}
+                name="alerts"
+                onChange={(alerts) => onChange({ alerts })}
+            />
+            <Many
                 choices={Object.values(FormKind)}
                 chosen={chat.forms}
                 labelOf={(form) => t(`${TEXTS}.forms.choices.${form}`)}
@@ -221,6 +233,7 @@ function LoadedChats({ bots, onSaved, stored }: LoadedChatsProps) {
         setChats([
             ...chats,
             {
+                alerts: [...GROUPS_OF_NEW_CHAT],
                 bot: bots[0] ?? '',
                 chatId: '',
                 events: Object.values(ChatEvent),

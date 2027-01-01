@@ -86,6 +86,16 @@ export async function readOutsideCopy(
     return row === null || isEmpty(row) ? null : row;
 }
 
+export async function forgetFingerprint(
+    scope: MedusaContainer,
+    copy: OutsideSubject,
+): Promise<void> {
+    const row = await findRow(scope, copy);
+    if (row) {
+        await saveRow(scope, copy, row, { fingerprint: null });
+    }
+}
+
 export async function isSent(
     scope: MedusaContainer,
     { fingerprint, ...copy }: OutsideSubject & { fingerprint: string },

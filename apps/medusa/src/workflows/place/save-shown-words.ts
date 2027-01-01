@@ -3,7 +3,7 @@ import { Modules } from '@medusajs/framework/utils';
 import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
 import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
 
-import { type LineWords, readCart } from '~/workflows/cart/read-cart';
+import { type LineWords, readSavedCart } from '~/workflows/cart/read-cart';
 import { linesInLanguage } from '~/workflows/menu/names-in-language';
 
 interface CartInLanguage {
@@ -34,7 +34,7 @@ export const saveShownWords = createStep(
         if (language === DEFAULT_LOCALE) {
             return new StepResponse<undefined, string[]>(undefined, []);
         }
-        const { lines } = await readCart(container, cartId);
+        const { lines } = await readSavedCart(container, cartId);
         const words = await linesInLanguage(container, language, lines);
         const lineIds = lines.map(({ id }) => id);
         await writeWords(

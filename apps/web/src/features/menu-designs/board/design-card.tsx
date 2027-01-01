@@ -5,8 +5,6 @@ import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { useInView } from 'motion/react';
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from 'react';
 
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { hasReducedMotion } from '~/components/motion/reduced';
 import { Button } from '~/components/ui/button';
 import { Card } from '~/components/ui/card';
@@ -18,6 +16,7 @@ import {
 } from '~/components/ui/carousel';
 import { designPagePath } from '~/features/menu-designs/files/design-page';
 import { forwardOf } from '~/lib/i18n/forward';
+import { useIdle } from '~/lib/use-idle';
 import { cn } from '~/lib/utils';
 
 import { useBoard } from './board-context';
@@ -81,6 +80,7 @@ export function DesignCard({
     const titleId = useId();
     const [api, setApi] = useState<CarouselApi>();
     const isNear = useInView(card, { margin: NEAR, once: true });
+    const drawnBeside = useIdle() ? 1 : 0;
     const { format, name, screens } = design;
     const spokenName = { design: isolated(name, locale) };
     const last = screens.length - 1;
@@ -125,18 +125,17 @@ export function DesignCard({
     };
 
     return (
-        <Enter
-            aria-labelledby={titleId}
+        <Card
             className={cn(
                 CARD,
                 isLying && LYING,
                 chosenCount > 0 && !isWhole && PART_CHOSEN,
                 isWhole && WHOLE_CHOSEN,
             )}
+            role="article"
+            aria-labelledby={titleId}
             data-design={design.address}
-            effect={EntranceEffect.Card}
             ref={card}
-            render={<Card role="article" />}
         >
             <header
                 className={cn(
@@ -212,7 +211,8 @@ export function DesignCard({
                                 <ScreenPreview
                                     isShown={
                                         isNear &&
-                                        Math.abs(position - index) <= 1
+                                        Math.abs(position - index) <=
+                                            drawnBeside
                                     }
                                     screen={screen}
                                 />
@@ -325,6 +325,6 @@ export function DesignCard({
                     )}
                 </div>
             </div>
-        </Enter>
+        </Card>
     );
 }

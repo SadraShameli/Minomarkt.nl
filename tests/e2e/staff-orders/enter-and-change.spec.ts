@@ -122,7 +122,8 @@ test('scenario 21, a lost answer: placing again gives the same order', async ({
     ownerPage,
 }) => {
     const { name } = await menu.dish();
-    const { firstName, phone } = inventCustomer(false);
+    const { phone } = inventCustomer(false);
+    const firstName = `Femke ${crypto.randomUUID().slice(0, 8)}`;
     const { pickup } = await desk.store.fillCart();
     await open(ownerPage, '/bestelling-invoeren');
     await ownerPage.getByLabel('Voornaam').fill(firstName);
@@ -146,7 +147,7 @@ test('scenario 21, a lost answer: placing again gives the same order', async ({
         '**/admin/shop/orders',
         async (route) => {
             const response = await route.fetch();
-            expect(response.status(), 'the shop placed the order').toBe(200);
+            expect(response.status(), await response.text()).toBe(200);
             await route.abort('connectionreset');
         },
         { times: 1 },
@@ -160,7 +161,10 @@ test('scenario 21, a lost answer: placing again gives the same order', async ({
     await expect(
         ownerPage.getByText('Deze bestelling staat er één keer in.'),
     ).toBeVisible();
-    await open(ownerPage, `/orders?${new URLSearchParams({ words: phone })}`);
+    await open(
+        ownerPage,
+        `/orders?${new URLSearchParams({ words: firstName })}`,
+    );
     await expect(
         ownerPage.getByRole('link', { name: /^Bestelling #\d+ openen$/ }),
     ).toHaveCount(1);

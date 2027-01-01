@@ -4,8 +4,6 @@ import { useTranslations } from 'next-intl';
 
 import { NamedDrawing } from '~/components/drawings/named-drawing';
 import { DrawingName } from '~/components/drawings/names';
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { CategoryCards } from '~/components/page/category-cards';
 import { Panel } from '~/components/page/panels';
 import { Photo } from '~/components/photo/photo';
@@ -78,12 +76,7 @@ export function SearchStart({
                                     url,
                                 }),
                             )}
-                            item={
-                                <Enter
-                                    effect={EntranceEffect.Rise}
-                                    render={<li />}
-                                />
-                            }
+                            item={<li />}
                             labelledBy={CATEGORIES_TITLE}
                         />
                     </div>

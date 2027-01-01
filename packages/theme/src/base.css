@@ -71,6 +71,12 @@
         background-color: var(--color-primary-300);
     }
 
+    @media screen and (scripting: enabled) {
+        img[data-far]:not([data-near]) {
+            translate: 0 -100000px;
+        }
+    }
+
     strong {
         font-weight: 500;
     }
@@ -144,6 +150,10 @@
 
         [class*='transition'] {
             transition-duration: 0.01ms !important;
+        }
+
+        [data-slot='header-dim'] {
+            transition-duration: 0s, 300ms !important;
         }
 
         :not([data-slot='spinner']),

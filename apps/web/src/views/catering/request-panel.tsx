@@ -2,8 +2,6 @@ import { FormKind } from '@minomarkt/shared/values/requests';
 import { useTranslations } from 'next-intl';
 
 import { NamedDrawing } from '~/components/drawings/named-drawing';
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { Panel, PanelTone } from '~/components/page/panels';
 import { PartMessages } from '~/components/part-messages';
 import { PageAnchor } from '~/content/utilities/page-anchors';
@@ -20,30 +18,23 @@ function Steps({ steps }: { readonly steps: readonly RequestStep[] }) {
 
     return (
         <div className="mt-3.5 desktop:mt-5 xl:mt-0">
-            <Enter
-                className="mb-2 text-[22px] leading-[1.08] font-extrabold tracking-[-0.02em] desktop:text-[clamp(24px,2.2vw,32px)]"
-                effect={EntranceEffect.Rise}
-                render={<h3 />}
-            >
+            <h3 className="mb-2 text-[22px] leading-[1.08] font-extrabold tracking-[-0.02em] desktop:text-[clamp(24px,2.2vw,32px)]">
                 {t('steps')}
-            </Enter>
+            </h3>
             <ol>
                 {steps.map(({ drawing, text }) => (
-                    <Enter
+                    <li
                         className="grid grid-cols-[56px_minmax(0,1fr)] items-center gap-3.5 py-3 leading-[1.35] not-first:border-t-2 not-first:border-primary-800 last:pb-0 desktop:grid-cols-[84px_minmax(0,1fr)] desktop:gap-5 desktop:py-[18px] desktop:text-[20px]"
-                        data-drawing-area=""
-                        effect={EntranceEffect.Row}
                         key={drawing}
-                        render={<li />}
                     >
-                        <div data-drawing="">
+                        <div>
                             <NamedDrawing
                                 className="h-13 desktop:h-19 [&_svg]:mx-auto [&_svg]:h-full [&_svg]:w-auto [&_svg]:max-w-full"
                                 name={drawing}
                             />
                         </div>
                         <span>{unbroken(text)}</span>
-                    </Enter>
+                    </li>
                 ))}
             </ol>
         </div>

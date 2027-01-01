@@ -1,16 +1,7 @@
 'use client';
 
-import { useLocale } from 'next-intl';
-import {
-    Children,
-    type ReactElement,
-    type ReactNode,
-    useEffect,
-    useState,
-} from 'react';
+import { Children, type ReactElement, type ReactNode, useState } from 'react';
 
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { hasReducedMotion } from '~/components/motion/reduced';
 import {
     Carousel,
@@ -19,60 +10,13 @@ import {
     CarouselItem,
     useCarousel,
 } from '~/components/ui/carousel';
-import { forwardOf } from '~/lib/i18n/forward';
 import { unbroken } from '~/lib/unbroken';
+import { useTrackpad } from '~/lib/use-trackpad';
 import { cn } from '~/lib/utils';
 
 import { ArrowLink, type PageLink } from './arrow-link';
 import { PLAIN_CARD } from './plain-card';
 import { StepButtons, type StepNames } from './step-buttons';
-
-const CARD_PUSH = 60;
-const NEXT_CARD_PUSH = 260;
-const QUIET = 160;
-
-export function useTrackpad(api: CarouselApi): void {
-    const forward = forwardOf(useLocale());
-
-    useEffect(() => {
-        if (!api) {
-            return undefined;
-        }
-        const row = api.rootNode();
-        let pushed = 0;
-        let needed = CARD_PUSH;
-        let rest = 0;
-        const move = (event: WheelEvent) => {
-            const { deltaX, deltaY } = event;
-            const isSideways = Math.abs(deltaX) > Math.abs(deltaY);
-            if (!isSideways || api.scrollSnapList().length < 2) {
-                return;
-            }
-            event.preventDefault();
-            window.clearTimeout(rest);
-            rest = window.setTimeout(() => {
-                pushed = 0;
-                needed = CARD_PUSH;
-            }, QUIET);
-            pushed += deltaX * forward;
-            if (Math.abs(pushed) < needed) {
-                return;
-            }
-            if (pushed > 0) {
-                api.scrollNext(hasReducedMotion());
-            } else {
-                api.scrollPrev(hasReducedMotion());
-            }
-            pushed = 0;
-            needed = NEXT_CARD_PUSH;
-        };
-        row.addEventListener('wheel', move, { passive: false });
-        return () => {
-            window.clearTimeout(rest);
-            row.removeEventListener('wheel', move);
-        };
-    }, [api, forward]);
-}
 
 export function RowButtons({
     className,
@@ -128,7 +72,16 @@ export function MovingRow({
     trackClassName,
 }: MovingRowProps) {
     const [api, setApi] = useState<CarouselApi>();
-    useTrackpad(api);
+    useTrackpad(api?.rootNode(), {
+        canStep: () => api !== undefined && api.scrollSnapList().length > 1,
+        onStep: (step) => {
+            if (step > 0) {
+                api?.scrollNext(hasReducedMotion());
+            } else {
+                api?.scrollPrev(hasReducedMotion());
+            }
+        },
+    });
 
     return (
         <Carousel aria-label={label} className={className} setApi={setApi}>
@@ -139,16 +92,14 @@ export function MovingRow({
                 <RowButtons className={buttonsClassName} names={names} />
             </div>
             {text && (
-                <Enter
+                <p
                     className={cn(
                         'mt-3 max-w-[34em] text-pretty desktop:mt-5 desktop:text-[20px]',
                         textClassName,
                     )}
-                    effect={EntranceEffect.Rise}
-                    render={<p />}
                 >
                     {unbroken(text)}
-                </Enter>
+                </p>
             )}
             <CarouselContent
                 className={cn(
@@ -168,12 +119,9 @@ export function MovingRow({
                 ))}
             </CarouselContent>
             {link && (
-                <Enter
-                    className={cn('mt-space-14-16', linkClassName)}
-                    effect={EntranceEffect.Rise}
-                >
+                <div className={cn('mt-space-14-16', linkClassName)}>
                     <ArrowLink link={link} />
-                </Enter>
+                </div>
             )}
         </Carousel>
     );

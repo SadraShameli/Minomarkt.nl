@@ -8,7 +8,6 @@ export function Envelope({ className }: DrawingProps) {
                 fill="var(--color-primary-800)"
             />
             <rect
-                data-part="letter"
                 fill="var(--color-white)"
                 height="108"
                 rx="7"
@@ -20,7 +19,6 @@ export function Envelope({ className }: DrawingProps) {
             />
             <path
                 d="M54 44h82M54 62h82M54 80h50"
-                data-part="lines"
                 fill="none"
                 stroke="var(--color-primary-300)"
                 strokeLinecap="round"

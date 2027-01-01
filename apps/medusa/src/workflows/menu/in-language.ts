@@ -1,6 +1,12 @@
+import { asValue } from '@medusajs/framework/awilix';
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { applyTranslations } from '@medusajs/framework/utils';
+import {
+    applyTranslations,
+    ContainerRegistrationKeys,
+    createMedusaContainer,
+} from '@medusajs/framework/utils';
 import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
+import { z } from 'zod';
 
 import { readOwnAddresses } from './local-addresses';
 import type {
@@ -11,6 +17,21 @@ import type {
 
 type StoredRows = StoredSale &
     Partial<Pick<StoredCatalogue, 'categories' | 'packageDetails'>>;
+
+const Translations = z.array(
+    z.object({
+        locale_code: z.string(),
+        reference_id: z.string(),
+        translations: z.record(z.string(), z.unknown()).nullable(),
+    }),
+);
+
+interface TranslationQuestion {
+    readonly filters: {
+        readonly locale_code: string;
+        readonly reference_id: readonly string[];
+    };
+}
 
 const ONLY_DUTCH = {
     home_name: null,
@@ -31,6 +52,39 @@ function withoutDutchPhotoText<Product extends StoredProduct>(
             },
         })),
     };
+}
+
+export async function withTranslationsOf(
+    scope: MedusaContainer,
+    languages: readonly Locale[],
+): Promise<MedusaContainer> {
+    const { data } = await scope
+        .resolve(ContainerRegistrationKeys.QUERY)
+        .graph({
+            entity: 'translations',
+            fields: ['locale_code', 'reference_id', 'translations'],
+            filters: { locale_code: [...languages] },
+        });
+    const perLanguage = Map.groupBy(
+        Translations.parse(data),
+        ({ locale_code }) => locale_code,
+    );
+    const known = createMedusaContainer();
+    known.register(
+        ContainerRegistrationKeys.QUERY,
+        asValue({
+            graph: async ({ filters }: TranslationQuestion) => {
+                const wanted = new Set(filters.reference_id);
+                const rows = perLanguage.get(filters.locale_code) ?? [];
+                return {
+                    data: rows.filter(({ reference_id }) =>
+                        wanted.has(reference_id),
+                    ),
+                };
+            },
+        }),
+    );
+    return known;
 }
 
 async function translated<Words extends Record<string, unknown>>(
@@ -62,12 +116,13 @@ export async function storedInLanguage<Stored extends StoredRows>(
     scope: MedusaContainer,
     language: Locale,
     stored: Stored,
+    knownAddresses?: ReadonlyMap<string, string>,
 ): Promise<Stored> {
     if (language === DEFAULT_LOCALE) {
         return stored;
     }
     const [ownAddresses, words] = await Promise.all([
-        readOwnAddresses(scope, language),
+        knownAddresses ?? readOwnAddresses(scope, language),
         translated(scope, language, {
             categories: stored.categories ?? [],
             choices: stored.choices,

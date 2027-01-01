@@ -8,11 +8,11 @@ import {
     keepOnlyFocusPoint,
     storeFocusPoint,
 } from '~/content/hooks/focus-point';
-import { nameReplacedPhoto } from '~/content/hooks/new-file-name';
+import { namePhotoOnce } from '~/content/hooks/new-file-name';
 import { markChange, passOnChange } from '~/content/hooks/photo-changed';
 import { refuseUsedPhoto } from '~/content/hooks/photo-in-use';
 import { refuseInDutch } from '~/content/hooks/refuse-file';
-import { onlyOpenSafeKinds } from '~/content/utilities/file-headers';
+import { headersOfFile } from '~/content/utilities/file-headers';
 import { answerMissingFile } from '~/content/utilities/missing-file';
 import { isShownKind } from '~/content/utilities/photo-kinds';
 import { environment } from '~/environment';
@@ -96,7 +96,7 @@ export const media: CollectionConfig = {
             keepOnlyFocusPoint,
             cleanSvg,
             checkPhoto,
-            nameReplacedPhoto,
+            namePhotoOnce,
         ],
     },
     labels: { plural: 'Media', singular: 'Bestand' },
@@ -107,7 +107,7 @@ export const media: CollectionConfig = {
         displayPreview: true,
         formatOptions: { format: 'webp', options: { quality: 95 } },
         handlers: [answerMissingFile],
-        modifyResponseHeaders: onlyOpenSafeKinds,
+        modifyResponseHeaders: headersOfFile,
         pasteURL: false,
         resizeOptions: {
             fit: 'inside',

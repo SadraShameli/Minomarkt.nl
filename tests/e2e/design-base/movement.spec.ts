@@ -1,18 +1,68 @@
-import { expect, type Locator, type Page, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
+
+import { isDrawn, openReady } from '../fixtures/ready.ts';
 
 const PAGE = '/contact/';
 
-function entrancesOf(page: Page): Locator {
-    return page.getByRole('main').locator('[data-enter]');
-}
-
 async function expectAllVisible(page: Page): Promise<void> {
-    const parts = await entrancesOf(page).all();
+    const parts = await page.getByRole('main').getByRole('heading').all();
     expect(parts.length).toBeGreaterThan(0);
     for (const part of parts) {
         await expect(part).toHaveCSS('opacity', '1');
     }
 }
+
+function movementsIn(page: Page): Promise<number> {
+    return page
+        .getByRole('main')
+        .evaluate((main) => main.getAnimations({ subtree: true }).length);
+}
+
+async function noteMovements(page: Page): Promise<void> {
+    await page.addInitScript((photo) => {
+        const moved: string[] = [];
+        const note = (part: EventTarget | null): void => {
+            if (
+                part instanceof Element &&
+                part.closest('main') &&
+                !part.matches(photo)
+            ) {
+                moved.push(part.outerHTML.slice(0, 200));
+            }
+        };
+        document.addEventListener('animationstart', ({ target }) =>
+            note(target),
+        );
+        document.addEventListener('transitionrun', ({ target }) =>
+            note(target),
+        );
+        const animate: unknown = Reflect.get(Element.prototype, 'animate');
+        Element.prototype.animate = function noted(...how) {
+            note(this);
+            return Reflect.apply(animate as Element['animate'], this, how);
+        };
+        Reflect.set(window, 'moved', moved);
+    }, 'img');
+}
+
+test.describe('with movement', () => {
+    test.use({ contextOptions: { reducedMotion: 'no-preference' } });
+
+    for (const address of ['/', PAGE, '/catering/', '/afrekenen/']) {
+        test(`nothing moves in when ${address} opens`, async ({ page }) => {
+            await noteMovements(page);
+            await openReady(page, address);
+            await page.waitForLoadState('load');
+            await isDrawn(page);
+            expect(
+                await page.evaluate((): unknown =>
+                    Reflect.get(window, 'moved'),
+                ),
+            ).toEqual([]);
+            await expectAllVisible(page);
+        });
+    }
+});
 
 test.describe('without scripts', () => {
     test.use({ javaScriptEnabled: false });
@@ -29,12 +79,7 @@ test.describe('with reduced motion', () => {
     test('everything stands there and nothing moves', async ({ page }) => {
         await page.goto(PAGE);
         await expectAllVisible(page);
-        const moving = await entrancesOf(page).evaluateAll(
-            (parts) =>
-                parts.flatMap((part) => part.getAnimations({ subtree: true }))
-                    .length,
-        );
-        expect(moving).toBe(0);
+        expect(await movementsIn(page)).toBe(0);
     });
 
     test('a movement tells its end at once, and a spinner turns on', async ({
@@ -61,36 +106,4 @@ test.describe('with reduced motion', () => {
         });
         expect(turns).toBe('infinite');
     });
-});
-
-test('focus shows a waiting part at once', async ({ page }) => {
-    await page.setViewportSize({ height: 568, width: 320 });
-    await page.goto(PAGE);
-    const map = entrancesOf(page).filter({
-        has: page.locator('[data-map-route]'),
-    });
-    await expect(map).toHaveAttribute('data-entered', 'waiting');
-    await expect(map).toHaveCSS('opacity', '0');
-    await map
-        .getByRole('link', { name: 'Routebeschrijving' })
-        .evaluate((link: HTMLElement) => link.focus({ preventScroll: true }));
-    await expect(map).toHaveAttribute('data-entered', 'shown');
-    await expect(map).toHaveCSS('opacity', '1');
-});
-
-test('a part that left below the screen waits again', async ({ page }) => {
-    await page.goto(PAGE);
-    const form = entrancesOf(page).and(page.locator('[data-enter="form"]'));
-    await expect(form).toHaveAttribute('data-entered', 'waiting');
-    await form.evaluate((part) =>
-        part.scrollIntoView({ behavior: 'instant', block: 'center' }),
-    );
-    await expect(form).toHaveAttribute('data-entered', 'shown');
-    await form.evaluate((part) =>
-        window.scrollBy({
-            behavior: 'instant',
-            top: part.getBoundingClientRect().top - window.innerHeight - 1,
-        }),
-    );
-    await expect(form).toHaveAttribute('data-entered', 'waiting');
 });

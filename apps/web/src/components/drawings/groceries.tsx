@@ -10,7 +10,6 @@ export function Groceries({ className }: DrawingProps) {
             width="168"
         >
             <rect
-                data-part="bottle"
                 fill="var(--color-primary-800)"
                 height="76"
                 rx="8"
@@ -19,7 +18,6 @@ export function Groceries({ className }: DrawingProps) {
                 y="22"
             />
             <rect
-                data-part="bottle"
                 fill="var(--color-primary-950)"
                 height="24"
                 rx="5"
@@ -28,7 +26,6 @@ export function Groceries({ className }: DrawingProps) {
                 y="6"
             />
             <rect
-                data-part="bottle"
                 fill="var(--color-primary-200)"
                 height="24"
                 rx="0"
@@ -36,7 +33,7 @@ export function Groceries({ className }: DrawingProps) {
                 x="34"
                 y="48"
             />
-            <g data-part="bread" transform="rotate(14 110 50)">
+            <g transform="rotate(14 110 50)">
                 <rect
                     fill="var(--color-primary-400)"
                     height="84"
@@ -55,7 +52,6 @@ export function Groceries({ className }: DrawingProps) {
                 />
             </g>
             <rect
-                data-part="box"
                 fill="var(--color-white)"
                 height="50"
                 rx="5"
@@ -64,7 +60,6 @@ export function Groceries({ className }: DrawingProps) {
                 y="40"
             />
             <rect
-                data-part="box"
                 fill="var(--color-primary-700)"
                 height="16"
                 rx="5"
@@ -74,7 +69,6 @@ export function Groceries({ className }: DrawingProps) {
             />
             <path
                 d="M75 68h16"
-                data-part="box"
                 fill="none"
                 stroke="var(--color-primary-300)"
                 strokeLinecap="round"

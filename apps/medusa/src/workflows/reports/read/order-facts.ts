@@ -21,7 +21,7 @@ import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
 import { subjectText, SubjectType } from '~/workflows/messages/person-message';
 import { AlertPlace } from '~/workflows/messages/raise-alert';
-import { bookingOfNow } from '~/workflows/staff-orders/read/order-facts';
+import { readBookedTimes } from '~/workflows/staff-orders/read/order-facts';
 import type { MoneyToCount } from '~/workflows/staff-orders/read/order-money';
 
 import { isIn, momentsOf, monthsOf, type Period } from './period';
@@ -165,15 +165,9 @@ async function readPickups(
     scope: MedusaContainer,
     orderIds: string[],
 ): Promise<(orderId: string) => PickupOfOrder | null> {
-    const bookings = await scope
-        .resolve<PickupService>(PICKUP_MODULE)
-        .listPickupBookings(
-            { order_id: orderIds },
-            { order: { created_at: 'DESC', id: 'DESC' } },
-        );
-    const newestFirst = Map.groupBy(bookings, ({ order_id }) => order_id);
+    const bookingOf = await readBookedTimes(scope, orderIds);
     return (orderId) => {
-        const booking = bookingOfNow(newestFirst.get(orderId) ?? []);
+        const booking = bookingOf(orderId);
         return (
             booking && {
                 day: booking.day,

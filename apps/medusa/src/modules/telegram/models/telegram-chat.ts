@@ -1,4 +1,5 @@
 import { model } from '@medusajs/framework/utils';
+import { GROUPS_OF_NEW_CHAT } from '@minomarkt/shared/values/message-kinds';
 
 import { TelegramCard } from './telegram-card';
 
@@ -9,6 +10,7 @@ export const TelegramChat = model
         chat_id: model.text(),
         label: model.text(),
         topics: model.json().nullable(),
+        alerts: model.array().default([...GROUPS_OF_NEW_CHAT]),
         events: model.array(),
         forms: model.array(),
         silent: model.boolean().default(false),

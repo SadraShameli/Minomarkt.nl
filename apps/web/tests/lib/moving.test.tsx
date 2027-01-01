@@ -9,6 +9,7 @@ import { Activity, use, useState } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { MovingProvider, useMove } from '~/lib/moving';
+import { noteLeaving, watchLeaving } from '~/lib/page-leaving';
 import { useSaidWaiting } from '~/lib/said-waiting';
 
 const SAID_AFTER_MS = 700;
@@ -104,6 +105,34 @@ it('counts no waiting button of a page that is kept hidden', async () => {
     expect(status.textContent).toBe('Even geduld');
     rerender(pageWith('hidden'));
     await pass(SAID_AFTER_MS);
+    expect(status.textContent).toBe('');
+});
+
+function Leaves() {
+    const move = useMove();
+    return (
+        <button onClick={() => move(noteLeaving)} type="button">
+            Naar afrekenen
+        </button>
+    );
+}
+
+it('says that another document loads, until this page shows again', async () => {
+    watchLeaving();
+    render(
+        <MovingProvider>
+            <Leaves />
+        </MovingProvider>,
+    );
+    const status = screen.getByRole('status');
+    await act(async () => {
+        fireEvent.click(screen.getByRole('button'));
+    });
+    await pass(SAID_AFTER_MS);
+    expect(status.textContent).toBe('Laden…');
+    await act(async () => {
+        fireEvent(window, new Event('pageshow'));
+    });
     expect(status.textContent).toBe('');
 });
 

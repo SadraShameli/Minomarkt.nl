@@ -1,4 +1,3 @@
-import { SplitTitle } from '~/components/motion/split-title';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
@@ -14,9 +13,7 @@ export function PanelTitle({
 }) {
     return (
         children !== '' && (
-            <SplitTitle className={cn(TITLE, className)}>
-                {unbroken(children)}
-            </SplitTitle>
+            <h2 className={cn(TITLE, className)}>{unbroken(children)}</h2>
         )
     );
 }

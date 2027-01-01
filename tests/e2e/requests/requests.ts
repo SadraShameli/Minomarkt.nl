@@ -88,7 +88,11 @@ export async function fillContact(
     await open(page, '/contact/');
     const form = formWith(page, 'Versturen');
     await form.getByLabel('Naam').fill(name);
-    await form.getByLabel('E-mailadres').fill(email);
+    const field = form.getByLabel('E-mailadres');
+    await expect(async () => {
+        await field.fill(email);
+        await expect(field).toHaveValue(email, { timeout: 500 });
+    }).toPass();
     await form.getByLabel('Bericht').fill(message);
 }
 

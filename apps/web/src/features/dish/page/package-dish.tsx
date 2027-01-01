@@ -5,8 +5,6 @@ import { amountText } from '@minomarkt/shared/amounts';
 import type { DishCard, Package } from '@minomarkt/shared/shapes/catalogue';
 import { useLocale, useTranslations } from 'next-intl';
 
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import {
     DishAllergens,
     DishDiscount,
@@ -45,11 +43,7 @@ export function DishInContents({
     const saving = savingOf(dish);
 
     return (
-        <Enter
-            className="grid grid-cols-[82px_minmax(0,1fr)] items-center gap-x-3.5 gap-y-1 py-4 not-first:border-t-2 not-first:border-primary-100 desktop:grid-cols-[142px_minmax(0,1fr)_auto] desktop:gap-x-7 desktop:py-5"
-            effect={EntranceEffect.Row}
-            render={<li />}
-        >
+        <li className="grid grid-cols-[82px_minmax(0,1fr)] items-center gap-x-3.5 gap-y-1 py-4 not-first:border-t-2 not-first:border-primary-100 desktop:grid-cols-[142px_minmax(0,1fr)_auto] desktop:gap-x-7 desktop:py-5">
             <Link
                 aria-hidden
                 className="relative block size-[82px] max-desktop:row-span-2 max-desktop:self-start desktop:size-[142px]"
@@ -113,6 +107,6 @@ export function DishInContents({
                     </span>
                 )}
             </p>
-        </Enter>
+        </li>
     );
 }

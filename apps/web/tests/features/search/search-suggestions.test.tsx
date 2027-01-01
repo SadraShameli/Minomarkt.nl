@@ -126,6 +126,13 @@ afterEach(() => {
 });
 
 describe('the field with suggestions', () => {
+    it('goes on behind the letters that were typed before it came', () => {
+        const field = show({ hasFocus: true, startWord: 'piz' });
+        assert(field instanceof HTMLInputElement);
+        expect(document.activeElement).toBe(field);
+        expect([field.selectionStart, field.selectionEnd]).toEqual([3, 3]);
+    });
+
     it('shows groups with price and marked letters', async () => {
         await type(show(), 'kip');
         expect(screen.getByRole('group', { name: 'Gerechten' })).toBeDefined();

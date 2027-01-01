@@ -22,6 +22,7 @@ async function loadPhotos(page: Page): Promise<void> {
             images.map(async (image) => {
                 const photo = image as HTMLImageElement;
                 photo.loading = 'eager';
+                photo.dataset.near = '';
                 await photo.decode().catch(() => undefined);
             }),
         ),

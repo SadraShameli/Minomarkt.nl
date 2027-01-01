@@ -2,11 +2,6 @@ import { PageType } from '@minomarkt/shared/values/measuring';
 import { describe, expect, it, vi } from 'vitest';
 
 import {
-    leanTo,
-    poseBehind,
-    startsSwipe,
-} from '~/features/consent/notice/pile';
-import {
     isWindowOpen,
     standsBesideOrder,
 } from '~/features/consent/notice/use-place';
@@ -39,31 +34,4 @@ it('an open window counts, not one of a page that was left', () => {
         ?.style.setProperty('display', 'none', 'important');
     expect(isWindowOpen()).toBe(false);
     document.body.replaceChildren();
-});
-
-describe('the pile', () => {
-    it.each([
-        [4, 0, false],
-        [-8, 3, false],
-        [12, 20, false],
-        [-12, 5, true],
-        [9, 0, true],
-    ])('takes a move of %i by %i as a swipe: %s', (x, y, isSwipe) => {
-        expect(startsSwipe({ x, y })).toBe(isSwipe);
-    });
-
-    it('is tilted half as much on a small screen', () => {
-        const pose = { rotate: -2, x: -12, y: -16 };
-        expect(poseBehind(pose, false)).toEqual(pose);
-        expect(poseBehind(pose, true)).toEqual({ rotate: -1, x: -6, y: -8 });
-    });
-
-    it('leans to a mouse nearby only', () => {
-        const box = new DOMRect(0, 0, 400, 300);
-        const far = leanTo({ clientX: 2000, clientY: 150 }, box);
-        const near = leanTo({ clientX: 400, clientY: 150 }, box);
-        expect(far).toEqual({ x: 0, y: 0 });
-        expect(near.x).toBeGreaterThan(0);
-        expect(near.y).toBe(0);
-    });
 });

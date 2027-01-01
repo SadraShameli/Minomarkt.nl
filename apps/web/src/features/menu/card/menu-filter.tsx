@@ -6,8 +6,6 @@ import { Search, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRef } from 'react';
 
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { WAITING_FADE } from '~/components/page/list';
 import { Button } from '~/components/ui/button';
 import {
@@ -52,10 +50,7 @@ export function MenuFilter({
     const { labels, press, send, type, typed } = state;
 
     return (
-        <Enter
-            className="grid grid-cols-1 gap-[9px] bg-primary-200 ps-(--menu-left) pe-gutter pt-[calc(var(--radius-panel)+var(--spacing-space-23-28))] pb-space-11-12 desktop:flex desktop:flex-wrap desktop:items-center desktop:gap-x-6 desktop:gap-y-3.5 desktop:pt-[calc(var(--radius-panel)+48px)] desktop:pb-12"
-            effect={EntranceEffect.Form}
-        >
+        <div className="grid grid-cols-1 gap-[9px] bg-primary-200 ps-(--menu-left) pe-gutter pt-[calc(var(--radius-panel)+var(--spacing-space-23-28))] pb-space-11-12 desktop:flex desktop:flex-wrap desktop:items-center desktop:gap-x-6 desktop:gap-y-3.5 desktop:pt-[calc(var(--radius-panel)+48px)] desktop:pb-12">
             <form
                 action={localizedPath(routes.search, locale)}
                 className="desktop:flex-[0_1_400px]"
@@ -131,7 +126,7 @@ export function MenuFilter({
                     </Toggle>
                 ))}
             </div>
-        </Enter>
+        </div>
     );
 }
 
@@ -193,11 +188,9 @@ export function MenuResults({
                 )}
             </div>
             {isEmpty && (
-                <Enter
+                <Empty
                     className="mt-[11px] mb-[37px] bg-white desktop:mt-4 desktop:mb-18"
                     data-bar-rival=""
-                    effect={EntranceEffect.Card}
-                    render={<Empty />}
                 >
                     <EmptyHeader>
                         <EmptyTitle>
@@ -212,7 +205,7 @@ export function MenuResults({
                             {clearLabel}
                         </Button>
                     </EmptyContent>
-                </Enter>
+                </Empty>
             )}
         </div>
     );

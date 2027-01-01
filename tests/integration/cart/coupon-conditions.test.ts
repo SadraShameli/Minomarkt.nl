@@ -262,6 +262,31 @@ describe.each(KINDS)('a coupon with %s', (_name, discount) => {
         expect(cart.coupons).toHaveLength(1);
     });
 
+    it('leaves with a new address only when it judges the person', async () => {
+        const email = newAddress();
+        const general = await coupon({}, discount);
+        const perPerson = await coupon({ timesPerPerson: 1 }, discount);
+        await shop.scope
+            .resolve<CouponsService>(COUPONS_MODULE)
+            .createCouponUses({
+                cart_id: `cart_${crypto.randomUUID()}`,
+                email_key: personKeys({ email }).emailKey ?? null,
+                promotion_id: perPerson.id,
+                state: CouponUseState.Used,
+            });
+        for (const [{ code }, codes] of [
+            [general, [general.code]],
+            [perPerson, []],
+        ] as const) {
+            const visitor = await cartWith([[grill, 1]]);
+            await visitor.change('coupon', { code });
+            const cart = await visitor.change('details', {
+                details: { email },
+            });
+            expect(cart.coupons.map((one) => one.code)).toEqual(codes);
+        }
+    });
+
     it('stands alone and keeps out the next one', async () => {
         const alone = await coupon({ standsAlone: true }, discount);
         const normal = await coupon({}, discount);

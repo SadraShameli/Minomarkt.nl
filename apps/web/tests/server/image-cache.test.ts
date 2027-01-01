@@ -49,10 +49,13 @@ afterEach(async () => {
     await rm(folder, { recursive: true });
 });
 
-it('keeps a photo beside the program, also after a restart', async () => {
+it('keeps a photo beside the program, as long as the setting says', async () => {
     await makeCache().set(KEY, image, context);
     const found = await makeCache().get(KEY, readsImage);
-    expect(found?.value).toEqual(image);
+    const { revalidate: _, ...rest } = image as object as {
+        readonly revalidate: number;
+    };
+    expect(found?.value).toEqual(rest);
     expect(found?.lastModified).toBeLessThanOrEqual(Date.now());
     expect(await readdir(path.join(folder, 'cache', 'photos'))).toEqual([KEY]);
 });

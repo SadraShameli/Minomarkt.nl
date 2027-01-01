@@ -41,7 +41,7 @@ export async function readPublicPages(
         }
     }
     const article = (await pages.articles()).find(
-        ({ isPublished }) => isPublished,
+        ({ isInvented, isPublished }) => isPublished && !isInvented,
     );
     return [
         ...kinds.values(),

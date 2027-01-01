@@ -7,7 +7,7 @@ import { z } from 'zod';
 
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import { forgetSharedLimits } from '../fixtures/limits.ts';
-import { openReady } from '../fixtures/ready.ts';
+import { isAlive, openReady } from '../fixtures/ready.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import {
     fillContact,
@@ -181,6 +181,7 @@ test('1.9 the start box fills the form', async ({ isMobile, page }) => {
         .locator('form')
         .filter({ hasNot: page.getByLabel('Telefoon') })
         .filter({ has: page.getByLabel('Datum') });
+    await isAlive(start.getByLabel('Aantal personen'));
     await start.getByLabel('Datum').fill(inDays(10));
     await page.keyboard.press('Escape');
     await start.getByLabel('Aantal personen').fill('30');

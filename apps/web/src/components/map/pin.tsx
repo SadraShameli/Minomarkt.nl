@@ -11,7 +11,7 @@ export function Pin({ className, name }: PinProps) {
     return (
         <span
             className={cn(
-                'relative block size-10 origin-bottom text-primary-500 in-entering:animate-enter-mark',
+                'relative block size-10 origin-bottom text-primary-500',
                 className,
             )}
             data-map-pin=""

@@ -1,9 +1,6 @@
 import { numberText } from '@minomarkt/shared/format';
 import { useLocale } from 'next-intl';
 
-import { CountUp } from '~/components/motion/count-up';
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { unbroken } from '~/lib/unbroken';
 import { Section } from '~/views/parts/section';
 import type { BlockProps } from '~/views/types';
@@ -15,13 +12,11 @@ function FigureLine({ number, prefix, suffix, text }: Figure) {
     const after = [suffix, text].filter(Boolean).join(' ');
 
     return (
-        <Enter effect={EntranceEffect.Rise} render={<span />}>
+        <span>
             {prefix && `${prefix} `}
-            <CountUp>
-                {numberText(number, { useGrouping: false }, locale)}
-            </CountUp>
+            {numberText(number, { useGrouping: false }, locale)}
             {after && ` ${unbroken(after)}`}
-        </Enter>
+        </span>
     );
 }
 

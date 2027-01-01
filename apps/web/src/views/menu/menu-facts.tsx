@@ -1,8 +1,6 @@
 import * as z from 'zod';
 
 import { NamedDrawing } from '~/components/drawings/named-drawing';
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { ArrowLink } from '~/components/page/arrow-link';
 import { Panel, PanelTone } from '~/components/page/panels';
 import { unbroken } from '~/lib/unbroken';
@@ -45,21 +43,15 @@ export function MenuFacts({
                         ({ button, drawing, id: key, text, title: name }) => {
                             const link = actionOf(button);
                             return (
-                                <Enter
+                                <li
                                     className={cn(
                                         ITEM,
                                         tone === PanelTone.Light && 'bg-white',
                                     )}
-                                    data-drawing-area=""
-                                    effect={EntranceEffect.Card}
                                     key={key}
-                                    render={<li />}
                                 >
                                     {drawing && (
-                                        <div
-                                            className={DRAWING}
-                                            data-drawing=""
-                                        >
+                                        <div className={DRAWING}>
                                             <NamedDrawing
                                                 className="h-full"
                                                 name={drawing}
@@ -81,7 +73,7 @@ export function MenuFacts({
                                             link={link}
                                         />
                                     )}
-                                </Enter>
+                                </li>
                             );
                         },
                     )}

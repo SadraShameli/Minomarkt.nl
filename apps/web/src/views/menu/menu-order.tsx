@@ -1,7 +1,5 @@
 import * as z from 'zod';
 
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { ActionButton } from '~/components/page/page-actions';
 import { Panel, PanelTone } from '~/components/page/panels';
 import { Photo } from '~/components/photo/photo';
@@ -42,12 +40,7 @@ export function MenuOrder({
                     className="mt-3 mb-4 max-w-[32ch] desktop:mt-5 desktop:mb-7.5 desktop:text-[21px]"
                     text={text}
                 />
-                {action && (
-                    <Enter
-                        effect={EntranceEffect.Rise}
-                        render={<ActionButton link={action} />}
-                    />
-                )}
+                {action && <ActionButton link={action} />}
             </div>
             {photos.length > 0 && (
                 <div
@@ -57,9 +50,8 @@ export function MenuOrder({
                     )}
                 >
                     {photos.map((photo) => (
-                        <Enter
+                        <div
                             className="relative aspect-square overflow-clip rounded-[24px] desktop:rounded-[36px]"
-                            effect={EntranceEffect.Drawing}
                             key={photo.id}
                         >
                             <Photo
@@ -67,7 +59,7 @@ export function MenuOrder({
                                 photo={photo}
                                 sizes={PHOTO_SIZES}
                             />
-                        </Enter>
+                        </div>
                     ))}
                 </div>
             )}

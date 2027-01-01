@@ -1,7 +1,13 @@
 import { PRESSES_READY } from '@minomarkt/web/src/components/frame/keep-presses';
-import { type BrowserContext, expect, type Page } from '@playwright/test';
+import {
+    type BrowserContext,
+    expect,
+    type Locator,
+    type Page,
+} from '@playwright/test';
 
 const MARK = 'isShopReady';
+const PRESS_RESTS_MS = 500;
 const LATE_FIELDS =
     'footer form input[type=email], main [data-slot=search-field] input[type=search]:not([role=combobox])';
 
@@ -47,6 +53,42 @@ export async function loadLateFields(page: Page): Promise<void> {
             );
         }).toPass();
     }
+}
+
+export async function isAlive(part: Locator): Promise<void> {
+    await expect
+        .poll(() =>
+            part.evaluate((element) => {
+                const key = Object.keys(element).find((name) =>
+                    name.startsWith('__reactFiber'),
+                );
+                if (key === undefined) {
+                    return false;
+                }
+                interface Fiber {
+                    readonly memoizedState: {
+                        readonly dehydrated?: unknown;
+                    } | null;
+                    readonly return: Fiber | null;
+                }
+                const own = Reflect.get(element, key) as Fiber;
+                for (let at: Fiber | null = own; at; at = at.return) {
+                    if (at.memoizedState?.dehydrated) {
+                        return false;
+                    }
+                }
+                return true;
+            }),
+        )
+        .toBe(true);
+}
+
+export async function pressCounts(page: Page): Promise<void> {
+    const from = await page.evaluate(() => performance.now());
+    await page.waitForFunction(
+        (until) => performance.now() > until,
+        from + PRESS_RESTS_MS,
+    );
 }
 
 export async function isDrawn(page: Page): Promise<void> {

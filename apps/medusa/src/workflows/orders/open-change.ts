@@ -79,6 +79,13 @@ const STOPPED = {
     $or: [{ status: [...NOT_CONFIRMED] }, { metadata: { $ne: null } }],
 };
 
+const UNFINISHED_CREDIT = {
+    change_type: OrderChangeType.CREDIT_LINE,
+    status: [...NOT_CONFIRMED],
+};
+
+const OrdersOfChanges = z.array(z.object({ order_id: z.string() }));
+
 export interface StoppedChange {
     readonly change: OpenChange | null;
     readonly id: string;
@@ -110,11 +117,7 @@ export async function removeUnfinishedCredit(
         .graph({
             entity: 'order_change',
             fields: ['id'],
-            filters: {
-                change_type: OrderChangeType.CREDIT_LINE,
-                order_id: orderId,
-                status: [...NOT_CONFIRMED],
-            },
+            filters: { ...UNFINISHED_CREDIT, order_id: orderId },
         });
     if (data.length > 0) {
         await scope.resolve(Modules.ORDER).deleteOrderChanges(idsOf(data));
@@ -153,23 +156,38 @@ export async function findChange(
     return changes.find(({ id }) => id === changeId)?.change ?? null;
 }
 
-export async function findOrdersWithStoppedChange(
+async function findOrdersOfChanges(
     scope: MedusaContainer,
-    settled: Date,
+    filters: object,
 ): Promise<string[]> {
     const { data } = await scope
         .resolve(ContainerRegistrationKeys.QUERY)
-        .graph({
-            entity: 'order_change',
-            fields: ['order_id'],
-            filters: { ...STOPPED, created_at: { $lte: settled } },
-        });
+        .graph({ entity: 'order_change', fields: ['order_id'], filters });
     return [
         ...new Set(
-            z
-                .array(z.object({ order_id: z.string() }))
-                .parse(data)
-                .map((change) => change.order_id),
+            OrdersOfChanges.parse(data).map((change) => change.order_id),
         ),
     ];
+}
+
+export function findOrdersWithStoppedChange(
+    scope: MedusaContainer,
+    settled: Date,
+): Promise<string[]> {
+    return findOrdersOfChanges(scope, {
+        ...STOPPED,
+        created_at: { $lte: settled },
+    });
+}
+
+export async function findOrdersWithOpenChange(
+    scope: MedusaContainer,
+    orderIds: string[],
+): Promise<string[]> {
+    const found = await Promise.all(
+        [STOPPED, UNFINISHED_CREDIT].map((kind) =>
+            findOrdersOfChanges(scope, { ...kind, order_id: orderIds }),
+        ),
+    );
+    return found.flat();
 }

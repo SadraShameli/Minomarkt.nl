@@ -9,7 +9,7 @@
 | Opening hours, company data and every shop setting, with the logo (`company.logo`) and the photo of the business (`restaurant.photo`) as number and address of a photo | Only page settings: links to pages (also the welcome page and "Over ons"), footer, packages page, error pages, the icon of the site and the standard picture for social media |
 
 - Payload refers to a dish, category, package or choice group by Medusa's id. The page reads name, price and photo at that moment. An id that no longer exists shows nothing and gives staff a note.
-- The dashboard reads Payload's photos through `GET /admin/shop/photos`, for the owner. A widget at the dish in Medusa opens them and stores the choice as the product's image, with the photo's number. `replace-photo` puts a new file under the same number, so it changes everywhere. A replaced photo gets the moment in its name, so its address was never used before: browsers and the site keep a copy of a photo for 4 hours under its address. In use, or no answer from Medusa: a photo cannot be deleted.
+- The dashboard reads Payload's photos through `GET /admin/shop/photos`, for the owner. A widget at the dish in Medusa opens them and stores the choice as the product's image, with the photo's number. `replace-photo` puts a new file under the same number, so it changes everywhere. Every uploaded photo, new or replaced, gets the moment in its name, so its address was never used before: browsers and the site keep a photo for a year under its address. In use, or no answer from Medusa: a photo cannot be deleted.
 - The dashboard never edits a page, and Payload never edits a dish.
 
 ## Reading
@@ -29,7 +29,7 @@ Medusa reads from the site only through the internal addresses in [machine-addre
 
 A cached part never holds anything of one visitor. Cart, account and order parts are loaded apart, so a page can come from the cache and still show the visitor's cart.
 
-Both doors remember through `keep.ts`, on `unstable_cache`, and not with `use cache` and `cacheTag` as sadra.nl: in production the memory that Next.js 16.5 has for `use cache` gives nothing back once `revalidate` has passed, so a read that fails has no old answer left, and the shop promises that the last answer stays ([store-api.md](store-api.md#fresh-data)). `keep.ts` gives an answer that is older than 60 seconds, or whose name was made old by a change, at once, while `unstable_cache` renews it behind the page, and waits only for one older than 1 hour. Only a cache handler of our own could keep it, and that is more code than `keep.ts`.
+Both doors remember through `keep.ts`, on `unstable_cache`, and not with `use cache` and `cacheTag` as sadra.nl: in production the memory that Next.js 16.5 has for `use cache` gives nothing back once `revalidate` has passed, so a read that fails has no old answer left, and the shop promises that the last answer stays ([store-api.md](store-api.md#fresh-data)). `keep.ts` gives an answer that is older than 60 seconds, or whose name was made old by a change, at once, while `unstable_cache` renews it behind the page, and waits only for one older than 1 hour. Only a cache handler of our own could keep it, and that is more code than `keep.ts`. What `unstable_cache` holds is text. `keep.ts` opens the same text once for all visitors and gives every page the same answer, which nobody can change: it is frozen.
 
 ## Staff sign-in for Payload
 

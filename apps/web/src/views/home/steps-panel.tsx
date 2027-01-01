@@ -1,6 +1,3 @@
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
-import { SplitWords } from '~/components/motion/split-title';
 import { Panel, PanelTone } from '~/components/page/panels';
 import { StepList } from '~/components/page/step-list';
 import type { ArticleSummary } from '~/server/content/articles';
@@ -29,30 +26,11 @@ export function StepsPanel({
 
     return (
         <Panel className={PANEL} isTall tone={PanelTone.Light}>
-            {title !== '' && (
-                <Enter
-                    className={TITLE}
-                    effect={EntranceEffect.Title}
-                    render={<h2 />}
-                >
-                    <SplitWords>{title}</SplitWords>
-                </Enter>
-            )}
-            {items.length > 0 && (
-                <StepList
-                    item={
-                        <Enter
-                            className="[--enter-y:90px]"
-                            effect={EntranceEffect.Rise}
-                            render={<li />}
-                        />
-                    }
-                    steps={items}
-                />
-            )}
-            <Enter className="pt-6 desktop:pt-12">
+            {title !== '' && <h2 className={TITLE}>{title}</h2>}
+            {items.length > 0 && <StepList item={<li />} steps={items} />}
+            <div className="pt-6 desktop:pt-12">
                 <ArticleRow articles={articles.items} title={articles.title} />
-            </Enter>
+            </div>
         </Panel>
     );
 }

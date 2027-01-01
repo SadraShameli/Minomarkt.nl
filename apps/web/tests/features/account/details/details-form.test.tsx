@@ -2,7 +2,6 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import type { Account } from '@minomarkt/shared/shapes/account';
 import { WithQuery } from '@minomarkt/web/tests/with-query';
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import type { PropsWithChildren } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DetailsForm } from '~/features/account/details/details-form';
@@ -21,9 +20,6 @@ vi.mock('next/navigation', () => ({
 vi.mock('~/components/messages', () => ({
     MessageType: { Error: 'error', Info: 'info', Success: 'success' },
     showMessage: mocks.showMessage,
-}));
-vi.mock('~/components/motion/enter', () => ({
-    Enter: ({ children }: PropsWithChildren) => <div>{children}</div>,
 }));
 vi.mock('~/features/account/addresses/actions', () => ({
     searchAddress: vi.fn(),

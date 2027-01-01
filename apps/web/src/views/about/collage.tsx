@@ -1,5 +1,3 @@
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { Photo } from '~/components/photo/photo';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
@@ -11,8 +9,8 @@ const MIDDLE =
     'col-span-full mt-[11px] h-[54vw] desktop:mt-0 desktop:h-[270px] desktop:self-start desktop:[grid-area:2/2] narrow:aspect-4/3 narrow:h-auto narrow:[grid-area:1/2]';
 const SIDE =
     'row-start-3 h-[60vw] desktop:row-span-2 desktop:row-start-1 desktop:aspect-3/5 desktop:h-auto desktop:self-center narrow:row-span-1 narrow:row-start-2 narrow:aspect-4/3';
-const LEFT = 'desktop:col-start-1 [--drift-start:-5.3%]';
-const RIGHT = 'desktop:col-start-3 narrow:col-start-2 [--drift-start:0%]';
+const LEFT = 'desktop:col-start-1';
+const RIGHT = 'desktop:col-start-3 narrow:col-start-2';
 
 const MIDDLE_SHAPE = 1.45;
 const SIDE_SHAPE = 0.6;
@@ -33,13 +31,9 @@ export function Collage({
             <div className="col-span-full desktop:self-end desktop:[grid-area:1/2] narrow:self-center narrow:[grid-area:1/1]">
                 <PanelTitle>{title}</PanelTitle>
                 {text && (
-                    <Enter
-                        className="mt-3 text-pretty desktop:mt-5 desktop:text-[20px]"
-                        effect={EntranceEffect.Rise}
-                        render={<p />}
-                    >
+                    <p className="mt-3 text-pretty desktop:mt-5 desktop:text-[20px]">
                         {unbroken(text)}
-                    </Enter>
+                    </p>
                 )}
             </div>
             {photos.map((photo, place) => {
@@ -53,12 +47,7 @@ export function Collage({
                         )}
                         key={photo.id}
                     >
-                        <div
-                            className={cn(
-                                'relative h-full',
-                                !isMiddle && 'collage-drift',
-                            )}
-                        >
+                        <div className="relative h-full">
                             <Photo
                                 boxShape={isMiddle ? MIDDLE_SHAPE : SIDE_SHAPE}
                                 photo={photo}

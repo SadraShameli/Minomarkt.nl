@@ -6,8 +6,6 @@ import {
     NamedDrawing,
 } from '~/components/drawings/named-drawing';
 import type { DrawingName } from '~/components/drawings/names';
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { PageTitle } from '~/components/page/page-title';
 import { Panel, Panels, type PanelTone } from '~/components/page/panels';
 import { cn } from '~/lib/utils';
@@ -28,16 +26,13 @@ interface OpeningPanel {
 
 export function AccountPicture({ name }: { readonly name: DrawingName }) {
     return (
-        <Enter
-            className="absolute end-gutter -bottom-[30px] h-[82px] desktop:-bottom-[60px] desktop:h-[clamp(130px,22vw-50px,240px)]"
-            effect={EntranceEffect.Rise}
-        >
+        <div className="absolute end-gutter -bottom-[30px] h-[82px] desktop:-bottom-[60px] desktop:h-[clamp(130px,22vw-50px,240px)]">
             <NamedDrawing
                 className="h-full [&_svg]:h-full [&_svg]:w-auto"
                 name={name}
                 shadow={DrawingShadow.Small}
             />
-        </Enter>
+        </div>
     );
 }
 
@@ -71,13 +66,7 @@ export function AccountFrame({
                 <>
                     <PageTitle title={t(look.title)} />
                     {look.introduction && (
-                        <Enter
-                            className={ACCOUNT_TEXT}
-                            effect={EntranceEffect.Rise}
-                            render={<p />}
-                        >
-                            {t(look.introduction)}
-                        </Enter>
+                        <p className={ACCOUNT_TEXT}>{t(look.introduction)}</p>
                     )}
                 </>
             )}

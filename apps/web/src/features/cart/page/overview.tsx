@@ -7,8 +7,6 @@ import { Check, Clock, type LucideIcon } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { type ReactNode, useId } from 'react';
 
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { ButtonLink } from '~/components/page/button-link';
 import { orderingOffText } from '~/components/problem-text/checkout';
 import { useShopWords } from '~/components/problem-text/shop-words';
@@ -127,22 +125,18 @@ function CheckoutButton({
 }
 
 export function Overview({
-    beat,
     cart,
     contactAddress,
     reopensAt,
     showsPickupNote,
-}: OverviewProps & { readonly beat: number }) {
+}: OverviewProps) {
     const t = useTranslations('cart.overview');
     const titleId = useId();
 
     return (
-        <Enter
-            aria-labelledby={titleId}
-            beat={beat}
+        <aside
             className="min-w-0 rounded-[24px] bg-primary-950 px-4.5 pt-5.25 pb-5 text-white focus-on-dark desktop:rounded-[32px] desktop:px-9 desktop:pt-8 desktop:pb-9 narrow:px-7 narrow:pt-7 narrow:pb-7.5"
-            effect={EntranceEffect.Card}
-            render={<aside />}
+            aria-labelledby={titleId}
         >
             <h2
                 className="mb-space-16-20 text-[24px] leading-none font-extrabold tracking-[-0.02em] desktop:text-[34px]"
@@ -167,6 +161,6 @@ export function Overview({
                 />
                 <GuestPoints cart={cart} />
             </div>
-        </Enter>
+        </aside>
     );
 }

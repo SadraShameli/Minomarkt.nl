@@ -9,6 +9,7 @@ import { useConsent } from '~/features/consent/consent';
 import { connectMeasure } from '~/lib/measure';
 
 import { pushToDataLayer } from './connect';
+import { afterFirstTouch } from './first-touch';
 import { followConsent, followRefusals } from './follow-consent';
 import { guardPageViews } from './page-views';
 import { isPrivateAddress } from './private-address';
@@ -73,12 +74,11 @@ export function TagManager({
             hasTagManager: () => hasStarted,
             measurementId,
         });
-        const timer = window.setTimeout(() => {
-            guardPageViews();
-            setIsReady(true);
-        }, 0);
+        const timer = window.setTimeout(guardPageViews, 0);
+        const stopWaiting = afterFirstTouch(() => setIsReady(true));
         return () => {
             window.clearTimeout(timer);
+            stopWaiting();
             stop();
         };
     }, [mayMeasure, measurementId]);

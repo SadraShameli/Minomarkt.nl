@@ -210,6 +210,10 @@ const status = {
             title: 'Misschien niet geprint bij {{name}}',
             todo: 'Kijk of de bon er is en print hem anders opnieuw.',
         },
+        quota_used: {
+            title: 'Het tegoed bij {{name}} is op',
+            todo: 'De sleutel is goed. Het werkt vanzelf weer als het nieuwe tegoed begint, of eerder met een groter abonnement bij de dienst.',
+        },
         vat_missing: {
             title: 'Het btw-nummer ontbreekt',
             todo: 'Vul het in bij Bedrijfsgegevens. Het hoort op elke bon.',

@@ -1,7 +1,5 @@
 import * as z from 'zod';
 
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import {
     Accordion as Folds,
     AccordionContent,
@@ -27,16 +25,12 @@ export function QuestionList({
     return (
         <Folds>
             {questions.map(({ answer, id, question }) => (
-                <Enter
-                    effect={EntranceEffect.Row}
-                    key={id}
-                    render={<AccordionItem value={id} />}
-                >
+                <AccordionItem value={id} key={id}>
                     <AccordionTrigger>{unbroken(question)}</AccordionTrigger>
                     <AccordionContent>
                         <SiteText className="typeset-answer" text={answer} />
                     </AccordionContent>
-                </Enter>
+                </AccordionItem>
             ))}
         </Folds>
     );

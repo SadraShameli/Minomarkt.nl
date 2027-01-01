@@ -25,37 +25,4 @@
             --missing-digit: min(39vw, (100svh - 250px) / 0.75);
         }
     }
-
-    .missing-dish {
-        --dish-turns: 3;
-
-        @media (max-height: 760px) {
-            --dish-turns: 5;
-        }
-
-        @media (max-height: 650px) {
-            --dish-turns: 10;
-        }
-    }
-}
-
-@keyframes missing-dish-travel {
-    from {
-        translate: calc(
-                var(--missing-dish) * var(--dish-turns) * var(--forward)
-            )
-            0;
-    }
-}
-
-@keyframes missing-dish-roll {
-    from {
-        rotate: calc(var(--dish-turns) * 114.592deg * var(--forward));
-    }
-}
-
-@keyframes missing-digit-lean {
-    30% {
-        rotate: var(--digit-lean);
-    }
 }

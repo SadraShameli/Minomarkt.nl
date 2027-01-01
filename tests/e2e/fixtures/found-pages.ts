@@ -4,6 +4,7 @@ import { type APIRequestContext, expect } from '@playwright/test';
 import { z } from 'zod';
 
 import { readSetting } from './settings.ts';
+import { OWN_ADDRESS } from './store.ts';
 
 const PUBLISHED = 'published';
 const HOME = '/';
@@ -62,6 +63,7 @@ const Article = z
     .transform(({ _status, address, ...article }) => ({
         ...article,
         address: `/kennisbank/${address}/`,
+        isInvented: address.startsWith(OWN_ADDRESS),
         isPublished: _status === PUBLISHED,
     }));
 export type FoundArticle = z.infer<typeof Article>;

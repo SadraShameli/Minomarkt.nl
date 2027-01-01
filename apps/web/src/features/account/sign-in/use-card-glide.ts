@@ -1,6 +1,6 @@
 import { type RefObject, useEffect } from 'react';
 
-import { play } from '~/components/motion/effects';
+import { play } from '~/components/motion/play';
 import { hasReducedMotion } from '~/components/motion/reduced';
 import { pixelsOf } from '~/lib/pixels-of';
 

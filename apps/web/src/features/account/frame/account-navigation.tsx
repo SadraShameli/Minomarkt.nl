@@ -1,18 +1,12 @@
 import { CircleStar, Heart, House, ReceiptText, User } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { GlidingMarker } from '~/components/motion/gliding-marker';
-import {
-    NavigationMenu,
-    NavigationMenuItem,
-    NavigationMenuLink,
-    NavigationMenuList,
-} from '~/components/ui/navigation-menu';
+import { navigationMenuLinkLook } from '~/components/ui/navigation-menu-look';
 import { Link } from '~/lib/i18n/navigation';
 import { cn } from '~/lib/utils';
 
+import { LinksWithArrows } from './links-with-arrows';
 import { accountAddress, AccountSection, currentMark } from './sections';
 import { SignOut } from './sign-out';
 
@@ -80,11 +74,11 @@ export function AccountNavigation({
 
     return (
         <div className="mb-[calc(8px+var(--account-room)*0.112)] flex items-center justify-between desktop:mb-[calc(16px+var(--account-room)*0.133)]">
-            <NavigationMenu
+            <nav
                 aria-label={t('navigation.label')}
-                className="isolate w-full max-w-none desktop:w-auto"
+                className="relative isolate flex w-full items-center desktop:w-auto"
             >
-                <NavigationMenuList className="flex-1 justify-between gap-0 max-[349px]:-mx-1.5 desktop:flex-none desktop:justify-start desktop:gap-1.5">
+                <LinksWithArrows className="flex flex-1 items-center justify-between max-[349px]:-mx-1.5 desktop:flex-none desktop:justify-start desktop:gap-1.5">
                     {links.map((entry) => {
                         const {
                             icon: Icon,
@@ -95,59 +89,62 @@ export function AccountNavigation({
                         const mark = currentMark(target, section);
                         const isChosen = mark !== undefined;
                         return (
-                            <NavigationMenuItem key={target}>
-                                <NavigationMenuLink
+                            <li key={target}>
+                                <Link
                                     aria-current={mark}
                                     className={cn(
+                                        navigationMenuLinkLook,
                                         LINK,
                                         isChosen && CHOSEN_LINK,
                                     )}
-                                    render={
-                                        <Link href={accountAddress(target)} />
-                                    }
+                                    href={accountAddress(target)}
                                 >
-                                    {isChosen && (
-                                        <GlidingMarker
+                                    <span className="link-line">
+                                        {isChosen && (
+                                            <GlidingMarker
+                                                className={cn(
+                                                    MARKER,
+                                                    'inset-x-0 top-0 mx-auto h-9 desktop:inset-0 desktop:h-auto desktop:w-auto',
+                                                    ICON_WIDTH,
+                                                )}
+                                                name="account-navigation"
+                                            />
+                                        )}
+                                        <span
                                             className={cn(
-                                                MARKER,
-                                                'inset-x-0 top-0 mx-auto h-9 desktop:inset-0 desktop:h-auto desktop:w-auto',
+                                                'grid h-9 place-items-center transition-colors duration-300 desktop:hidden [&_svg]:size-size-20-23',
                                                 ICON_WIDTH,
+                                                isChosen &&
+                                                    'text-(--account-marker-ink)',
                                             )}
-                                            name="account-navigation"
-                                        />
-                                    )}
-                                    <span
-                                        className={cn(
-                                            'grid h-9 place-items-center transition-colors duration-300 desktop:hidden [&_svg]:size-size-20-23',
-                                            ICON_WIDTH,
-                                            isChosen &&
-                                                'text-(--account-marker-ink)',
-                                        )}
-                                    >
-                                        <Icon />
+                                        >
+                                            <Icon />
+                                        </span>
+                                        <span>
+                                            {'shortLabel' in link ? (
+                                                <>
+                                                    <span className="desktop:hidden">
+                                                        {t(
+                                                            `navigation.${link.shortLabel}`,
+                                                        )}
+                                                    </span>
+                                                    <span className="hidden desktop:inline">
+                                                        {t(
+                                                            `navigation.${label}`,
+                                                        )}
+                                                    </span>
+                                                </>
+                                            ) : (
+                                                t(`navigation.${label}`)
+                                            )}
+                                        </span>
                                     </span>
-                                    <span>
-                                        {'shortLabel' in link ? (
-                                            <>
-                                                <span className="desktop:hidden">
-                                                    {t(
-                                                        `navigation.${link.shortLabel}`,
-                                                    )}
-                                                </span>
-                                                <span className="hidden desktop:inline">
-                                                    {t(`navigation.${label}`)}
-                                                </span>
-                                            </>
-                                        ) : (
-                                            t(`navigation.${label}`)
-                                        )}
-                                    </span>
-                                </NavigationMenuLink>
-                            </NavigationMenuItem>
+                                </Link>
+                            </li>
                         );
                     })}
-                </NavigationMenuList>
-            </NavigationMenu>
+                </LinksWithArrows>
+            </nav>
             <SignOut className="hidden desktop:block">{t('signOut')}</SignOut>
         </div>
     );
@@ -161,11 +158,9 @@ export function AccountTabs({ section }: { readonly section: AccountSection }) {
     const t = useTranslations('account.frame.tabs');
 
     return (
-        <Enter
-            aria-label={t('label')}
+        <nav
             className="relative isolate mt-4 grid max-w-[620px] grid-cols-[1.4fr_1fr_1.15fr] gap-1 rounded-pill bg-white p-[5px] desktop:mt-10 desktop:grid-cols-3 narrow:max-w-[min(620px,100%-212px)]"
-            effect={EntranceEffect.Rise}
-            render={<nav />}
+            aria-label={t('label')}
         >
             {TABS.map(({ label, section: target }) => {
                 const isChosen = target === section;
@@ -190,6 +185,6 @@ export function AccountTabs({ section }: { readonly section: AccountSection }) {
                     </Link>
                 );
             })}
-        </Enter>
+        </nav>
     );
 }

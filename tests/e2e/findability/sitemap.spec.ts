@@ -41,10 +41,12 @@ async function readLists(menu: FoundMenu, pages: FoundPages): Promise<Lists> {
             ...page,
             isListed: page.isPublished && !page.isClosed && !page.isOutOfGoogle,
         })),
-        ...(await pages.articles()).map(({ address, isPublished }) => ({
-            address,
-            isListed: isPublished,
-        })),
+        ...(await pages.articles())
+            .filter(({ isInvented }) => !isInvented)
+            .map(({ address, isPublished }) => ({
+                address,
+                isListed: isPublished,
+            })),
     ].filter(({ address }) => SCREENS.every((screen) => screen !== address));
     const isBoard = new Set(
         (await pages.open())
@@ -176,7 +178,9 @@ test('the text for AI services has the facts, menu and articles', async ({
     expect(text).toContain('## Menu');
     const [category] = await menu.categories();
     const articles = await pages.articles();
-    const published = articles.find(({ isPublished }) => isPublished);
+    const published = articles.find(
+        ({ isInvented, isPublished }) => isPublished && !isInvented,
+    );
     for (const address of [
         category && categoryPage(category),
         published?.address,

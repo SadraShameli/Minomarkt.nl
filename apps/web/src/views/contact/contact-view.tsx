@@ -4,8 +4,6 @@ import * as z from 'zod';
 
 import { FormCard } from '~/blocks/form/form';
 import { routeAddress, ShopMap } from '~/components/map/shop-map';
-import { beatsOf, EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { ArrowLink } from '~/components/page/arrow-link';
 import { ContactDetails, ContactPart } from '~/components/page/contact-details';
 import { OpeningStatus } from '~/components/page/opening-status';
@@ -117,23 +115,15 @@ async function ContactOpening({
 
     return (
         <PageOpening
-            after={(firstBeat) => {
-                const beats = beatsOf([
-                    ...options.map(() => EntranceEffect.Card),
-                    EntranceEffect.Rise,
-                ]).map((beat) => firstBeat + beat);
-                return (
-                    <>
-                        {optionsTitle && (
-                            <h2 className="sr-only">
-                                {unbroken(optionsTitle)}
-                            </h2>
-                        )}
-                        <OptionList beats={beats} options={options} />
-                        <OtherLinks beat={beats.at(-1)} links={links} />
-                    </>
-                );
-            }}
+            after={
+                <>
+                    {optionsTitle && (
+                        <h2 className="sr-only">{unbroken(optionsTitle)}</h2>
+                    )}
+                    <OptionList options={options} />
+                    <OtherLinks links={links} />
+                </>
+            }
             className={OPENING}
             introduction={statuses}
             layout={OpeningLayout.Plain}
@@ -145,18 +135,12 @@ async function ContactOpening({
     );
 }
 
-function OtherLinks({
-    beat,
-    links,
-}: {
-    readonly beat: number | undefined;
-    readonly links: readonly PageAction[];
-}) {
+function OtherLinks({ links }: { readonly links: readonly PageAction[] }) {
     return (
         links.length > 0 && (
-            <Enter beat={beat} className={LINKS} effect={EntranceEffect.Rise}>
+            <div className={LINKS}>
                 <PageActions actions={links} />
-            </Enter>
+            </div>
         )
     );
 }
@@ -171,13 +155,13 @@ async function CompanyPart({ part }: { readonly part: ContentValues }) {
     return (
         <div className="grid gap-3 border-t-2 border-primary-200 pt-4 desktop:col-span-full desktop:flex desktop:flex-wrap desktop:items-start desktop:justify-between desktop:gap-x-12 desktop:gap-y-5 desktop:pt-8">
             {settings && (
-                <Enter effect={EntranceEffect.Rise}>
+                <div>
                     <ContactDetails
                         className="grid-cols-[max-content_minmax(0,1fr)] gap-x-[clamp(8px,calc(100vw-312px),var(--spacing-space-39-48))] desktop:flex desktop:flex-wrap desktop:gap-x-[clamp(36px,5vw,80px)] desktop:gap-y-5 desktop:*:w-auto"
                         company={settings.company}
                         parts={COMPANY_PARTS}
                     />
-                </Enter>
+                </div>
             )}
             {about && (
                 <ArrowLink

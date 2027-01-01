@@ -4,8 +4,6 @@ import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 
 import { NamedDrawing } from '~/components/drawings/named-drawing';
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { LinkedWords } from '~/components/page/linked-words';
 import { PAGE_IN_WORDS } from '~/components/page/page-in-words';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
@@ -272,24 +270,18 @@ export async function CatalogueScreen({
                         >
                             <div>
                                 <RowTitle>{about.title}</RowTitle>
-                                <Enter
-                                    className="mt-4 grid max-w-[36em] gap-[11px] text-pretty desktop:mt-7 desktop:gap-4 desktop:text-[20px] [&_a]:link-line-always [&_a]:font-bold"
-                                    effect={EntranceEffect.Rise}
-                                >
+                                <div className="mt-4 grid max-w-[36em] gap-[11px] text-pretty desktop:mt-7 desktop:gap-4 desktop:text-[20px] [&_a]:link-line-always [&_a]:font-bold">
                                     {about.text}
-                                </Enter>
+                                </div>
                             </div>
                             {photo !== null && (
-                                <Enter
-                                    className="w-full max-desktop:-order-1 desktop:max-w-[540px] desktop:justify-self-end"
-                                    effect={EntranceEffect.Drawing}
-                                >
+                                <div className="w-full max-desktop:-order-1 desktop:max-w-[540px] desktop:justify-self-end">
                                     <DishPhoto
                                         className="[--photo-corner:24px] desktop:[--photo-corner:44px]"
                                         photo={photo}
                                         sizes={PHOTO_SIZES.orderPageAbout}
                                     />
-                                </Enter>
+                                </div>
                             )}
                         </Panel>
                     )}

@@ -121,6 +121,32 @@ describe('a press on a link', () => {
         });
     });
 
+    it.each([
+        ['from the shop to the checkout', '/winkelmandje/', '/afrekenen/'],
+        ['in another language', '/tr/sepet/', '/tr/odeme/'],
+        ['from the checkout to the shop', '/afrekenen/', '/menu/'],
+        ['from paying to the cart', '/afrekenen/betalen/7/', '/winkelmandje/'],
+    ])('opens one whole page %s', (_, page, href) => {
+        const assign = vi.fn();
+        const { origin } = window.location;
+        vi.stubGlobal('location', {
+            assign,
+            href: `${origin}${page}`,
+            origin,
+            pathname: page,
+        });
+        const link = show({ href });
+        fireEvent.pointerEnter(link);
+        pass(REST_MS);
+        expect(link.dataset.prefetch).toBe('false');
+        fireEvent.click(link);
+        expect(assign).toHaveBeenCalledExactlyOnceWith(
+            link.getAttribute('href'),
+        );
+        expect(router.push).not.toHaveBeenCalled();
+        vi.unstubAllGlobals();
+    });
+
     it('goes nowhere when a list moves by itself', () => {
         const link = show({
             href: '/producten/?pagina=2',

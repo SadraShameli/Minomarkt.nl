@@ -54,7 +54,9 @@ This file says what the part does and which states it has. It points to the over
 ### Story 5: Always up to date (P1)
 
 Comparing and counting records must use zero search requests even when all
-eight lists are checked every five minutes. Algolia counts
+eight lists are checked every five minutes. A round without a change asks
+Algolia nothing at all. A used-up quota answers 403, like a wrong key, and is
+told as what it is: nobody has to make a new key. Algolia counts
 [Browse as indexing](https://support.algolia.com/hc/en-us/articles/17245378392977).
 Turning off analytics on a search still spends a search request.
 

@@ -13,7 +13,7 @@ import type {
 import { codesOf } from './apply-amounts';
 import { readRememberedCode } from './apply-remembered';
 import { changeCartOnce, changeOf, REFRESH } from './change-cart';
-import { readOpenCart } from './read-cart';
+import { readOpenSavedCart } from './read-cart';
 
 export function notesWithout(
     { discountOrder, removedLines }: CartNotes,
@@ -31,7 +31,7 @@ export function notesWithout(
 const planRemovedCoupon = createStep(
     'plan-removed-coupon',
     async ({ cartId, code: typedCode }: RemoveCouponInput, { container }) => {
-        const cart = await readOpenCart(container, cartId);
+        const cart = await readOpenSavedCart(container, cartId);
         const wanted = typedCode.toLowerCase();
         const code =
             codesOf(cart).find((other) => other.toLowerCase() === wanted) ??

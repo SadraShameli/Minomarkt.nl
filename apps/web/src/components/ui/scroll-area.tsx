@@ -5,18 +5,22 @@ import { ScrollArea as ScrollAreaPrimitive } from '@base-ui/react/scroll-area';
 import { cn } from '~/lib/utils';
 
 function ScrollArea({
+    'aria-label': label,
     className,
     children,
     ...props
 }: ScrollAreaPrimitive.Root.Props) {
     return (
         <ScrollAreaPrimitive.Root
+            aria-label={label}
             data-slot="scroll-area"
             className={cn('relative', className)}
             {...props}
         >
             <ScrollAreaPrimitive.Viewport
+                aria-label={label}
                 data-slot="scroll-area-viewport"
+                role="group"
                 className="size-full overscroll-contain rounded-[inherit] focus-visible:-outline-offset-3"
             >
                 {children}

@@ -3,8 +3,6 @@ import { DishAvailability } from '@minomarkt/shared/values/catalogue';
 import type { DepositMode } from '@minomarkt/shared/values/order';
 import { useLocale, useTranslations } from 'next-intl';
 
-import { beatsOf, EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import type { TrailLink } from '~/components/page/trail';
 import { ingredientsOf, isHalal } from '~/features/dish/ingredients';
 import { DishAllergens, DishLabels, DishNotices } from '~/features/menu';
@@ -86,16 +84,6 @@ export function DishOpening({
     trail,
 }: DishOpeningProps) {
     const t = useTranslations('common.dish');
-    const { Rise, Title } = EntranceEffect;
-    const [
-        ,
-        titleBeat,
-        ratingBeat,
-        noticesBeat,
-        textBeat,
-        factsBeat,
-        orderBeat,
-    ] = beatsOf([Rise, Title, Rise, Rise, Rise, Rise, Rise]);
     const shown = pageDishOf(dish);
     const text = dish.description || dish.text;
     const ingredients = ingredientsOf(dish, useLocale());
@@ -110,38 +98,23 @@ export function DishOpening({
                 className={isLong ? `${PANEL} max-desktop:max-h-none` : PANEL}
                 photo={<DishPhotos dish={shown} isLong={isLong} />}
                 title={dish.name}
-                titleBeat={titleBeat ?? 0}
                 trail={trail}
             >
                 {dish.rating !== null && hasReviews && (
-                    <Enter
-                        beat={ratingBeat}
+                    <a
                         className="mt-1.5 inline-flex min-h-8 items-center gap-2 font-bold desktop:mt-2.5 desktop:min-h-touch"
-                        effect={Rise}
-                        render={<a href="#reviews" />}
+                        href="#reviews"
                     >
                         <Score {...dish.rating} />
-                    </Enter>
+                    </a>
                 )}
-                <Enter
-                    beat={noticesBeat}
-                    className={NOTICES}
-                    data-slot="notices"
-                    effect={Rise}
-                >
+                <div className={NOTICES} data-slot="notices">
                     <DishNotices dish={shown} />
-                </Enter>
+                </div>
                 {text !== '' && (
-                    <Enter
-                        beat={textBeat}
-                        className={`${TEXT} ${TEXT_BELOW_NOTICES}`}
-                        effect={Rise}
-                        render={<p />}
-                    >
-                        {text}
-                    </Enter>
+                    <p className={`${TEXT} ${TEXT_BELOW_NOTICES}`}>{text}</p>
                 )}
-                <Enter beat={factsBeat} className={FACTS} effect={Rise}>
+                <div className={FACTS}>
                     <DishLabels className={LABELS} labels={dish.labels} />
                     {ingredients !== null && (
                         <p>
@@ -152,25 +125,22 @@ export function DishOpening({
                         </p>
                     )}
                     <DishAllergens dish={shown} />
-                </Enter>
+                </div>
                 {isHalal(dish) && (
-                    <Enter
-                        beat={factsBeat}
+                    <p
                         className={`${HALAL_LINE} mt-3 desktop:mt-[clamp(14px,2.2svh,24px)]`}
-                        effect={Rise}
-                        render={<p />}
                     >
                         <HalalLine />
-                    </Enter>
+                    </p>
                 )}
-                <Enter beat={orderBeat} className={ORDER} effect={Rise}>
+                <div className={ORDER}>
                     <PagePrice depositMode={depositMode} dish={shown} />
                     <DishOrder
                         buttonClassName="min-w-size-190-220 max-desktop:hidden narrow:min-w-0"
                         className={DIRECT_ORDER}
                         dish={shown}
                     />
-                </Enter>
+                </div>
                 {hasStockAlert && (
                     <PageStockAlert
                         dish={{

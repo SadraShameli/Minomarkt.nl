@@ -1,18 +1,22 @@
 'use client';
 
 import { NEWSLETTER_FIELD } from '@minomarkt/shared/newsletter-field';
+import { useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
 import {
     type ComponentType,
     useActionState,
     useEffect,
     useEffectEvent,
+    useId,
     useRef,
     useState,
 } from 'react';
 import { flushSync } from 'react-dom';
 
 import { showMissingPart } from '~/components/messages';
+import { inputLook } from '~/components/ui/input-look';
+import { Label } from '~/components/ui/label';
 
 import { NEWSLETTER_ANCHOR, NOTHING_SENT, TRAP_FIELD } from './form-names';
 import { NewsletterLine } from './newsletter-line';
@@ -29,6 +33,8 @@ const SentWithoutScripts = dynamic(
 );
 
 export function NewsletterForm() {
+    const t = useTranslations('requests');
+    const id = useId();
     const [earlier, submitAction] = useActionState(
         submitWithoutScripts,
         NOTHING_SENT,
@@ -90,25 +96,38 @@ export function NewsletterForm() {
     }
 
     return (
-        <>
-            <NewsletterLine
-                action={submitAction}
-                fieldRef={() => undefined}
-                hasFocus={false}
-                isSending={isWaiting}
-                onChange={setEmail}
-                onFocus={load}
-                onPointerEnter={load}
-                onSubmit={(event) => {
-                    event.preventDefault();
-                    isSent.current = true;
-                    setIsWaiting(true);
-                    load();
-                }}
-                ref={line}
-                trap={null}
+        <NewsletterLine
+            action={submitAction}
+            isSending={isWaiting}
+            onFocus={load}
+            onPointerEnter={load}
+            onSubmit={(event) => {
+                event.preventDefault();
+                isSent.current = true;
+                setIsWaiting(true);
+                load();
+            }}
+            ref={line}
+            trap={null}
+        >
+            <Label className="sr-only" htmlFor={id}>
+                {t('fields.email')}
+                <span aria-hidden> *</span>
+            </Label>
+            <input
+                aria-required
+                autoComplete={NEWSLETTER_FIELD.autofill}
+                className={inputLook}
+                data-slot="input"
+                dir="ltr"
+                id={id}
+                inputMode="email"
+                name={NEWSLETTER_FIELD.name}
+                onChange={({ target }) => setEmail(target.value)}
+                placeholder={t('hints.email')}
+                type="email"
                 value={email}
             />
-        </>
+        </NewsletterLine>
     );
 }

@@ -1,8 +1,6 @@
 import { Clock } from '~/components/drawings/clock';
 import { Coin } from '~/components/drawings/coin';
 import { FilledBag } from '~/components/drawings/filled-bag';
-import { MovementName } from '~/components/drawings/motions';
-import { MovingDrawing } from '~/components/drawings/moving-drawing';
 import { DrawingName } from '~/components/drawings/names';
 import { cn } from '~/lib/utils';
 
@@ -20,23 +18,26 @@ export function OpeningDrawing({
     readonly name: ShownOrder['drawing'];
 }) {
     return name === DrawingName.Clock ? (
-        <MovingDrawing className={PICTURE} movement={MovementName.Clock}>
+        <span className={cn('block [&>svg]:overflow-visible', PICTURE)}>
             <Clock />
-        </MovingDrawing>
+        </span>
     ) : (
-        <MovingDrawing className={PICTURE} movement={MovementName.Takeaway}>
+        <span className={cn('block [&>svg]:overflow-visible', PICTURE)}>
             <FilledBag />
-        </MovingDrawing>
+        </span>
     );
 }
 
 export function CoinDrawing({ className }: { readonly className: string }) {
     return (
-        <MovingDrawing
-            className={cn('block', COIN_SHADOW, className)}
-            movement={MovementName.Coin}
+        <span
+            className={cn(
+                'block [&>svg]:overflow-visible',
+                COIN_SHADOW,
+                className,
+            )}
         >
             <Coin />
-        </MovingDrawing>
+        </span>
     );
 }

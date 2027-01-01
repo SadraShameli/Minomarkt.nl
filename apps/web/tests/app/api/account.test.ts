@@ -9,10 +9,8 @@ import { GET as visitor } from '~/app/api/account/visitor/route';
 const doors = vi.hoisted(() => ({
     readAccount: vi.fn(),
     readAddresses: vi.fn(),
-    readCustomer: vi.fn(),
-    readOwnAllergens: vi.fn(),
-    readSavedDishes: vi.fn(),
     readSession: vi.fn(),
+    readSignedInVisitor: vi.fn(),
 }));
 
 vi.mock('next/server', () => ({ connection: () => Promise.resolve() }));
@@ -71,12 +69,10 @@ describe('who it is', () => {
     });
 
     it('is not guessed when the shop gives no answer', async () => {
-        doors.readCustomer.mockResolvedValue({
+        doors.readSignedInVisitor.mockResolvedValue({
             code: ProblemCode.Busy,
             values: {},
         });
-        doors.readOwnAllergens.mockResolvedValue({ allergens: [] });
-        doors.readSavedDishes.mockResolvedValue({ dishIds: [] });
         expect((await visitor()).status).toBe(503);
     });
 });

@@ -10,6 +10,18 @@ const SWIPE = {
     softness: 90,
 } as const;
 
+const LEAST_SIDEWAYS = 9;
+
+export function isSideways({
+    x,
+    y,
+}: {
+    readonly x: number;
+    readonly y: number;
+}): boolean {
+    return Math.abs(x) >= LEAST_SIDEWAYS && Math.abs(x) >= Math.abs(y);
+}
+
 export function followFinger(distance: number): number {
     return (
         Math.sign(distance) *

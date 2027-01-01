@@ -56,7 +56,6 @@ const NO_MENU: Menu = {
 const ChosenDishes = z.object({ dishes: z.array(z.string()) });
 
 export interface SearchData {
-    readonly drawings: Readonly<Record<string, DrawingName>>;
     readonly favourites: readonly Suggestion[];
     readonly list: ListAtAlgolia | null;
     readonly prices: SuggestionPrices;
@@ -146,6 +145,15 @@ function suggestionOf(dish: ShownDish, index: number): Suggestion {
     };
 }
 
+export async function readDishDrawings(): Promise<
+    Readonly<Record<string, DrawingName>>
+> {
+    const { categories, dishes } = await readMenuOrNothing();
+    return Object.fromEntries(
+        dishes.map((dish) => [dish.id, drawingOfDish(dish, categories)]),
+    );
+}
+
 export const readSearchData = cache(async (): Promise<SearchData> => {
     const [menu, favourites, list, locale, t] = await Promise.all([
         readMenuOrNothing(),
@@ -155,12 +163,6 @@ export const readSearchData = cache(async (): Promise<SearchData> => {
         getTranslations('common'),
     ]);
     return {
-        drawings: Object.fromEntries(
-            menu.dishes.map((dish) => [
-                dish.id,
-                drawingOfDish(dish, menu.categories),
-            ]),
-        ),
         favourites: favourites.map(suggestionOf),
         list,
         prices: pricesOf(menu, { locale, t }),

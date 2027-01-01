@@ -14,7 +14,7 @@ import {
     nextPosition,
 } from './change-cart';
 import { requireLines } from './check-line';
-import { readOpenCart } from './read-cart';
+import { readOpenSavedCart } from './read-cart';
 
 const planAddedDish = createStep(
     'plan-added-dish',
@@ -22,7 +22,7 @@ const planAddedDish = createStep(
         { cartId, choices, dishId, pieces }: AddDishInput,
         { container },
     ) => {
-        const cart = await readOpenCart(container, cartId);
+        const cart = await readOpenSavedCart(container, cartId);
         const lines = await requireLines(container, cart, [
             { choices, dishId, package: null, pieces },
         ]);

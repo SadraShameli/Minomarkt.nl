@@ -107,7 +107,7 @@ export async function saveGroup(
 }
 
 export async function closeDay(
-    page: Page,
+    page: Asker,
     day: Day,
     reason: string,
 ): Promise<void> {

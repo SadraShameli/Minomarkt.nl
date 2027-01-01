@@ -2,9 +2,6 @@ import { DEFAULT_LOCALE } from '@minomarkt/shared/values/locale';
 import { useTranslations } from 'next-intl';
 
 import { NamedDrawing } from '~/components/drawings/named-drawing';
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
-import { SplitWords } from '~/components/motion/split-title';
 import { ArrowLink } from '~/components/page/arrow-link';
 import { Panel, PanelTone } from '~/components/page/panels';
 import { Photo } from '~/components/photo/photo';
@@ -29,14 +26,13 @@ const TITLE =
     'text-[45px] leading-[0.94] font-extrabold tracking-[-0.03em] text-balance desktop:text-[clamp(40px,4.9vw,76px)] narrow:text-[42px] upright:text-[clamp(56px,7.6vw,76px)]';
 
 const PHOTO =
-    'relative h-[78vw] w-full overflow-clip rounded-corner-35-40 entering:animate-[enter-iris_1200ms_var(--ease-soft)_backwards] desktop:h-[min(66svh,620px)] desktop:w-[calc(100%-48px)] desktop:justify-self-center desktop:[grid-area:1/2/3/3] narrow:aspect-4/5 narrow:h-auto narrow:w-[calc(100%-28px)] low:h-[56svh] upright:aspect-3/4 upright:h-auto upright:w-full upright:[grid-area:1/1/3/2]';
+    'relative h-[78vw] w-full overflow-clip rounded-corner-35-40 desktop:h-[min(66svh,620px)] desktop:w-[calc(100%-48px)] desktop:justify-self-center desktop:[grid-area:1/2/3/3] narrow:aspect-4/5 narrow:h-auto narrow:w-[calc(100%-28px)] low:h-[56svh] upright:aspect-3/4 upright:h-auto upright:w-full upright:[grid-area:1/1/3/2]';
 
 const ITEM = [
     'relative w-[90%] origin-bottom-left rtl:origin-bottom-right rounded-corner-28-32 bg-white px-[18px] py-4 text-primary-950 [--review-drawing:58px] max-desktop:even:justify-self-end desktop:w-auto desktop:px-7 desktop:py-6 desktop:[--review-drawing:var(--spacing-size-74-86)] low:rounded-[26px] low:px-5 low:py-4 low:[--review-drawing:66px] upright:px-7 upright:py-8',
     'nth-1:bg-primary-200 desktop:nth-1:origin-bottom-right desktop:rtl:nth-1:origin-bottom-left desktop:nth-1:rounded-ee-[6px] desktop:nth-1:[grid-area:1/1] upright:nth-1:origin-bottom-left upright:rtl:nth-1:origin-bottom-right upright:nth-1:self-start upright:nth-1:rounded-ee-[32px] upright:nth-1:rounded-es-[6px] upright:nth-1:[grid-area:2/2]',
     'desktop:nth-2:rounded-es-[6px] desktop:nth-2:[grid-area:1/3] upright:nth-2:origin-top-right upright:rtl:nth-2:origin-top-left upright:nth-2:self-stretch upright:nth-2:rounded-se-[6px] upright:nth-2:rounded-es-[32px] upright:nth-2:[grid-area:3/1]',
     'desktop:nth-3:origin-right desktop:rtl:nth-3:origin-left desktop:nth-3:rounded-se-[6px] desktop:nth-3:[grid-area:2/1] upright:nth-3:origin-top-left upright:rtl:nth-3:origin-top-right upright:nth-3:self-stretch upright:nth-3:rounded-ss-[6px] upright:nth-3:rounded-se-[32px] upright:nth-3:[grid-area:3/2]',
-    'entering:animate-reveal-drawing [--drawing-from:scale(0.5)] nth-2:[--drawing-wait:160ms]',
 ].join(' ');
 
 const DRAWING =
@@ -48,7 +44,7 @@ function ReviewItem({
     readonly quote: HomeQuote;
 }) {
     return (
-        <Enter className={ITEM} data-drawing-area="" render={<li />}>
+        <li className={ITEM}>
             <NamedDrawing className={DRAWING} name={drawing} />
             <blockquote
                 lang={DEFAULT_LOCALE}
@@ -59,7 +55,7 @@ function ReviewItem({
             <cite className="block pe-[calc(var(--review-drawing)*0.8)] text-18-20 font-extrabold not-italic low:text-[17px]">
                 {name}
             </cite>
-        </Enter>
+        </li>
     );
 }
 
@@ -78,13 +74,7 @@ export function ReviewsPanel({
                         {rating && (
                             <h2 className={TITLE}>
                                 <GoogleStars widths={rating.starWidths} />
-                                <Enter
-                                    className="block"
-                                    effect={EntranceEffect.Title}
-                                    render={<span />}
-                                >
-                                    <SplitWords>{rating.label}</SplitWords>
-                                </Enter>
+                                <span className="block">{rating.label}</span>
                             </h2>
                         )}
                         {googleUrl !== '' && (
@@ -100,13 +90,13 @@ export function ReviewsPanel({
                     </div>
                 )}
                 {photo && (
-                    <Enter className={PHOTO}>
+                    <div className={PHOTO}>
                         <Photo
                             boxShape={PHOTO_SHAPE}
                             photo={photo}
                             sizes={PHOTO_SIZES}
                         />
-                    </Enter>
+                    </div>
                 )}
                 <ul className="contents">
                     {quotes.map((quote) => (

@@ -1,8 +1,6 @@
 import type { CartView } from '@minomarkt/shared/shapes/cart';
 import { EXAMPLE_CART } from '@minomarkt/web/tests/features/checkout/example-cart';
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import type { ReactElement, ReactNode } from 'react';
-import { cloneElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { WelcomeGift } from '~/features/cart/welcome/welcome-gift';
@@ -28,15 +26,6 @@ vi.mock('~/features/cart/welcome/ordered-before', () => ({
 }));
 vi.mock('~/features/menu', () => ({
     useVisitor: () => ({ customerId: page.customerId }),
-}));
-vi.mock('~/components/motion/enter', () => ({
-    Enter: ({
-        children,
-        render: shown,
-    }: {
-        children: ReactNode;
-        render?: ReactElement;
-    }) => cloneElement(shown ?? <div />, {}, children),
 }));
 
 const OFFER: Offer = {

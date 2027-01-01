@@ -3,7 +3,7 @@ import { AlertKind, ChatTopic } from '@minomarkt/shared/values/message-kinds';
 import { ActorKind, PrivacyKind } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
-import { ChatAudience, type ChatMessage } from '../define.ts';
+import type { ChatMessage } from '../define.ts';
 import { DashboardPage } from '../lib/addresses.ts';
 import {
     messageFailedText,
@@ -236,7 +236,6 @@ export const generalAlerts: readonly ChatMessage[] = [
         }),
     }),
     defineAlert(AlertKind.FiguresDiffer, {
-        audience: ChatAudience.Owners,
         label: 'Cijfers kloppen niet',
         tell: (values) => ({
             ...technicalText(values),
@@ -244,7 +243,6 @@ export const generalAlerts: readonly ChatMessage[] = [
         }),
     }),
     defineAlert(AlertKind.EraseFailed, {
-        audience: ChatAudience.Owners,
         label: 'Gegevens nog niet gewist',
         tell: (values) => ({
             ...technicalText(values),

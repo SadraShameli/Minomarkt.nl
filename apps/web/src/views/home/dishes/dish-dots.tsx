@@ -15,12 +15,10 @@ export function DishDots({
     chosen,
     dishes,
     onChoose,
-    onPrepare,
 }: {
     readonly chosen: number;
     readonly dishes: readonly HomeDish[];
     readonly onChoose: (place: number) => void;
-    readonly onPrepare: (place: number) => void;
 }) {
     const t = useTranslations('common.views');
     const place: MotionStyle = { '--dot-place': String(chosen) };
@@ -42,7 +40,6 @@ export function DishDots({
                     className={DOT}
                     key={id}
                     onClick={() => onChoose(dot)}
-                    onPointerEnter={() => onPrepare(dot)}
                     size="none"
                     variant="plain"
                 />

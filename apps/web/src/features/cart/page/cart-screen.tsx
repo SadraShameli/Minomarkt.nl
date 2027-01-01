@@ -15,8 +15,6 @@ import {
 } from 'react';
 
 import { ArrivedMessages } from '~/components/messages/arrived-messages';
-import { beatsOf, EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { ArrowLink, type PageLink } from '~/components/page/arrow-link';
 import { PageTitle } from '~/components/page/page-title';
 import { Panel, PanelTone } from '~/components/page/panels';
@@ -52,22 +50,6 @@ const LINES_WAITING = [0, 1, 2] as const;
 
 const COLUMNS =
     'grid grid-cols-[minmax(0,1fr)] gap-space-20-24 min-[1001px]:grid-cols-[minmax(0,1fr)_minmax(0,440px)] min-[1001px]:items-start';
-
-const [
-    TRAIL_BEAT,
-    TITLE_BEAT,
-    COUNT_BEAT,
-    TEXT_BEAT,
-    LINES_BEAT,
-    OVERVIEW_BEAT = 0,
-] = beatsOf([
-    EntranceEffect.Rise,
-    EntranceEffect.Title,
-    EntranceEffect.Rise,
-    EntranceEffect.Rise,
-    EntranceEffect.Card,
-    EntranceEffect.Card,
-]);
 
 const ScreenState = {
     Empty: 'empty',
@@ -192,36 +174,25 @@ function Heading({
     return (
         <header className="mb-5 grid gap-x-space-26-32 gap-y-2 desktop:mb-9 desktop:grid-cols-[minmax(0,1fr)_auto] desktop:items-end">
             <PageTitle
-                beat={TITLE_BEAT}
                 className="outline-none"
                 id={CART_TITLE_ID}
                 tabIndex={-1}
                 title={title}
             />
             {count !== null && (
-                <Enter
-                    beat={COUNT_BEAT}
-                    className="font-bold whitespace-nowrap tabular-nums desktop:text-[20px]"
-                    effect={EntranceEffect.Rise}
-                    render={<p />}
-                >
+                <p className="font-bold whitespace-nowrap tabular-nums desktop:text-[20px]">
                     {t.rich('count', {
                         count,
                         number: () => (
                             <GlidingNumber>{String(count)}</GlidingNumber>
                         ),
                     })}
-                </Enter>
+                </p>
             )}
             {introduction !== '' && (
-                <Enter
-                    beat={TEXT_BEAT}
-                    className="max-w-[40em] desktop:col-span-full"
-                    effect={EntranceEffect.Rise}
-                    render={<p />}
-                >
+                <p className="max-w-[40em] desktop:col-span-full">
                     {unbroken(introduction)}
-                </Enter>
+                </p>
             )}
         </header>
     );
@@ -325,17 +296,17 @@ function FilledCart({
             <div className={COLUMNS}>
                 <div className="min-w-0">
                     <CartNotices cart={cart} toldCoupons={toldCoupons} />
-                    <Enter beat={LINES_BEAT} effect={EntranceEffect.Card}>
+                    <div>
                         <LineList cart={cart} />
                         <ArrowLink
                             className="mt-space-16-20"
                             isBack
                             link={{ title: t('goOn'), url: orderUrl }}
                         />
-                    </Enter>
+                    </div>
                 </div>
                 <div className="min-w-0 min-[1001px]:sticky min-[1001px]:top-29">
-                    <Overview beat={OVERVIEW_BEAT} cart={cart} {...overview} />
+                    <Overview cart={cart} {...overview} />
                 </div>
             </div>
             <CartBar
@@ -373,7 +344,7 @@ export function CartScreen({
     return (
         <>
             <Panel tone={PanelTone.Sand}>
-                <Trail beat={TRAIL_BEAT} links={trail} />
+                <Trail links={trail} />
                 <OrderedElsewhere />
                 {isEmpty ? (
                     <EmptyCart orderUrl={orderUrl} />

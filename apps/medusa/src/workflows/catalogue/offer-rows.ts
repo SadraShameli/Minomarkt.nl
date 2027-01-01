@@ -83,7 +83,7 @@ interface PriceFilter {
     readonly price_set_id?: string[];
 }
 
-export interface StoredPrice {
+interface StoredPrice {
     readonly amount: number | string;
     readonly currency: string;
     readonly hasLimits: boolean;
@@ -122,7 +122,7 @@ async function readLinks(
     return VariantsOfSets.parse(data);
 }
 
-export async function readPrices(
+async function readPrices(
     scope: MedusaContainer,
     filter: PriceFilter,
 ): Promise<StoredPrice[]> {

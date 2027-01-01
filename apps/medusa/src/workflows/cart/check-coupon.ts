@@ -120,6 +120,25 @@ export async function codeThatStandsAlone(
     return codes.find((code) => coupons.get(code)?.rule.stands_alone) ?? null;
 }
 
+export function judgesPerson({ allowedEmails, rule }: Coupon): boolean {
+    return (
+        allowedEmails.length > 0 ||
+        rule.times_per_person !== null ||
+        rule.welcome_offer
+    );
+}
+
+export async function dependOnPerson(
+    scope: MedusaContainer,
+    codes: readonly string[],
+): Promise<boolean> {
+    const coupons = await readCoupons(scope, codes);
+    return codes.some((code) => {
+        const coupon = coupons.get(code);
+        return coupon === undefined || judgesPerson(coupon);
+    });
+}
+
 function isNamed(
     { categoryIds, dishId }: CouponLine,
     dishes: readonly string[],

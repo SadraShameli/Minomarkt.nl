@@ -11,11 +11,16 @@ const PRINTER = 'printer';
 type Reach = OutsideService | typeof OWN_PROGRAM | typeof PRINTER;
 
 const OPENS_A_CALL =
-    /(?<![\w.])fetch\(|\b(?:algoliasearch|insightsClient|liteClient)\(|new (?:Api|Bot|BrevoClient|Lettermint|MollieClient|OAuth2Client)\b|createElement\('script'\)|<Script\b|<APIProvider\b|import\('search-insights'\)/;
+    /(?<![\w.])fetch\(|\b(?:algoliasearch|insightsClient|liteClient)\(|new (?:Api|Bot|BrevoClient|Lettermint|MollieClient|OAuth2Client|OTLP\w+Exporter)\b|createElement\('script'\)|<Script\b|<APIProvider\b|import\('search-insights'\)/;
 
 const SOURCE = /^(?:apps|packages)\/[^/]+\/src\/.+\.tsx?$/;
 
 export const CALLERS: Readonly<Record<string, Reach>> = {
+    'apps/medusa/src/lib/traces.ts': OWN_PROGRAM,
+    'packages/observability/src/figures.ts': OWN_PROGRAM,
+    'packages/observability/src/log-lines.ts': OWN_PROGRAM,
+    'packages/observability/src/profiles.ts': OWN_PROGRAM,
+    'packages/observability/src/site-traces.ts': OWN_PROGRAM,
     'apps/medusa/src/admin/components/access/page-person.ts': OWN_PROGRAM,
     'apps/medusa/src/lib/ask-site.ts': OWN_PROGRAM,
     'apps/medusa/src/lib/brevo/client.ts': OutsideService.Brevo,

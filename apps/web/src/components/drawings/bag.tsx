@@ -33,7 +33,7 @@ export function Bag({ className }: DrawingProps) {
                 strokeLinecap="round"
                 strokeWidth="6"
             />
-            <g data-part="receipt">
+            <g>
                 <path d="M36 84h46v54H36z" fill="var(--color-white)" />
                 <path
                     d="M44 97h30M44 108h30M44 119h18"

@@ -2,8 +2,6 @@ import * as z from 'zod';
 
 import { NamedDrawing } from '~/components/drawings/named-drawing';
 import { DrawingName } from '~/components/drawings/names';
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { ArrowLink } from '~/components/page/arrow-link';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
@@ -68,16 +66,13 @@ export function DrawingList({
             {parts.map(({ button, drawing, id, text, title }) => {
                 const link = actionOf(button);
                 return (
-                    <Enter
+                    <li
                         className={cn(
                             'grid grid-cols-[minmax(0,1fr)_72px] items-center gap-x-3.5 gap-y-1.5 border-b-2 border-primary-200 pt-4 pb-3 max-desktop:last:border-0 max-desktop:last:pb-0 desktop:py-7',
                             look.item,
                             link && look.itemWithLink,
                         )}
-                        data-drawing-area=""
-                        effect={EntranceEffect.Row}
                         key={id}
-                        render={<li />}
                     >
                         {drawing && (
                             <div
@@ -85,7 +80,6 @@ export function DrawingList({
                                     'h-[68px] justify-self-center [grid-area:1/2/3/3]',
                                     look.drawing,
                                 )}
-                                data-drawing=""
                             >
                                 <NamedDrawing
                                     className="h-full [&_svg]:h-full [&_svg]:w-auto [&_svg]:max-w-size-114-132 max-desktop:[&_svg]:max-w-[72px] narrow:[&_svg]:max-w-[96px]"
@@ -119,7 +113,7 @@ export function DrawingList({
                                 link={link}
                             />
                         )}
-                    </Enter>
+                    </li>
                 );
             })}
         </ul>

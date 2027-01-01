@@ -17,7 +17,6 @@ export const TABLES_OF_NOW = [
     'price',
     'price_change',
     'price_list',
-    'price_list_rule',
     'price_rule',
     'price_set',
     'product',

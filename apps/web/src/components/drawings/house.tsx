@@ -12,7 +12,6 @@ export function House({ className }: DrawingProps) {
                 fill="var(--color-primary-300)"
             />
             <rect
-                data-part="roof"
                 fill="var(--color-primary-800)"
                 height="40"
                 rx="4"
@@ -22,11 +21,9 @@ export function House({ className }: DrawingProps) {
             />
             <path
                 d="M6 78 84 10l78 68-10 10-68-58-68 58z"
-                data-part="roof"
                 fill="var(--color-primary-700)"
             />
             <rect
-                data-part="door"
                 fill="var(--color-primary-800)"
                 height="58"
                 rx="5"
@@ -37,13 +34,11 @@ export function House({ className }: DrawingProps) {
             <ellipse
                 cx="72"
                 cy="130"
-                data-part="door"
                 fill="var(--color-primary-200)"
                 rx="3.5"
                 ry="3.5"
             />
             <rect
-                data-part="window"
                 fill="var(--color-white)"
                 height="30"
                 rx="5"
@@ -53,7 +48,6 @@ export function House({ className }: DrawingProps) {
             />
             <path
                 d="M109 98v30M94 113h30"
-                data-part="window"
                 fill="none"
                 stroke="var(--color-primary-500)"
                 strokeLinecap="round"

@@ -21,9 +21,9 @@ export function WholeCookie({ className }: DrawingProps) {
                 y="-10"
             >
                 <path d="M-10-10h210v200H-10z" fill="var(--color-white)" />
-                <circle cx="112" cy="22" data-part="bite" r="42" />
-                <circle cx="138" cy="54" data-part="bite" r="41" />
-                <circle cx="164" cy="84" data-part="bite" r="42" />
+                <circle cx="112" cy="22" r="42" />
+                <circle cx="138" cy="54" r="41" />
+                <circle cx="164" cy="84" r="42" />
             </mask>
             <g mask={`url(#${id}-whole-cookie)`}>
                 <circle

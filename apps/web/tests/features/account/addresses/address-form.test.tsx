@@ -1,7 +1,6 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { WithQuery } from '@minomarkt/web/tests/with-query';
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import type { PropsWithChildren } from 'react';
 import {
     afterEach,
     beforeAll,
@@ -28,9 +27,6 @@ vi.mock('~/lib/i18n/open-here', () => ({ openHere: mocks.openHere }));
 vi.mock('~/components/messages', () => ({
     MessageType: { Error: 'error', Success: 'success' },
     showMessage: mocks.showMessage,
-}));
-vi.mock('~/components/motion/enter', () => ({
-    Enter: ({ children }: PropsWithChildren) => children,
 }));
 vi.mock('~/features/account/addresses/actions', () => ({
     searchAddress: mocks.searchAddress,

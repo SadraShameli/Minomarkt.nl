@@ -18,8 +18,8 @@ type Program = Extract<
 const SHOP_FOLDER = fileURLToPath(new URL('../../../', import.meta.url));
 
 const FIRST_PORT = 11_000;
-const CHECKOUTS = 800;
-const PORTS_PER_CHECKOUT = 10;
+const CHECKOUTS = 650;
+const PORTS_PER_CHECKOUT = 12;
 const LONGEST_START_MS = 120_000;
 const LONGEST_STOP_MS = 20_000;
 const LOCALHOST = '127.0.0.1';
@@ -34,7 +34,11 @@ const PLACES = [
     'telegram',
     'outside',
     'reports',
+    'medusa 1',
+    'medusa 2',
+    'medusa 3',
 ] as const;
+const MEDUSAS = ['medusa 1', 'medusa 2', 'medusa 3'] as const;
 
 function portOf(place: (typeof PLACES)[number]): string {
     const checkout =
@@ -49,6 +53,8 @@ function addressOf(place: (typeof PLACES)[number]): string {
     return `http://localhost:${portOf(place)}`;
 }
 
+export const MEDUSA_ADDRESSES = MEDUSAS.map(addressOf);
+
 const hasPretendServices = readMode() === ShopMode.Local;
 
 export const REPORTS_DSN = dsnAt(portOf('reports'));
@@ -56,9 +62,6 @@ export const REPORTS_ADDRESS = new URL(REPORTS_DSN).origin;
 
 export const OWN_ADDRESSES = {
     MESSAGES_FOLDER: path.join(OUTPUT_FOLDER, 'messages'),
-    ...(process.env.BROWSER_REDIS_URL && {
-        REDIS_URL: process.env.BROWSER_REDIS_URL,
-    }),
     DASHBOARD_ADDRESS: addressOf('medusa'),
     MEDUSA_URL: addressOf('medusa'),
     RENDER_PORT: portOf('render'),
@@ -97,16 +100,32 @@ export const OWN_PROGRAMS: Program[] = [
               }),
           ]
         : []),
+    ...MEDUSAS.map((place) =>
+        program(place, {
+            command: START_MEDUSA,
+            cwd: MEDUSA_BUILD,
+            env: {
+                PORT: portOf(place),
+                SENTRY_DSN: '',
+                WORKER_MODE: WorkerMode.Server,
+            },
+            url: `${addressOf(place)}/health`,
+        }),
+    ),
     program('medusa', {
-        command: START_MEDUSA,
-        cwd: MEDUSA_BUILD,
-        env: { PORT: portOf('medusa'), WORKER_MODE: WorkerMode.Server },
+        command: ['bun', 'tests/e2e/share-medusa.ts', portOf('medusa')]
+            .concat(MEDUSAS.map(portOf))
+            .join(' '),
         url: `${addressOf('medusa')}/health`,
     }),
     program('worker', {
         command: START_MEDUSA,
         cwd: MEDUSA_BUILD,
-        env: { PORT: portOf('worker'), WORKER_MODE: WorkerMode.Worker },
+        env: {
+            PORT: portOf('worker'),
+            SENTRY_DSN: '',
+            WORKER_MODE: WorkerMode.Worker,
+        },
         url: `${addressOf('worker')}/health`,
     }),
     program('render', {

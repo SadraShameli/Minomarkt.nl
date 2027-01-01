@@ -5,7 +5,6 @@ import { useQuery } from '@tanstack/react-query';
 import { useLocale } from 'next-intl';
 import type { ReactNode } from 'react';
 
-import { Arrived } from '~/components/motion/enter';
 import { Panel, PanelTone } from '~/components/page/panels';
 import { ACCOUNT_PICTURED } from '~/features/account/frame/account-looks';
 import { OrderTone } from '~/features/order/order-kinds';
@@ -75,9 +74,7 @@ export function LiveIntroduction({
     const { live } = useOwnOrder({ number, owner });
 
     return live ? (
-        <Arrived>
-            <live.view.OrderIntroduction {...around} shown={live.answer} />
-        </Arrived>
+        <live.view.OrderIntroduction {...around} shown={live.answer} />
     ) : (
         children
     );
@@ -94,9 +91,7 @@ export function LiveOrder({
     const { live } = useOwnOrder({ number, owner });
 
     return live ? (
-        <Arrived>
-            <live.view.OrderBody shown={live.answer} texts={texts} />
-        </Arrived>
+        <live.view.OrderBody shown={live.answer} texts={texts} />
     ) : (
         children
     );

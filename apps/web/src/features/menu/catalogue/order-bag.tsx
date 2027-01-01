@@ -62,7 +62,7 @@ export function OrderBag({ dishes }: { readonly dishes: readonly BagDish[] }) {
     return (
         <div
             aria-hidden
-            className="absolute end-4 bottom-[-16px] aspect-310/360 w-(--bag-width) drop-shadow-[0_12px_10px] drop-shadow-primary-950/28 transition-[opacity,translate,rotate] delay-120 duration-650 ease-soft desktop:end-[calc(var(--spacing-gutter)+24px)] desktop:-bottom-6 starting:translate-y-10 starting:-rotate-6 starting:opacity-0 desktop:starting:-translate-y-15"
+            className="absolute end-4 bottom-[-16px] aspect-310/360 w-(--bag-width) drop-shadow-[0_12px_10px] drop-shadow-primary-950/28 desktop:end-[calc(var(--spacing-gutter)+24px)] desktop:-bottom-6"
             ref={bag}
         >
             <BagDishes

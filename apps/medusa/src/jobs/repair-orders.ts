@@ -5,10 +5,7 @@ import { z } from 'zod';
 
 import { doEach, doEachTogether } from '~/lib/do-each';
 import { defineJob, type JobResult } from '~/lib/jobs/run-job';
-import {
-    repairStopped,
-    writeMissingLines,
-} from '~/workflows/orders/repair-stopped';
+import { repairStopped } from '~/workflows/orders/repair-stopped';
 import { repairOrder } from '~/workflows/place/finish-order';
 import { readUnfinishedOrders } from '~/workflows/place/unfinished-orders';
 import { repairRefundedStock } from '~/workflows/refunds/repair-refunded-stock';
@@ -45,7 +42,7 @@ export async function repairOrders(scope: MedusaContainer): Promise<JobResult> {
     const settled = subMinutes(new Date(), MINUTES_TO_FINISH);
     let repaired = 0;
     await doEach(
-        [repairPlaced, writeMissingLines, repairStopped, repairRefundedStock],
+        [repairPlaced, repairStopped, repairRefundedStock],
         async (repair) => {
             const done = await repair(scope, settled);
             repaired += done;

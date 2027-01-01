@@ -91,7 +91,7 @@ The share of visitors who place an order is the number of different orders in `o
 
 1. `early-script.tsx`, inline in the head of every public page and the same for every visitor, so the page can be cached: makes `dataLayer` and `gtag`, reads the choice in the browser, sets the default for seven signals, sets Google's own switch when refused, and decides if the address is private.
 2. The site reads the choice itself and listens for one in another tab. The cookie library saves a choice, so it loads with the notice and with the switches. A refusal stops the measuring at once, also when the library is not there yet.
-3. `tag-manager.tsx` adds Tag Manager after the page works, only when all of these hold: this is the live shop (`mayLeave`, P01), the address is not private, and statistics or marketing may run.
+3. `tag-manager.tsx` adds Tag Manager at the first touch, key or scroll, or after 4 seconds, and at once for an address with a campaign (C112). Events wait in `dataLayer` until then. It does so only when all of these hold: this is the live shop (`mayLeave`, P01), the address is not private, and statistics or marketing may run.
 4. With a saved yes to statistics: `dataLayer.push({ event: "statistics_allowed" })`, once per load. The trigger of Clarity in the container gets this name at the switch: [measuring.md](../../docs/measuring.md#clarity).
 
 | Signal                                                                        | Value                                 |

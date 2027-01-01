@@ -14,7 +14,11 @@ import {
 } from './customer-orders.ts';
 
 const LONGEST_MS = 600_000;
-const LANGUAGES = [Locale.Dutch, Locale.Arabic, Locale.Persian] as const;
+const LANGUAGES = [
+    { locale: Locale.Dutch },
+    { locale: Locale.Arabic, onPhone: true },
+    { locale: Locale.Persian, onPhone: false },
+] as const;
 const PAGES = [
     '/account/',
     '/account/adres/',
@@ -37,14 +41,19 @@ const CHOICE = ':is([role=checkbox], [role=radio], [role=switch])';
 
 test.use({ contextOptions: { reducedMotion: 'reduce' }, trace: 'off' });
 
-for (const locale of LANGUAGES) {
+for (const { locale, ...only } of LANGUAGES) {
     test(`every page of a customer is for everybody in ${locale}`, async ({
         account,
         context,
+        isMobile,
         menu,
         orders,
         page,
     }) => {
+        test.skip(
+            'onPhone' in only && only.onPhone !== isMobile,
+            'Arabic and Persian share one direction: each has one screen.',
+        );
         test.setTimeout(LONGEST_MS);
         await chooseBefore(context, NOTHING);
         const email = await account.makeAccount(MessageKind.SignInLinkNew);

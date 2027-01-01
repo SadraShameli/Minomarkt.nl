@@ -6,8 +6,6 @@ import { Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
 
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import type { MotionStyle } from '~/components/motion/timing';
 import { ShortText } from '~/components/page/short-text';
 import { measureTitle } from '~/components/page/title-measure';
@@ -35,7 +33,6 @@ import type { ShownDish } from './shown-dish';
 import { useVisitor } from './visitor';
 
 interface DishCardProps {
-    readonly beat?: number;
     readonly category?: string | undefined;
     readonly className?: string;
     readonly depositMode: DepositMode;
@@ -107,7 +104,6 @@ function OrderWords({ name }: { readonly name: string }) {
 }
 
 export function DishCard({
-    beat,
     category,
     className,
     depositMode,
@@ -152,15 +148,12 @@ export function DishCard({
     }
 
     return (
-        <Enter
-            beat={beat}
+        <Card
             className={cn(
                 'relative h-full min-w-0 gap-0 rounded-[24px] bg-primary-100 [--tile-corner:24px] in-data-[tone=light]:bg-white in-data-[tone=sand]:bg-white desktop:[--tile-corner:30px] desktop:data-[size=default]:rounded-[30px] desktop:data-[size=default]:p-2',
                 look.card,
                 className,
             )}
-            effect={EntranceEffect.Card}
-            render={<Card />}
         >
             <div className={cn('@container relative', look.media)} ref={media}>
                 <DishPhoto
@@ -274,6 +267,6 @@ export function DishCard({
                 )}
                 <SoldOutBadge className={look.soldOut} dish={dish} />
             </div>
-        </Enter>
+        </Card>
     );
 }

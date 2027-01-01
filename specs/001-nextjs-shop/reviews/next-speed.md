@@ -70,11 +70,11 @@ What was wrong, and is repaired:
 
 Left as it is:
 
-- **Entering texts.** On a dish, the packages, the menu, the checkout, signing in, catering and not found, the largest paint is a text that enters from see-through, and Chrome counts it when that movement ends: 0.9 to 1.2 seconds after the first paint. Without movement both are the same moment. The movement is the owner's design.
+- **Entering texts.** On a dish, the packages, the menu, the checkout, signing in, catering and not found, the largest paint is a text that enters from see-through, and Chrome counts it when that movement ends: 0.9 to 1.2 seconds after the first paint. Without movement both are the same moment. Repaired on 1 January 2027: nothing moves in any more (C111), and that text stands there at the first paint: 1.44 to 0.36 seconds on a dish, 1.31 to 0.39 on the packages, 1.28 to 0.34 on catering and 1.14 to 0.30 on the checkout, on an imitated phone 4 times slower with 10 Mbit.
 - **The cookie notice** is the largest text on contact and comes after the scripts, at 6.5 seconds. Lighter scripts bring it forward.
 - **Cart, empty:** the edge of the first package stands on the first screen and waits behind the scripts. Loading it early costs 32 kB before the first paint.
 - **A scope for the styles of a text** (`@scope`) saves about 10 ms on a slow phone, and a Safari before 17.4 would lose those styles. Not taken.
-- A photo is kept by the browser for 4 hours, and its address holds the name of the release, so every deploy asks for all photos again.
+- A photo was kept by the browser for 4 hours, and its address held the name of the release, so every deploy asked for all photos again. Repaired on 1 January 2027, see below.
 - The page after ordering was not measured: it needs an order.
 
 ## 28 December 2026: what the browser downloads
@@ -105,7 +105,57 @@ Counted from production builds of the same day, before and after the changes bel
 
 Since the account answers a change in the browser, its pages load 17 to 21 kB more than on `320d597c8`: [measured](../../032-kept-pages/spec.md#the-account-28-december).
 
-Left as it is: zod is 23 kB on every page, because cookies are read through a zod shape. Sentry is 95 kB, loaded after the page. The menu of the computer is 40 kB and also comes on a phone, whose search button needs it.
+Left as it is: zod is 23 kB on every page, because cookies are read through a zod shape. Sentry is 95 kB, loaded after the page. The menu of the computer was 40 kB and also came on a phone: [since 1 January 2027](#1-january-2027-less-script-at-opening) no longer.
+
+## 1 January 2027: less script at opening
+
+Counted from production builds of `2de4c37e7` and of the changes below. First load of JavaScript, gzip, the heaviest page of each kind:
+
+| Kind of page                 | Before | After  |
+| ---------------------------- | ------ | ------ |
+| Home                         | 393 kB | 325 kB |
+| Content                      | 415 kB | 364 kB |
+| Content with a list          | 442 kB | 392 kB |
+| Article                      | 419 kB | 357 kB |
+| List of dishes               | 410 kB | 347 kB |
+| Dish                         | 412 kB | 353 kB |
+| Packages                     | 418 kB | 361 kB |
+| Search                       | 423 kB | 370 kB |
+| Cart                         | 405 kB | 341 kB |
+| Checkout                     | 349 kB | 338 kB |
+| Order                        | 384 kB | 315 kB |
+| Account                      | 414 kB | 358 kB |
+| Form of the account          | 414 kB | 358 kB |
+| Page behind a link in a mail | 384 kB | 315 kB |
+| Screen                       | 262 kB | 257 kB |
+| Preview                      | 453 kB | 404 kB |
+| Admin                        | 866 kB | 861 kB |
+| Not found                    | 375 kB | 306 kB |
+
+All the script of a first visit, until 4.5 seconds after loading, gzip, in Chromium on this Mac, without reports of errors:
+
+| Page                | Phone         | Computer      |
+| ------------------- | ------------- | ------------- |
+| Home                | 492 to 467 kB | 504 to 525 kB |
+| Menu                | 543 to 540 kB | 533 to 566 kB |
+| Order page          | 554 to 547 kB | 543 to 583 kB |
+| Dish                | 498 to 479 kB | 488 to 515 kB |
+| Category            | 553 to 547 kB | 542 to 584 kB |
+| Packages            | 503 to 487 kB | 493 to 513 kB |
+| Contact             | 487 to 466 kB | 464 to 476 kB |
+| Cart                | 556 to 547 kB | 531 to 567 kB |
+| Search              | 515 to 502 kB | 504 to 528 kB |
+| Account, signed out | 464 to 437 kB | 441 to 458 kB |
+
+- The menu of the header comes after the page. Until then its links and hidden panels are plain HTML. A computer loads it right after opening. A phone loads it with the first press on the search: 60 kB that most visits never need.
+- The newsletter line and the amount of a dish are plain fields. They brought the forms of Base UI to every page.
+- The links of the account no longer use the navigation menu: about 37 kB.
+- The page of a broken site had the button a second time: 5 kB on every page.
+- The texts about the cart stay on the page, although they are 4 kB: a visitor whose connection drops must read that it went wrong.
+- The window of the phone menu, about 39 kB, still loads on every phone right after opening, so that the first press on Menu does not wait.
+- **Heavier than before:** a computer loads 12 to 42 kB more in total. Turbopack puts parts that several late windows share in more than one file.
+
+Left as it is: zod, 23 kB. The common code already uses `zod/mini`; less is only possible with own checks of cookies instead of a shape. TanStack Query, the joining of Tailwind classes (9 kB), the dates (9 kB) and the speed measuring (4 kB) stay as well.
 
 ## How sure each number is
 
@@ -470,3 +520,20 @@ Left:
 ## Sources
 
 Documentation inside Next.js 16.5.3, and [16.3](https://nextjs.org/blog/next-16-3), [16.4](https://nextjs.org/blog/next-16-4), [16.5](https://nextjs.org/blog/next-16-5), [chunking](https://nextjs.org/blog/turbopack-chunking), [Payload #18694](https://github.com/payloadcms/payload/pull/18694).
+
+## 1 January 2027: photos and measuring on a phone
+
+Nearly all customers use a phone, so the phone comes first (C112). What a Pixel 7 loads before anybody scrolls, live before and the built site after:
+
+| Page       | Photos before | Photos after |
+| ---------- | ------------- | ------------ |
+| Home       | 644 kB        | 56 kB        |
+| Order page | 621 kB        | 66 kB        |
+| Packages   | 214 kB        | 34 kB        |
+| A dish     | 161 kB        | 40 kB        |
+| Cart       | 429 kB, empty | 12 kB        |
+
+- **Only when it comes near.** A browser starts a lazy photo up to 2,500 pixels away, also far to the side in a row. `load-near.ts` keeps a photo out of its reach until it is 600 pixels below the screen or 200 beside it. Without scripts, and in a browser that does not know `scripting`, the browser decides, as before.
+- **Sharp enough.** A dense screen gets 0.7 of its points, about two for each CSS pixel. More cannot be seen on a photo of food, and costs about twice as much. `auto` in `sizes` is gone, because nothing can be taken off it.
+- **Kept a year.** A photo never changes at its address: every upload gets a name of its own, and the address no longer holds the release.
+- **Tag Manager**, 193 kB, starts at the first touch, key or scroll, or after 4 seconds. A visitor from a campaign does not wait, or the campaign would be lost. A visit that ends earlier without a touch is not counted.

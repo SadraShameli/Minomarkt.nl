@@ -14,7 +14,10 @@ import { SearchField } from './search-field';
 
 const SCROLLER = '[data-slot=navigation-menu-content]';
 
-type HeaderSearchFormProps = Pick<SearchData, 'favourites' | 'list' | 'prices'>;
+export type HeaderSearchFormProps = Pick<
+    SearchData,
+    'favourites' | 'list' | 'prices'
+>;
 
 export function HeaderSearchForm(data: HeaderSearchFormProps) {
     const locale = useLocale();

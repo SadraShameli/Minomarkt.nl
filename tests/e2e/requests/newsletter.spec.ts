@@ -2,9 +2,10 @@ import {
     MessageChannel,
     MessageKind,
 } from '@minomarkt/shared/values/message-kinds';
+import type { Page } from '@playwright/test';
 
 import { expectAccessible } from '../fixtures/accessibility.ts';
-import { openReady } from '../fixtures/ready.ts';
+import { loadLateFields, openReady } from '../fixtures/ready.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import {
     inNewsletterTurn,
@@ -24,6 +25,11 @@ function invitationFor(receiver: string) {
     };
 }
 
+async function signUpAlive(page: Page, email: string): Promise<void> {
+    await loadLateFields(page);
+    await signUp(page, email);
+}
+
 test('5.1 and 5.3 a signup counts after the click, also the second time', async ({
     messages,
     page,
@@ -32,7 +38,7 @@ test('5.1 and 5.3 a signup counts after the click, also the second time', async 
     const email = inventEmail();
     await page.goto('/contact/');
     await inNewsletterTurn(async () => {
-        await signUp(page, email);
+        await signUpAlive(page, email);
         await expect(page.getByText(ALMOST_DONE)).toBeVisible();
     });
     const { buttons } = await messages.waitFor(invitationFor(email));
@@ -64,7 +70,7 @@ test('3.4 an address that signs up again stays one request', async ({
     await inNewsletterTurn(async () => {
         for (const visitor of [page, await newVisitor()]) {
             await openReady(visitor, '/contact/');
-            await signUp(visitor, email);
+            await signUpAlive(visitor, email);
             await expect(visitor.getByText(ALMOST_DONE)).toBeVisible();
         }
     });
@@ -83,7 +89,7 @@ test('5.2 somebody on the list reads the same and gets no mail', async ({
     const email = inventEmail('subscribed');
     await page.goto('/contact/');
     await inNewsletterTurn(async () => {
-        await signUp(page, email);
+        await signUpAlive(page, email);
         await expect(page.getByText(ALMOST_DONE)).toBeVisible();
     });
     expect(await messages.find(invitationFor(email))).toEqual([]);
@@ -102,7 +108,7 @@ test('5.4 a wrong link leads to the form', async ({ page }) => {
 
 test('5.5 a silent Brevo says that the mail comes later', async ({ page }) => {
     await page.goto('/contact/');
-    await signUp(page, inventEmail('silent'));
+    await signUpAlive(page, inventEmail('silent'));
     await expect(
         page.getByText(/De e-mail met de link om hem te bevestigen komt later/),
     ).toBeVisible();
@@ -117,12 +123,12 @@ test('5.6 on a full day the mail comes later', async ({
     const late = inventEmail();
     await inNewsletterTurn(async () => {
         await page.goto('/contact/');
-        await signUp(page, inventEmail());
+        await signUpAlive(page, inventEmail());
         await expect(page.getByText(ALMOST_DONE)).toBeVisible();
         await withFullDay(async () => {
             const visitor = await newVisitor();
             await openReady(visitor, '/contact/');
-            await signUp(visitor, late);
+            await signUpAlive(visitor, late);
             await expect(
                 visitor.getByText(/Op een drukke dag is dat morgen\./),
             ).toBeVisible();
@@ -133,7 +139,7 @@ test('5.6 on a full day the mail comes later', async ({
 
 test('a wrong address is named under the field', async ({ page }) => {
     await page.goto('/contact/');
-    await signUp(page, 'gast');
+    await signUpAlive(page, 'gast');
     await expect(
         page.getByText('Vul een geldig e-mailadres in.'),
     ).toBeVisible();

@@ -5,7 +5,6 @@ import { useQuery } from '@tanstack/react-query';
 import { useLocale } from 'next-intl';
 import type { ReactNode } from 'react';
 
-import { Arrived } from '~/components/motion/enter';
 import { lateOverview, ownOverview } from '~/features/account/queries';
 import { useAskedAgain, useLiveView } from '~/lib/query/handed-over';
 
@@ -19,12 +18,10 @@ function useOverview(owner: Id) {
 }
 
 export function LiveFirstOrder({
-    beat,
     children,
     none,
     owner,
 }: {
-    readonly beat: number;
     readonly children: ReactNode;
     readonly none: NoOrders;
     readonly owner: Id;
@@ -34,13 +31,7 @@ export function LiveFirstOrder({
     return live === null ? (
         children
     ) : (
-        <Arrived>
-            <live.view.FirstOrder
-                beat={beat}
-                first={live.answer.first}
-                none={none}
-            />
-        </Arrived>
+        <live.view.FirstOrder first={live.answer.first} none={none} />
     );
 }
 
@@ -58,8 +49,6 @@ export function LiveOverview({
     return live === null ? (
         children
     ) : (
-        <Arrived>
-            <live.view.OverviewPanels around={around} shown={live.answer} />
-        </Arrived>
+        <live.view.OverviewPanels around={around} shown={live.answer} />
     );
 }

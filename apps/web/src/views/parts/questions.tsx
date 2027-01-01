@@ -5,8 +5,6 @@ import {
     questionsOf,
     type ShownQuestion,
 } from '~/blocks/accordion/questions-of';
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { ArrowLink } from '~/components/page/arrow-link';
 import type { PageAction } from '~/components/page/page-actions';
 import { Panel, type PanelTone } from '~/components/page/panels';
@@ -110,17 +108,14 @@ export function QuestionsPanel({
             tone={tone}
         >
             {photo && (
-                <Enter
-                    className={cn('relative overflow-clip', withPhoto.frame)}
-                    effect={EntranceEffect.Rise}
-                >
+                <div className={cn('relative overflow-clip', withPhoto.frame)}>
                     <Photo
                         boxShape={1}
                         className={withPhoto.image}
                         photo={photo}
                         sizes={withPhoto.sizes}
                     />
-                </Enter>
+                </div>
             )}
             <div className={photo ? withPhoto.content : TEXT_ONLY.content}>
                 <PanelTitle>{title}</PanelTitle>

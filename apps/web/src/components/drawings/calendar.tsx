@@ -23,28 +23,20 @@ export function Calendar({ className }: DrawingProps) {
             />
             <path
                 d="M48 12v24M112 12v24"
-                data-part="rings"
                 stroke="var(--color-primary-300)"
                 strokeLinecap="round"
                 strokeWidth="10"
             />
-            <g data-part="days" fill="var(--color-primary-200)">
+            <g fill="var(--color-primary-200)">
                 <circle cx="44" cy="86" r="9" />
                 <circle cx="80" cy="86" r="9" />
                 <circle cx="116" cy="86" r="9" />
                 <circle cx="44" cy="120" r="9" />
                 <circle cx="116" cy="120" r="9" />
             </g>
-            <circle
-                cx="80"
-                cy="120"
-                data-part="today"
-                fill="var(--color-primary-700)"
-                r="17"
-            />
+            <circle cx="80" cy="120" fill="var(--color-primary-700)" r="17" />
             <path
                 d="M72 120l6 6 10-11"
-                data-part="check"
                 fill="none"
                 stroke="var(--color-white)"
                 strokeLinecap="round"

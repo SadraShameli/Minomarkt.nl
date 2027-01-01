@@ -4,7 +4,6 @@ import type { Locale } from '@minomarkt/shared/values/locale';
 import { Check, Star } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 
-import { Enter } from '~/components/motion/enter';
 import { ArrowLink } from '~/components/page/arrow-link';
 import { Badge } from '~/components/ui/badge';
 import { Card } from '~/components/ui/card';
@@ -129,39 +128,39 @@ export function DishReviews({
             id="reviews"
         >
             <div>
-                <Enter effect="title">
+                <div>
                     <h2
                         className="mb-4 text-[clamp(32px,8.9vw,47px)] leading-[0.88] font-extrabold tracking-[-0.03em] desktop:mb-6 desktop:text-[clamp(40px,5vw,72px)] large-text:text-[min(32px,13.5vw)]"
                         id="reviews-title"
                     >
                         {t('title')}
                     </h2>
-                </Enter>
+                </div>
                 {dish.rating && (
-                    <Enter effect="rise">
+                    <div>
                         <Summary {...dish.rating} />
-                    </Enter>
+                    </div>
                 )}
                 {reviews.length === 0 ? (
-                    <Enter effect="rise">
+                    <div>
                         <p className="mb-space-12-14">{t('none')}</p>
-                    </Enter>
+                    </div>
                 ) : (
                     <ol className="mb-space-12-14 grid gap-space-12-14">
                         {reviews.map((review) => (
                             <li key={review.id}>
-                                <Enter effect="card">
+                                <div>
                                     <Review review={review} />
-                                </Enter>
+                                </div>
                             </li>
                         ))}
                     </ol>
                 )}
-                <Enter effect="rise">
+                <div>
                     <p className="mb-space-12-14 text-15-16">{t('about')}</p>
-                </Enter>
+                </div>
                 {googleUrl && (
-                    <Enter effect="rise">
+                    <div>
                         <ArrowLink
                             link={{
                                 opensNewTab: true,
@@ -169,12 +168,12 @@ export function DishReviews({
                                 url: googleUrl,
                             }}
                         />
-                    </Enter>
+                    </div>
                 )}
             </div>
-            <Enter effect="form">
+            <div>
                 <ReviewPlace dishId={dish.id} privacyUrl={privacyUrl} />
-            </Enter>
+            </div>
         </section>
     );
 }

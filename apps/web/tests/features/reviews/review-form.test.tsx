@@ -7,7 +7,6 @@ import {
     screen,
     waitFor,
 } from '@testing-library/react';
-import type { PropsWithChildren } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ReviewForm } from '~/features/reviews/review-form';
@@ -30,9 +29,6 @@ vi.mock(
 vi.mock('motion/react', () => ({ useInView: () => true }));
 vi.mock('~/components/drawings/review-done', () => ({
     ReviewDone: () => null,
-}));
-vi.mock('~/components/motion/enter', () => ({
-    Enter: ({ children }: PropsWithChildren) => children,
 }));
 vi.mock('~/components/messages/messages', () => ({
     showMessage,

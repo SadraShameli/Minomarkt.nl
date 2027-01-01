@@ -1,8 +1,5 @@
 import type { ReactNode } from 'react';
 
-import { Digits } from '~/components/motion/digits';
-import { beatsOf, EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { ArrowLink } from '~/components/page/arrow-link';
 import { PageTitle } from '~/components/page/page-title';
 import { Parts } from '~/components/page/parts';
@@ -16,14 +13,6 @@ import { OrderSteps } from '~/features/order/order-steps';
 import { OrderTiles } from '~/features/order/order-tile';
 import type { ShownOrder } from '~/features/order/shown-order';
 import { ReceiptLinks } from '~/features/receipt';
-
-const [TITLE_BEAT, DATE_BEAT, TEXT_BEAT, MOMENT_BEAT, STEPS_BEAT] = beatsOf([
-    EntranceEffect.Title,
-    EntranceEffect.Rise,
-    EntranceEffect.Rise,
-    EntranceEffect.Card,
-    EntranceEffect.Rise,
-]);
 
 const CARD =
     'min-w-0 rounded-[24px] bg-white px-4 pt-[18px] pb-5 has-[>h2:only-child]:hidden desktop:rounded-[32px] desktop:px-8 desktop:pt-7 desktop:pb-8';
@@ -57,10 +46,10 @@ function OrderCard({
     readonly title?: string;
 }) {
     return (
-        <Enter className={CARD} effect={EntranceEffect.Card}>
+        <div className={CARD}>
             {title && <h2 className={CARD_TITLE}>{title}</h2>}
             {children}
-        </Enter>
+        </div>
     );
 }
 
@@ -80,13 +69,8 @@ export function OrderIntroduction({
             {back}
             <div className="grid gap-[calc(11px+var(--account-room)*0.032)] desktop:gap-6">
                 <div>
-                    <PageTitle beat={TITLE_BEAT} title={title} />
-                    <Enter
-                        beat={DATE_BEAT}
-                        className="mt-[11px] text-[16px] desktop:mt-5 desktop:text-[20px]"
-                        effect={EntranceEffect.Rise}
-                        render={<p />}
-                    >
+                    <PageTitle title={title} />
+                    <p className="mt-[11px] text-[16px] desktop:mt-5 desktop:text-[20px]">
                         <Parts
                             parts={[
                                 numberText,
@@ -94,43 +78,32 @@ export function OrderIntroduction({
                                 shown.placedAt.time,
                             ]}
                         />
-                    </Enter>
-                    <Enter
-                        beat={TEXT_BEAT}
+                    </p>
+                    <p
                         className="mt-2 max-w-[34em] text-[16px] text-pretty desktop:text-[20px]"
-                        effect={EntranceEffect.Rise}
-                        render={<p />}
                         role="status"
                     >
                         {text}
-                    </Enter>
+                    </p>
                 </div>
                 {pickup && (
-                    <Enter
-                        beat={MOMENT_BEAT}
-                        className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3.5 rounded-[24px] bg-white px-4 py-[calc(9px+var(--account-room)*0.032)] text-primary-950 desktop:w-fit desktop:min-w-[360px] desktop:gap-x-8 desktop:rounded-[32px] desktop:px-8 desktop:py-[calc(16px+var(--account-room)*0.037)]"
-                        effect={EntranceEffect.Card}
-                    >
+                    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3.5 rounded-[24px] bg-white px-4 py-[calc(9px+var(--account-room)*0.032)] text-primary-950 desktop:w-fit desktop:min-w-[360px] desktop:gap-x-8 desktop:rounded-[32px] desktop:px-8 desktop:py-[calc(16px+var(--account-room)*0.037)]">
                         <h2 className="self-end text-[15px] leading-[1.3] desktop:text-[18px]">
                             {pickup.label}
                         </h2>
                         <p className="col-start-2 row-span-2 row-start-1 text-[clamp(24px,6.7vw,37px)] leading-none font-extrabold tracking-[-0.03em] whitespace-nowrap tabular-nums desktop:text-[44px]">
-                            <Digits>{pickup.clock}</Digits>
+                            {pickup.clock}
                         </p>
                         <p className="self-start text-[16px] leading-[1.3] font-bold desktop:text-[20px]">
                             <PickupDay {...pickup.shownDay} />
                         </p>
-                    </Enter>
+                    </div>
                 )}
             </div>
             {steps.length > 0 && (
-                <Enter
-                    beat={STEPS_BEAT}
-                    className="mt-[calc(11px+var(--account-room)*0.032)] desktop:mt-[calc(14px+var(--account-room)*0.18)]"
-                    effect={EntranceEffect.Rise}
-                >
+                <div className="mt-[calc(11px+var(--account-room)*0.032)] desktop:mt-[calc(14px+var(--account-room)*0.18)]">
                     <OrderSteps steps={steps} />
-                </Enter>
+                </div>
             )}
         </>
     );

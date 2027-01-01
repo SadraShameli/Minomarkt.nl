@@ -52,10 +52,22 @@ function fitSheet(root: HTMLElement): void {
     }
 }
 
+function photosIn(root: HTMLElement): HTMLImageElement[] {
+    return [...root.querySelectorAll('img')];
+}
+
+function boxOf({ offsetHeight, offsetWidth }: HTMLElement): string {
+    return `${offsetWidth}x${offsetHeight}`;
+}
+
+function photoBoxesIn(root: HTMLElement): Map<EventTarget, string> {
+    return new Map(photosIn(root).map((photo) => [photo, boxOf(photo)]));
+}
+
 function isComplete(root: HTMLElement): boolean {
     return (
         document.fonts.status === 'loaded' &&
-        [...root.querySelectorAll('img')].every(({ complete }) => complete)
+        photosIn(root).every(({ complete }) => complete)
     );
 }
 
@@ -66,12 +78,30 @@ export function useFitScale(rootRef: RefObject<HTMLElement | null>): void {
             return;
         }
         let fittedSize = '';
+        let fittedPhotos = photoBoxesIn(root);
         const sizeOf = () => `${root.clientWidth}x${root.clientHeight}`;
+        const markReady = () => {
+            root.toggleAttribute(
+                'data-fit-ready',
+                fittedSize !== '' && isComplete(root),
+            );
+        };
         const refit = () => {
             if (root.getClientRects().length > 0) {
                 fitSheet(root);
                 fittedSize = sizeOf();
-                root.toggleAttribute('data-fit-ready', isComplete(root));
+                fittedPhotos = photoBoxesIn(root);
+                markReady();
+            }
+        };
+        const followPhoto = ({ target }: Event) => {
+            if (
+                target instanceof HTMLElement &&
+                fittedPhotos.get(target) === boxOf(target)
+            ) {
+                markReady();
+            } else {
+                refit();
             }
         };
         const changes = new MutationObserver(refit);
@@ -85,7 +115,7 @@ export function useFitScale(rootRef: RefObject<HTMLElement | null>): void {
 
         refit();
         document.fonts.addEventListener('loadingdone', refit, { signal });
-        root.addEventListener('load', refit, { capture: true, signal });
+        root.addEventListener('load', followPhoto, { capture: true, signal });
         root.addEventListener('error', refit, { capture: true, signal });
         changes.observe(root, {
             characterData: true,

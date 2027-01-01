@@ -5,8 +5,6 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 
 import { DrawingName } from '~/components/drawings/names';
-import { beatsOf, EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import type { MotionStyle } from '~/components/motion/timing';
 import { ListStep, useList } from '~/components/page/list';
 import { Panel, PanelTone } from '~/components/page/panels';
@@ -25,12 +23,6 @@ import { typedAddress } from './typed-address';
 import { useTypedWords } from './typed-words';
 
 const CHOICES = ['kapsalon', 'pizza', 'burger', 'catering'] as const;
-
-const [TRAIL_BEAT, STATUS_BEAT, ...CHOICE_BEATS] = beatsOf([
-    EntranceEffect.Rise,
-    EntranceEffect.Rise,
-    ...CHOICES.map(() => EntranceEffect.Rise),
-]);
 
 const EXAMPLES = [
     { drawing: DrawingName.Kapsalon, name: 'kapsalon' },
@@ -110,7 +102,6 @@ export function SearchOpening({
         >
             <div className="contents desktop:block desktop:min-w-0 desktop:self-start desktop:pb-22 low:pb-16">
                 <Trail
-                    beat={TRAIL_BEAT}
                     className="col-span-full"
                     links={[
                         { title: common('home'), url: routes.home },
@@ -139,29 +130,21 @@ export function SearchOpening({
                     />
                 </form>
                 <div className="@container mt-5 pb-[37px] desktop:mt-9 desktop:pb-0 smallest:mt-3 smallest:pb-[26px] low:mt-6">
-                    <Enter
-                        beat={STATUS_BEAT}
+                    <h1
                         className="line-clamp-3 text-[length:max(14px,min(22px,100cqi/(0.56*max(1,var(--letters)))))] leading-[1.15] font-bold tracking-[-0.02em] text-balance wrap-anywhere desktop:text-[length:max(20px,min(clamp(26px,2.2vw,32px),100cqi/(0.56*max(1,var(--letters)))))] rtl:-mb-[0.16em] rtl:pb-[0.16em]"
-                        effect={EntranceEffect.Rise}
-                        render={<h1 />}
                         style={letters}
                     >
                         <span aria-atomic aria-live="polite">
                             {status}
                         </span>
-                    </Enter>
+                    </h1>
                     {word === '' && (
                         <ul
                             aria-label={t('tryWord')}
                             className="mt-4 flex flex-wrap gap-2 desktop:mt-6 desktop:gap-2.5 smallest:mt-[11px]"
                         >
-                            {CHOICES.map((choice, index) => (
-                                <Enter
-                                    beat={CHOICE_BEATS[index]}
-                                    effect={EntranceEffect.Rise}
-                                    key={choice}
-                                    render={<li />}
-                                >
+                            {CHOICES.map((choice) => (
+                                <li key={choice}>
                                     <Link
                                         className="inline-flex h-size-44-48 items-center rounded-pill bg-primary-100 px-[15px] text-[16px] font-bold text-primary-950 transition-colors hover:bg-primary-300 max-[379px]:px-[11px] desktop:px-5 desktop:text-[18px]"
                                         href={searchAddress({
@@ -180,7 +163,7 @@ export function SearchOpening({
                                     >
                                         {t(`words.${choice}`)}
                                     </Link>
-                                </Enter>
+                                </li>
                             ))}
                         </ul>
                     )}

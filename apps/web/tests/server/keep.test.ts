@@ -99,6 +99,31 @@ describe('what the site keeps', () => {
         expect(read).toHaveBeenCalledTimes(1);
     });
 
+    it('is opened once for all visitors, and nobody can change it', async () => {
+        const menu = { ...MENU, name: ['shop', 'menu in Dutch'] } as const;
+        const readMenu = () =>
+            Promise.resolve({ dishes: [{ cents: 950, name: 'Salami' }] });
+        const first = await keep(menu, readMenu);
+        expect(first).toEqual(await readMenu());
+        expect(await keep(menu, readMenu)).toBe(first);
+        expect(() => first.dishes.push({ cents: 1, name: 'Kaas' })).toThrow(
+            TypeError,
+        );
+        expect(() =>
+            Object.assign(first.dishes[0] ?? {}, { cents: 1 }),
+        ).toThrow(TypeError);
+    });
+
+    it('is opened anew as soon as another answer is kept', async () => {
+        const first = await keep(MENU, read);
+        letTimePass(61);
+        read.mockResolvedValue('night');
+        await keep(MENU, read);
+        await vi.advanceTimersByTimeAsync(0);
+        expect(first).toBe('evening');
+        await expect(keep(MENU, read)).resolves.toBe('night');
+    });
+
     it('is given at once after its time, and is new the next time', async () => {
         letTimePass(61);
         const slow = Promise.withResolvers<string>();

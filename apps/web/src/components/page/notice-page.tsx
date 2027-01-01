@@ -5,14 +5,9 @@ import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
 import { Groceries } from '~/components/drawings/groceries';
-import { MovementName } from '~/components/drawings/motions';
-import { MovingDrawing } from '~/components/drawings/moving-drawing';
 import { Phone } from '~/components/drawings/phone';
 import { Pizza } from '~/components/drawings/pizza';
 import { useChosenPages } from '~/components/frame/chosen-pages';
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
-import { SplitTitle } from '~/components/motion/split-title';
 import { Link } from '~/lib/i18n/navigation';
 
 import { Panel, Panels, PanelTone } from './panels';
@@ -20,19 +15,16 @@ import { Trail, type TrailLink } from './trail';
 
 const LINKS = [
     {
-        movement: MovementName.CutPizza,
         page: 'menu',
         Picture: Pizza,
         title: 'frame.menu',
     },
     {
-        movement: MovementName.Groceries,
         page: 'shop',
         Picture: Groceries,
         title: 'common.notice.shop',
     },
     {
-        movement: MovementName.Phone,
         page: 'contact',
         Picture: Phone,
         title: 'frame.contact',
@@ -53,32 +45,25 @@ const LINK = [
     'desktop:min-h-34 desktop:gap-6 desktop:rounded-[32px] desktop:px-7 desktop:py-5 narrow:flex-col narrow:items-start narrow:gap-3.5',
 ].join(' ');
 
-function OtherPages({ enters }: { readonly enters: boolean }) {
+function OtherPages() {
     const t = useTranslations();
     const pages = useChosenPages();
     const heading = t('common.notice.title');
 
     return (
         <Panel className="pt-[calc(var(--spacing-panel)+var(--radius-panel)+var(--sign-overhang))]">
-            {enters ? (
-                <SplitTitle className={HEADING}>{heading}</SplitTitle>
-            ) : (
-                <h2 className={HEADING}>{heading}</h2>
-            )}
+            <h2 className={HEADING}>{heading}</h2>
             <ul className="mt-5 grid gap-[9px] desktop:mt-8 desktop:grid-cols-3 desktop:gap-5">
-                {LINKS.map(({ movement, page, Picture, title }) => {
+                {LINKS.map(({ page, Picture, title }) => {
                     const url = pages[page];
                     if (url === null) {
                         return null;
                     }
                     const link = (
                         <Link className={LINK} href={url}>
-                            <MovingDrawing
-                                className="h-13 w-13 flex-none desktop:h-22 desktop:w-23"
-                                movement={movement}
-                            >
+                            <span className="block h-13 w-13 flex-none desktop:h-22 desktop:w-23 [&>svg]:overflow-visible">
                                 <Picture className="size-full" />
-                            </MovingDrawing>
+                            </span>
                             <span className="flex items-center gap-space-9-10 text-[21px] leading-[1.05] font-extrabold tracking-[-0.02em] desktop:text-[28px]">
                                 {t(title)}
                                 <ArrowRight className="size-[0.8em] flex-none transition-[translate] duration-450 ease-soft motion-safe:group-hover/notice-link:translate-x-[0.25em] rtl:-scale-x-100 motion-safe:rtl:group-hover/notice-link:translate-x-[-0.25em]" />
@@ -86,20 +71,7 @@ function OtherPages({ enters }: { readonly enters: boolean }) {
                         </Link>
                     );
 
-                    return enters ? (
-                        <Enter
-                            data-drawing-area=""
-                            effect={EntranceEffect.Card}
-                            key={page}
-                            render={<li />}
-                        >
-                            {link}
-                        </Enter>
-                    ) : (
-                        <li data-drawing-area="" key={page}>
-                            {link}
-                        </li>
-                    );
+                    return <li key={page}>{link}</li>;
                 })}
             </ul>
         </Panel>
@@ -108,29 +80,20 @@ function OtherPages({ enters }: { readonly enters: boolean }) {
 
 export interface NoticePageProps {
     readonly children: ReactNode;
-    readonly isAnswer?: boolean;
     readonly trail: readonly TrailLink[];
 }
 
-export function NoticePage({
-    children,
-    isAnswer = false,
-    trail,
-}: NoticePageProps) {
+export function NoticePage({ children, trail }: NoticePageProps) {
     return (
         <Panels className="[--sign-overhang:36px] desktop:[--sign-overhang:54px] low:[--sign-overhang:40px]">
             <Panel
                 className="flow-root pb-0 desktop:first:pt-[104px]"
                 tone={PanelTone.Sand}
             >
-                <Trail
-                    className={TRAIL}
-                    links={trail}
-                    {...(isAnswer ? {} : { beat: 0 })}
-                />
+                <Trail className={TRAIL} links={trail} />
                 {children}
             </Panel>
-            <OtherPages enters={!isAnswer} />
+            <OtherPages />
         </Panels>
     );
 }

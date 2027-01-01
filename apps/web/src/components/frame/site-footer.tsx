@@ -19,12 +19,7 @@ import { cn } from '~/lib/utils';
 import type { LinkView } from '~/server/content-view';
 import type { LogoView } from '~/server/content/quotes-and-logos';
 
-import {
-    FooterGroup,
-    FooterLine,
-    FooterLogo,
-    KeyboardRoom,
-} from './footer-parts';
+import { KeyboardRoom } from './keyboard-room';
 import { LanguagePicker } from './language-picker';
 import { isFilledLogo } from './partner-logo';
 import { ShownYear } from './shown-year';
@@ -97,9 +92,8 @@ function FooterLinks({ links }: Pick<SiteFooterProps, 'links'>) {
             aria-label={t('navigation')}
             className="col-span-full max-[349px]:grid max-[349px]:grid-cols-subgrid desktop:col-span-1 desktop:row-span-2"
         >
-            <FooterGroup
+            <ul
                 className="group/links grid grid-flow-col grid-cols-2 grid-rows-[repeat(var(--footer-rows),auto)] gap-x-3.5 gap-y-1.5 max-[380px]:gap-x-2 max-[349px]:col-span-full max-[349px]:grid-cols-subgrid desktop:grid-cols-[var(--footer-column)_max-content] desktop:gap-x-0 desktop:gap-y-[clamp(8px,2.6svh,28px)] desktop:max-navigation:grid-flow-row desktop:max-navigation:grid-cols-[max-content] desktop:max-navigation:grid-rows-none desktop:max-navigation:gap-y-[clamp(8px,1.6svh,14px)] large-text:grid-flow-row large-text:grid-cols-1 large-text:grid-rows-none"
-                render={<ul />}
                 style={rows}
             >
                 {links.map((link) => (
@@ -110,7 +104,7 @@ function FooterLinks({ links }: Pick<SiteFooterProps, 'links'>) {
                         />
                     </li>
                 ))}
-            </FooterGroup>
+            </ul>
         </nav>
     );
 }
@@ -128,7 +122,7 @@ function Visit({
     }
 
     return (
-        <FooterGroup className={ADDRESS} render={<address />}>
+        <address className={ADDRESS}>
             <FooterTitle>{t('visit')}</FooterTitle>
             <p>
                 {unbroken(street)}
@@ -156,7 +150,7 @@ function Visit({
                     }}
                 />
             )}
-        </FooterGroup>
+        </address>
     );
 }
 
@@ -165,7 +159,7 @@ function Contact({ company }: { readonly company: CompanyForSite }) {
     const { email, phone } = company;
 
     return (
-        <FooterGroup className={ADDRESS} render={<address />}>
+        <address className={ADDRESS}>
             <FooterTitle>{t('contact')}</FooterTitle>
             {phone && (
                 <a className={CONTACT_LINK} href={`tel:${phone}`}>
@@ -181,7 +175,7 @@ function Contact({ company }: { readonly company: CompanyForSite }) {
                     </span>
                 </a>
             )}
-        </FooterGroup>
+        </address>
     );
 }
 
@@ -199,7 +193,7 @@ function Socials({ socials }: Pick<CompanyForSite, 'socials'>) {
     }
 
     return (
-        <FooterGroup
+        <div
             className={cn(
                 ACROSS,
                 '-mb-3 desktop:col-start-2 desktop:col-end-3 desktop:mb-0',
@@ -221,7 +215,7 @@ function Socials({ socials }: Pick<CompanyForSite, 'socials'>) {
                     </a>
                 ))}
             </div>
-        </FooterGroup>
+        </div>
     );
 }
 
@@ -232,9 +226,7 @@ function Partners({ partners }: Pick<SiteFooterProps, 'partners'>) {
     }
 
     return (
-        <FooterGroup
-            className={cn(ACROSS, 'desktop:col-start-3 desktop:col-end-4')}
-        >
+        <div className={cn(ACROSS, 'desktop:col-start-3 desktop:col-end-4')}>
             <FooterTitle className="max-desktop:mb-0">
                 {t('partners')}
             </FooterTitle>
@@ -274,7 +266,7 @@ function Partners({ partners }: Pick<SiteFooterProps, 'partners'>) {
                     );
                 })}
             </div>
-        </FooterGroup>
+        </div>
     );
 }
 
@@ -284,7 +276,7 @@ function Newsletter({
     title,
 }: FooterNewsletter & { readonly form: ReactNode }) {
     return (
-        <FooterGroup
+        <div
             className="col-start-1 row-start-6 desktop:col-span-2 desktop:col-start-2 desktop:w-0 desktop:min-w-full"
             id="footer-newsletter"
         >
@@ -297,7 +289,7 @@ function Newsletter({
                 </p>
             )}
             <div className="mt-4 desktop:mt-4.5">{form}</div>
-        </FooterGroup>
+        </div>
     );
 }
 
@@ -307,7 +299,7 @@ function Legal({
     year,
 }: Pick<SiteFooterProps, 'legalLinks' | 'shopName' | 'year'>) {
     return (
-        <FooterGroup className="order-1 flex flex-wrap items-start justify-between gap-x-4 desktop:col-start-2 desktop:row-start-1 desktop:justify-start desktop:gap-x-10 desktop:max-[900px]:col-start-auto desktop:max-[900px]:row-start-auto">
+        <div className="order-1 flex flex-wrap items-start justify-between gap-x-4 desktop:col-start-2 desktop:row-start-1 desktop:justify-start desktop:gap-x-10 desktop:max-[900px]:col-start-auto desktop:max-[900px]:row-start-auto">
             <div className="grid grid-cols-[repeat(2,max-content)] gap-x-[11px] text-[15px] max-[380px]:text-[14px] desktop:flex desktop:flex-col desktop:items-start desktop:gap-2.5 desktop:text-[17px] desktop:whitespace-nowrap desktop:max-[900px]:grid desktop:max-[900px]:gap-x-4 desktop:max-[900px]:gap-y-1.5 desktop:max-[900px]:text-[15px]">
                 {legalLinks.map((link) => (
                     <PlainLink
@@ -328,7 +320,7 @@ function Legal({
             <div className="-mx-space-11-12 desktop:-my-4">
                 <LanguagePicker />
             </div>
-        </FooterGroup>
+        </div>
     );
 }
 
@@ -374,7 +366,7 @@ export function SiteFooter({
                     )}
                     <Partners partners={partners} />
                 </div>
-                <FooterLine />
+                <div className="pointer-events-none relative z-1 col-span-full row-start-4 before:absolute before:inset-0 before:bg-primary-950 desktop:-z-1" />
                 {newsletter && (
                     <Newsletter {...newsletter} form={newsletterForm} />
                 )}
@@ -385,7 +377,7 @@ export function SiteFooter({
                         year={year}
                     />
                     {largeLogo && (
-                        <FooterLogo className="relative aspect-[420/181] h-[90px] desktop:col-start-1 desktop:row-start-1 desktop:h-auto desktop:w-[min(366px,calc(var(--footer-column)-36px))] desktop:max-[900px]:w-60">
+                        <div className="relative aspect-[420/181] h-[90px] desktop:col-start-1 desktop:row-start-1 desktop:h-auto desktop:w-[min(366px,calc(var(--footer-column)-36px))] desktop:max-[900px]:w-60">
                             <Photo
                                 className="object-contain! object-left! rtl:object-right!"
                                 photo={{
@@ -394,7 +386,7 @@ export function SiteFooter({
                                 }}
                                 sizes="(min-width: 801px) 366px, 209px"
                             />
-                        </FooterLogo>
+                        </div>
                     )}
                 </div>
             </div>

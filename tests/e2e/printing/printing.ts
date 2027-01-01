@@ -168,13 +168,12 @@ export async function printOrder(
         .poll(async () => (await readJobs(page, orderId)).length)
         .toBeGreaterThan(0);
     await endJobs(page, orderId);
-    const { id } = Made.parse(
-        await post(page, `${PRINTING}/jobs`, {
-            orderId,
-            requestId: crypto.randomUUID(),
-        }),
-    );
-    return id;
+    const requestId = crypto.randomUUID();
+    let made: unknown;
+    await expect(async () => {
+        made = await post(page, `${PRINTING}/jobs`, { orderId, requestId });
+    }).toPass();
+    return Made.parse(made).id;
 }
 
 class TestPrinter {

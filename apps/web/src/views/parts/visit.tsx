@@ -3,8 +3,6 @@ import type { CompanyForSite } from '@minomarkt/shared/shapes/site-settings';
 import { useTranslations } from 'next-intl';
 
 import { contactPartsOf, MapValues } from '~/blocks/google-map/google-map';
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import {
     ContactDetails,
     type ContactPart,
@@ -72,13 +70,13 @@ export function VisitDetails({
     return (
         company !== null &&
         details.length > 0 && (
-            <Enter effect={EntranceEffect.Rise}>
+            <div>
                 <ContactDetails
                     className={className}
                     company={company}
                     parts={details}
                 />
-            </Enter>
+            </div>
         )
     );
 }
@@ -113,14 +111,14 @@ export function VisitHours({
 }) {
     return (
         hours !== null && (
-            <Enter className={className} effect={EntranceEffect.Table}>
+            <div className={className}>
                 <OpeningHours
                     now={hours.now}
                     pickupHours={hours.pickupHours}
                     shopHours={hours.shopHours}
                     variant={isWhite ? 'white' : 'default'}
                 />
-            </Enter>
+            </div>
         )
     );
 }

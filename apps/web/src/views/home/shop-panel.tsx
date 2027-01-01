@@ -1,6 +1,4 @@
 import { ShopMap } from '~/components/map/shop-map';
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { HoursTable } from '~/components/page/hours-table';
 import { Panel, PanelTone } from '~/components/page/panels';
 import { cn } from '~/lib/utils';
@@ -25,8 +23,7 @@ const TEXT =
 const FACTS =
     'desktop:mt-[calc(var(--fact-size)*0.36+clamp(16px,3.4svh,38px))] desktop:mb-[clamp(18px,3svh,40px)] lowest:mt-[calc(var(--fact-size)*0.36+14px)] lowest:mb-3.5 lowest:[--fact-size:52px] tablet:grid-flow-row tablet:grid-cols-2 tablet:gap-y-[calc(var(--fact-size)*0.36+10px)] upright:mb-12 upright:grid-flow-row upright:grid-cols-2 upright:gap-y-[calc(var(--fact-size)*0.36+10px)]';
 
-const HOURS =
-    'upright:[&_:is(td,tbody_th)]:h-19 [&_[aria-current=date]>*]:in-entering:animate-[entrance-today_900ms_var(--ease-soft)_800ms_backwards]';
+const HOURS = 'upright:[&_:is(td,tbody_th)]:h-19';
 
 const MAP =
     'mt-4 aspect-square desktop:absolute desktop:end-gutter desktop:bottom-16 desktop:mt-0 desktop:w-[clamp(296px,min(24vw,42svh),380px)] upright:top-[min(var(--visit-photo)-72px,100%-var(--map-size)-90px)] upright:bottom-auto upright:w-(--map-size) upright:[--map-size:min(50vw-var(--spacing-gutter)-24px,34svh)]';
@@ -69,7 +66,7 @@ export function ShopPanel({
                 />
                 <PanelFacts className={FACTS} facts={facts} />
                 {status && (
-                    <Enter className={HOURS} effect={EntranceEffect.Table}>
+                    <div className={HOURS}>
                         <OpeningHours
                             part={{
                                 now: status.now,
@@ -83,7 +80,7 @@ export function ShopPanel({
                                 shopHours={status.shopHours}
                             />
                         </OpeningHours>
-                    </Enter>
+                    </div>
                 )}
             </div>
             <div

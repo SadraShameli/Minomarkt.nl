@@ -2,8 +2,12 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
 
 import algolia, { CHANGED_DOCUMENTS } from '~/integrations/algolia';
-import { sendOutsideCopy, SendResult } from '~/lib/outside-copy';
-import { fillList, withOneMenu } from '~/workflows/search/fill-list';
+import {
+    forgetFingerprint,
+    sendOutsideCopy,
+    SendResult,
+} from '~/lib/outside-copy';
+import { fillList, withOneReading } from '~/workflows/search/fill-list';
 import { SEARCH_LISTS, SearchList } from '~/workflows/search/search-lists';
 
 export const LIST_NAMES = {
@@ -48,7 +52,7 @@ export function changeLines(
     scope: MedusaContainer,
     filling: Filling,
 ): Promise<string[]> {
-    return withOneMenu(scope, () =>
+    return withOneReading(scope, () =>
         Promise.all(
             SEARCH_LISTS.map(async (list) => {
                 const { removed, written } = await countChanges(
@@ -68,7 +72,7 @@ export async function syncLists(
 ): Promise<void> {
     const search = scope.resolve(Modules.SEARCH);
     if (dish !== undefined) {
-        await withOneMenu(scope, () =>
+        await withOneReading(scope, () =>
             Promise.all(
                 SEARCH_LISTS.map((index) =>
                     search.reindex({ filters: { id: [dish] }, index }),
@@ -78,6 +82,10 @@ export async function syncLists(
         return;
     }
     await search.reindex({ index: SearchList.Dishes, since: new Date(0) });
+    await forgetFingerprint(scope, {
+        service: algolia.service,
+        subject: CHANGED_DOCUMENTS,
+    });
     const result = await sendOutsideCopy(scope, algolia, CHANGED_DOCUMENTS);
     if (result !== SendResult.Done) {
         throw new Error(

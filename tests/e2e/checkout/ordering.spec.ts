@@ -4,6 +4,7 @@ import { z } from 'zod';
 
 import { inDatabase } from '../access/own-staff.ts';
 import { expectAccessible } from '../fixtures/accessibility.ts';
+import { pressCounts } from '../fixtures/ready.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import { OrderSteps } from '../menu/order-steps.ts';
 import { dishPage } from '../menu/shop-data.ts';
@@ -123,7 +124,7 @@ test('an order with choices is paid online', async ({ menu, mollie, page }) => {
         await extra.click();
     }
     await expectAccessible(page);
-    await steps.submit.click();
+    await steps.send();
     await steps.cartHolds(1);
 
     const checkout = new CheckoutPage(page);
@@ -298,6 +299,7 @@ test('a changed price is shown first and ordered only after agreeing', async ({
     await expect(question).toHaveCount(0);
     await expect(checkout.box).toBeChecked();
     await expect(checkout.submit).toBeEnabled();
+    await pressCounts(page);
     await sendOldTotal();
     await question
         .getByRole('button', { name: 'Bestellen en betalen bij afhalen' })
@@ -366,7 +368,7 @@ test('window, cart, checkout and order agree on one total', async ({
     const [inWindow = ''] =
         /€\s?\d+,\d{2}/.exec(await steps.submit.innerText()) ?? [];
     expect(inWindow).not.toBe('');
-    await steps.submit.click();
+    await steps.send();
     await steps.cartHolds(1);
     const checkout = new CheckoutPage(page);
     for (const address of ['/winkelmandje/', '/afrekenen/']) {

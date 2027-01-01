@@ -89,7 +89,9 @@ const Printer = z.object({
 export type Printer = z.infer<typeof Printer>;
 
 const ServiceStatus = z.object({
-    answer: z.enum(['good', 'refused', 'unknown', 'not_asked']).nullable(),
+    answer: z
+        .enum(['good', 'over_quota', 'refused', 'unknown', 'not_asked'])
+        .nullable(),
     isOn: z.boolean(),
     isTest: z.boolean(),
     key: z.enum(['set', 'missing', 'unreadable']),
@@ -136,6 +138,7 @@ const Attention = z.object({
         'messages_failed',
         'printer_silent',
         'prints_uncertain',
+        'quota_used',
         'vat_missing',
     ]),
     subject: text,

@@ -13,9 +13,10 @@ import {
 } from '~/workflows/search/dish-document';
 import {
     fillList,
+    fingerprintLists,
     followDishes,
     type ListChange,
-    withOneMenu,
+    withOneReading,
 } from '~/workflows/search/fill-list';
 import { SearchList } from '~/workflows/search/search-lists';
 
@@ -316,20 +317,22 @@ describe('one turn for all lists', () => {
         Promise.all([fill(SearchList.Site), fill(SearchList.Dishes)]);
 
     it('reads the menu once', async () => {
-        await withOneMenu(scope, fillBoth);
+        await withOneReading(scope, fillBoth);
         expect(openCatalogue).toHaveBeenCalledOnce();
     });
 
     it('fails with the menu, and not before a list asks for it', async () => {
         openCatalogue.mockRejectedValue(new Error('No menu'));
-        await expect(withOneMenu(scope, fillBoth)).rejects.toThrow('No menu');
-        await expect(withOneMenu(scope, async () => 'no list')).resolves.toBe(
-            'no list',
+        await expect(withOneReading(scope, fillBoth)).rejects.toThrow(
+            'No menu',
         );
+        await expect(
+            withOneReading(scope, async () => 'no list'),
+        ).resolves.toBe('no list');
     });
 
     it('ends with the turn, so a rebuild sees what changed since', async () => {
-        await withOneMenu(scope, fillBoth);
+        await withOneReading(scope, fillBoth);
         await fillBoth();
         expect(openCatalogue).toHaveBeenCalledTimes(3);
     });
@@ -341,4 +344,56 @@ it('gives only the named documents when asked for them', async () => {
     });
     expect(sentIds(changes)).toEqual(['dish_b']);
     expect(goneIds(changes)).toEqual(['dish_x']);
+});
+
+describe('the fingerprint of all lists', () => {
+    async function fingerprintOfShop(shop: Menu): Promise<string | null> {
+        openCatalogue.mockResolvedValue(async () => shop);
+        readPageDocuments.mockResolvedValue([makePage('over-ons')]);
+        return fingerprintLists(scope);
+    }
+
+    it('stays the same in another order, and asks no list', async () => {
+        const shop = makeShop();
+        const before = await fingerprintOfShop(shop);
+        const after = await fingerprintOfShop({
+            ...shop,
+            dishes: shop.dishes.toReversed(),
+        });
+        expect(after).toBe(before);
+        expect(search).not.toHaveBeenCalled();
+    });
+
+    it('is none when the pages of a language cannot be read', async () => {
+        openCatalogue.mockResolvedValue(async () => makeShop());
+        readPageDocuments.mockRejectedValue(new Error('away'));
+        await expect(fingerprintLists(scope)).resolves.toBeNull();
+    });
+
+    it('compares with the same pages, read once', async () => {
+        openCatalogue.mockResolvedValue(async () => makeShop());
+        readPageDocuments.mockReset().mockResolvedValue([makePage('over-ons')]);
+        search.mockResolvedValue({ hits: [], metadata: { count: 0 } });
+        await withOneReading(scope, async () => {
+            await fingerprintLists(scope);
+            const asked = readPageDocuments.mock.calls.length;
+            for await (const _ of fillList(scope, SearchList.Site, {
+                catchup: SINCE,
+                filters: undefined,
+                last_key: undefined,
+            })) {
+                expect(readPageDocuments).toHaveBeenCalledTimes(asked);
+            }
+        });
+    });
+
+    it('is another one when a dish has another name', async () => {
+        const shop = makeShop();
+        const before = await fingerprintOfShop(shop);
+        const after = await fingerprintOfShop({
+            ...shop,
+            dishes: shop.dishes.map((dish) => ({ ...dish, name: 'Nieuw' })),
+        });
+        expect(after).not.toBe(before);
+    });
 });

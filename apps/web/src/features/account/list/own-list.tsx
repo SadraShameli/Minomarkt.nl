@@ -2,8 +2,6 @@
 
 import type { ReactElement, ReactNode } from 'react';
 
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { type AnsweredHere, List, ListResults } from '~/components/page/list';
 import { ListBar } from '~/components/page/list-bar';
 import { ListEmpty } from '~/components/page/list-empty';
@@ -51,7 +49,7 @@ export function OwnList({
                 fault
             ) : (
                 <>
-                    <Enter effect={EntranceEffect.Rise}>
+                    <div>
                         <ListBar
                             choices={{
                                 items: list.choices,
@@ -67,15 +65,15 @@ export function OwnList({
                             })}
                             url={address}
                         />
-                    </Enter>
-                    <Enter effect={EntranceEffect.Rise}>
+                    </div>
+                    <div>
                         <ListStatus
                             clearLabel={list.clearLabel}
                             count={list.count}
                             isClearShown={list.isFiltered}
                             url={address}
                         />
-                    </Enter>
+                    </div>
                     <ListResults>
                         {children || (
                             <ListEmpty

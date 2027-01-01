@@ -4,8 +4,6 @@ import { DishAvailability } from '@minomarkt/shared/values/catalogue';
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { ToggleGroup, ToggleGroupItem } from '~/components/ui/toggle-group';
 import {
     canBeOrdered,
@@ -23,8 +21,6 @@ interface DishPhotosProps {
     readonly dish: PageDish;
     readonly isLong: boolean;
 }
-
-const CHOICES_BEAT = 10;
 
 const PLACE =
     'grid justify-items-center gap-space-12-14 max-desktop:mb-[calc(14px-var(--words-air)/3)] max-desktop:min-h-0 max-desktop:flex-[0_1_var(--photo-height)] max-desktop:justify-items-start max-desktop:[--photo-height:min(100vw-2*var(--spacing-gutter),100svh-var(--photo-room))] max-desktop:[--photo-room:448px] max-desktop:[container-type:size] max-desktop:[place-content:center_start] beside:mb-0 beside:h-[44vw] short:[--photo-room:400px] smallest:[--photo-room:424px] desktop:self-start upright:self-center';
@@ -92,13 +88,11 @@ export function DishPhotos({ dish: shown, isLong }: DishPhotosProps) {
                 WITH_MORE_NOTICES,
             )}
         >
-            <Enter
-                beat={0}
+            <div
                 className={cn(
                     'relative aspect-square min-h-0 min-w-0 [--photo-corner:24px] desktop:[--photo-corner:44px] desktop:[--wishlist-gap:16px]',
                     hasChoices ? PHOTO_ABOVE_CHOICES : ONE_PHOTO,
                 )}
-                effect={EntranceEffect.Drawing}
                 ref={frame}
             >
                 <DishDiscount
@@ -134,23 +128,17 @@ export function DishPhotos({ dish: shown, isLong }: DishPhotosProps) {
                     ))
                 )}
                 <SaveDish dish={dish} />
-            </Enter>
+            </div>
             {hasChoices && (
-                <Enter
-                    beat={CHOICES_BEAT}
+                <ToggleGroup
                     className="justify-center gap-space-9-10 desktop:gap-space-9-10 short:group-has-[[data-slot=notices]>:nth-child(2)]/opening:hidden"
-                    effect={EntranceEffect.Rise}
-                    render={
-                        <ToggleGroup
-                            aria-label={t('photos')}
-                            onValueChange={([id]) => {
-                                if (id !== undefined) {
-                                    void choose(id);
-                                }
-                            }}
-                            value={wantedId === undefined ? [] : [wantedId]}
-                        />
-                    }
+                    aria-label={t('photos')}
+                    onValueChange={([id]) => {
+                        if (id !== undefined) {
+                            void choose(id);
+                        }
+                    }}
+                    value={wantedId === undefined ? [] : [wantedId]}
                 >
                     {dish.photos.map((photo, place) => (
                         <ToggleGroupItem
@@ -163,13 +151,12 @@ export function DishPhotos({ dish: shown, isLong }: DishPhotosProps) {
                         >
                             <DishPhoto
                                 className="size-full [--photo-corner:10px] desktop:[--photo-corner:16px]"
-                                order={place}
                                 photo={photo}
                                 sizes={PHOTO_SIZES.dishPageSmall}
                             />
                         </ToggleGroupItem>
                     ))}
-                </Enter>
+                </ToggleGroup>
             )}
         </div>
     );

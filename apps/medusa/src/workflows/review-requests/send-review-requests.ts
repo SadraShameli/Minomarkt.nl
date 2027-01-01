@@ -1,4 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
+import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import {
     createStep,
     createWorkflow,
@@ -16,9 +17,11 @@ import {
 import { ReviewRequestState } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { subDays } from 'date-fns';
+import { z } from 'zod';
 
 import { settleTogether } from '~/lib/do-each';
 import { SmallLock, underSmallLock } from '~/lib/locks';
+import { textOrNull } from '~/lib/text-or-null';
 import { contactLanguage } from '~/modules/orders/contact-language';
 import type { OrderRow } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
@@ -50,6 +53,10 @@ import { planReviewRequest } from './plan-review-request';
 export { ReviewSkip } from './judge';
 
 const DAYS_AFTER_DUE = 7;
+
+const OrdersWithEmail = z.array(
+    z.object({ email: z.string().nullish(), id: z.string() }),
+);
 
 export interface JudgedRequest {
     readonly emailKey: string | null;
@@ -89,7 +96,35 @@ async function readFacts(scope: MedusaContainer, record: OrderRow, now: Date) {
     ]);
     const language = contactLanguage(record);
     const order = await asCustomerRead(scope, record.order_id, dutch, language);
-    return { language, now, order, record, settings };
+    return {
+        email: order.contact.email,
+        hasDishes: async () =>
+            dishesToReview(order, record.access_key).length > 0,
+        language,
+        now,
+        order,
+        record,
+        settings,
+    };
+}
+
+async function readEmails(
+    scope: MedusaContainer,
+    orderIds: readonly string[],
+): Promise<ReadonlyMap<string, string | null>> {
+    const { data } = await scope
+        .resolve(ContainerRegistrationKeys.QUERY)
+        .graph({
+            entity: 'order',
+            fields: ['id', 'email'],
+            filters: { id: [...orderIds] },
+        });
+    return new Map(
+        OrdersWithEmail.parse(data).map(({ email, id }) => [
+            id,
+            textOrNull(email),
+        ]),
+    );
 }
 
 async function judgeEach(
@@ -113,11 +148,14 @@ async function judgeEach(
             },
             { order: { due_at: 'ASC' } },
         );
-    const records = await scope
-        .resolve<OrdersService>(ORDERS_MODULE)
-        .listOrderRecords({
-            order_id: requests.map(({ order_id: orderId }) => orderId),
-        });
+    const orderIds = requests.map(({ order_id: orderId }) => orderId);
+    const [records, emails, settings] = await Promise.all([
+        scope
+            .resolve<OrdersService>(ORDERS_MODULE)
+            .listOrderRecords({ order_id: orderIds }),
+        readEmails(scope, orderIds),
+        readSettings(SettingGroup.Reviews),
+    ]);
     const byOrder = new Map(
         records.map((record) => [record.order_id, record] as const),
     );
@@ -128,12 +166,23 @@ async function judgeEach(
             if (!record) {
                 return [];
             }
+            const email = emails.get(orderId);
+            if (email === undefined) {
+                throw new Error(`Order ${orderId} cannot be read`);
+            }
             const skip =
                 state === ReviewRequestState.Planned
-                    ? await judgeOrder(
-                          scope,
-                          await readFacts(scope, record, now),
-                      )
+                    ? await judgeOrder(scope, {
+                          email,
+                          hasDishes: async () =>
+                              dishesToReview(
+                                  await readCustomerOrder(scope, orderId),
+                                  record.access_key,
+                              ).length > 0,
+                          now,
+                          record,
+                          settings,
+                      })
                     : (SKIP_OF_STATE[state] ?? null);
             return [{ emailKey: record.email_key, orderId, skip, state }];
         },

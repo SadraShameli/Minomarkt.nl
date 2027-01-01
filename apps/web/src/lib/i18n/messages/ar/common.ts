@@ -186,12 +186,8 @@ export const common: Translated<typeof source> = {
         previousPhotos: 'الصور السابقة',
         previousReview: 'التقييم السابق',
         rateUs: 'قيّمنا على Google',
-        slicesLeft:
-            'بقي من {dish, select, baklava {البقلاوة} turkish {البيتزا التركية} other {البيتزا}}: {count, plural, zero {لا شيء} one {قطعة واحدة} two {قطعتان} few {{count} قطع} many {{count} قطعة} other {{count} قطعة}}',
         table: 'جدول',
         tableOf: 'جدول: {title}',
-        takeSlice:
-            'خذ قطعة {dish, select, baklava {بقلاوة} turkish {بيتزا تركية} other {بيتزا}}',
     },
     wait: 'لحظة من فضلك',
     window: {

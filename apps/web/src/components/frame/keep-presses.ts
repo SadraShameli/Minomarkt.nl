@@ -39,6 +39,7 @@ export function keepPresses({
         'button[type="button"], form[method="post" i]:not([action]) [type="submit"], [role="button"], [data-press-waits], [role="checkbox"], [role="radio"], [role="switch"]';
     const FOLLOWERS = 'a[href], [type="submit"]';
     const OPENERS = '[aria-haspopup], [role="combobox"], [data-press-waits]';
+    const REPLACED = 'a[data-press-waits]';
     const COUNTING = '[data-slot="button-group"] button';
     const PRESSABLE =
         'a[href], button, input, label, select, summary, textarea';
@@ -46,8 +47,6 @@ export function keepPresses({
     const FIELDS = 'input, select, textarea';
     const WRITTEN =
         ':is(input:not([type="checkbox"], [type="file"], [type="radio"]), select, textarea)';
-    const ENTERING = '[data-entered="opening"], [data-entered="entering"]';
-    const HELD = '[data-held]';
     const STEADY = 10;
     const LATEST_CLICK = 1000;
     const EXPANDED = 'aria-expanded';
@@ -93,6 +92,15 @@ export function keepPresses({
     const controlOf = (target: Element): Element | null =>
         target.closest(SCRIPTED) ??
         (kept.length > 0 ? target.closest(FOLLOWERS) : null);
+
+    const presentOf = (control: Element): Element =>
+        control.isConnected || !control.matches(REPLACED)
+            ? control
+            : ([...document.querySelectorAll(REPLACED)].find(
+                  (link) =>
+                      link.getAttribute('href') ===
+                      control.getAttribute('href'),
+              ) ?? control);
 
     const takeKept = (): Element[] => {
         const taken = kept;
@@ -218,6 +226,7 @@ export function keepPresses({
 
             return;
         }
+        kept = kept.map(presentOf);
         const isWaiting = kept.some(
             (control) =>
                 control.isConnected &&
@@ -268,7 +277,7 @@ export function keepPresses({
             isAway(touched, event) ||
             timeStamp - liftedAt > LATEST_CLICK
             ? null
-            : control;
+            : presentOf(control);
     };
 
     const stop = (event: MouseEvent): void => {
@@ -581,11 +590,6 @@ export function keepPresses({
             x: clientX,
             y: clientY,
         };
-        let part = target.closest<HTMLElement>(ENTERING);
-        while (part) {
-            part.dataset.held = '';
-            part = part.parentElement?.closest<HTMLElement>(ENTERING) ?? null;
-        }
     };
 
     const followTouch = (event: PointerEvent): void => {
@@ -597,12 +601,6 @@ export function keepPresses({
     const lift = ({ timeStamp }: PointerEvent): void => {
         if (touched) {
             touched.liftedAt = timeStamp;
-        }
-    };
-
-    const showEntrances = (): void => {
-        for (const part of document.querySelectorAll<HTMLElement>(HELD)) {
-            delete part.dataset.held;
         }
     };
 
@@ -645,7 +643,6 @@ export function keepPresses({
     window.addEventListener('submit', sendOnce);
     window.addEventListener('pointerdown', standStill, { capture: true });
     window.addEventListener('pointercancel', moveOn);
-    window.addEventListener('keydown', showEntrances, { capture: true });
     window.addEventListener('keydown', (event) => keepTyped(event, event.key), {
         capture: true,
     });

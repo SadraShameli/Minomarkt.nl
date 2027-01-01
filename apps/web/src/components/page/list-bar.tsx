@@ -239,7 +239,6 @@ function Choices({
                     return isAvailable ? (
                         <Link
                             {...shared}
-                            data-drawing-area={picture ? '' : undefined}
                             data-slot="list-choice"
                             data-value={value}
                             href={url}

@@ -1,5 +1,6 @@
 import type { Photo as PhotoView } from '@minomarkt/shared/shapes/catalogue';
 
+import { PartMessages } from '~/components/part-messages';
 import { Photo } from '~/components/photo/photo';
 import { HeaderAccount } from '~/features/account';
 import { CartCount } from '~/features/cart/cart-count';
@@ -49,26 +50,28 @@ export function SiteHeader({
     shopName,
 }: SiteHeaderProps) {
     return (
-        <HeaderBar
-            account={
-                <PlaceBoundary>
-                    <HeaderAccount />
-                </PlaceBoundary>
-            }
-            cartCount={
-                <PlaceBoundary>
-                    <CartCount />
-                </PlaceBoundary>
-            }
-            contactUrl={contactUrl}
-            items={items}
-            logo={<Logo logo={logo} shopName={shopName} />}
-            search={
-                <PlaceBoundary>
-                    <HeaderSearch />
-                </PlaceBoundary>
-            }
-            shopName={shopName}
-        />
+        <PartMessages parts={['search']}>
+            <HeaderBar
+                account={
+                    <PlaceBoundary>
+                        <HeaderAccount />
+                    </PlaceBoundary>
+                }
+                cartCount={
+                    <PlaceBoundary>
+                        <CartCount />
+                    </PlaceBoundary>
+                }
+                contactUrl={contactUrl}
+                items={items}
+                logo={<Logo logo={logo} shopName={shopName} />}
+                search={
+                    <PlaceBoundary>
+                        <HeaderSearch />
+                    </PlaceBoundary>
+                }
+                shopName={shopName}
+            />
+        </PartMessages>
     );
 }

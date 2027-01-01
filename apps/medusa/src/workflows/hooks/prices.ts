@@ -11,7 +11,10 @@ import {
 } from '~/workflows/catalogue/write-price-change';
 import type { WrittenPrices } from '~/workflows/catalogue/write-price-change';
 
+import { hasVersionLater } from './products';
+
 interface ChangedVariants {
+    readonly additional_data?: unknown;
     readonly product_variants: readonly { readonly id: string }[];
 }
 
@@ -21,13 +24,15 @@ interface HookContext {
 }
 
 async function writePrices(
-    { product_variants }: ChangedVariants,
+    { additional_data, product_variants }: ChangedVariants,
     { container, eventGroupId }: HookContext,
 ): Promise<StepResponse<null, WrittenPrices>> {
     const ids = product_variants.map(({ id }) => id);
     return new StepResponse(
         null,
-        await keepPrices(container, ids, eventGroupId),
+        await keepPrices(container, ids, eventGroupId, {
+            versionFollows: hasVersionLater(additional_data),
+        }),
     );
 }
 

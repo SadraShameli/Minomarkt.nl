@@ -32,13 +32,13 @@ import { keepWelcomeVisit } from '~/features/cart/welcome/keep-visit';
 import { isPrivateAddress } from '~/features/measuring/private-address';
 import {
     checkoutPolicy,
-    isCheckout,
     NONCE_HEADER,
     POLICY_HEADER,
 } from '~/lib/checkout-policy';
 import { LOCALE_COOKIE, LOCALE_COOKIE_SECONDS } from '~/lib/i18n/locale-cookie';
 import { LOCALE_HEADER } from '~/lib/i18n/locale-header';
 import { isInsidePath } from '~/lib/inside-paths';
+import { isCheckout } from '~/lib/is-checkout';
 import { MISSING_PAGE } from '~/lib/missing-page';
 import { decodePath, isUnder } from '~/lib/paths';
 import { isPersonOpeningPage, isReading } from '~/lib/requests';

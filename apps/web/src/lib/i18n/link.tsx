@@ -7,7 +7,6 @@ import {
 } from '@minomarkt/shared/locale-path';
 import { useLocale } from 'next-intl';
 import NextLink from 'next/link';
-import { useRouter } from 'next/navigation';
 import { type ComponentProps, useEffect, useRef, useState } from 'react';
 
 import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
@@ -15,6 +14,9 @@ import { askBeforeLeaving } from '~/lib/leaving';
 import { useMove } from '~/lib/moving';
 import { isUnder } from '~/lib/paths';
 import { folders } from '~/lib/routes';
+
+import { opensOwnDocument } from './own-document';
+import { useRouter } from './use-navigation';
 
 type NextLinkProps = ComponentProps<typeof NextLink>;
 
@@ -76,7 +78,11 @@ export function Link({
 
     const reach = (): void => {
         window.clearTimeout(rest.current);
-        rest.current = window.setTimeout(setIsRested, REST_MS, true);
+        rest.current = window.setTimeout(() => {
+            setIsRested(
+                typeof address !== 'string' || !opensOwnDocument(address),
+            );
+        }, REST_MS);
     };
     const leave = (): void => {
         window.clearTimeout(rest.current);

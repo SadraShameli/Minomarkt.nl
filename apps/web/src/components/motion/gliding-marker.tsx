@@ -4,7 +4,7 @@ import { useLayoutEffect, useRef } from 'react';
 
 import { cn } from '~/lib/utils';
 
-import { play } from './effects';
+import { play } from './play';
 import { hasReducedMotion } from './reduced';
 
 type Place = Pick<DOMRect, 'bottom' | 'left' | 'right' | 'top'>;

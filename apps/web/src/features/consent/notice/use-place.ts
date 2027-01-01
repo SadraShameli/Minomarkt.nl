@@ -27,7 +27,7 @@ const TITLES = `main :is(h1, h2), ${MAIN_ACTIONS}`;
 const WINDOWS =
     '[role="dialog"][data-open], [role="alertdialog"][data-open], header [aria-expanded="true"]';
 const TWINS = `[${CONSENT_OPENER_MARK}], [data-consent-switches], footer`;
-const CONTENTS = '[data-enter="contents"]';
+const CONTENTS = '[data-slot="page-contents"]';
 const MOVES = [
     'animationend',
     'click',
@@ -41,7 +41,6 @@ const BESIDE_QUERY = '(min-width: 1001px)';
 const TURN_MS = 250;
 const PATIENCE_MS = 3000;
 const FIELDS_PASSED = 0.25;
-const FAN = { across: 40, up: 62 } as const;
 
 export interface Place {
     readonly isAside: boolean;
@@ -120,12 +119,10 @@ function isOnFocus(notice: Element): boolean {
 }
 
 function isOnTitle(notice: Element): boolean {
-    const { bottom, left, right, top } = notice.getBoundingClientRect();
-    const fan = { bottom, left: left - FAN.across, right, top: top - FAN.up };
     return (
         window.scrollY === 0 &&
         document.documentElement.scrollHeight > window.innerHeight &&
-        partsUnder(fan, TITLES, 0).length > 0
+        partsUnder(notice.getBoundingClientRect(), TITLES, 0).length > 0
     );
 }
 

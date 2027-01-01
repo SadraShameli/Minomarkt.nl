@@ -45,7 +45,7 @@ const DepartmentValues = z.object({
 });
 
 const PHOTO_SIZES =
-    '(max-width: 50em) max(100vw - 40px, 58vw), max(50vw, clamp(380px, 100svh - 353px, 640px))';
+    '(max-width: 50em) 76vw, max(50vw, clamp(380px, 100svh - 353px, 640px))';
 
 function Partners({ partners }: { readonly partners: readonly LogoView[] }) {
     return (
@@ -226,9 +226,6 @@ export async function StoreView({ page, searchParams }: ViewProps) {
                             title={opening.title}
                         />
                     )
-                }
-                photoCover={
-                    <span className="pointer-events-none absolute inset-x-0 -top-0.5 bottom-0 -translate-y-[102%] border-b-[22px] border-primary-950 shutter-slats [@media(scripting:enabled)]:motion-safe:animate-shutter" />
                 }
                 text={opening.text}
                 title={opening.title}

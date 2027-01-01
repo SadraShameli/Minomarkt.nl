@@ -123,6 +123,23 @@ function counts({ state }: Entry): boolean {
     return state === PointsState.Final || state === PointsState.Held;
 }
 
+export function balancesOf(entries: readonly Entry[]): PointsBalance {
+    return {
+        balance: balanceOf(entries.filter(isFinal)),
+        free: balanceOf(entries.filter(counts)),
+        pending: balanceOf(
+            entries.filter(({ state }) => state === PointsState.Pending),
+        ),
+    };
+}
+
+export function expiryOf(
+    entries: readonly Entry[],
+    expiry: ExpiryRule,
+): NextExpiry | null {
+    return nextExpiryOf(entries.filter(counts), expiry);
+}
+
 function belongsTo(entry: Entry, { cartId, orderId }: PointsOwner): boolean {
     if (entry.order_id !== null) {
         return entry.order_id === orderId;
@@ -184,14 +201,7 @@ export class PointsService extends MedusaService({ PointsEntry }) {
     }
 
     async readBalance(customerId: string): Promise<PointsBalance> {
-        const entries = await this.entriesOf(customerId, {});
-        return {
-            balance: balanceOf(entries.filter(isFinal)),
-            free: balanceOf(entries.filter(counts)),
-            pending: balanceOf(
-                entries.filter(({ state }) => state === PointsState.Pending),
-            ),
-        };
+        return balancesOf(await this.entriesOf(customerId, {}));
     }
 
     async readCounting(
@@ -210,8 +220,7 @@ export class PointsService extends MedusaService({ PointsEntry }) {
         customerId: string,
         expiry: ExpiryRule,
     ): Promise<NextExpiry | null> {
-        const entries = await this.entriesOf(customerId, {});
-        return nextExpiryOf(entries.filter(counts), expiry);
+        return expiryOf(await this.entriesOf(customerId, {}), expiry);
     }
 
     hold(

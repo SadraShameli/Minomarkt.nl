@@ -9,6 +9,7 @@ import {
     type Coupon,
     type CouponSituation,
     discountOf,
+    judgesPerson,
 } from '~/workflows/cart/check-coupon';
 import type { CartRow } from '~/workflows/cart/read-cart';
 
@@ -323,5 +324,17 @@ describe('a refused coupon', () => {
                 emailKeys: ['hash'],
             }),
         ).toBeNull();
+    });
+});
+
+describe('a coupon that judges the person', () => {
+    it('is for addresses, a number of times per person or a welcome', () => {
+        expect(judgesPerson(ten())).toBe(false);
+        expect(judgesPerson(ten({ times_in_total: 5 }))).toBe(false);
+        expect(judgesPerson(ten({ times_per_person: 1 }))).toBe(true);
+        expect(judgesPerson(ten({ welcome_offer: true }))).toBe(true);
+        expect(
+            judgesPerson(ten({}, { allowedEmails: ['*@example.test'] })),
+        ).toBe(true);
     });
 });

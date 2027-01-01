@@ -4,8 +4,6 @@ import { Check } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import type { PageLink } from '~/components/page/arrow-link';
 import { ButtonLink } from '~/components/page/button-link';
 import { routes } from '~/lib/routes';
@@ -27,17 +25,15 @@ export function WelcomeConditions({
     return (
         <ul className={cn('grid gap-2 leading-[1.35]', className)}>
             {conditionsOf(offer, t, locale).map((condition) => (
-                <Enter
+                <li
                     className="grid grid-cols-[var(--spacing-size-20-22)_minmax(0,1fr)] gap-space-9-10 text-pretty"
-                    effect={EntranceEffect.Slide}
                     key={condition}
-                    render={<li />}
                 >
-                    <span className="h-size-20-22 text-primary-300 in-entering:animate-enter-mark">
+                    <span className="h-size-20-22 text-primary-300">
                         <Check className="size-size-20-22 [stroke-width:2.8]" />
                     </span>
                     {unbroken(condition)}
-                </Enter>
+                </li>
             ))}
         </ul>
     );

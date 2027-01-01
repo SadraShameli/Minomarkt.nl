@@ -11,6 +11,7 @@ import type {
     SaveAllergensInput,
 } from '@minomarkt/shared/shapes/own-dishes';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import {
     type ActorKind,
     AllergenConsent,
@@ -22,6 +23,7 @@ import { peopleOf } from '~/modules/people/people-of';
 import type { ProfileRow } from '~/modules/people/service';
 
 import { toTerm } from './read-catalogue';
+import { termsInLanguage } from './terms-in-language';
 
 type KeptAllergens = Pick<
     ProfileRow,
@@ -83,6 +85,17 @@ export async function readOwnAllergens(
     const kept = await readKept(scope, customerId);
     const terms = await listAllergens(scope, kept.allergens ?? []);
     return { allergens: terms.map(toTerm), consent: consentOf(kept) };
+}
+
+export async function allergensInLanguage(
+    scope: MedusaContainer,
+    language: Locale,
+    own: OwnAllergens,
+): Promise<OwnAllergens> {
+    return {
+        ...own,
+        allergens: await termsInLanguage(scope, language, own.allergens),
+    };
 }
 
 async function toKeep(

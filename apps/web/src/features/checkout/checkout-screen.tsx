@@ -10,8 +10,6 @@ import { ExclamationMark } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { ArrowLink } from '~/components/page/arrow-link';
 import { PageTitle } from '~/components/page/page-title';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
@@ -39,7 +37,6 @@ import { unbroken } from '~/lib/unbroken';
 import { readPageLinks } from '~/server/content/page-links';
 import { readCurrentStatus, readSettings } from '~/server/shop';
 
-import { TEXT_BEAT, TITLE_BEAT } from './beats';
 import type { CheckoutFormProps } from './checkout-form';
 import { EmptyCheckout } from './empty-checkout';
 import { CheckoutForm } from './on-demand';
@@ -167,26 +164,17 @@ async function Heading({
 
     return (
         <header className="mb-4 flex flex-wrap items-baseline justify-between gap-x-space-26-32 gap-y-1 desktop:mb-8">
-            <Enter
-                beat={TEXT_BEAT}
-                className="order-1"
-                effect={EntranceEffect.Rise}
-            >
+            <div className="order-1">
                 <ArrowLink
                     isBack
                     link={{ title: t('cart'), url: routes.cart }}
                 />
-            </Enter>
-            <PageTitle beat={TITLE_BEAT} title={title} />
+            </div>
+            <PageTitle title={title} />
             {introduction !== '' && (
-                <Enter
-                    beat={TEXT_BEAT}
-                    className="order-2 max-w-[34em] basis-full"
-                    effect={EntranceEffect.Rise}
-                    render={<p />}
-                >
+                <p className="order-2 max-w-[34em] basis-full">
                     {unbroken(introduction)}
-                </Enter>
+                </p>
             )}
         </header>
     );

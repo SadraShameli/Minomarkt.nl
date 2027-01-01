@@ -3,15 +3,9 @@
 import { ConsentKind, MeasuringChoice } from '@minomarkt/shared/values/people';
 import { ChevronDown } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useId, useRef, useState } from 'react';
+import { useId, useState } from 'react';
 
 import { showMessage } from '~/components/messages/messages';
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
-import { enterFoldContent } from '~/components/motion/fold-content';
-import { FOLD_PART_MARK } from '~/components/motion/fold-part';
-import { hasReducedMotion } from '~/components/motion/reduced';
-import type { MotionStyle } from '~/components/motion/timing';
 import { Button } from '~/components/ui/button';
 import {
     Collapsible,
@@ -19,7 +13,6 @@ import {
     CollapsibleTrigger,
 } from '~/components/ui/collapsible';
 import { Switch } from '~/components/ui/switch';
-import { cn } from '~/lib/utils';
 
 import type { AskedKind, Choice } from './choice';
 import { saveChoice, useConsent } from './consent';
@@ -27,8 +20,6 @@ import { KindChoice } from './kind-choice';
 
 const KINDS = Object.values(ConsentKind);
 const EVERYTHING: Choice = { marketing: true, statistics: true };
-const CRUMB_ANGLES = [-150, -110, -75, -40, -10, 160] as const;
-const CRUMB_STEP = 18;
 
 export function ConsentSwitches() {
     const t = useTranslations('consent');
@@ -111,20 +102,10 @@ function KindRow({
 }: RowProps) {
     const t = useTranslations('consent');
     const titleId = useId();
-    const text = useRef<HTMLDivElement>(null);
 
     return (
-        <Enter
-            className="rounded-[21px] bg-primary-100 desktop:rounded-[28px]"
-            effect={EntranceEffect.Rise}
-        >
-            <Collapsible
-                onOpenChange={(isOpen) => {
-                    if (isOpen && text.current) {
-                        enterFoldContent(text.current);
-                    }
-                }}
-            >
+        <div className="rounded-[21px] bg-primary-100 desktop:rounded-[28px]">
+            <Collapsible>
                 <div className="relative flex min-h-14 items-center gap-2 py-1.5 ps-4 pe-1 desktop:min-h-19 desktop:ps-6.5 desktop:pe-2.75">
                     <span
                         className="flex-1 text-[16px] leading-[1.2] font-extrabold tracking-[-0.01em] desktop:text-[21px]"
@@ -138,13 +119,16 @@ function KindRow({
                         </span>
                     )}
                     {kind !== ConsentKind.Functional && isChosen && (
-                        <SwitchWithCrumbs
-                            isOn={isOn}
-                            labelledBy={titleId}
-                            onSwitch={(isSwitchedOn) =>
-                                onSwitch(kind, isSwitchedOn)
-                            }
-                        />
+                        <span className="relative z-1 grid h-touch w-size-56-64 flex-none place-items-center">
+                            <Switch
+                                aria-labelledby={titleId}
+                                checked={isOn}
+                                onCheckedChange={(isSwitchedOn) =>
+                                    onSwitch(kind, isSwitchedOn)
+                                }
+                                variant="outline"
+                            />
+                        </span>
                     )}
                     <CollapsibleTrigger
                         aria-labelledby={titleId}
@@ -154,13 +138,8 @@ function KindRow({
                     </CollapsibleTrigger>
                 </div>
                 <CollapsibleContent>
-                    <div
-                        className="px-4 pb-3.5 text-[16px] leading-normal desktop:px-6.5 desktop:pb-4.5"
-                        ref={text}
-                    >
-                        <p {...{ [FOLD_PART_MARK]: '' }}>
-                            {t(`kinds.${kind}.text`)}
-                        </p>
+                    <div className="px-4 pb-3.5 text-[16px] leading-normal desktop:px-6.5 desktop:pb-4.5">
+                        <p>{t(`kinds.${kind}.text`)}</p>
                     </div>
                 </CollapsibleContent>
                 {kind !== ConsentKind.Functional && !isChosen && (
@@ -173,67 +152,6 @@ function KindRow({
                     </div>
                 )}
             </Collapsible>
-        </Enter>
-    );
-}
-
-type SwitchProps = {
-    readonly isOn: boolean;
-    readonly labelledBy: string;
-    readonly onSwitch: (isOn: boolean) => void;
-};
-
-function SwitchWithCrumbs({ isOn, labelledBy, onSwitch }: SwitchProps) {
-    const [throws, setThrows] = useState(0);
-
-    return (
-        <span className="relative z-1 grid h-touch w-size-56-64 flex-none place-items-center in-entering:[&_[data-slot=switch-thumb]]:animate-enter-nudge in-entering:[&_[data-slot=switch-thumb]]:[animation-composition:add]">
-            <Switch
-                aria-labelledby={labelledBy}
-                checked={isOn}
-                onCheckedChange={(isSwitchedOn) => {
-                    if (isSwitchedOn && !hasReducedMotion()) {
-                        setThrows(throws + 1);
-                    }
-                    onSwitch(isSwitchedOn);
-                }}
-                variant="outline"
-            />
-            {throws > 0 &&
-                CRUMB_ANGLES.map((angle, order) => (
-                    <Crumb
-                        angle={angle}
-                        key={`${throws}-${angle}`}
-                        order={order}
-                    />
-                ))}
-        </span>
-    );
-}
-
-type CrumbProps = {
-    readonly angle: number;
-    readonly order: number;
-};
-
-function Crumb({ angle, order }: CrumbProps) {
-    const radius = 26 + (order % 3) * 9;
-    const x = Math.cos((angle * Math.PI) / 180) * radius;
-    const y = Math.sin((angle * Math.PI) / 180) * radius;
-    const style: MotionStyle = {
-        '--crumb-wait': `${order * CRUMB_STEP}ms`,
-        '--crumb-x': `${x}px`,
-        '--crumb-y': `${y}px`,
-    };
-
-    return (
-        <i
-            aria-hidden
-            className={cn(
-                'pointer-events-none absolute start-1/2 top-1/2 -m-[3.5px] size-1.75 animate-throw-crumb rounded-[50%_42%_55%_46%]',
-                order % 2 === 0 ? 'bg-primary-700' : 'bg-primary-500',
-            )}
-            style={style}
-        />
+        </div>
     );
 }

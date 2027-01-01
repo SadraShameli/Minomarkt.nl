@@ -24,7 +24,6 @@ import {
 } from '~/components/human-check/human-check';
 import { LeaveQuestion } from '~/components/leave-question';
 import { showMessage } from '~/components/messages/messages';
-import { Enter } from '~/components/motion/enter';
 import { PlainLink } from '~/components/page/plain-link';
 import { TrapField } from '~/components/page/trap-field';
 import { Button } from '~/components/ui/button';
@@ -145,14 +144,14 @@ function Thanks() {
                 role="status"
                 tabIndex={-1}
             >
-                <Enter effect="drawing">
+                <div>
                     <ReviewDone className="mb-space-20-24 h-[94px] w-auto desktop:h-[140px]" />
-                </Enter>
-                <Enter effect="rise">
+                </div>
+                <div>
                     <p className="mt-space-11-12 text-[16px] leading-[1.4] desktop:text-[20px]">
                         {t('thanks')}
                     </p>
-                </Enter>
+                </div>
             </div>
         </Card>
     );

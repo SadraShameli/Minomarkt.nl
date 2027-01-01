@@ -10,8 +10,6 @@ import type { Locale } from '@minomarkt/shared/values/locale';
 import { ListName } from '@minomarkt/shared/values/measuring';
 import { useLocale, useTranslations } from 'next-intl';
 
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import type { PageLink } from '~/components/page/arrow-link';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import type { TrailLink } from '~/components/page/trail';
@@ -79,25 +77,17 @@ function DishUsage({
             {text !== '' && (
                 <>
                     <RowTitle>{t('usage')}</RowTitle>
-                    <Enter
-                        className="mt-space-16-20 max-w-[44em] text-pretty whitespace-pre-line desktop:text-[20px]"
-                        effect={EntranceEffect.Rise}
-                        render={<p />}
-                    >
+                    <p className="mt-space-16-20 max-w-[44em] text-pretty whitespace-pre-line desktop:text-[20px]">
                         {unbroken(text)}
-                    </Enter>
+                    </p>
                 </>
             )}
             {productNumber && (
-                <Enter
-                    className="text-15-16 not-first:mt-space-14-16"
-                    effect={EntranceEffect.Rise}
-                    render={<p />}
-                >
+                <p className="text-15-16 not-first:mt-space-14-16">
                     {t('productNumber', {
                         number: isolated(productNumber, locale),
                     })}
-                </Enter>
+                </p>
             )}
         </Panel>
     );

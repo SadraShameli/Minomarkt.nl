@@ -51,9 +51,6 @@ vi.mock('~/lib/on-demand', async () => {
 });
 vi.mock('motion/react', () => ({ useInView: () => browser.isNear }));
 vi.mock('~/components/messages', () => ({ showMissingPart }));
-vi.mock('~/components/motion/enter', () => ({
-    Enter: ({ children }: PropsWithChildren) => children,
-}));
 vi.mock('~/features/consent', () => ({
     allowMap,
     isMapAllowed: () => browser.isAllowed,

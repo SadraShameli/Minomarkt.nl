@@ -3,8 +3,6 @@ import { DeliveryPlace } from '@minomarkt/shared/values/measuring';
 import { ArrowUpRight } from 'lucide-react';
 
 import { type DrawingName, DRAWINGS } from '~/components/drawings';
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { OpeningLayout, PageOpening } from '~/components/page/page-opening';
 import type { TrailLink } from '~/components/page/trail';
 import { DELIVERY_PLACE_MARK } from '~/features/measuring';
@@ -44,19 +42,17 @@ export function CatalogueOpening({
 
     return (
         <PageOpening
-            after={(beat) => (
-                <Enter
-                    beat={beat}
+            after={
+                <div
                     className={cn(
                         'mt-4 flex max-w-[calc(100%-var(--bag-width)-12px)] flex-col items-start gap-1.5 font-semibold max-desktop:text-[16px] max-desktop:leading-[1.3] desktop:mt-6 desktop:max-w-none desktop:gap-x-space-23-28 desktop:gap-y-0 min-[1341px]:flex-row min-[1341px]:flex-wrap min-[1341px]:items-center',
                         hasIntro
                             ? 'max-[599px]:min-h-[max(92px,calc(var(--bag-width)*1.17-42px))]'
                             : 'max-desktop:min-h-[92px]',
                     )}
-                    effect={EntranceEffect.Rise}
                 >
                     <PickupStatus
-                        className="max-[599px]:min-h-[2lh] min-[1001px]:max-[1140px]:min-h-[2lh]"
+                        className="max-[599px]:min-h-[2lh] max-[429px]:min-h-[3lh] max-[345px]:min-h-[4lh] min-[1001px]:max-[1140px]:min-h-[2lh]"
                         status={status}
                     />
                     {deliveryUrl !== '' && (
@@ -74,8 +70,8 @@ export function CatalogueOpening({
                         </a>
                     )}
                     <OpeningGlide title={title} />
-                </Enter>
-            )}
+                </div>
+            }
             className={cn(
                 'min-h-0 pb-[26px] desktop:min-h-0 desktop:pb-space-49-60 min-[1001px]:col-start-1 min-[1001px]:row-start-1 min-[1001px]:ps-(--side-room) low:pb-12 desktop:[@media(min-height:1101px)]:min-h-0',
                 BAG_ROOM,

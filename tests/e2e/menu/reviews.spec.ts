@@ -231,14 +231,14 @@ test('a buyer is marked after approval, with the answer of the shop', async ({
             await expect(review).toContainText('Fijn om te lezen.', {
                 timeout: LOOK_AGAIN_MS,
             });
+            await expect(
+                page.getByRole('link', { name: /beoordeling/ }).first(),
+            ).toHaveAttribute('href', '#reviews', { timeout: LOOK_AGAIN_MS });
         }).toPass({ timeout: LONGEST_CACHE_MS });
         await expect(review).toContainText('Geverifieerde koper');
         await expect(
             review.getByRole('img', { name: '4 van 5 sterren' }),
         ).toBeVisible();
-        await expect(
-            page.getByRole('link', { name: /beoordeling/ }).first(),
-        ).toHaveAttribute('href', '#reviews');
     } finally {
         await decide(ownerPage, id, ReviewState.Approved, ReviewState.Refused);
     }

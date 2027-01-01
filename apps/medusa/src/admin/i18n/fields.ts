@@ -3,7 +3,7 @@ import {
     PriceRange,
     SocialIcon,
 } from '@minomarkt/shared/shapes/site-settings';
-import { ChatEvent } from '@minomarkt/shared/values/message-kinds';
+import { AlertGroup, ChatEvent } from '@minomarkt/shared/values/message-kinds';
 import {
     DepositMode,
     PayMethod,
@@ -550,6 +550,17 @@ export const fields = {
         },
         chats: {
             add: 'Chat toevoegen',
+            alerts: {
+                choices: {
+                    [AlertGroup.Orders]: 'Bestellingen en betalingen',
+                    [AlertGroup.Stock]: 'Voorraad en gerechten',
+                    [AlertGroup.Customers]: 'Klanten, punten en reviews',
+                    [AlertGroup.Settings]: 'Accounts en instellingen',
+                    [AlertGroup.Technical]: 'Techniek en storingen',
+                } satisfies Readonly<Record<AlertGroup, string>>,
+                hint: 'Kies Techniek alleen voor wie storingen oplost. Is er geen werkende chat met Techniek, dan krijgt iedereen die meldingen.',
+                label: 'Meldingen in de chat',
+            },
             bot: { label: 'Bot' },
             chatId: {
                 fault: 'Vul een nummer in dat er nog niet bij staat. Het mag met - beginnen.',

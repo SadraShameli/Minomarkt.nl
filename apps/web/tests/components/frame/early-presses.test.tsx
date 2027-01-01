@@ -166,6 +166,16 @@ it('opens only the last of two windows', () => {
     expect(done).toHaveBeenCalledExactlyOnceWith('two');
 });
 
+it('gives the press on a replaced link to the link in its place', () => {
+    const still = part('<a data-press-waits href="#one" id="still">Een</a>');
+    press(still);
+    still.remove();
+    part('<a data-press-waits href="#two" id="other">Twee</a>');
+    part('<a data-press-waits href="#one" id="loaded">Een</a>');
+    makeReady();
+    expect(done).toHaveBeenCalledExactlyOnceWith('loaded');
+});
+
 it('sends a form once in 30 seconds', () => {
     const form = part('<form action="/zoeken/" method="get"></form>');
     expect(submit(form).defaultPrevented).toBe(false);
@@ -244,6 +254,18 @@ describe('a page that moves under a press', () => {
         one.remove();
         expect(press(two, spot).defaultPrevented).toBe(true);
         expect(done).not.toHaveBeenCalled();
+    });
+
+    it('presses the link that came in the place of the touched one', () => {
+        const still = part(
+            '<a data-press-waits href="#one" id="still">Een</a>',
+        );
+        makeReady();
+        touch(still);
+        still.remove();
+        part('<a data-press-waits href="#one" id="loaded">Een</a>');
+        press(document.body, spot);
+        expect(done).toHaveBeenCalledExactlyOnceWith('loaded');
     });
 
     it('presses nothing in a form that is being sent', () => {
@@ -408,16 +430,6 @@ describe('a page that moves under a press', () => {
         vi.advanceTimersByTime(1);
         expect(movement.play).toHaveBeenCalledOnce();
         vi.unstubAllGlobals();
-    });
-
-    it('keeps a part moving that is pressed, until a key is used', () => {
-        const card = part(
-            '<div data-entered="entering"><button type="button">Kies</button></div>',
-        );
-        touch(card.querySelector('button') ?? card);
-        expect(card.dataset.held).toBe('');
-        window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }));
-        expect(card.dataset.held).toBeUndefined();
     });
 });
 

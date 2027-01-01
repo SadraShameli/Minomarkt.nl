@@ -13,7 +13,7 @@ import { readSettings } from '~/modules/system/settings/read';
 import { isConfirmed } from './email-address';
 import { GOOGLE_PROVIDER } from './move-identities';
 import { PASSWORD_PROVIDER, readIdentitiesOf } from './password-identity';
-import { readMessages } from './save-messages';
+import { readMessageChoices } from './save-messages';
 import { keepOffered, readOfferedTimes } from './save-pickup-time';
 
 function nameToShow(
@@ -51,25 +51,38 @@ async function readBalance(
     return { balance, pending };
 }
 
+async function readPerson(scope: MedusaContainer, customerId: string) {
+    const [customer, [profile]] = await Promise.all([
+        scope.resolve(Modules.CUSTOMER).retrieveCustomer(customerId),
+        scope
+            .resolve<PeopleService>(PEOPLE_MODULE)
+            .listCustomerProfiles({ customer_id: customerId }, { take: 1 }),
+    ]);
+    const messages = await readMessageChoices(
+        scope,
+        customer.email,
+        profile?.newsletter_consent ?? false,
+    );
+    return { customer, messages, profile };
+}
+
 export async function readAccount(
     scope: MedusaContainer,
     customerId: string,
 ): Promise<Account> {
     const [
-        { email, first_name, last_name, phone },
-        [profile],
+        {
+            customer: { email, first_name, last_name, phone },
+            messages,
+            profile,
+        },
         providers,
         points,
-        messages,
         pickupTimes,
     ] = await Promise.all([
-        scope.resolve(Modules.CUSTOMER).retrieveCustomer(customerId),
-        scope
-            .resolve<PeopleService>(PEOPLE_MODULE)
-            .listCustomerProfiles({ customer_id: customerId }, { take: 1 }),
+        readPerson(scope, customerId),
         readProviders(scope, customerId),
         readBalance(scope, customerId),
-        readMessages(scope, customerId),
         readOfferedTimes(),
     ]);
     return {

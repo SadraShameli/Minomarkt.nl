@@ -1,0 +1,39 @@
+apiVersion: 1
+datasources:
+    - name: Prometheus
+      type: prometheus
+      uid: prometheus
+      url: http://127.0.0.1:9090
+      isDefault: true
+      jsonData:
+          timeInterval: 60s
+    - name: Tempo
+      type: tempo
+      uid: tempo
+      url: http://127.0.0.1:3200
+      jsonData:
+          tracesToLogsV2:
+              datasourceUid: loki
+              customQuery: true
+              query: '{service_name=~".+"} | trace_id = "$${__trace.traceId}"'
+          tracesToProfiles:
+              datasourceUid: pyroscope
+              profileTypeId: process_cpu:cpu:nanoseconds:cpu:nanoseconds
+              customQuery: true
+              query: '{service_name="$${__span.tags["service.name"]}"}'
+    - name: Loki
+      type: loki
+      uid: loki
+      url: http://127.0.0.1:3100
+      jsonData:
+          derivedFields:
+              - name: trace_id
+                matcherType: label
+                matcherRegex: trace_id
+                url: '$${__value.raw}'
+                datasourceUid: tempo
+                urlDisplayLabel: Vraag
+    - name: Pyroscope
+      type: grafana-pyroscope-datasource
+      uid: pyroscope
+      url: http://127.0.0.1:4040

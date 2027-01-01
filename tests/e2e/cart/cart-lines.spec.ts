@@ -5,7 +5,7 @@ import { AccountPage } from '../account/account-page.ts';
 import { openReady } from '../fixtures/ready.ts';
 import { readSetting, secureSite } from '../fixtures/settings.ts';
 import { OrderSteps } from '../menu/order-steps.ts';
-import { dishPage, ONE_PROJECT } from '../menu/shop-data.ts';
+import { dishPage } from '../menu/shop-data.ts';
 import { expect, test } from '../pages/catalogue.ts';
 import { CART, CartPage, CHECKOUT } from './cart-page.ts';
 import {
@@ -110,7 +110,7 @@ test('1.5 changed choices stay in place and become equal', async ({
     await expect(steps.choice(group, first)).toBeChecked();
     await steps.choice(group, third).check();
     await expect(steps.submit).toContainText('Opslaan');
-    await steps.submit.click();
+    await steps.send();
     await steps.isGone();
     await expect(cart.lines.first()).toContainText(third);
     await expect(cart.lines).toHaveCount(3);
@@ -118,7 +118,7 @@ test('1.5 changed choices stay in place and become equal', async ({
     await change(cart.lines.last()).click();
     await steps.isReady();
     await steps.choice(group, third).check();
-    await steps.submit.click();
+    await steps.send();
     await steps.isGone();
     await expect(cart.lines).toHaveCount(2);
     await cart.holds(3);
@@ -271,11 +271,7 @@ test('2.4 a dish that went off closes the checkout', async ({
     make,
     menu,
     page,
-}, { project }) => {
-    test.skip(
-        project.name !== ONE_PROJECT,
-        'All browsers share the dishes of one shop.',
-    );
+}) => {
     const cart = new CartPage(page);
     const dish = await menu.shown(await make.dish());
     await cart.addDish(dish);

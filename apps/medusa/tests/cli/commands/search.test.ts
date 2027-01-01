@@ -12,6 +12,7 @@ import { SEARCH_LISTS } from '~/workflows/search/search-lists';
 
 const calls = vi.hoisted(() => ({
     fillList: vi.fn(),
+    forgetFingerprint: vi.fn(),
     putSearchSettings: vi.fn(),
     readSearchLists: vi.fn(),
     refresh: vi.fn(),
@@ -26,6 +27,7 @@ vi.mock('~/modules/staff/access/log', async (load) => ({
 }));
 vi.mock('~/lib/outside-copy', () => ({
     SendResult: { Closed: 'closed', Done: 'done', Waiting: 'waiting' },
+    forgetFingerprint: calls.forgetFingerprint,
     sendOutsideCopy: calls.sendOutsideCopy,
 }));
 vi.mock('~/integrations/algolia', () => ({
@@ -38,7 +40,7 @@ vi.mock('~/workflows/search/count-sales-rank', () => ({
 }));
 vi.mock('~/workflows/search/fill-list', () => ({
     fillList: calls.fillList,
-    withOneMenu: (_scope: unknown, work: () => Promise<unknown>) => work(),
+    withOneReading: (_scope: unknown, work: () => Promise<unknown>) => work(),
 }));
 vi.mock('~/workflows/search/index-settings', () => ({
     algoliaOptionsFor: () => ({
@@ -154,6 +156,18 @@ describe('search sync', () => {
             ]),
         );
         expect(calls.sendOutsideCopy).not.toHaveBeenCalled();
+    });
+
+    it('compares with Algolia also when nothing changed since', async () => {
+        calls.sendOutsideCopy.mockResolvedValue('done');
+        await runCli('search', 'sync', ...OWNER_CONFIRMS);
+        expect(calls.forgetFingerprint).toHaveBeenCalledWith(
+            expect.anything(),
+            { service: 'algolia', subject: 'site' },
+        );
+        expect(
+            calls.forgetFingerprint.mock.invocationCallOrder[0],
+        ).toBeLessThan(calls.sendOutsideCopy.mock.invocationCallOrder[0] ?? 0);
     });
 
     it('says when Algolia did not take the changes', async () => {

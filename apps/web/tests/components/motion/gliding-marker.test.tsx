@@ -8,7 +8,7 @@ const { hasReducedMotion, play } = vi.hoisted(() => ({
     play: vi.fn(),
 }));
 
-vi.mock('~/components/motion/effects', () => ({ play }));
+vi.mock('~/components/motion/play', () => ({ play }));
 vi.mock('~/components/motion/reduced', () => ({ hasReducedMotion }));
 
 const LISTS: Readonly<Record<string, DOMRect>> = {

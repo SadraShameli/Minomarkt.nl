@@ -1,13 +1,5 @@
 import { useId } from 'react';
 
-import { MovementName } from '~/components/drawings/motions';
-import { MovingDrawing } from '~/components/drawings/moving-drawing';
-import type { MotionStyle } from '~/components/motion/timing';
-
-function away(x: string, y: string): MotionStyle {
-    return { '--slice-x': x, '--slice-y': y };
-}
-
 function Pizza({ slices }: { readonly slices: number }) {
     const id = useId();
 
@@ -464,7 +456,7 @@ function Pizza({ slices }: { readonly slices: number }) {
                 fill="var(--color-primary-500)"
             />
             {slices > 0 && (
-                <g data-part="slice" style={away('21.9px', '-66.5px')}>
+                <g>
                     <g transform="translate(1.2 -3.7) rotate(-1.10 200 200)">
                         <g clipPath={`url(#${id}-0)`}>
                             <use href={`#${id}-base`} />
@@ -577,7 +569,7 @@ function Pizza({ slices }: { readonly slices: number }) {
                 </g>
             )}
             {slices > 1 && (
-                <g data-part="slice" style={away('56.4px', '-41.4px')}>
+                <g>
                     <g transform="translate(4.8 -3.5) rotate(-0.09 200 200)">
                         <g clipPath={`url(#${id}-1)`}>
                             <use href={`#${id}-base`} />
@@ -712,7 +704,7 @@ function Pizza({ slices }: { readonly slices: number }) {
                 </g>
             )}
             {slices > 2 && (
-                <g data-part="slice" style={away('70.0px', '-2.3px')}>
+                <g>
                     <g transform="translate(1.5 -0.1) rotate(0.39 200 200)">
                         <g clipPath={`url(#${id}-2)`}>
                             <use href={`#${id}-base`} />
@@ -845,7 +837,7 @@ function Pizza({ slices }: { readonly slices: number }) {
                 </g>
             )}
             {slices > 3 && (
-                <g data-part="slice" style={away('57.6px', '39.7px')}>
+                <g>
                     <g transform="translate(3.5 2.4) rotate(-1.47 200 200)">
                         <g clipPath={`url(#${id}-3)`}>
                             <use href={`#${id}-base`} />
@@ -958,7 +950,7 @@ function Pizza({ slices }: { readonly slices: number }) {
                 </g>
             )}
             {slices > 4 && (
-                <g data-part="slice" style={away('20.6px', '66.9px')}>
+                <g>
                     <g transform="translate(1.0 3.4) rotate(-0.21 200 200)">
                         <g clipPath={`url(#${id}-4)`}>
                             <use href={`#${id}-base`} />
@@ -1073,7 +1065,7 @@ function Pizza({ slices }: { readonly slices: number }) {
                 </g>
             )}
             {slices > 5 && (
-                <g data-part="slice" style={away('-21.6px', '66.6px')}>
+                <g>
                     <g transform="translate(-1.2 3.7) rotate(-0.11 200 200)">
                         <g clipPath={`url(#${id}-5)`}>
                             <use href={`#${id}-base`} />
@@ -1206,7 +1198,7 @@ function Pizza({ slices }: { readonly slices: number }) {
                 </g>
             )}
             {slices > 6 && (
-                <g data-part="slice" style={away('-56.6px', '41.2px')}>
+                <g>
                     <g transform="translate(-2.0 1.4) rotate(-0.33 200 200)">
                         <g clipPath={`url(#${id}-6)`}>
                             <use href={`#${id}-base`} />
@@ -1339,7 +1331,7 @@ function Pizza({ slices }: { readonly slices: number }) {
                 </g>
             )}
             {slices > 7 && (
-                <g data-part="slice" style={away('-70.0px', '0.8px')}>
+                <g>
                     <g transform="translate(-6.0 0.1) rotate(0.10 200 200)">
                         <g clipPath={`url(#${id}-7)`}>
                             <use href={`#${id}-base`} />
@@ -1466,7 +1458,7 @@ function Pizza({ slices }: { readonly slices: number }) {
                 </g>
             )}
             {slices > 8 && (
-                <g data-part="slice" style={away('-57.7px', '-39.6px')}>
+                <g>
                     <g transform="translate(-2.2 -1.5) rotate(-1.40 200 200)">
                         <g clipPath={`url(#${id}-8)`}>
                             <use href={`#${id}-base`} />
@@ -1591,7 +1583,7 @@ function Pizza({ slices }: { readonly slices: number }) {
                 </g>
             )}
             {slices > 9 && (
-                <g data-part="slice" style={away('-21.7px', '-66.6px')}>
+                <g>
                     <g transform="translate(-1.1 -3.4) rotate(-0.17 200 200)">
                         <g clipPath={`url(#${id}-9)`}>
                             <use href={`#${id}-base`} />
@@ -1729,8 +1721,8 @@ function Pizza({ slices }: { readonly slices: number }) {
 
 export function PointsPizza({ slices }: { readonly slices: number }) {
     return (
-        <MovingDrawing movement={MovementName.PointsPizza}>
+        <span className="block [&>svg]:overflow-visible">
             <Pizza slices={slices} />
-        </MovingDrawing>
+        </span>
     );
 }

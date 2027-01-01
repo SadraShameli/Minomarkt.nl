@@ -1,4 +1,5 @@
-import { render } from '@testing-library/react';
+import { fireEvent, render } from '@testing-library/react';
+import { createElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Sheet } from '~/features/menu-designs/kit/sheet';
@@ -85,6 +86,33 @@ describe('a sheet that fits its letters', () => {
         fonts.status = 'loaded';
         fonts.dispatchEvent(new Event('loadingdone'));
         expect(sheet.dataset.fitReady).toBeDefined();
+    });
+
+    it('fits again for a photo only when its box becomes another size', () => {
+        pretendSizes(() => false);
+        fonts.status = 'loaded';
+        const isComplete = vi
+            .spyOn(HTMLImageElement.prototype, 'complete', 'get')
+            .mockReturnValue(false);
+        const { container, getByAltText } = render(
+            <Sheet>{createElement('img', { alt: 'Pizza' })}</Sheet>,
+        );
+        const sheet = sheetOf(container);
+        const fit = vi.spyOn(sheet.style, 'setProperty');
+        fireEvent.load(getByAltText('Pizza'));
+        expect(fit).not.toHaveBeenCalled();
+        expect(sheet.dataset.fitReady).toBeUndefined();
+
+        isComplete.mockReturnValue(true);
+        fireEvent.load(getByAltText('Pizza'));
+        expect(fit).not.toHaveBeenCalled();
+        expect(sheet.dataset.fitReady).toBeDefined();
+
+        vi.spyOn(getByAltText('Pizza'), 'offsetWidth', 'get').mockReturnValue(
+            40,
+        );
+        fireEvent.load(getByAltText('Pizza'));
+        expect(fit).toHaveBeenCalled();
     });
 
     it('stops listening when it goes', () => {

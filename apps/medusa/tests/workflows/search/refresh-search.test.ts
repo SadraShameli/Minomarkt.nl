@@ -24,6 +24,11 @@ vi.mock('~/workflows/messages/raise-alert', async () => {
     };
 });
 
+vi.mock('~/workflows/search/fill-list', async (original) => ({
+    ...(await original<object>()),
+    withOneReading: (_scope: unknown, work: () => Promise<unknown>) => work(),
+}));
+
 const reindex = vi.fn();
 const error = vi.fn();
 
@@ -107,7 +112,14 @@ describe('refreshing the search', () => {
             }
         });
         await expect(refresh()).resolves.toEqual({
-            failed: [{ error: 'Error 403', list: 'dishes', status: 403 }],
+            failed: [
+                {
+                    error: 'Error 403',
+                    isOverQuota: false,
+                    list: 'dishes',
+                    status: 403,
+                },
+            ],
             rebuilt: SEARCH_LISTS.filter((list) => list !== 'dishes'),
             refused: [],
         });

@@ -8,10 +8,7 @@ import { type ComponentType, useEffect, useRef } from 'react';
 import { Dinner } from '~/components/drawings/dinner';
 import type { DrawingProps } from '~/components/drawings/drawing';
 import { Envelope } from '~/components/drawings/envelope';
-import { MovementName } from '~/components/drawings/motions';
-import { MovingDrawing } from '~/components/drawings/moving-drawing';
 import { BareInfo } from '~/components/icons';
-import { Enter } from '~/components/motion/enter';
 import { cn } from '~/lib/utils';
 
 interface RequestThanksProps {
@@ -20,13 +17,12 @@ interface RequestThanksProps {
 }
 
 interface ThanksDrawing {
-    readonly movement: MovementName;
     readonly Picture: ComponentType<DrawingProps>;
 }
 
 const THANKS_DRAWINGS: Readonly<Record<FormKind, ThanksDrawing | null>> = {
-    [FormKind.Catering]: { movement: MovementName.Dinner, Picture: Dinner },
-    [FormKind.Contact]: { movement: MovementName.Envelope, Picture: Envelope },
+    [FormKind.Catering]: { Picture: Dinner },
+    [FormKind.Contact]: { Picture: Envelope },
     [FormKind.Newsletter]: null,
 };
 
@@ -67,32 +63,28 @@ export function RequestThanks({ form, isWaiting }: RequestThanksProps) {
         );
     }
 
-    const { movement, Picture } = drawing;
+    const { Picture } = drawing;
 
     return (
         <div
             className="flex flex-col items-center py-5 text-center text-balance outline-none desktop:py-12"
-            data-drawing-area
             ref={place}
             role="status"
             tabIndex={-1}
         >
-            <Enter effect="drawing">
-                <MovingDrawing
-                    className="mb-space-20-24 [&>svg]:h-[94px] [&>svg]:w-auto desktop:[&>svg]:h-[140px]"
-                    movement={movement}
-                >
+            <div>
+                <span className="mb-space-20-24 block [&>svg]:h-[94px] [&>svg]:w-auto [&>svg]:overflow-visible desktop:[&>svg]:h-[140px]">
                     <Picture />
-                </MovingDrawing>
-            </Enter>
-            <Enter effect="rise">
+                </span>
+            </div>
+            <div>
                 <p className="text-[37px] leading-none font-extrabold tracking-[-0.03em] desktop:text-[60px]">
                     {t('title')}
                 </p>
                 <p className="mt-space-11-12 text-[16px] leading-[1.4] desktop:text-[20px]">
                     {t(form)}
                 </p>
-            </Enter>
+            </div>
         </div>
     );
 }

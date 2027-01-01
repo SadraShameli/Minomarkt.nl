@@ -3,9 +3,6 @@
 import type { ShopStatus } from '@minomarkt/shared/shapes/pickup';
 import { useTranslations } from 'next-intl';
 
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
-import { SplitWords } from '~/components/motion/split-title';
 import { useClock } from '~/components/page/opening-status';
 import { openingAt, openingOfDay } from '~/components/page/opening-text';
 import { unbroken } from '~/lib/unbroken';
@@ -65,13 +62,7 @@ export function OpeningTitle({
                     key={label}
                 />
             ))}
-            <Enter
-                className={titleClass(text)}
-                effect={EntranceEffect.Title}
-                render={<h2 />}
-            >
-                <SplitWords>{text}</SplitWords>
-            </Enter>
+            <h2 className={titleClass(text)}>{text}</h2>
         </div>
     );
 }

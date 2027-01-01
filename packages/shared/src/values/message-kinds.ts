@@ -142,6 +142,78 @@ export const AlertKind = {
 
 export type AlertKind = (typeof AlertKind)[keyof typeof AlertKind];
 
+export const AlertGroup = {
+    Orders: 'orders',
+    Stock: 'stock',
+    Customers: 'customers',
+    Settings: 'settings',
+    Technical: 'technical',
+} as const;
+
+export type AlertGroup = (typeof AlertGroup)[keyof typeof AlertGroup];
+
+export const ALERT_GROUPS = {
+    [AlertKind.OrderNew]: AlertGroup.Orders,
+    [AlertKind.OrderCancelled]: AlertGroup.Orders,
+    [AlertKind.OrderFailed]: AlertGroup.Orders,
+    [AlertKind.OrderDue]: AlertGroup.Orders,
+    [AlertKind.OrderOverdue]: AlertGroup.Orders,
+    [AlertKind.RefundFailed]: AlertGroup.Orders,
+    [AlertKind.Chargeback]: AlertGroup.Orders,
+    [AlertKind.OutsideRefund]: AlertGroup.Orders,
+    [AlertKind.LatePayment]: AlertGroup.Orders,
+    [AlertKind.PaidOnlineAfterAll]: AlertGroup.Orders,
+    [AlertKind.PaymentSentBack]: AlertGroup.Orders,
+    [AlertKind.PaymentCheck]: AlertGroup.Orders,
+    [AlertKind.StockLow]: AlertGroup.Stock,
+    [AlertKind.StockOut]: AlertGroup.Stock,
+    [AlertKind.StockBelow]: AlertGroup.Stock,
+    [AlertKind.PointsFailed]: AlertGroup.Customers,
+    [AlertKind.PointsSkipped]: AlertGroup.Customers,
+    [AlertKind.PointsShort]: AlertGroup.Customers,
+    [AlertKind.PointsNegative]: AlertGroup.Customers,
+    [AlertKind.WelcomeTwice]: AlertGroup.Orders,
+    [AlertKind.ReviewNew]: AlertGroup.Customers,
+    [AlertKind.AccountNew]: AlertGroup.Customers,
+    [AlertKind.PasswordChanged]: AlertGroup.Settings,
+    [AlertKind.StaffEmailChanged]: AlertGroup.Settings,
+    [AlertKind.EmailByHand]: AlertGroup.Customers,
+    [AlertKind.PrivacyRequest]: AlertGroup.Customers,
+    [AlertKind.OptOutFailed]: AlertGroup.Technical,
+    [AlertKind.SmsFailed]: AlertGroup.Orders,
+    [AlertKind.MessageFailed]: AlertGroup.Technical,
+    [AlertKind.BotRemoved]: AlertGroup.Technical,
+    [AlertKind.BotBlocked]: AlertGroup.Technical,
+    [AlertKind.BotPromoted]: AlertGroup.Technical,
+    [AlertKind.ChatRenumbered]: AlertGroup.Technical,
+    [AlertKind.DishNoVat]: AlertGroup.Stock,
+    [AlertKind.PreorderNoLimit]: AlertGroup.Stock,
+    [AlertKind.PublishRefused]: AlertGroup.Stock,
+    [AlertKind.KeysUnreadable]: AlertGroup.Technical,
+    [AlertKind.MailboxConfirm]: AlertGroup.Settings,
+    [AlertKind.MailboxChanged]: AlertGroup.Settings,
+    [AlertKind.PaymentWayOn]: AlertGroup.Settings,
+    [AlertKind.OrderingStillOff]: AlertGroup.Orders,
+    [AlertKind.ChoiceStockWrong]: AlertGroup.Stock,
+    [AlertKind.SearchRefreshRefused]: AlertGroup.Technical,
+    [AlertKind.PaymentAvailability]: AlertGroup.Technical,
+    [AlertKind.CardUnavailable]: AlertGroup.Technical,
+    [AlertKind.GoogleFailed]: AlertGroup.Technical,
+    [AlertKind.FiguresDiffer]: AlertGroup.Technical,
+    [AlertKind.EraseFailed]: AlertGroup.Technical,
+    [AlertKind.JobFailed]: AlertGroup.Technical,
+    [AlertKind.MailLimitReached]: AlertGroup.Technical,
+} as const satisfies Readonly<
+    Record<Exclude<AlertKind, typeof AlertKind.RequestNew>, AlertGroup>
+>;
+
+export const GROUPS_OF_NEW_CHAT: readonly AlertGroup[] = [
+    AlertGroup.Orders,
+    AlertGroup.Stock,
+    AlertGroup.Customers,
+    AlertGroup.Settings,
+];
+
 export const ReportKind = {
     Morning: 'morning',
     Evening: 'evening',

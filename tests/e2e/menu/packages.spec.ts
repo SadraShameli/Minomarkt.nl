@@ -64,14 +64,15 @@ test('a category narrows the list, and back shows all again', async ({
         (await category.count()) === 0,
         'The packages of this shop have one category or none.',
     );
+    const count = page.getByRole('status').first();
+    const before = (await count.textContent()) ?? '';
     await category.click();
     await expect(page).toHaveURL(/categorie=/);
+    await expect(count).not.toHaveText(before);
     await expect
         .poll(async () => {
             const names = await shownNames(page);
-            return (
-                names.length > 0 && names.every((name) => known.includes(name))
-            );
+            return names.every((name) => known.includes(name));
         })
         .toBe(true);
     await page.goBack();

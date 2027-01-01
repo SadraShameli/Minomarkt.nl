@@ -28,6 +28,10 @@ export const VERSION_FOLLOWS = { shop_version_follows: true } as const;
 
 const VersionFollows = z.object({ shop_version_follows: z.literal(true) });
 
+export function hasVersionLater(additionalData: unknown): boolean {
+    return VersionFollows.safeParse(additionalData).success;
+}
+
 const StoredVariants = z.array(z.object({ id: z.string() }));
 
 interface ChangedProducts {
@@ -109,8 +113,11 @@ async function writeProducts(
             filters: { product_id: productIds },
         });
     const variantIds = StoredVariants.parse(data).map(({ id }) => id);
-    const prices = await keepPrices(container, variantIds, eventGroupId);
-    if (VersionFollows.safeParse(additional_data).success) {
+    const versionFollows = hasVersionLater(additional_data);
+    const prices = await keepPrices(container, variantIds, eventGroupId, {
+        versionFollows,
+    });
+    if (versionFollows) {
         return { prices, versions: null };
     }
     try {

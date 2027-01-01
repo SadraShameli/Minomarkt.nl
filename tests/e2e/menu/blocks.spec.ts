@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import { z } from 'zod';
 
 import { expect, test } from '../content/content-test.ts';
+import { OWN_ADDRESS } from '../fixtures/store.ts';
 import type { ContentAdmin } from '../pages/content.ts';
 import { ONE_PROJECT } from './shop-data.ts';
 
@@ -92,7 +93,8 @@ test('chosen packages stand in their order, and all without a choice', async ({
     const { packages } = await menu.read();
     const first = await menu.package();
     const second = packages.find(
-        ({ available, id }) => available && id !== first.id,
+        ({ address, available, id }) =>
+            available && id !== first.id && !address.startsWith(OWN_ADDRESS),
     );
     if (second === undefined) {
         throw new Error('The menu needs two packages.');

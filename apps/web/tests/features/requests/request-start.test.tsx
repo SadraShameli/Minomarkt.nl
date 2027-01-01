@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { type ReactElement, type ReactNode, useState } from 'react';
+import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { RequestStart } from '~/features/requests/request-start';
@@ -7,18 +7,6 @@ import { RequestStart } from '~/features/requests/request-start';
 const { hasReducedMotion } = vi.hoisted(() => ({ hasReducedMotion: vi.fn() }));
 
 vi.mock('~/components/motion/reduced', () => ({ hasReducedMotion }));
-vi.mock('~/components/motion/enter', async () => {
-    const { cloneElement } = await import('react');
-    return {
-        Enter: ({
-            children,
-            render: element,
-        }: {
-            children: ReactNode;
-            render: ReactElement<{ children?: ReactNode }>;
-        }) => cloneElement(element, {}, children),
-    };
-});
 
 const LOADING = { timeout: 9000 };
 const scrollIntoView = vi.fn();

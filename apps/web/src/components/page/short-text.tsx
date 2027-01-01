@@ -2,76 +2,86 @@
 
 import { useLayoutEffect, useRef, useState } from 'react';
 
+import { DOTS, type Measured, shownLengths } from './shown-lengths';
+
 interface ShownText {
     readonly length: number;
     readonly text: string;
 }
 
-const WORD = /[^ \n\t]+/g;
-const INGREDIENT_ENDS: ReadonlySet<string> = new Set([',', '،']);
-const LOOSE_WORDS = [
-    'de|een|en|het|in|met|naar|of|op|uit|van|voor',
-    'a|an|and|the|on|or|from|with|for|to',
-    'aus|auf|das|der|die|ein|eine|für|im|mit|oder|und|vom|von|zu',
-    've|veya|ile|bir',
-    'أو|على|عن|في|مع|من|إلى',
-    'از|با|به|در|و|یا',
-    'albo|dla|do|i|lub|na|od|oraz|w|z|ze',
-    'або|в|для|до|з|зі|із|і|й|на|та|у',
-].join('|');
-const LOOSE_END = new RegExp(
-    String.raw`(?:[\s,،;:.]|\s(?:${LOOSE_WORDS}))+$`,
-    'iu',
-);
-const LEAST_KEPT = 0.6;
-const DOTS = '…';
-
-export function shownLength(
-    text: string,
-    fits: (shown: string) => boolean,
-): number {
-    if (fits(text)) {
-        return text.length;
-    }
-    const ends = [...text.matchAll(WORD)].map(
-        ({ 0: word, index }) => index + word.length,
-    );
-    const kept = (count: number) =>
-        text.slice(0, ends[count - 1]).replace(LOOSE_END, '');
-    let most = 1;
-    let tooMany = ends.length;
-    while (tooMany - most > 1) {
-        const middle = Math.floor((most + tooMany) / 2);
-        if (fits(`${kept(middle)}${DOTS}`)) {
-            most = middle;
-        } else {
-            tooMany = middle;
-        }
-    }
-    const ingredients =
-        ends
-            .slice(0, most)
-            .findLastIndex((end) => INGREDIENT_ENDS.has(text.charAt(end - 1))) +
-        1;
-    return kept(ingredients >= most * LEAST_KEPT ? ingredients : most).length;
+interface Box {
+    readonly show: (shown: ShownText) => void;
+    readonly text: string;
+    readonly width: number;
 }
 
-function measure(box: HTMLElement, text: string, width: number): number {
-    const ruler = box.cloneNode(false) as HTMLElement;
+const boxes = new Map<Element, Box>();
+let isWaitingForLetters = false;
+
+function rulerOf(element: Element, width: number): HTMLElement {
+    const ruler = element.cloneNode(false) as HTMLElement;
     ruler.ariaHidden = 'true';
     ruler.style.position = 'absolute';
     ruler.style.visibility = 'hidden';
     ruler.style.width = `${width}px`;
-    const words = document.createTextNode('');
-    ruler.append(words);
-    box.after(ruler);
-    const length = shownLength(text, (shown) => {
-        words.data = shown;
-        return ruler.scrollHeight <= ruler.clientHeight + 1;
-    });
-    ruler.remove();
-    return length;
+    return ruler;
 }
+
+function measuredBy(ruler: HTMLElement, text: string): Measured {
+    return {
+        fits: () => ruler.scrollHeight <= ruler.clientHeight + 1,
+        text,
+        write: (shown) => {
+            ruler.textContent = shown;
+        },
+    };
+}
+
+function fit(elements: Iterable<Element>): void {
+    const fitted = [...elements].flatMap((element) => {
+        const box = boxes.get(element);
+        return box && box.width > 0
+            ? [{ box, element, ruler: rulerOf(element, box.width) }]
+            : [];
+    });
+    for (const { element, ruler } of fitted) {
+        element.after(ruler);
+    }
+    const lengths = shownLengths(
+        fitted.map(({ box, ruler }) => measuredBy(ruler, box.text)),
+    );
+    for (const [place, { box, ruler }] of fitted.entries()) {
+        const { show, text } = box;
+        ruler.remove();
+        show({ length: lengths[place] ?? text.length, text });
+    }
+}
+
+async function fitWithLetters(): Promise<void> {
+    if (isWaitingForLetters || document.fonts.status === 'loaded') {
+        return;
+    }
+    isWaitingForLetters = true;
+    await document.fonts.ready;
+    isWaitingForLetters = false;
+    fit(boxes.keys());
+}
+
+function followSizes(entries: readonly ResizeObserverEntry[]): void {
+    const changed = entries.filter(({ borderBoxSize: [size], target }) => {
+        const box = boxes.get(target);
+        const width = size?.inlineSize ?? 0;
+        if (box === undefined || box.width === width) {
+            return false;
+        }
+        boxes.set(target, { ...box, width });
+        return true;
+    });
+    fit(changed.map(({ target }) => target));
+    void fitWithLetters();
+}
+
+let sizes: ResizeObserver | undefined;
 
 export function ShortText({
     children: text,
@@ -80,40 +90,28 @@ export function ShortText({
     children: string;
     className?: string;
 }) {
-    const box = useRef<HTMLParagraphElement>(null);
+    const paragraph = useRef<HTMLParagraphElement>(null);
     const [shown, setShown] = useState<ShownText | null>(null);
 
     useLayoutEffect(() => {
-        const element = box.current;
+        const element = paragraph.current;
         if (!element) {
             return undefined;
         }
-        let isGone = false;
-        let width = 0;
-        const fit = () => {
-            if (!isGone && width > 0) {
-                setShown({ length: measure(element, text, width), text });
-            }
-        };
-        const sizes = new ResizeObserver(([entry]) => {
-            const newWidth = entry?.borderBoxSize[0]?.inlineSize ?? 0;
-            if (newWidth !== width) {
-                width = newWidth;
-                fit();
-            }
-        });
-        sizes.observe(element);
-        void document.fonts.ready.then(fit);
+        sizes ??= new ResizeObserver(followSizes);
+        const followed = sizes;
+        boxes.set(element, { show: setShown, text, width: 0 });
+        followed.observe(element);
         return () => {
-            isGone = true;
-            sizes.disconnect();
+            boxes.delete(element);
+            followed.unobserve(element);
         };
     }, [text]);
 
     const length = shown?.text === text ? shown.length : text.length;
 
     return (
-        <p className={className} ref={box}>
+        <p className={className} ref={paragraph}>
             {text.slice(0, length)}
             {length < text.length && (
                 <>

@@ -364,6 +364,14 @@
                 "amountCents": 2830,
                 "cause": "paid_twice"
             }
+        },
+        {
+            "kind": "keys_unreadable",
+            "values": {
+                "alert": "keys_unreadable",
+                "fault": "quota_used",
+                "service": "algolia"
+            }
         }
     ],
     "mails": [

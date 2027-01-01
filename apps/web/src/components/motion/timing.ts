@@ -10,21 +10,3 @@ export const Easing = {
 export type Easing = (typeof Easing)[keyof typeof Easing];
 
 export type MotionStyle = CSSProperties & Record<`--${string}`, string>;
-
-export const LONGEST_WAIT = 1400;
-
-export interface Turn {
-    readonly isImmediate: boolean;
-    readonly step: number;
-}
-
-export function waitsOf(turns: readonly Turn[], firstWait: number): number[] {
-    let next = Math.min(Math.max(0, firstWait), LONGEST_WAIT);
-
-    return turns.map(({ isImmediate, step }) => {
-        const wait = isImmediate ? 0 : next;
-        next = Math.min(next + step, LONGEST_WAIT);
-
-        return wait;
-    });
-}

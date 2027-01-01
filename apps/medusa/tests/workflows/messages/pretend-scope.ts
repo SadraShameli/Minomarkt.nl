@@ -6,6 +6,10 @@ import {
     Modules,
 } from '@medusajs/framework/utils';
 import { pretendEventBus } from '@minomarkt/medusa/tests/workflows/pretend-event-bus';
+import {
+    AlertGroup,
+    GROUPS_OF_NEW_CHAT,
+} from '@minomarkt/shared/values/message-kinds';
 import { vi } from 'vitest';
 
 import { ORDERS_MODULE } from '~/modules/orders/index';
@@ -16,6 +20,7 @@ import type { AddedMessage, NewMessage } from '~/modules/system/service';
 import { TELEGRAM_MODULE } from '~/modules/telegram/index';
 
 export interface PretendChat {
+    readonly alerts: readonly AlertGroup[];
     readonly bot: string;
     readonly chat_id: string;
     readonly forms: readonly string[];
@@ -41,6 +46,7 @@ export interface Pretend {
 
 export const CHATS: readonly PretendChat[] = [
     {
+        alerts: GROUPS_OF_NEW_CHAT,
         bot: 'kitchen',
         chat_id: '-1000000000001',
         forms: ['catering', 'contact'],
@@ -48,6 +54,7 @@ export const CHATS: readonly PretendChat[] = [
         last_fault: null,
     },
     {
+        alerts: Object.values(AlertGroup),
         bot: 'kitchen',
         chat_id: '1001',
         forms: [],
@@ -55,6 +62,7 @@ export const CHATS: readonly PretendChat[] = [
         last_fault: null,
     },
     {
+        alerts: GROUPS_OF_NEW_CHAT,
         bot: 'kitchen',
         chat_id: '1002',
         forms: [],
@@ -62,6 +70,7 @@ export const CHATS: readonly PretendChat[] = [
         last_fault: null,
     },
     {
+        alerts: Object.values(AlertGroup),
         bot: 'off',
         chat_id: '1001',
         forms: [],
@@ -121,8 +130,12 @@ export function makePretend(): Pretend {
             listBlockedAddresses: async ({
                 email_key,
             }: {
-                email_key: string;
-            }) => (blocked.has(email_key) ? [{ id: 'blocked_1' }] : []),
+                email_key: string | string[];
+            }) =>
+                [email_key]
+                    .flat()
+                    .filter((key) => blocked.has(key))
+                    .map((key) => ({ email_key: key, id: 'blocked_1' })),
             listCustomerProfiles: async () =>
                 languages.customer === null
                     ? []

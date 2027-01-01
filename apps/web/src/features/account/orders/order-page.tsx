@@ -3,8 +3,6 @@ import { useLocale, useTranslations } from 'next-intl';
 
 import { ChosenWords } from '~/components/chosen-words';
 import { DrawingName } from '~/components/drawings/names';
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { ArrowLink } from '~/components/page/arrow-link';
 import { ButtonLink } from '~/components/page/button-link';
 import { PageTitle } from '~/components/page/page-title';
@@ -31,12 +29,9 @@ function BackLink() {
     const t = useTranslations('account.frame.titles');
 
     return (
-        <Enter
-            className="mt-[calc(-4px-var(--account-room)*0.032)] mb-0.5 w-fit desktop:mt-[calc(var(--account-room)*-0.067)] desktop:mb-[calc(4px+var(--account-room)*0.027)]"
-            effect={EntranceEffect.Rise}
-        >
+        <div className="mt-[calc(-4px-var(--account-room)*0.032)] mb-0.5 w-fit desktop:mt-[calc(var(--account-room)*-0.067)] desktop:mb-[calc(4px+var(--account-room)*0.027)]">
             <ArrowLink isBack link={{ title: t('orders'), url: ORDERS }} />
-        </Enter>
+        </div>
     );
 }
 
@@ -106,7 +101,7 @@ export function OrderNotFound({
             opening={
                 <>
                     <BackLink />
-                    <PageTitle beat={0} title={t('notFound')} />
+                    <PageTitle title={t('notFound')} />
                 </>
             }
             section={AccountSection.Order}

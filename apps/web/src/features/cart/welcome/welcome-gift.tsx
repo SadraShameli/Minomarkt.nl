@@ -3,8 +3,6 @@
 import { useTranslations } from 'next-intl';
 import { type PointerEvent, type RefObject, useRef } from 'react';
 
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { hasReducedMotion } from '~/components/motion/reduced';
 import type { PageLink } from '~/components/page/arrow-link';
 import { Button } from '~/components/ui/button';
@@ -133,10 +131,9 @@ export function WelcomeGift({
     const isTorn = copying.state !== CopyState.Ready;
 
     return (
-        <Enter
+        <div
             className="grid text-white focus-on-dark desktop:grid-cols-[minmax(0,1fr)_340px]"
             data-tone="dark"
-            effect={EntranceEffect.Card}
         >
             <div className="grid items-center gap-6 rounded-t-[28px] bg-primary-700 px-6 py-8 desktop:rounded-none desktop:rounded-s-[40px] desktop:p-9 desktop:ticket-notch desktop:[--notch-side:1] min-[1181px]:grid-cols-[auto_minmax(0,1fr)] min-[1181px]:gap-x-14 min-[1181px]:px-14 min-[1181px]:py-13">
                 <p
@@ -174,6 +171,6 @@ export function WelcomeGift({
                     <WelcomeNote order={order} state={state} />
                 )}
             </div>
-        </Enter>
+        </div>
     );
 }

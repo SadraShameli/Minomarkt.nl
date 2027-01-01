@@ -12,7 +12,6 @@ interface PhotoOpeningProps {
     readonly className?: string;
     readonly photo: ReactNode;
     readonly title: string;
-    readonly titleBeat: number;
     readonly tone?: PanelTone;
     readonly trail: readonly TrailLink[];
 }
@@ -35,7 +34,6 @@ export function PhotoOpening({
     className,
     photo,
     title,
-    titleBeat,
     tone = PanelTone.Sand,
     trail,
 }: PhotoOpeningProps) {
@@ -56,12 +54,10 @@ export function PhotoOpening({
             {photo}
             <div className="@container min-w-0 [--title-inset:0px] max-desktop:flex-none">
                 <Trail
-                    beat={0}
                     className="max-desktop:mb-[calc(4px+var(--words-air)/2)]"
                     links={trail}
                 />
                 <PageTitle
-                    beat={titleBeat}
                     className={
                         measureTitle(title).isLong
                             ? 'desktop:max-[1024px]:[--fit-size:12cqi]!'

@@ -1,6 +1,4 @@
 import { Loupe } from '~/components/drawings/loupe';
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { ArrowLink } from '~/components/page/arrow-link';
 import { OpeningLayout, PageOpening } from '~/components/page/page-opening';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
@@ -13,7 +11,6 @@ import { Rest } from '~/views/parts/rest';
 import type { ViewProps } from '~/views/types';
 
 import { ArticleList } from './article-list';
-import { MovingLoupe } from './loupe';
 
 const OPENING =
     'min-h-0 desktop:min-h-[460px] desktop:[@media(min-height:1101px)]:min-h-[460px] xl:min-h-[540px] xl:[@media(min-height:801px)]:min-h-[min(100svh-365px,540px)] xl:[@media(min-height:1101px)]:min-h-[540px] max-desktop:[&>[data-slot=opening-content]]:pb-[30px] desktop:[&>[data-slot=opening-content]]:my-auto desktop:[&>[data-slot=opening-content]]:pe-[calc(41%+48px)] [&_[data-slot=opening-text]]:max-w-none desktop:[&_[data-slot=opening-text]]:max-w-[44ch]';
@@ -34,11 +31,11 @@ export async function KnowledgeBaseView({ page, searchParams }: ViewProps) {
     return (
         <Panels>
             <PageOpening
-                after={() => (
-                    <MovingLoupe className={LOUPE}>
+                after={
+                    <div aria-hidden className={LOUPE}>
                         <Loupe />
-                    </MovingLoupe>
-                )}
+                    </div>
+                }
                 className={OPENING}
                 layout={OpeningLayout.Plain}
                 text={opening.text}
@@ -52,11 +49,10 @@ export async function KnowledgeBaseView({ page, searchParams }: ViewProps) {
                 </PanelTitle>
                 <ArticleList page={page} searchParams={searchParams} />
                 {opening.actions.map((action) => (
-                    <Enter
+                    <ArrowLink
                         className={LINK}
-                        effect={EntranceEffect.Rise}
+                        link={action}
                         key={action.url}
-                        render={<ArrowLink link={action} />}
                     />
                 ))}
             </Panel>

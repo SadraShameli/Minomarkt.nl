@@ -31,6 +31,7 @@ const { cleanLogs, reports } = vi.hoisted(() => ({
 }));
 const photos = vi.hoisted(() => ({ checkPhotoLibrary: vi.fn() }));
 const outside = vi.hoisted(() => ({ letSentryAskOutsidePages: vi.fn() }));
+const telemetry = vi.hoisted(() => ({ startTelemetry: vi.fn() }));
 const stopping = vi.hoisted(() => ({
     endWithoutWaiting: vi.fn<(endsWithinMs: number) => void>(),
     stopAtOnce: vi.fn<() => never>(),
@@ -40,6 +41,7 @@ vi.mock('@minomarkt/observability/logs', () => ({ cleanLogs }));
 vi.mock('@minomarkt/observability/server-sentry', () => reports);
 vi.mock('~/features/error-reports/photo-library', () => photos);
 vi.mock('~/server/outside-page', () => outside);
+vi.mock('~/server/telemetry', () => telemetry);
 vi.mock('~/server/stopping', () => stopping);
 
 const COMPOSE_FILE = path.join(
@@ -126,6 +128,14 @@ it.each([ShopMode.Local, ShopMode.Test])(
         expect(reports.startServerReports).not.toHaveBeenCalled();
     },
 );
+
+it('measures only where it has an address to tell it to', async () => {
+    await start();
+    expect(telemetry.startTelemetry).not.toHaveBeenCalled();
+    vi.stubEnv('TELEMETRY_URL', 'http://telemetry.example.test:4318');
+    await start();
+    expect(telemetry.startTelemetry).toHaveBeenCalledOnce();
+});
 
 it('checks the library for photos once reports have started', async () => {
     await start();

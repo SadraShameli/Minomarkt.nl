@@ -1,3 +1,5 @@
+import { scriptSource } from '~/lib/script-source';
+
 export interface EarlySettings {
     readonly choiceCookie: string;
     readonly choiceRevision: number;
@@ -98,5 +100,5 @@ function startEarly(settings: EarlySettings): void {
 
 export function earlyScript(settings: EarlySettings): string {
     const given = JSON.stringify(settings).replaceAll('<', String.raw`\u003c`);
-    return `(${startEarly.toString()})(${given});`;
+    return `${scriptSource(startEarly)}(${given});`;
 }

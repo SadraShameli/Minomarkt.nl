@@ -15,7 +15,11 @@ import {
     ChatService,
 } from '@minomarkt/shared/settings/telegram';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
-import { AlertKind, ChatEvent } from '@minomarkt/shared/values/message-kinds';
+import {
+    AlertGroup,
+    AlertKind,
+    ChatEvent,
+} from '@minomarkt/shared/values/message-kinds';
 import { Role } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { vi } from 'vitest';
@@ -92,7 +96,13 @@ export function toPerson({ name, role, staffId }: Actor): StaffPerson {
 }
 
 async function addChats({ scope }: StartedShop): Promise<void> {
-    const chat = { bot: BOT, forms: [], on: true, silent: false };
+    const chat = {
+        alerts: Object.values(AlertGroup),
+        bot: BOT,
+        forms: [],
+        on: true,
+        silent: false,
+    };
     await scope.resolve<TelegramService>(TELEGRAM_MODULE).createTelegramChats([
         {
             ...chat,

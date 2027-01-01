@@ -115,6 +115,7 @@ export function List({
     useShownMark(root, 'data-panels-shown', isPanels ? '' : null);
     const owesStep = useRef(false);
     const opensResults = useRef(false);
+    const hasOpenedResults = useRef(false);
     const turnsPage = useRef(false);
     const goodAddress = useRef<string | null>(null);
     const [isMoving, startMoving] = useTransition();
@@ -145,6 +146,7 @@ export function List({
     };
 
     const move = (address: string, step: ListStep) => {
+        hasOpenedResults.current = false;
         const here = answeredHere ? addressHere(address, locale) : null;
         if (here !== null) {
             writeAddress(address, here, step);
@@ -231,6 +233,18 @@ export function List({
         if (isTurned) {
             showStart();
         } else if (hasOpened) {
+            hasOpenedResults.current = true;
+            focusFirstResult();
+        }
+    });
+
+    const followResults = useEffectEvent(() => {
+        const isFocusLost =
+            hasOpenedResults.current &&
+            document.activeElement === document.body;
+        if (!isBusy && (opensResults.current || isFocusLost)) {
+            opensResults.current = false;
+            hasOpenedResults.current = true;
             focusFirstResult();
         }
     });
@@ -249,6 +263,10 @@ export function List({
     useEffect(() => {
         noteStart();
     }, []);
+
+    useEffect(() => {
+        followResults();
+    }, [children]);
 
     useEffect(() => {
         if (!isBusy) {

@@ -19,7 +19,6 @@ export function ReviewDone({ className }: DrawingProps) {
             />
             <path
                 d="M54 72l24 24 44-50"
-                data-part="mark"
                 fill="none"
                 pathLength="1"
                 stroke="var(--color-white)"

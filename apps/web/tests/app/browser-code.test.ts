@@ -11,7 +11,7 @@ import {
 import { describe, expect, it } from 'vitest';
 
 const LATE_OR_ON_THE_SERVER =
-    /^(?:@payloadcms\/(?!live-preview-react$)|algoliasearch|libphonenumber-js|payload$|react-day-picker|react-instantsearch|sharp|svgo|vanilla-cookieconsent|zod$)/;
+    /^(?:@base-ui\/react\/navigation-menu$|@payloadcms\/(?!live-preview-react$)|algoliasearch|libphonenumber-js|payload$|react-day-picker|react-instantsearch|sharp|svgo|vanilla-cookieconsent|zod$)/;
 
 const EVERY_PAGE_STARTS = [
     'app/global-error.tsx',
@@ -83,7 +83,8 @@ describe('the code that a page loads at once', () => {
             [path.join(SOURCE_FOLDER, 'app/global-error.tsx')],
             { withLate: false },
         );
-        expect([...packages.keys()]).toContain('@base-ui/react/button');
+        expect([...packages.keys()]).toContain('react');
+        expect([...packages.keys()]).not.toContain('@base-ui/react/button');
         expect([...packages.keys()]).not.toContain('next-intl');
     });
 

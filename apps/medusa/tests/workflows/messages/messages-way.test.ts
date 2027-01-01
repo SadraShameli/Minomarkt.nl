@@ -5,7 +5,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { personKeys } from '~/lib/person-key';
 import { readProblem } from '~/lib/problem';
-import { readMessagesWay } from '~/workflows/messages/messages-way';
+import {
+    readMessagesWay,
+    readMessagesWays,
+} from '~/workflows/messages/messages-way';
 import {
     requireMailOn,
     requireUsableEmail,
@@ -82,6 +85,21 @@ describe('the way a person gets messages', () => {
         expect(await readMessagesWay(shop.scope, contact)).toBe('email');
         shop.mailsOfMonth.push({ kind });
         expect(await readMessagesWay(shop.scope, contact)).toBeNull();
+    });
+
+    it('keeps the contacts of many orders apart', async () => {
+        block();
+        const contacts = [
+            { email: EMAIL, phone: PHONE },
+            { email: 'sam@example.test', phone: null },
+            { email: EMAIL, phone: null },
+        ];
+        expect(await readMessagesWays(shop.scope, contacts)).toEqual([
+            'sms',
+            'email',
+            null,
+        ]);
+        expect(await readMessagesWays(shop.scope, [])).toEqual([]);
     });
 
     it('is none without an address while SMS is off', async () => {

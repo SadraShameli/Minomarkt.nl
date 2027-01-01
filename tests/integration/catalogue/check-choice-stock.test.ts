@@ -219,11 +219,17 @@ describe('the check of the stock of choices', () => {
     });
 
     it('goes on after an order that cannot be read', async () => {
+        const { orderId: unreadable } = await newOrder(OrderState.Received);
         await newOrder(OrderState.Received);
-        await newOrder(OrderState.Received);
+        const list = orders.listOrderStateChanges.bind(orders);
         const read = vi
             .spyOn(orders, 'listOrderStateChanges')
-            .mockRejectedValueOnce(new Error('invented fault'));
+            .mockImplementation(async (filters?: object, ...rest) => {
+                if (JSON.stringify(filters).includes(unreadable)) {
+                    throw new Error('invented fault');
+                }
+                return list(filters, ...rest);
+            });
         await expect(checkChoiceStock(shop.scope)).rejects.toThrow(
             AggregateError,
         );

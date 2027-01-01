@@ -2,8 +2,6 @@ import { ProblemCode } from '@minomarkt/shared/problems';
 import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { useTranslations } from 'next-intl';
 
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { PageTitle } from '~/components/page/page-title';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
 
@@ -63,25 +61,14 @@ export function OrderHidden({
     return (
         <Panels>
             <Panel tone={PanelTone.Sand}>
-                <PageTitle beat={0} title={t('hidden.title')} />
-                <Enter
-                    beat={2}
-                    className={OPENING_TEXT}
-                    effect={EntranceEffect.Rise}
-                    render={<p />}
-                >
-                    {t(TEXTS[reason])}
-                </Enter>
-                <Enter
-                    beat={4}
-                    className={OPENING_ACTIONS}
-                    effect={EntranceEffect.Rise}
-                >
+                <PageTitle title={t('hidden.title')} />
+                <p className={OPENING_TEXT}>{t(TEXTS[reason])}</p>
+                <div className={OPENING_ACTIONS}>
                     <OrderTiles>
                         <OrderButtonLink {...first} variant="dark" />
                         <OrderTile {...second} ground={TileGround.Panel} />
                     </OrderTiles>
-                </Enter>
+                </div>
             </Panel>
         </Panels>
     );

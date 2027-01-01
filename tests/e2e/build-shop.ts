@@ -23,7 +23,8 @@ if (readMode() === ShopMode.Local) {
         const provider = Bun.spawn(
             [
                 'bun',
-                'run',
+                'tests/own-stores.ts',
+                '--with-data',
                 'playwright',
                 'test',
                 'checkout/payment-return.spec.ts',

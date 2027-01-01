@@ -13,7 +13,7 @@ import { ShopEvent } from '@minomarkt/shared/events';
 import { DetailFault, ProblemCode } from '@minomarkt/shared/problems';
 import { Id } from '@minomarkt/shared/shapes/basics';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
-import { ChatEvent } from '@minomarkt/shared/values/message-kinds';
+import { AlertGroup, ChatEvent } from '@minomarkt/shared/values/message-kinds';
 import { Channel } from '@minomarkt/shared/values/people';
 import { FormKind } from '@minomarkt/shared/values/requests';
 import {
@@ -35,6 +35,7 @@ const LONGEST_LABEL = 200;
 const FIELDS = ['chats'];
 
 export const WantedChat = z.strictObject({
+    alerts: z.array(z.enum(AlertGroup)).optional(),
     bot: z.string().min(1),
     chatId: z.string().regex(/^-?\d{1,20}$/),
     events: z.array(z.enum(ChatEvent)),
@@ -85,6 +86,7 @@ async function readChats(scope: MedusaContainer): Promise<SavedChat[]> {
         { order: { label: 'ASC' }, take: null },
     );
     return rows.map((row) => ({
+        alerts: z.array(z.enum(AlertGroup)).parse(row.alerts),
         bot: row.bot,
         chatId: row.chat_id,
         events: z.array(z.enum(ChatEvent)).parse(row.events),
@@ -137,8 +139,18 @@ async function checkChats(chats: readonly WantedChat[]): Promise<void> {
     }
 }
 
-function rowOf({ bot, chatId, events, forms, label, on, silent }: WantedChat) {
+function rowOf({
+    alerts,
+    bot,
+    chatId,
+    events,
+    forms,
+    label,
+    on,
+    silent,
+}: WantedChat) {
     return {
+        ...(alerts && { alerts: [...alerts] }),
         bot,
         chat_id: chatId,
         events: [...events],
@@ -200,6 +212,7 @@ const saveChatsStep = createStep(
                     return old
                         ? [
                               {
+                                  alerts: old.alerts,
                                   bot: old.bot,
                                   chat_id: old.chat_id,
                                   events: old.events,

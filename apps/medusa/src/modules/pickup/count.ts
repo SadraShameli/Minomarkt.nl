@@ -28,8 +28,12 @@ export function countBusiest(
     { startsAt, endsAt }: TimeSpan,
     bookings: readonly TimeSpan[],
 ): number {
+    const from = startsAt.getTime();
+    const until = endsAt.getTime();
     const overlapping = bookings.filter(
-        (booking) => booking.startsAt < endsAt && booking.endsAt > startsAt,
+        (booking) =>
+            booking.startsAt.getTime() < until &&
+            booking.endsAt.getTime() > from,
     );
     const moments = [
         startsAt,

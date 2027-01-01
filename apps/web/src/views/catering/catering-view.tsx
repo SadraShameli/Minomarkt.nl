@@ -5,9 +5,7 @@ import * as z from 'zod';
 import { readPrivacyUrl } from '~/blocks/form/form';
 import { NamedDrawing } from '~/components/drawings/named-drawing';
 import { DrawingName } from '~/components/drawings/names';
-import { TurningDrawing } from '~/components/drawings/turning-drawing';
-import { beatsOf, EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
+import { ShadowedDrawing } from '~/components/drawings/shadowed-drawing';
 import { OpeningLayout, PageOpening } from '~/components/page/page-opening';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import { PartMessages } from '~/components/part-messages';
@@ -96,15 +94,6 @@ export async function CateringView({ page, searchParams }: ViewProps) {
         title: startText || request.title || t('action'),
     };
     const actions = actionsOf([button]);
-    const [platterBeat, startBeat] = beatsOf([
-        EntranceEffect.Rise,
-        EntranceEffect.Title,
-        ...[text !== '', actions.length > 0]
-            .filter(Boolean)
-            .map(() => EntranceEffect.Rise),
-        EntranceEffect.Rise,
-        EntranceEffect.Form,
-    ]).slice(-2);
     const reviewValues = valuesOf(block.reviews, ReviewValues);
 
     return (
@@ -115,22 +104,17 @@ export async function CateringView({ page, searchParams }: ViewProps) {
                     bottom={
                         start && (
                             <PartMessages parts={['requests']}>
-                                <RequestStart beat={startBeat} {...start} />
+                                <RequestStart {...start} />
                             </PartMessages>
                         )
                     }
                     layout={OpeningLayout.Split}
                     picture={
-                        <Enter
-                            aria-hidden
-                            beat={platterBeat}
-                            className={PLATTER}
-                            effect={EntranceEffect.Rise}
-                        >
-                            <TurningDrawing className={PLATTER_ON_PHONE}>
+                        <div className={PLATTER} aria-hidden>
+                            <ShadowedDrawing className={PLATTER_ON_PHONE}>
                                 <NamedDrawing name={DrawingName.Platter} />
-                            </TurningDrawing>
-                        </Enter>
+                            </ShadowedDrawing>
+                        </div>
                     }
                     text={text}
                     title={title || page.title}

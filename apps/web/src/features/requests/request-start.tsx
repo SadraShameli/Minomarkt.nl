@@ -5,10 +5,9 @@ import type { CateringAnswers } from '@minomarkt/shared/shapes/requests';
 import { FormKind } from '@minomarkt/shared/values/requests';
 import { type SubmitEvent, useId, useState } from 'react';
 
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { hasReducedMotion } from '~/components/motion/reduced';
 import { Button } from '~/components/ui/button';
+import { typeInto } from '~/lib/type-into';
 
 import { DateField } from './date-field';
 import { RequestField } from './request-field';
@@ -16,7 +15,6 @@ import type { RequestEntry } from './texts';
 
 interface RequestStartProps {
     readonly anchor: string;
-    readonly beat?: number | undefined;
     readonly title: string;
 }
 
@@ -38,15 +36,7 @@ function inputIn(place: HTMLElement, name: string): HTMLInputElement | null {
     );
 }
 
-function typeInto(input: HTMLInputElement, text: string): void {
-    Object.getOwnPropertyDescriptor(
-        HTMLInputElement.prototype,
-        'value',
-    )?.set?.call(input, text);
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-}
-
-export function RequestStart({ anchor, beat, title }: RequestStartProps) {
+export function RequestStart({ anchor, title }: RequestStartProps) {
     const id = useId();
     const [typed, setTyped] = useState<RequestEntry>({});
 
@@ -71,18 +61,12 @@ export function RequestStart({ anchor, beat, title }: RequestStartProps) {
     }
 
     return (
-        <Enter
-            beat={beat}
+        <form
             className="text-primary-950 [--focus-ring:var(--color-primary-700)] desktop:relative desktop:grid desktop:grid-cols-[repeat(2,minmax(0,1fr))_auto] desktop:items-end desktop:gap-4 desktop:rounded-[36px] desktop:bg-white desktop:p-9 low:py-[18px] narrow:grid-cols-2"
-            effect={EntranceEffect.Form}
-            render={
-                <form
-                    action={`#${anchor}`}
-                    data-bar-rival=""
-                    noValidate
-                    onSubmit={moveToForm}
-                />
-            }
+            action={`#${anchor}`}
+            data-bar-rival=""
+            noValidate
+            onSubmit={moveToForm}
         >
             {START_FIELDS.map((field) => (
                 <div className="max-desktop:hidden" key={field.name}>
@@ -111,6 +95,6 @@ export function RequestStart({ anchor, beat, title }: RequestStartProps) {
             >
                 {title}
             </Button>
-        </Enter>
+        </form>
     );
 }

@@ -1,13 +1,12 @@
 import { useTranslations } from 'next-intl';
 import type { ComponentProps } from 'react';
 
-import { Input } from '~/components/ui/input';
 import { Label } from '~/components/ui/label';
 
 export function TrapField({
     id,
     ...input
-}: Pick<ComponentProps<typeof Input>, 'name' | 'ref'> & {
+}: Pick<ComponentProps<'input'>, 'name' | 'ref'> & {
     readonly id: string;
 }) {
     const t = useTranslations('common');
@@ -18,7 +17,7 @@ export function TrapField({
             className="absolute -start-[10000px] size-px overflow-hidden"
         >
             <Label htmlFor={id}>{t('trap')}</Label>
-            <Input
+            <input
                 {...input}
                 autoComplete="off"
                 data-1p-ignore

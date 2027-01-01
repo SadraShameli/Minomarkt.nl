@@ -116,7 +116,7 @@ test('a missing answer gets the focus and nothing is lost', async ({
     await steps.open(dishPage(own.potato));
     await steps.window.getByRole('button', { name: 'Verhogen' }).click();
     await steps.choice('Vulling', 'Mais').click();
-    await steps.submit.click();
+    await steps.send();
     await expect(steps.group('Vulling')).toContainText(
         'Maak minstens 2 keuzes bij Vulling.',
     );
@@ -124,7 +124,7 @@ test('a missing answer gets the focus and nothing is lost', async ({
     await expect(steps.group('Vulling')).toBeInViewport();
     await expect(steps.choice('Vulling', 'Olijven')).toBeChecked();
     await steps.choice('Vulling', 'Olijven').click();
-    await steps.submit.click();
+    await steps.send();
     await expect(steps.group('Vulling')).toContainText(
         'Maak nog een keuze bij Vulling.',
     );

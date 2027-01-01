@@ -3,11 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { headers } from 'next/headers';
 
 import { MenuScreen } from '~/components/drawings/menu-screen';
-import { MovementName } from '~/components/drawings/motions';
-import { MovingDrawing } from '~/components/drawings/moving-drawing';
 import { NoOrderBar } from '~/components/frame/no-order-bar';
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { OpeningLayout, PageOpening } from '~/components/page/page-opening';
 import { Panels, PanelTone } from '~/components/page/panels';
 import { PartMessages } from '~/components/part-messages';
@@ -37,17 +33,11 @@ const DRAWING =
 
 function ScreenAtEdge() {
     return (
-        <Enter
-            aria-hidden
-            beat={0}
-            className={DRAWING}
-            data-drawing-area=""
-            effect={EntranceEffect.Drawing}
-        >
-            <MovingDrawing className="block" movement={MovementName.MenuScreen}>
+        <div className={DRAWING} aria-hidden>
+            <span className="block [&>svg]:overflow-visible">
                 <MenuScreen className="block h-auto w-full overflow-visible" />
-            </MovingDrawing>
-        </Enter>
+            </span>
+        </div>
     );
 }
 

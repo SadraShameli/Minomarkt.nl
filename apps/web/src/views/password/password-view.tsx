@@ -6,8 +6,6 @@ import { useTranslations } from 'next-intl';
 import { startTransition, useActionState } from 'react';
 
 import { Lock } from '~/components/drawings/lock';
-import { MovementName } from '~/components/drawings/motions';
-import { MovingDrawing } from '~/components/drawings/moving-drawing';
 import { FormField } from '~/components/form-fields';
 import { NoticePage } from '~/components/page/notice-page';
 import { NoticeForm, NoticeSign } from '~/components/page/notice-sign';
@@ -54,7 +52,6 @@ export function PasswordView({ address }: { readonly address: string }) {
 
     return (
         <NoticePage
-            isAnswer={isRefused}
             trail={[
                 { title: common('home'), url: routes.home },
                 { title: t('trail') },
@@ -109,9 +106,9 @@ export function PasswordView({ address }: { readonly address: string }) {
                         </NoticeForm>
                     ),
                     drawing: (
-                        <MovingDrawing movement={MovementName.Lock}>
+                        <span className="block [&>svg]:overflow-visible">
                             <Lock />
-                        </MovingDrawing>
+                        </span>
                     ),
                     text: t('text'),
                     title: t('title'),

@@ -13,9 +13,10 @@ import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { z } from 'zod';
 
 import { describeError } from '~/lib/describe-error';
+import { isOverQuota } from '~/lib/over-quota';
 import { raiseAlert } from '~/workflows/messages/raise-alert';
 
-import { TooFewDocuments } from './fill-list';
+import { TooFewDocuments, withOneReading } from './fill-list';
 import { SEARCH_LISTS, type SearchList } from './search-lists';
 
 const WithStatus = z.object({ status: z.int() });
@@ -29,6 +30,7 @@ export interface RefusedRebuild {
 
 export interface FailedRebuild {
     readonly error: string;
+    readonly isOverQuota: boolean;
     readonly list: SearchList;
     readonly status: number | null;
 }
@@ -70,6 +72,7 @@ async function rebuildList(
             failed: [
                 {
                     error: describeError(error),
+                    isOverQuota: isOverQuota(error),
                     list,
                     status: statusOf(error),
                 },
@@ -79,8 +82,8 @@ async function rebuildList(
 }
 
 async function rebuildLists(scope: MedusaContainer): Promise<SearchRefresh> {
-    const done = await Promise.all(
-        SEARCH_LISTS.map((list) => rebuildList(scope, list)),
+    const done = await withOneReading(scope, () =>
+        Promise.all(SEARCH_LISTS.map((list) => rebuildList(scope, list))),
     );
     return {
         failed: done.flatMap(({ failed = [] }) => failed),

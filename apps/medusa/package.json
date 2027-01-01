@@ -34,6 +34,7 @@
         "@minomarkt/observability": "workspace:*",
         "@minomarkt/print": "workspace:*",
         "@minomarkt/shared": "workspace:*",
+        "@opentelemetry/exporter-trace-otlp-http": "0.301.2",
         "@t3-oss/env-core": "0.13.11",
         "@tanstack/react-query": "catalog:",
         "algoliasearch": "catalog:",

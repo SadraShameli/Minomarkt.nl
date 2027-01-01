@@ -1,7 +1,7 @@
 import { Photo } from '~/components/photo/photo';
 import type { PhotoView } from '~/content/utilities/photo-from-media';
 
-const SIZES = '(max-width: 50em) calc(100vw - 40px), min(47vw, 640px)';
+const SIZES = '(max-width: 50em) calc(80vw - 32px), min(47vw, 640px)';
 
 export function OpeningPhoto({
     className,

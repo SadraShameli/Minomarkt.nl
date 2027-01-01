@@ -2,6 +2,7 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
 import { forgetVisitorNumber } from '@minomarkt/medusa/src/workflows/measuring/refuse-measuring';
 import { removeLooseAddresses } from '@minomarkt/medusa/src/workflows/running/clean-up/addresses';
+import { ROWS_AT_ONCE } from '@minomarkt/medusa/src/workflows/running/clean-up/batches';
 import { removeOldCarts } from '@minomarkt/medusa/src/workflows/running/clean-up/carts';
 import {
     removeConfirmations,
@@ -453,6 +454,24 @@ describe('the clean-up', () => {
         expect(await holds(people, old.customerId)).toBe(false);
         expect(await holds(people, recent.customerId)).toBe(true);
         expect(await holds(people, oldOwn.customerId)).toBe(true);
+    });
+
+    it('finds an ended cart behind a whole page of kept ones', async () => {
+        const kept = { shop: { keptUntil: addHours(NOW, 72).toISOString() } };
+        await database()('cart').insert(
+            Array.from({ length: ROWS_AT_ONCE }, (_, place) => ({
+                currency_code: 'eur',
+                id: `cart_00_${String(place).padStart(4, '0')}`,
+                metadata: kept,
+                updated_at: subDays(NOW, 5),
+            })),
+        );
+        const { cartId } = await makeCart(subDays(NOW, 5), false);
+        expect(await removeOldCarts(shop.scope)).toBe(1);
+        expect(await holds({ table: 'cart' }, cartId)).toBe(false);
+        expect(
+            await database()('cart').where('id', 'like', 'cart_00_%').delete(),
+        ).toBe(ROWS_AT_ONCE);
     });
 
     it('never removes a cart that became an order', async () => {

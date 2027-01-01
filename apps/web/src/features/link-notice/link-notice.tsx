@@ -129,12 +129,11 @@ export function LinkNotice({
 
     return (
         <NoticePage
-            isAnswer={isAnswered || refusals > 0}
             trail={[{ title: t('home'), url: routes.home }, { title: trail }]}
         >
             <NoticeSign
                 face={answers[state]}
-                previous={isAnswered ? question : undefined}
+                isAnswer={isAnswered}
                 refusals={refusals}
             />
         </NoticePage>

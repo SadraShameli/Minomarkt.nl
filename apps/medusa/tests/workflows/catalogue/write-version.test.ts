@@ -45,6 +45,7 @@ const PRODUCT = {
 };
 
 const DETAILS = {
+    product_id: 'prod_1',
     position: 1,
     publish_at: new Date('2027-01-09T12:00:00.000Z'),
     search_title: null,
@@ -85,41 +86,31 @@ const emit = vi.fn();
 function makeScope(): MedusaContainer {
     const parts: Record<string, unknown> = {
         [ContainerRegistrationKeys.QUERY]: {
-            graph: async ({ entity }: { entity: string }) => ({
-                data: [
-                    entity === 'product'
-                        ? product
+            graph: async () => ({ data: [product] }),
+        },
+        [ContainerRegistrationKeys.PG_CONNECTION]: {
+            raw: async (question: string) => ({
+                rows: [
+                    question.includes('"tax_rate_rule"')
+                        ? { class: VatClass.Low, id: 'prod_1' }
                         : {
-                              id: 'variant_1',
+                              amount: '5.5',
+                              list: null,
                               product_id: 'prod_1',
-                              price_set: { id: 'pset_1' },
+                              variant_id: 'variant_1',
                           },
                 ],
             }),
         },
         [Modules.EVENT_BUS]: pretendEventBus(emit),
-        [Modules.PRICING]: {
-            listPrices: async () => [
-                {
-                    amount: 5.5,
-                    currency_code: 'eur',
-                    id: 'price_1',
-                    price_set_id: 'pset_1',
-                },
-            ],
-        },
-        [Modules.TAX]: {
-            listTaxRateRules: async () => [
-                { reference_id: 'prod_1', tax_rate: { code: VatClass.Low } },
-            ],
-        },
         [CHOICES_MODULE]: {
             listDishChoiceGroups: async () => [
-                { group_id: 'group_1', position: 0 },
+                { group_id: 'group_1', position: 0, product_id: 'prod_1' },
             ],
             listDishChoices: async () => [
                 {
                     choice_id: 'choice_1',
+                    product_id: 'prod_1',
                     label: null,
                     price_cents: 50,
                     variant_id: 'variant_choice',

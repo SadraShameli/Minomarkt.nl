@@ -4,6 +4,7 @@ import { TermKind } from '@minomarkt/shared/values/catalogue';
 import type { Locator, Page } from '@playwright/test';
 
 import { type FoundMenu, searchWordOf } from '../fixtures/found-menu.ts';
+import { isAlive } from '../fixtures/ready.ts';
 import { expect } from '../fixtures/shop.ts';
 import { OWN_ADDRESS } from '../fixtures/store.ts';
 
@@ -158,12 +159,14 @@ export class CatalogueSteps {
         if (this.isStacked()) {
             await this.bar().getByRole('button').first().click();
         }
-        await this.page
+        const category = this.page
             .getByRole('navigation', { exact: true, name: 'Categorie' })
             .filter({ visible: true })
             .getByRole('link')
-            .filter({ hasText: name })
-            .click();
+            .filter({ hasText: name });
+        await isAlive(category);
+        await category.click();
+        await expect(this.page.getByRole('dialog')).toHaveCount(0);
     }
 
     public async closeSearch(): Promise<void> {

@@ -1,5 +1,4 @@
 import { render, screen } from '@testing-library/react';
-import type { PropsWithChildren } from 'react';
 import { afterEach, assert, beforeEach, expect, it, vi } from 'vitest';
 
 import { AuthCard, CardPart } from '~/features/account/sign-in/auth-card';
@@ -9,13 +8,7 @@ const { hasReducedMotion, play } = vi.hoisted(() => ({
     play: vi.fn(),
 }));
 
-vi.mock('~/components/motion/effects', async (load) => ({
-    ...(await load<object>()),
-    play,
-}));
-vi.mock('~/components/motion/enter', () => ({
-    Enter: ({ children }: PropsWithChildren) => children,
-}));
+vi.mock('~/components/motion/play', () => ({ play }));
 vi.mock('~/components/motion/reduced', () => ({ hasReducedMotion }));
 
 const GLIDE = { delay: 0, duration: 420 };

@@ -47,7 +47,9 @@ export function localPathsOf(
     menu: Menu,
     locale: Locale,
 ): ReadonlyMap<string, string> {
-    return wordsPerPath(pathsOfMenu(menu), locale);
+    return locale === DEFAULT_LOCALE
+        ? new Map()
+        : wordsPerPath(pathsOfMenu(menu), locale);
 }
 
 export function typedAddressIn(

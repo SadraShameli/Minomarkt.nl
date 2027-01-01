@@ -90,7 +90,7 @@ vi.mock('@minomarkt/web/src/environment', () => ({
 }));
 
 const JOBS_TIME = 240_000;
-const JOB_WITHOUT_TURNS = 'worker-state';
+const JOBS_WITHOUT_TURNS = ['figures', 'worker-state'];
 
 const BOT = 'main';
 const CUSTOMER = {
@@ -560,7 +560,7 @@ describe('a test shop with a copy of the live settings', () => {
             expect(
                 [
                     ...jobs.map(({ config }) => config.name),
-                    JOB_WITHOUT_TURNS,
+                    ...JOBS_WITHOUT_TURNS,
                 ].toSorted(),
             ).toEqual(jobNames().toSorted());
             await outside.takeHosts();

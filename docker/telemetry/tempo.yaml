@@ -1,0 +1,36 @@
+server:
+    http_listen_port: 3200
+    grpc_listen_port: 9096
+distributor:
+    receivers:
+        otlp:
+            protocols:
+                http:
+                    endpoint: 127.0.0.1:4418
+memberlist:
+    bind_addr: [127.0.0.1]
+    bind_port: 7947
+query_frontend:
+    query_end_cutoff: 5s
+    search:
+        query_backend_after: 1m
+querier:
+    frontend_worker:
+        frontend_address: 127.0.0.1:9096
+storage:
+    trace:
+        backend: local
+        wal:
+            path: /data/tempo/wal
+        local:
+            path: /data/tempo/blocks
+backend_scheduler:
+    provider:
+        compaction:
+            compaction:
+                block_retention: 168h
+backend_worker:
+    compaction:
+        block_retention: 168h
+usage_report:
+    reporting_enabled: false

@@ -49,6 +49,10 @@ x-app-environment: &app-environment
 x-report-environment: &report-environment
     SENTRY_DSN: ${SENTRY_DSN:-}
 
+x-telemetry-environment: &telemetry-environment
+    PROFILES_URL: ${GRAFANA_HOST:+http://telemetry:4040}
+    TELEMETRY_URL: ${GRAFANA_HOST:+http://telemetry:4318}
+
 x-answer-environment: &answer-environment
     KEEP_ALIVE_TIMEOUT: '95000'
 
@@ -120,7 +124,13 @@ services:
             target: web
         image: localhost/${APP_NAME}/web:current
         environment:
-            <<: [*app-environment, *answer-environment, *web-environment]
+            <<:
+                [
+                    *app-environment,
+                    *answer-environment,
+                    *telemetry-environment,
+                    *web-environment,
+                ]
             TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
             TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
         tmpfs:
@@ -180,6 +190,7 @@ services:
                     *report-environment,
                     *answer-environment,
                     *medusa-environment,
+                    *telemetry-environment,
                 ]
             WORKER_MODE: server
         tmpfs:
@@ -224,7 +235,13 @@ services:
     worker:
         <<: *medusa
         environment:
-            <<: [*app-environment, *report-environment, *medusa-environment]
+            <<:
+                [
+                    *app-environment,
+                    *report-environment,
+                    *medusa-environment,
+                    *telemetry-environment,
+                ]
             WORKER_MODE: worker
         tmpfs:
             - /tmp:size=64m
@@ -252,6 +269,7 @@ services:
             HOME: /tmp
             SITE_KEY: ${SITE_KEY}
             SITE_URL: http://web:3000
+            TELEMETRY_URL: ${GRAFANA_HOST:+http://telemetry:4318}
             TZ: UTC
         tmpfs:
             - /tmp:size=512m
@@ -263,6 +281,60 @@ services:
                 limits:
                     cpus: '2.0'
                     memory: 1536M
+                    pids: 512
+
+    telemetry:
+        <<: *service-defaults
+        init: true
+        oom_score_adj: 1000
+        profiles:
+            - telemetry
+        build:
+            context: telemetry
+        image: localhost/${APP_NAME}/telemetry:current
+        environment:
+            ALERT_TELEGRAM_CHAT: ${ALERT_TELEGRAM_CHAT:-}
+            ALERT_TELEGRAM_TOKEN: ${ALERT_TELEGRAM_TOKEN:-}
+            APP_NAME: ${APP_NAME}
+            GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-}
+            GF_SERVER_ROOT_URL: https://${GRAFANA_HOST:-}
+        expose:
+            - '3000'
+        volumes:
+            - telemetry_data:/data
+            - /proc/meminfo:/host/proc/meminfo:ro
+            - /proc/stat:/host/proc/stat:ro
+            - /sys/fs/cgroup:/host/cgroup:ro
+            - /usr/share/zoneinfo:/host/disk:ro
+        networks:
+            - backend
+            - edge
+        stop_grace_period: 30s
+        labels:
+            - traefik.enable=${TRAEFIK_ENABLE:-true}
+            - traefik.docker.network=${APP_NAME}
+            - traefik.http.services.${APP_NAME}-grafana.loadbalancer.server.port=3000
+            - traefik.http.routers.${APP_NAME}-grafana.rule=Host(`${GRAFANA_HOST:-}`) && !PathPrefix(`/api/health`)
+            - traefik.http.routers.${APP_NAME}-grafana.entrypoints=websecure
+            - traefik.http.routers.${APP_NAME}-grafana.tls.certresolver=letsencrypt
+            - traefik.http.routers.${APP_NAME}-grafana.middlewares=${APP_NAME}-grafana-cloudflare,${APP_NAME}-grafana-limit,${APP_NAME}-grafana
+            - traefik.http.routers.${APP_NAME}-grafana.service=${APP_NAME}-grafana
+            - traefik.http.middlewares.${APP_NAME}-grafana-cloudflare.ipallowlist.sourcerange=${CLOUDFLARE_ADDRESSES:?set the address ranges of Cloudflare, with commas}
+            - traefik.http.middlewares.${APP_NAME}-grafana-limit.ratelimit.average=50
+            - traefik.http.middlewares.${APP_NAME}-grafana-limit.ratelimit.burst=100
+            - traefik.http.middlewares.${APP_NAME}-grafana-limit.ratelimit.sourcecriterion.requestheadername=CF-Connecting-IP
+            - traefik.http.middlewares.${APP_NAME}-grafana.headers.stsSeconds=63072000
+            - traefik.http.routers.${APP_NAME}-grafana-http.rule=Host(`${GRAFANA_HOST:-}`)
+            - traefik.http.routers.${APP_NAME}-grafana-http.entrypoints=web
+            - traefik.http.routers.${APP_NAME}-grafana-http.middlewares=${APP_NAME}-grafana-cloudflare,${APP_NAME}-grafana-https
+            - traefik.http.routers.${APP_NAME}-grafana-http.service=noop@internal
+            - traefik.http.middlewares.${APP_NAME}-grafana-https.redirectscheme.scheme=https
+            - traefik.http.middlewares.${APP_NAME}-grafana-https.redirectscheme.permanent=true
+        deploy:
+            resources:
+                limits:
+                    cpus: '1.0'
+                    memory: 1G
                     pids: 512
 
     database:
@@ -413,3 +485,4 @@ volumes:
         name: ${APP_NAME}_media
     photo_cache:
     redis_data:
+    telemetry_data:

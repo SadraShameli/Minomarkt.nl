@@ -18,6 +18,7 @@ import {
 import { z } from 'zod';
 
 import { readAhead } from '~/lib/do-each';
+import { fingerprintOf } from '~/lib/outside-copy';
 import {
     type CatalogueReader,
     openCatalogue,
@@ -143,24 +144,32 @@ function languageOfList(list: SearchList): Locale {
     );
 }
 
-const menuOfTurn = new AsyncLocalStorage<Promise<CatalogueReader>>();
+interface Turn {
+    readonly menu: Promise<CatalogueReader>;
+    readonly pages: Map<Locale, Promise<ListDocument[] | null>>;
+}
 
-export function withOneMenu<Result>(
+const turns = new AsyncLocalStorage<Turn>();
+
+export function withOneReading<Result>(
     scope: MedusaContainer,
     work: () => Promise<Result>,
 ): Promise<Result> {
-    return menuOfTurn.run(readAhead(openCatalogue(scope)), work);
+    return turns.run(
+        { menu: readAhead(openCatalogue(scope)), pages: new Map() },
+        work,
+    );
 }
 
 async function readMenuDocuments(
     scope: MedusaContainer,
     language: Locale,
 ): Promise<ListDocument[]> {
-    const readIn = await (menuOfTurn.getStore() ?? openCatalogue(scope));
+    const readIn = await (turns.getStore()?.menu ?? openCatalogue(scope));
     return menuDocuments(await readIn(language), language);
 }
 
-async function readPagesOrNothing(
+async function askPagesOrNothing(
     language: Locale,
 ): Promise<ListDocument[] | null> {
     try {
@@ -174,6 +183,13 @@ async function readPagesOrNothing(
         );
         return null;
     }
+}
+
+function readPagesOrNothing(language: Locale): Promise<ListDocument[] | null> {
+    const known = turns.getStore()?.pages;
+    const pages = known?.get(language) ?? askPagesOrNothing(language);
+    known?.set(language, pages);
+    return pages;
 }
 
 async function readPagesToFill(
@@ -243,6 +259,33 @@ async function readAll(
             .toSorted(({ id: one }, { id: other }) => (one < other ? -1 : 1)),
         [],
     );
+}
+
+export async function fingerprintLists(
+    scope: MedusaContainer,
+): Promise<string | null> {
+    const lists = await Promise.all(
+        LOCALES.map(async (language) => {
+            const [pages, dishes] = await Promise.all([
+                readPagesOrNothing(language),
+                readMenuDocuments(scope, language),
+            ]);
+            return (
+                pages &&
+                [...dishes, ...pages]
+                    .map((document) => [
+                        document.id,
+                        ...COMPARED_FIELDS.map((field) =>
+                            comparable(document[field]),
+                        ),
+                    ])
+                    .toSorted(([one = ''], [other = '']) =>
+                        one < other ? -1 : 1,
+                    )
+            );
+        }),
+    );
+    return lists.includes(null) ? null : fingerprintOf(lists);
 }
 
 export async function* fillList(

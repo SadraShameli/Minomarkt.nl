@@ -10,7 +10,7 @@ const ROWS = [
 
 it('gives the address in every language', async () => {
     const scope = {
-        resolve: () => ({ listLocalAddresses: async () => ROWS }),
+        resolve: () => ({ raw: async () => ({ rows: ROWS }) }),
     } as unknown as MedusaContainer;
     expect(await readEveryAddress(scope)).toEqual({
         current: { dish_1: { en: 'fries', pl: 'frytki' } },

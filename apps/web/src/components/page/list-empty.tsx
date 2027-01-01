@@ -4,8 +4,6 @@ import { useRender } from '@base-ui/react/use-render';
 import { useTranslations } from 'next-intl';
 import type { ReactElement } from 'react';
 
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import {
     Empty,
     EmptyContent,
@@ -47,11 +45,9 @@ export function ListEmpty({
     const { clear } = useList();
 
     return (
-        <Enter
+        <Empty
             className="min-h-(--list-lowest) in-data-[tone=light]:bg-white in-data-[tone=sand]:bg-white"
             data-bar-rival=""
-            effect={EntranceEffect.Card}
-            render={<Empty />}
         >
             <EmptyHeader>
                 <EmptyTitle>
@@ -73,6 +69,6 @@ export function ListEmpty({
                     {clearLabel ?? t('clearFilters')}
                 </ButtonLink>
             </EmptyContent>
-        </Enter>
+        </Empty>
     );
 }

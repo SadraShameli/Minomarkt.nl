@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 
+import { pressCounts } from '../fixtures/ready.ts';
 import { expect } from '../fixtures/shop.ts';
 
 const COUNT_COOKIE = 'mino_cart_size';
@@ -36,11 +37,16 @@ export class OrderSteps {
         await this.page.goto(address);
         await this.orderButton().click();
         await this.isReady();
+        await pressCounts(this.page);
     }
 
     public async isReady(): Promise<void> {
         await expect(this.window).toBeVisible();
         await expect(this.submit).toBeVisible();
+    }
+
+    public async send(): Promise<void> {
+        await this.submit.press('Enter');
     }
 
     public async submitAgain(): Promise<void> {
@@ -84,7 +90,9 @@ export class OrderSteps {
     }
 
     public async cartHolds(pieces: number): Promise<void> {
-        await expect.poll(() => this.count()).toBe(pieces);
+        await expect
+            .poll(() => this.count(), { intervals: [100] })
+            .toBe(pieces);
     }
 
     public async scrollsNotSideways(): Promise<void> {

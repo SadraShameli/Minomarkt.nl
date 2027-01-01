@@ -26,7 +26,6 @@ export function Phone({ className }: DrawingProps) {
                 y="12"
             />
             <rect
-                data-part="message"
                 fill="var(--color-primary-200)"
                 height="20"
                 rx="6"
@@ -35,7 +34,6 @@ export function Phone({ className }: DrawingProps) {
                 y="26"
             />
             <rect
-                data-part="message"
                 fill="var(--color-primary-500)"
                 height="20"
                 rx="6"
@@ -44,7 +42,6 @@ export function Phone({ className }: DrawingProps) {
                 y="54"
             />
             <rect
-                data-part="message"
                 fill="var(--color-primary-200)"
                 height="20"
                 rx="6"
@@ -54,7 +51,6 @@ export function Phone({ className }: DrawingProps) {
             />
             <path
                 d="M30 36h22M30 92h22"
-                data-part="words"
                 fill="none"
                 stroke="var(--color-primary-700)"
                 strokeLinecap="round"
@@ -63,7 +59,6 @@ export function Phone({ className }: DrawingProps) {
             />
             <path
                 d="M30 64h22"
-                data-part="words"
                 fill="none"
                 stroke="var(--color-white)"
                 strokeLinecap="round"
@@ -72,7 +67,6 @@ export function Phone({ className }: DrawingProps) {
             />
             <path
                 d="M59 64l4 4 7-8"
-                data-part="check"
                 fill="none"
                 stroke="var(--color-white)"
                 strokeLinecap="round"
@@ -80,7 +74,6 @@ export function Phone({ className }: DrawingProps) {
                 strokeWidth="4.5"
             />
             <rect
-                data-part="button"
                 fill="var(--color-primary-700)"
                 height="20"
                 rx="10"
@@ -90,7 +83,6 @@ export function Phone({ className }: DrawingProps) {
             />
             <path
                 d="M39 126h18"
-                data-part="button"
                 fill="none"
                 stroke="var(--color-white)"
                 strokeLinecap="round"

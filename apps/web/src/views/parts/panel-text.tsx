@@ -1,5 +1,3 @@
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 import type { TextView } from '~/server/content-view';
@@ -21,24 +19,20 @@ export function PanelText({
     if (typeof text === 'string') {
         return (
             text !== '' && (
-                <Enter
-                    className={cn(look, 'whitespace-pre-line')}
-                    effect={EntranceEffect.Rise}
-                    render={<p />}
-                >
+                <p className={cn(look, 'whitespace-pre-line')}>
                     {unbroken(text)}
-                </Enter>
+                </p>
             )
         );
     }
     return (
         isFilled(text) && (
-            <Enter className={look} effect={EntranceEffect.Rise}>
+            <div className={look}>
                 <SiteText
                     className="typeset-answer [--typeset-flow:var(--spacing-space-11-12)]"
                     text={text}
                 />
-            </Enter>
+            </div>
         )
     );
 }

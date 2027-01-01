@@ -16,8 +16,9 @@ import {
     readOutsideCopy,
     type SentCopy,
 } from '~/lib/outside-copy';
+import { isOverQuota } from '~/lib/over-quota';
 import { raiseAlertAlone } from '~/workflows/messages/raise-alert';
-import { withOneMenu } from '~/workflows/search/fill-list';
+import { fingerprintLists, withOneReading } from '~/workflows/search/fill-list';
 import { refreshSearch, statusOf } from '~/workflows/search/refresh-search';
 import { SEARCH_LISTS, SearchList } from '~/workflows/search/search-lists';
 
@@ -48,12 +49,18 @@ async function rebuildAll(scope: MedusaContainer): Promise<SentCopy | null> {
     const [fault] = result.failed;
     if (fault) {
         throw Object.assign(
-            new Error(`"${fault.list}" was not rebuilt: ${fault.error}`),
+            new Error(`"${fault.list}" was not rebuilt: ${fault.error}`, {
+                cause: fault.isOverQuota
+                    ? new Error('Quota exceeded')
+                    : undefined,
+            }),
             fault.status === null ? {} : { status: fault.status },
         );
     }
     return result.refused.length > 0 ? null : { fingerprint: null };
 }
+
+let hasCompared = false;
 
 async function sendChanges(scope: MedusaContainer): Promise<SentCopy | null> {
     const began = new Date();
@@ -62,13 +69,31 @@ async function sendChanges(scope: MedusaContainer): Promise<SentCopy | null> {
         subject: CHANGED_DOCUMENTS,
     });
     const since = last?.sent_at ?? new Date(0);
-    const sent = await withOneMenu(scope, () =>
-        Promise.allSettled(
-            SEARCH_LISTS.map((index) =>
-                scope.resolve(Modules.SEARCH).reindex({ index, since }),
-            ),
-        ),
-    );
+    const againAt = addMinutes(began, MINUTES_BETWEEN_TURNS);
+    const { fingerprint, sent } = await withOneReading(scope, async () => {
+        const content = await fingerprintLists(scope);
+        const isHeld =
+            hasCompared &&
+            content !== null &&
+            last !== null &&
+            last.error === null &&
+            last.fingerprint === content;
+        return {
+            fingerprint: content,
+            sent: isHeld
+                ? null
+                : await Promise.allSettled(
+                      SEARCH_LISTS.map((index) =>
+                          scope
+                              .resolve(Modules.SEARCH)
+                              .reindex({ index, since }),
+                      ),
+                  ),
+        };
+    });
+    if (sent === null) {
+        return { fingerprint, sentAt: since, againAt };
+    }
     const reasons = sent.map((one): unknown =>
         one.status === 'rejected' ? one.reason : null,
     );
@@ -89,18 +114,17 @@ async function sendChanges(scope: MedusaContainer): Promise<SentCopy | null> {
     if (faults.length > 0) {
         throw faults[0];
     }
-    return {
-        fingerprint: null,
-        sentAt: began,
-        againAt: addMinutes(began, MINUTES_BETWEEN_TURNS),
-    };
+    hasCompared = true;
+    return { fingerprint, sentAt: began, againAt };
 }
 
 async function alertAboutKey(
     scope: MedusaContainer,
     error: unknown,
 ): Promise<void> {
-    const fault = FAULTS.get(statusOf(error) ?? 0);
+    const fault = isOverQuota(error)
+        ? KeyFault.QuotaUsed
+        : FAULTS.get(statusOf(error) ?? 0);
     if (fault === undefined) {
         return;
     }

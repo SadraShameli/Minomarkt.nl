@@ -2,8 +2,6 @@ import { Photo as PhotoShape } from '@minomarkt/shared/shapes/catalogue';
 import { useTranslations } from 'next-intl';
 import * as z from 'zod';
 
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { MovingRow } from '~/components/page/on-demand';
 import { Photo } from '~/components/photo/photo';
 import type { PhotoView } from '~/content/utilities/photo-from-media';
@@ -102,13 +100,13 @@ export function PhotoStrip({
             trackClassName={look.track}
         >
             {photos.map((photo) => (
-                <Enter effect={EntranceEffect.Card} key={photo.id}>
+                <div key={photo.id}>
                     <Photo
                         className={cn(PHOTO, look.photo)}
                         photo={photo}
                         sizes={look.sizes(shapeOf(photo))}
                     />
-                </Enter>
+                </div>
             ))}
         </MovingRow>
     );

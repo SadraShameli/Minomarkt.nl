@@ -43,7 +43,7 @@ async function dropDatabases(sql: SQL): Promise<void> {
 export async function makePreparedDatabase(
     place: DatabasePlace,
 ): Promise<string> {
-    await using sql = new SQL(place.postgresAddress, { max: 1 });
+    await using sql = new SQL(addressOf(place, 'postgres'), { max: 1 });
     await dropDatabases(sql);
     await sql`CREATE DATABASE ${sql(PREPARED_DATABASE)}`;
     return addressOf(place, PREPARED_DATABASE);
@@ -53,7 +53,7 @@ export async function copyPreparedDatabase(
     place: DatabasePlace,
 ): Promise<string> {
     const name = `${PREPARED_DATABASE}_${randomBytes(6).toString('hex')}`;
-    await using sql = new SQL(place.postgresAddress, { max: 1 });
+    await using sql = new SQL(addressOf(place, 'postgres'), { max: 1 });
     await sql`
         CREATE DATABASE ${sql(name)} TEMPLATE ${sql(PREPARED_DATABASE)}
     `;
@@ -62,13 +62,13 @@ export async function copyPreparedDatabase(
 
 export async function makeEmptyDatabase(place: DatabasePlace): Promise<string> {
     const name = `${PREPARED_DATABASE}_${randomBytes(6).toString('hex')}`;
-    await using sql = new SQL(place.postgresAddress, { max: 1 });
+    await using sql = new SQL(addressOf(place, 'postgres'), { max: 1 });
     await sql`CREATE DATABASE ${sql(name)}`;
     return addressOf(place, name);
 }
 
 export async function removeDatabases(place: DatabasePlace): Promise<void> {
-    await using sql = new SQL(place.postgresAddress, { max: 1 });
+    await using sql = new SQL(addressOf(place, 'postgres'), { max: 1 });
     await dropDatabases(sql);
 }
 

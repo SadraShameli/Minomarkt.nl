@@ -8,7 +8,7 @@ import type { ReactNode } from 'react';
 
 import { MessagesPlace } from '~/components/messages/messages-place';
 import { FIRST_PANEL_COLOR } from '~/components/page/panels';
-import { PhotoFades } from '~/components/photo/photo-fades';
+import { PhotoScripts } from '~/components/photo/photo-scripts';
 import { CartMessagesPlace } from '~/features/cart/cart-messages-place';
 import { CartPlace } from '~/features/cart/cart-place';
 import { ConsentPlace } from '~/features/consent/consent-place';
@@ -22,9 +22,10 @@ import { MovingProvider } from '~/lib/moving';
 import { QueryProvider } from '~/lib/query/query-provider';
 import { cn } from '~/lib/utils';
 
-import { EarlyPresses, EarlyPressesAnswer } from './early-presses';
+import { EarlyPressesAnswer } from './early-presses';
 import { HoldFaults } from './hold-faults';
 import { PlaceBoundary } from './place-boundary';
+import { PressScript } from './press-script';
 
 export async function PageBase({
     children,
@@ -50,8 +51,8 @@ export async function PageBase({
             <head>
                 <OtherLetters locale={locale} />
                 <EarlyScript nonce={nonce} />
-                <EarlyPresses nonce={nonce} />
-                <PhotoFades nonce={nonce} />
+                <PressScript nonce={nonce} />
+                <PhotoScripts nonce={nonce} />
             </head>
             <body className={cn('overflow-x-visible', FIRST_PANEL_COLOR)}>
                 <NextIntlClientProvider messages={messages}>
