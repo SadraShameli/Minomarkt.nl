@@ -78,15 +78,22 @@ async function findWaiting(scope: MedusaContainer, now: Date): Promise<Work[]> {
 }
 
 async function findGoneStations(scope: MedusaContainer): Promise<Work[]> {
-    const gone = await printingOf(scope).listPrintStations(
+    const printing = printingOf(scope);
+    const gone = await printing.listPrintStations(
         { on: false },
         { select: ['id'] },
     );
-    return gone.map(
-        ({ id }) =>
-            () =>
-                stopJobsOfStation(scope, id),
+    if (gone.length === 0) {
+        return [];
+    }
+    const queued = await printing.listPrintJobs(
+        { state: JobState.Queued, station_id: gone.map(({ id }) => id) },
+        { select: ['id', 'station_id'] },
     );
+    const stationIds = new Set(
+        queued.flatMap(({ station_id: id }) => (id === null ? [] : [id])),
+    );
+    return [...stationIds].map((id) => () => stopJobsOfStation(scope, id));
 }
 
 async function findRefunds(

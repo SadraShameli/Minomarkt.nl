@@ -172,12 +172,20 @@ export const followMove = createWorkflow(
     },
 );
 
+export async function findOrdersWithUnfollowedMove(
+    scope: MedusaContainer,
+    orderIds: readonly string[],
+): Promise<string[]> {
+    const moves = await readLastMoves(scope, { order_id: [...orderIds] });
+    const unlogged = await findUnlogged(scope, moves.map(lineOfMove));
+    return unlogged.map(({ subject }) => subject);
+}
+
 export async function finishLastMove(
     scope: MedusaContainer,
     orderId: string,
 ): Promise<void> {
-    const moves = await readLastMoves(scope, { order_id: orderId });
-    if ((await findUnlogged(scope, moves.map(lineOfMove))).length > 0) {
+    if ((await findOrdersWithUnfollowedMove(scope, [orderId])).length > 0) {
         await followMove(scope).run({ input: { orderId } });
     }
 }

@@ -115,13 +115,16 @@ export async function findUnsentOrders(
     const now = new Date();
     const records = await scope
         .resolve<OrdersService>(ORDERS_MODULE)
-        .listOrderRecords({
-            channel: Channel.Site,
-            [moment]: {
-                $gte: max([since, sub(now, MEASURING_AGE)]),
-                $lte: subMinutes(now, LISTENER_MINUTES),
+        .listOrderRecords(
+            {
+                channel: Channel.Site,
+                [moment]: {
+                    $gte: max([since, sub(now, MEASURING_AGE)]),
+                    $lte: subMinutes(now, LISTENER_MINUTES),
+                },
             },
-        });
+            { select: ['id', 'channel', 'measuring', 'order_id'] },
+        );
     const subjects = records.flatMap((record) => {
         const measuring = readKeptMeasuring(record);
         return measuring !== null && isWanted(measuring)
@@ -133,7 +136,10 @@ export async function findUnsentOrders(
     }
     const rows = await scope
         .resolve<SystemService>(SYSTEM_MODULE)
-        .listOutsideCopies({ service, subject: subjects });
+        .listOutsideCopies(
+            { service, subject: subjects },
+            { select: ['id', 'subject'] },
+        );
     const known = new Set(rows.map(({ subject }) => subject));
     return subjects.filter((subject) => !known.has(subject));
 }
