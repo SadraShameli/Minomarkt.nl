@@ -3,6 +3,7 @@ import path from 'node:path';
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
 import { forNobody } from '@minomarkt/observability/caller';
+import { noteJob } from '@minomarkt/observability/figures';
 import { captureError } from '@minomarkt/observability/logger';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { AlertKind } from '@minomarkt/shared/values/message-kinds';
@@ -170,9 +171,14 @@ async function runTurn(
         return { outcome: JobOutcome.AlreadyRan };
     }
     let result: JobResult | null;
+    const startedAt = performance.now();
+    const note = (outcome: JobOutcome): void =>
+        noteJob(job, outcome, (performance.now() - startedAt) / 1000);
     try {
         result = (await work(scope)) ?? null;
+        note(JobOutcome.Done);
     } catch (error) {
+        note(JobOutcome.Failed);
         const text = await noteFailure(scope, { id, job, times, turn }, error);
         return { outcome: JobOutcome.Failed, error: text };
     }
