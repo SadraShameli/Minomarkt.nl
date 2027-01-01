@@ -72,6 +72,7 @@ Traefik asks Let's Encrypt for a certificate by itself, but only for an address 
 1. Look at the room on the server: `df -h /` and `free -g`. The shop may take 9.25 GB, Grafana included.
 2. Merge to `release`, or press "Deploy". The images are built, `migrate` changes the tables, and only then the programs start again one after the other. The shop is away during that last part, so release while it is closed. `migrate` has the profile `deploy`, so an `up` by hand never changes a table: run the step before it too.
 3. Open the home page, the menu, the cart, the checkout and "Status" in the dashboard.
+4. Look under "Instellingen", "Telegram" whether the chat of the developer has "Techniek en storingen". While no chat has it, every open chat gets those alerts.
 
 When `build`, the start of the databases or `migrate` fails, the old shop keeps running. When the last step fails, `web` and `worker` can stay stopped: repair the fault and "Deploy" again. When a program does not get healthy within 10 minutes, the deploy is red and the log names it. There is no older version to go back to: a fault is repaired with the next release.
 

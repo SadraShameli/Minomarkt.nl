@@ -223,6 +223,24 @@ describe('raiseAlert', () => {
         },
     );
 
+    it.each([AlertKind.EraseFailed, AlertKind.FiguresDiffer])(
+        'keeps %s with the owners when no chat chose it',
+        async (kind) => {
+            shop.chats.splice(
+                0,
+                shop.chats.length,
+                ...CHATS.map((chat) => ({
+                    ...chat,
+                    alerts: GROUPS_OF_NEW_CHAT,
+                })),
+            );
+            await raise(inputOf(kind));
+            expect(places()).toContain('tgchat_owner');
+            expect(places()).not.toContain('tgchat_group');
+            expect(places()).not.toContain('tgchat_staff');
+        },
+    );
+
     it('also mails that Telegram itself does not work', async () => {
         const input = inputOf(AlertKind.KeysUnreadable);
         await raise({

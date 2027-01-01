@@ -176,10 +176,15 @@ function mailboxMessages(
     ];
 }
 
+const FOR_OWNERS: ReadonlySet<AlertKind> = new Set([
+    AlertKind.EraseFailed,
+    AlertKind.FiguresDiffer,
+]);
+
 async function readChats(
     scope: MedusaContainer,
     { kind, values }: Alert,
-): Promise<OpenChat[]> {
+): Promise<readonly OpenChat[]> {
     const chats = await readOpenChats(scope);
     if (kind === AlertKind.RequestNew) {
         const { form } = ALERT_VALUES[kind].parse(values).request;
@@ -191,9 +196,12 @@ async function readChats(
             : chats;
     const group = ALERT_GROUPS[kind];
     const wanted = open.filter(({ alerts }) => alerts.includes(group));
-    return group === AlertGroup.Technical && !wanted.some(isWorking)
-        ? open
-        : wanted;
+    if (group !== AlertGroup.Technical || wanted.some(isWorking)) {
+        return wanted;
+    }
+    return FOR_OWNERS.has(kind)
+        ? chatsForAudience(scope, open, ChatAudience.Owners)
+        : open;
 }
 
 async function readOwnersChats(scope: MedusaContainer): Promise<Set<string>> {
