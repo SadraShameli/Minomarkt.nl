@@ -20,6 +20,7 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { subDays } from 'date-fns';
 
 import { mapTogether } from '~/lib/do-each';
+import { findInGroups } from '~/lib/find-in-groups';
 import { readProblem } from '~/lib/problem';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
@@ -31,6 +32,7 @@ import { readSettings } from '~/modules/system/settings/read';
 import { raiseAlertAlone } from '~/workflows/messages/raise-alert';
 
 import { checkOrderPoints } from './check-order-points';
+import { findUnsettledOrders } from './find-unsettled-orders';
 import { readCustomersWithPoints } from './read/points-list';
 
 const DAYS_TO_CHECK = 7;
@@ -166,7 +168,9 @@ export async function expireAllPoints(
     const at = now.toISOString();
     const orders = await readChangedOrders(scope, subDays(now, DAYS_TO_CHECK));
     const ordersFailed = await countFaults(
-        orders,
+        await findInGroups(orders, (group) =>
+            findUnsettledOrders(scope, group),
+        ),
         (orderId) => checkOrderPoints(scope).run({ input: { orderId } }),
         async (_, cause) =>
             report('The points of an order were not checked', cause),

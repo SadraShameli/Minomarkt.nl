@@ -14,22 +14,59 @@ import type { PaymentsService } from '~/modules/payments/service';
 import type { PointsCause } from '~/modules/points/service';
 import { readSettings } from '~/modules/system/settings/read';
 import { readOrderRecord } from '~/workflows/place/change-state';
-import { depositOf, readLineRows } from '~/workflows/place/save-line-amounts';
-import { readRows, standingRows } from '~/workflows/place/write-amount-rows';
+import {
+    depositOf,
+    type LineRow,
+    readLineRows,
+} from '~/workflows/place/save-line-amounts';
+import {
+    readRows,
+    standingRows,
+    type StoredRow,
+} from '~/workflows/place/write-amount-rows';
 
-import { type OrderPointsInput, settle, undoSettled } from './order-points';
+import {
+    type OrderForPoints,
+    type OrderPointsInput,
+    settle,
+    undoSettled,
+} from './order-points';
 
-const OrdersWithCustomer = z.array(
-    z.object({
-        customer: z.object({ has_account: z.boolean().nullish() }).nullish(),
-        customer_id: z.string().nullish(),
-    }),
-);
+export const OrderWithCustomer = z.object({
+    customer: z.object({ has_account: z.boolean().nullish() }).nullish(),
+    customer_id: z.string().nullish(),
+});
 
 const REFUND_KINDS: ReadonlySet<AmountRowKind> = new Set([
     AmountRowKind.Refund,
     AmountRowKind.RefundFailed,
 ]);
+
+export function accountOf({
+    customer,
+    customer_id: customerId,
+}: z.infer<typeof OrderWithCustomer>): string | null {
+    return customer?.has_account ? (customerId ?? null) : null;
+}
+
+export function amountsForPoints(
+    lines: readonly LineRow[],
+    ledger: readonly StoredRow[],
+): Pick<
+    OrderForPoints,
+    'depositCents' | 'pointsDiscountCents' | 'refundedCents' | 'totalCents'
+> {
+    const total = (centsOf: (line: LineRow) => number) =>
+        lines.reduce((sum, line) => sum + centsOf(line), 0);
+    return {
+        totalCents: total((line) => line.net_cents),
+        refundedCents: -standingRows(ledger)
+            .filter(({ kind }) => REFUND_KINDS.has(kind))
+            .reduce((sum, row) => sum + row.net_cents, 0),
+        depositCents: depositOf(lines),
+        pointsDiscountCents: total((line) => line.points_cents),
+    };
+}
 
 export async function readCustomerOf(
     scope: MedusaContainer,
@@ -43,8 +80,8 @@ export async function readCustomerOf(
         },
         { throwIfKeyNotFound: true },
     );
-    const [order] = OrdersWithCustomer.parse(data);
-    return order?.customer?.has_account ? (order.customer_id ?? null) : null;
+    const [order] = z.array(OrderWithCustomer).parse(data);
+    return order === undefined ? null : accountOf(order);
 }
 
 export async function readOrderPoints(
@@ -65,8 +102,6 @@ export async function readOrderPoints(
             }),
             readSettings(SettingGroup.Points),
         ]);
-    const total = (centsOf: (line: (typeof lines)[number]) => number) =>
-        lines.reduce((sum, line) => sum + centsOf(line), 0);
     return {
         orderId,
         orderNumber: String(record.visible_number),
@@ -74,12 +109,7 @@ export async function readOrderPoints(
         cause,
         state: nextState ?? record.state,
         isPaidOnline: booked.length > 0,
-        totalCents: total((line) => line.net_cents),
-        refundedCents: -standingRows(ledger)
-            .filter(({ kind }) => REFUND_KINDS.has(kind))
-            .reduce((sum, row) => sum + row.net_cents, 0),
-        depositCents: depositOf(lines),
-        pointsDiscountCents: total((line) => line.points_cents),
+        ...amountsForPoints(lines, ledger),
         holdUntil: record.hold_until,
         settings,
     };
