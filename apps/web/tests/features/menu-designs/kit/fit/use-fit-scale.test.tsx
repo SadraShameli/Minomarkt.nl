@@ -109,11 +109,9 @@ describe('a sheet that fits its letters', () => {
         expect(fit).not.toHaveBeenCalled();
         expect(sheet.dataset.fitReady).toBeDefined();
 
-        vi.spyOn(
-            getByAltText('Pizza'),
-            'offsetWidth',
-            'get',
-        ).mockReturnValue(40);
+        vi.spyOn(getByAltText('Pizza'), 'offsetWidth', 'get').mockReturnValue(
+            40,
+        );
         fireEvent.load(getByAltText('Pizza'));
         expect(fit).toHaveBeenCalled();
     });

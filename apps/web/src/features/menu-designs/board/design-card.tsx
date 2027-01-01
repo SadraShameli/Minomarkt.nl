@@ -16,6 +16,7 @@ import {
 } from '~/components/ui/carousel';
 import { designPagePath } from '~/features/menu-designs/files/design-page';
 import { forwardOf } from '~/lib/i18n/forward';
+import { useIdle } from '~/lib/use-idle';
 import { cn } from '~/lib/utils';
 
 import { useBoard } from './board-context';
@@ -79,6 +80,7 @@ export function DesignCard({
     const titleId = useId();
     const [api, setApi] = useState<CarouselApi>();
     const isNear = useInView(card, { margin: NEAR, once: true });
+    const drawnBeside = useIdle() ? 1 : 0;
     const { format, name, screens } = design;
     const spokenName = { design: isolated(name, locale) };
     const last = screens.length - 1;
@@ -209,7 +211,8 @@ export function DesignCard({
                                 <ScreenPreview
                                     isShown={
                                         isNear &&
-                                        Math.abs(position - index) <= 1
+                                        Math.abs(position - index) <=
+                                            drawnBeside
                                     }
                                     screen={screen}
                                 />
