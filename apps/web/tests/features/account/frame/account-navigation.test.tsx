@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import {
@@ -23,6 +23,22 @@ describe('the navigation of the account', () => {
                 .getByRole('link', { name: 'Bestellingen' })
                 .getAttribute('aria-current'),
         ).toBe('true');
+    });
+
+    it('moves the focus with the arrow keys, and stops at the ends', () => {
+        render(
+            <AccountNavigation section={AccountSection.Overview} showsPoints />,
+        );
+        const [first, second] = within(
+            screen.getByRole('navigation', { name: 'Accountnavigatie' }),
+        ).getAllByRole('link');
+        first?.focus();
+        fireEvent.keyDown(first ?? document, { key: 'ArrowRight' });
+        expect(document.activeElement).toBe(second);
+        fireEvent.keyDown(second ?? document, { key: 'ArrowLeft' });
+        expect(document.activeElement).toBe(first);
+        fireEvent.keyDown(first ?? document, { key: 'ArrowLeft' });
+        expect(document.activeElement).toBe(first);
     });
 
     it('leaves the points out when the programme is off', () => {
