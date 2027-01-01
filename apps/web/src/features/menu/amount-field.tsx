@@ -119,8 +119,12 @@ export function AmountField({
                 min={LEAST_PIECES}
                 name={name}
                 onBlur={keepTyped}
-                onChange={({ target }) => {
-                    setTyped(target.value);
+                onChange={({ currentTarget }) => {
+                    if (currentTarget === document.activeElement) {
+                        setTyped(currentTarget.value);
+                    } else {
+                        change(withinLimits(currentTarget.value, most));
+                    }
                 }}
                 onKeyDown={keepOnEnter}
                 type="number"

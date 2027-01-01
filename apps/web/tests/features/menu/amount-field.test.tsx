@@ -52,6 +52,22 @@ describe('AmountField', () => {
         expect(document.activeElement).toBe(button('Verlagen'));
     });
 
+    it('does not reopen an edit handed over after blur', () => {
+        const onChange = vi.fn();
+        const { rerender } = render(
+            <AmountField amount={1} onChange={onChange} />,
+        );
+        input().focus();
+        fireEvent.change(input(), { target: { value: '21' } });
+        input().blur();
+        input().value = '';
+        fireEvent.input(input(), { target: { value: '21' } });
+        rerender(<AmountField amount={21} onChange={onChange} />);
+        rerender(<AmountField amount={1} onChange={onChange} />);
+        expect(input().value).toBe('1');
+        expect(onChange).toHaveBeenCalledExactlyOnceWith(21);
+    });
+
     it.each([
         ['250', 99],
         ['0', 1],
@@ -61,6 +77,7 @@ describe('AmountField', () => {
         const onChange = vi.fn();
         render(<Field onChange={onChange} start={5} />);
 
+        input().focus();
         fireEvent.change(input(), { target: { value: typed } });
         expect(onChange).not.toHaveBeenCalled();
         fireEvent.blur(input());
