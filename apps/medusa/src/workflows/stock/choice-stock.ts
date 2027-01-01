@@ -76,7 +76,16 @@ const OrderLines = z.array(
     }),
 );
 
-const OrdersWithLines = z.array(z.object({ items: OrderLines.nullish() }));
+const OrderWithLines = z.object({ items: OrderLines.nullish() });
+const OrdersWithLines = z.array(OrderWithLines);
+const NamedOrdersWithLines = z.array(OrderWithLines.extend({ id: z.string() }));
+
+const LINE_FIELDS = [
+    'items.id',
+    'items.metadata',
+    'items.product_id',
+    'items.quantity',
+];
 
 export interface ChoiceHold extends StockPlace {
     readonly externalId: string;
@@ -141,25 +150,8 @@ function giveBackPieces(
     };
 }
 
-export async function readStockLines(
-    scope: MedusaContainer,
-    orderId: string,
-): Promise<StockLine[]> {
-    const { data } = await scope.resolve(ContainerRegistrationKeys.QUERY).graph(
-        {
-            entity: 'order',
-            fields: [
-                'items.id',
-                'items.metadata',
-                'items.product_id',
-                'items.quantity',
-            ],
-            filters: { id: orderId },
-        },
-        { throwIfKeyNotFound: true },
-    );
-    const [order] = OrdersWithLines.parse(data);
-    return (order?.items ?? []).flatMap((line) =>
+function stockLinesOf({ items }: z.infer<typeof OrderWithLines>): StockLine[] {
+    return (items ?? []).flatMap((line) =>
         line.product_id === null
             ? []
             : [
@@ -173,6 +165,39 @@ export async function readStockLines(
                       pieces: line.quantity,
                   },
               ],
+    );
+}
+
+export async function readStockLines(
+    scope: MedusaContainer,
+    orderId: string,
+): Promise<StockLine[]> {
+    const { data } = await scope
+        .resolve(ContainerRegistrationKeys.QUERY)
+        .graph(
+            { entity: 'order', fields: LINE_FIELDS, filters: { id: orderId } },
+            { throwIfKeyNotFound: true },
+        );
+    const [order] = OrdersWithLines.parse(data);
+    return order === undefined ? [] : stockLinesOf(order);
+}
+
+export async function readStockLinesOfOrders(
+    scope: MedusaContainer,
+    orderIds: string[],
+): Promise<Map<string, StockLine[]>> {
+    const { data } = await scope
+        .resolve(ContainerRegistrationKeys.QUERY)
+        .graph({
+            entity: 'order',
+            fields: ['id', ...LINE_FIELDS],
+            filters: { id: orderIds },
+        });
+    return new Map(
+        NamedOrdersWithLines.parse(data).map((order) => [
+            order.id,
+            stockLinesOf(order),
+        ]),
     );
 }
 
@@ -313,7 +338,7 @@ function isSameHold(one: ChoiceHold, other: ChoiceHold): boolean {
     );
 }
 
-function lineIdOf({ externalId }: ChoiceHold): string {
+export function lineIdOf({ externalId }: ChoiceHold): string {
     return externalId.slice(0, externalId.indexOf(':'));
 }
 

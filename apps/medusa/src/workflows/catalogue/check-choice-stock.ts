@@ -18,6 +18,7 @@ import { subMinutes } from 'date-fns';
 import { z } from 'zod';
 
 import { doEachTogether, mapTogether } from '~/lib/do-each';
+import { findInGroups } from '~/lib/find-in-groups';
 import { readProblem } from '~/lib/problem';
 import { CHOICES_MODULE } from '~/modules/choices/index';
 import type { ChoicesService } from '~/modules/choices/service';
@@ -31,9 +32,11 @@ import {
     freeChoiceStock,
     givenBackPieces,
     holdChoiceStock,
+    lineIdOf,
     readChoiceItems,
     readEveryHold,
     readStockLines,
+    readStockLinesOfOrders,
     type StockLine,
     useChoiceStock,
     wantedChoices,
@@ -228,6 +231,60 @@ async function readRepair(
             })),
         ],
     };
+}
+
+async function findWrongOrders(
+    scope: MedusaContainer,
+    group: readonly OrderToCheck[],
+): Promise<OrderToCheck[]> {
+    const orders = scope.resolve<OrdersService>(ORDERS_MODULE);
+    const orderIds = group.map(({ orderId }) => orderId);
+    const [changes, records, linesOf] = await Promise.all([
+        orders.listOrderStateChanges(
+            { order_id: orderIds },
+            { select: ['id', 'order_id'] },
+        ),
+        orders.listOrderRecords(
+            { order_id: orderIds },
+            { select: ['id', 'order_id', 'state'] },
+        ),
+        readStockLinesOfOrders(scope, orderIds),
+    ]);
+    const lines = [...linesOf.values()].flat();
+    const [holds, items] = await Promise.all([
+        readEveryHold(scope, [
+            ...new Set([
+                ...lines.map(({ lineId }) => lineId),
+                ...group.flatMap(({ strayLineIds }) => strayLineIds),
+            ]),
+        ]),
+        readChoiceItems(scope, wantedChoices(lines)),
+    ]);
+    const started = new Set(changes.map((change) => change.order_id));
+    const stateOf = new Map(records.map((row) => [row.order_id, row.state]));
+    const holdsOf = Map.groupBy(holds, lineIdOf);
+    const countedIds = new Set(items.keys());
+    return group.filter(({ orderId, strayLineIds }) => {
+        if (!started.has(orderId)) {
+            return false;
+        }
+        const state = stateOf.get(orderId);
+        const present = linesOf.get(orderId);
+        if (state === undefined || present === undefined) {
+            return true;
+        }
+        const lineIds = new Set([
+            ...present.map(({ lineId }) => lineId),
+            ...strayLineIds,
+        ]);
+        const { wrongIds } = planChoiceRepair({
+            countedIds,
+            holds: [...lineIds].flatMap((id) => holdsOf.get(id) ?? []),
+            lines: present,
+            phase: PHASES[state],
+        });
+        return wrongIds.length > 0;
+    });
 }
 
 const planRepair = createStep(
@@ -519,12 +576,15 @@ export async function checkChoiceStock(
     onlyOrder: string | null = null,
 ): Promise<ChoiceStockCheck> {
     const { forNobody, orders } = await readHoldsToCheck(scope, onlyOrder);
+    const wrongOrders = await findInGroups(orders, (group) =>
+        findWrongOrders(scope, group),
+    );
     let repaired = 0;
     let wrong = forNobody.length;
     await doEachTogether(
         [
             ...forNobody.map((row) => () => tellHeldForNobody(scope, row)),
-            ...orders.map((order) => async () => {
+            ...wrongOrders.map((order) => async () => {
                 const answer = await checkOrder(scope, order);
                 repaired += answer === 'repaired' ? 1 : 0;
                 wrong += answer === 'wrong' ? 1 : 0;
