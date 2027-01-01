@@ -1,3 +1,5 @@
+import { runInNewContext } from 'node:vm';
+
 import { expect, it, vi } from 'vitest';
 
 import { scriptSource } from '~/lib/script-source';
@@ -11,6 +13,6 @@ it('is the same script without the spaces before its lines', () => {
     }
     const source = scriptSource(speak);
     expect(source).not.toMatch(/\n\s/);
-    new Function('say', `${source}('pizza')`)(say);
+    runInNewContext(`${source}('pizza')`, { say });
     expect(say).toHaveBeenCalledExactlyOnceWith('Lekker  pizza');
 });

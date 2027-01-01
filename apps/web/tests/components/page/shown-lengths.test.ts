@@ -78,8 +78,12 @@ describe('a text that is cut', () => {
         );
         const rounds = seen.mock.calls.slice(0, 6).flat();
         expect(rounds).toEqual([
-            ...['write', 'write', 'write'],
-            ...['read', 'read', 'read'],
+            'write',
+            'write',
+            'write',
+            'read',
+            'read',
+            'read',
         ]);
     });
 });

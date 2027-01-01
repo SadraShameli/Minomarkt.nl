@@ -1,4 +1,5 @@
 import { fireEvent, render } from '@testing-library/react';
+import { createElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Sheet } from '~/features/menu-designs/kit/sheet';
@@ -94,9 +95,7 @@ describe('a sheet that fits its letters', () => {
             .spyOn(HTMLImageElement.prototype, 'complete', 'get')
             .mockReturnValue(false);
         const { container, getByAltText } = render(
-            <Sheet>
-                <img alt="Pizza" />
-            </Sheet>,
+            <Sheet>{createElement('img', { alt: 'Pizza' })}</Sheet>,
         );
         const sheet = sheetOf(container);
         const fit = vi.spyOn(sheet.style, 'setProperty');

@@ -59,28 +59,29 @@ function isReadingOf<Value>(
 }
 
 function isOpenedAs<Value>(
-    known: Opened<unknown> | undefined,
+    present: Opened<unknown>,
     text: string,
-): known is Opened<Value> {
-    return known?.text === text;
+): present is Opened<Value> {
+    return present.text === text;
 }
 
-function openOnce<Value>(key: string, text: string): Value {
-    const known = opened.get(key);
-    opened.delete(key);
-    if (isOpenedAs<Value>(known, text)) {
-        opened.set(key, known);
-        return known.value;
-    }
-    const value: Value = JSON.parse(text, (_name, part: unknown) =>
+function open(text: string): Opened<unknown> {
+    const value: unknown = JSON.parse(text, (_name, part: unknown) =>
         Object.freeze(part),
     );
-    opened.set(key, { text, value });
+    return { text, value };
+}
+
+function openOnce(key: string, text: string): Opened<unknown> {
+    const known = opened.get(key);
+    const present = known?.text === text ? known : open(text);
+    opened.delete(key);
+    opened.set(key, present);
     if (opened.size > MOST_OPENED) {
         const [oldest = key] = opened.keys();
         opened.delete(oldest);
     }
-    return value;
+    return present;
 }
 
 function share(key: string, reading: Promise<Kept<unknown>>): void {
@@ -141,7 +142,11 @@ async function readKeeping<Value>(
         revalidate: seconds,
         tags: [...tags],
     })();
-    const kept: Kept<Value> = { readAt, value: openOnce<Value>(key, text) };
+    const present = openOnce(key, text);
+    if (!isOpenedAs<Value>(present, text)) {
+        throw new Error(`What is kept of ${name[0]} was opened wrongly`);
+    }
+    const kept: Kept<Value> = { readAt, value: present.value };
     const age = presentMoment() - kept.readAt;
     if (age < Math.max(seconds * 1000, LONGEST_KEPT_MS)) {
         refusals.delete(key);
