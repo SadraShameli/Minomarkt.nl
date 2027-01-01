@@ -15,6 +15,7 @@ const { readOwnAllergens, readSavedDishes, requireCustomer } = vi.hoisted(
     }),
 );
 
+vi.mock('@minomarkt/observability/logger', () => ({ captureError: vi.fn() }));
 vi.mock('~/api/store/shop/visitor', () => ({ languageOf: () => 'nl' }));
 vi.mock('~/modules/people/access/require-customer', () => ({
     requireCustomer,
@@ -63,6 +64,18 @@ it('gives the person of the session and both lists', async () => {
     expect(response.set).toHaveBeenCalledWith('cache-control', 'no-store');
     expect(readOwnAllergens).toHaveBeenCalledWith(SCOPE, 'cus_1');
     expect(readSavedDishes).toHaveBeenCalledWith(SCOPE, 'cus_1');
+});
+
+it('keeps the allergens when the saved dishes give no answer', async () => {
+    requireCustomer.mockResolvedValue({ customerId: 'cus_1', email: null });
+    readSavedDishes.mockRejectedValue(new Error('no answer'));
+    const { answered, response } = ask();
+    await answered;
+    expect(response.json).toHaveBeenCalledWith({
+        allergens: OWN,
+        customerId: 'cus_1',
+        savedDishIds: null,
+    });
 });
 
 it('reads nothing of a session that has ended', async () => {

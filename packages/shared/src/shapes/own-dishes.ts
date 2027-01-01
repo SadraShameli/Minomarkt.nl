@@ -27,7 +27,7 @@ export type OwnAllergens = z.infer<typeof OwnAllergens>;
 export const SignedInVisitor = z.object({
     allergens: OwnAllergens,
     customerId: Id,
-    savedDishIds: z.array(Id),
+    savedDishIds: z.array(Id).nullable(),
 });
 export type SignedInVisitor = z.infer<typeof SignedInVisitor>;
 
