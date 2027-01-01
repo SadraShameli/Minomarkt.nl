@@ -13,7 +13,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 
 import { PressesReady } from '~/components/frame/presses-ready';
 import { ErrorNumber } from '~/components/page/error-number';
-import { Button } from '~/components/ui/button';
+import { RetryButton } from '~/components/ui/retry-button';
 import { LETTERS } from '~/fonts/fonts';
 import { OtherLetters } from '~/fonts/other-letters';
 import { errorNumber } from '~/lib/error-number';
@@ -68,13 +68,12 @@ export default function GlobalError({ error, retry }: ErrorInfo) {
                             {faults.general}
                         </h1>
                         <div>
-                            <Button
-                                aria-busy={isRetrying}
-                                aria-disabled={isRetrying}
-                                onClick={tryAgain}
+                            <RetryButton
+                                isRetrying={isRetrying}
+                                onRetry={tryAgain}
                             >
                                 {faults.retry}
-                            </Button>
+                            </RetryButton>
                             <p
                                 className="text-16-18 font-medium text-primary-700 not-empty:mt-3"
                                 role="status"
