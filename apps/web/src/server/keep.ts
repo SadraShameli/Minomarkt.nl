@@ -13,6 +13,7 @@ import { outsidePage } from './outside-page';
 
 const LONGEST_WAIT_MS = 2000;
 const REST_AFTER_FAULT_MS = 5000;
+const MOST_OPENED = 300;
 
 interface Keeping {
     readonly endsKeeping?: (error: unknown) => boolean;
@@ -27,6 +28,16 @@ interface Kept<Value> {
     readonly value: Value;
 }
 
+interface Stored {
+    readonly readAt: number;
+    readonly text: string;
+}
+
+interface Opened<Value> {
+    readonly text: string;
+    readonly value: Value;
+}
+
 interface Refusal {
     readonly error: unknown;
     readonly readAt: number;
@@ -34,6 +45,7 @@ interface Refusal {
 
 const refusals = new Map<string, Refusal>();
 const readings = new Map<string, Promise<Kept<unknown>>>();
+const opened = new Map<string, Opened<unknown>>();
 
 export function forgetReadings(): void {
     readings.clear();
@@ -44,6 +56,31 @@ function isReadingOf<Value>(
     reading: Promise<Kept<unknown>> | undefined,
 ): reading is Promise<Kept<Value>> {
     return reading !== undefined;
+}
+
+function isOpenedAs<Value>(
+    known: Opened<unknown> | undefined,
+    text: string,
+): known is Opened<Value> {
+    return known?.text === text;
+}
+
+function openOnce<Value>(key: string, text: string): Value {
+    const known = opened.get(key);
+    opened.delete(key);
+    if (isOpenedAs<Value>(known, text)) {
+        opened.set(key, known);
+        return known.value;
+    }
+    const value: Value = JSON.parse(text, (_name, part: unknown) =>
+        Object.freeze(part),
+    );
+    opened.set(key, { text, value });
+    if (opened.size > MOST_OPENED) {
+        const [oldest = key] = opened.keys();
+        opened.delete(oldest);
+    }
+    return value;
 }
 
 function share(key: string, reading: Promise<Kept<unknown>>): void {
@@ -95,10 +132,16 @@ async function readKeeping<Value>(
         return started.reading;
     }
 
-    const kept = await unstable_cache(readOnce, [...name], {
+    async function readAsText(): Promise<Stored> {
+        const { readAt, value } = await readOnce();
+        return { readAt, text: JSON.stringify(value) };
+    }
+
+    const { readAt, text } = await unstable_cache(readAsText, [...name], {
         revalidate: seconds,
         tags: [...tags],
     })();
+    const kept: Kept<Value> = { readAt, value: openOnce<Value>(key, text) };
     const age = presentMoment() - kept.readAt;
     if (age < Math.max(seconds * 1000, LONGEST_KEPT_MS)) {
         refusals.delete(key);

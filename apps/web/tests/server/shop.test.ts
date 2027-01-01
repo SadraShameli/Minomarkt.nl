@@ -131,6 +131,7 @@ const STATUS = {
     shopHours: [],
     slotMinutes: 15,
 };
+const KEPT_STATUS = JSON.stringify(STATUS);
 const FOUND = { dishIds: ['prod_1'], packageIds: [] };
 const ACTION = { key: 'invented-action' };
 const SECRET = 'secret-order-key';
@@ -293,7 +294,7 @@ describe('what everybody may see', () => {
     });
 
     it('is shown at once when it is older than 60 seconds', async () => {
-        earlier.push({ readAt: Date.now() - 60_000, value: STATUS });
+        earlier.push({ readAt: Date.now() - 60_000, text: KEPT_STATUS });
         ask.mockReturnValue(new Promise(() => undefined));
         await expect(readStatus()).resolves.toMatchObject({
             orderingOn: true,
@@ -302,7 +303,7 @@ describe('what everybody may see', () => {
 
     describe('and is older than an hour', () => {
         beforeEach(() => {
-            earlier.push({ readAt: Date.now() - 3_600_000, value: STATUS });
+            earlier.push({ readAt: Date.now() - 3_600_000, text: KEPT_STATUS });
         });
 
         it('is asked again before the page is made', async () => {
