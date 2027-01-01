@@ -58,6 +58,7 @@
         "@minomarkt/observability": "workspace:*",
         "@minomarkt/print": "workspace:*",
         "@minomarkt/shared": "workspace:*",
+        "@opentelemetry/exporter-trace-otlp-http": "0.301.2",
         "@t3-oss/env-core": "0.13.11",
         "@tanstack/react-query": "catalog:",
         "algoliasearch": "catalog:",
@@ -226,6 +227,10 @@
       "version": "0.1.0",
       "dependencies": {
         "@minomarkt/shared": "workspace:*",
+        "@opentelemetry/api": "1.10.0",
+        "@opentelemetry/exporter-metrics-otlp-http": "0.301.2",
+        "@opentelemetry/resources": "3.1.1",
+        "@opentelemetry/sdk-metrics": "3.1.1",
         "@sentry/bun": "catalog:",
         "@sentry/core": "11.29.0",
         "pino": "10.4.0",

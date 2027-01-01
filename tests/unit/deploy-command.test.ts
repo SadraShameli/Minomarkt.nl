@@ -13,12 +13,15 @@ const SERVICES = [
     'migrate',
     'redis',
     'render',
+    'telemetry',
     'web',
     'worker',
 ];
 const STORES = { database: 'postgres:', redis: 'redis:' } as const;
 const BUILT = /^localhost\/\$\{APP_NAME\}\/[a-z]+:current$/u;
 const TRAEFIK = /^traefik\.http\.(?:routers|services|middlewares)\.([^.=]+)/u;
+const OF_THE_SERVER =
+    /^\/(?:proc\/(?:meminfo|stat)|sys\/fs\/cgroup|usr\/share\/zoneinfo):\/host\/[a-z/]+:ro$/u;
 const SHORT = /^[a-z0-9_]+$/u;
 
 const Declared = z.record(
@@ -150,7 +153,15 @@ describe('the names on the server', () => {
             );
         }
         for (const [name, service] of Object.entries(services)) {
-            for (const mount of service.volumes ?? []) {
+            const mounts = service.volumes ?? [];
+            const ofServer = mounts.filter((mount) => mount.startsWith('/'));
+            expect(ofServer).toHaveLength(name === 'telemetry' ? 4 : 0);
+            for (const mount of ofServer) {
+                expect(mount).toMatch(OF_THE_SERVER);
+            }
+            for (const mount of mounts.filter(
+                (each) => !ofServer.includes(each),
+            )) {
                 expect(Object.keys(volumes)).toContain(mount.split(':')[0]);
             }
             const aliases = Object.values(
@@ -175,6 +186,17 @@ describe('the names on the server', () => {
     });
 });
 
+describe('the figures of the shop', () => {
+    it('need no setting and no program to release the shop', async () => {
+        const production = await readFile(
+            path.join(FOLDER, 'docker-compose.production.yml'),
+            'utf8',
+        );
+        expect(production).not.toMatch(/\$\{(?:ALERT|GRAFANA)_\w+:\?/u);
+        expect(production).not.toMatch(/^ {12}telemetry:$/mu);
+    });
+});
+
 describe('the routes on the server', () => {
     let production: string;
 
@@ -189,9 +211,11 @@ describe('the routes on the server', () => {
         const chains = [
             ...production.matchAll(/routers\.\S+\.middlewares=(\S+)/gu),
         ].map(([, chain]) => chain);
-        expect(chains).toHaveLength(4);
+        expect(chains).toHaveLength(6);
         for (const chain of chains) {
-            expect(chain).toMatch(/^\$\{APP_NAME\}-(?:staff|web)-cloudflare,/u);
+            expect(chain).toMatch(
+                /^\$\{APP_NAME\}-(?:grafana|staff|web)-cloudflare,/u,
+            );
         }
     });
 
@@ -200,11 +224,11 @@ describe('the routes on the server', () => {
             ([, host]) => host,
         );
         expect(new Set(hosts)).toEqual(
-            new Set(['${DASHBOARD_HOST}', '${SITE_HOST}']),
+            new Set(['${DASHBOARD_HOST}', '${GRAFANA_HOST:-}', '${SITE_HOST}']),
         );
         expect(
             production.match(/sourcerange=\$\{CLOUDFLARE_ADDRESSES:\?/gu),
-        ).toHaveLength(2);
+        ).toHaveLength(3);
         expect(production).not.toMatch(/\d+\.\d+\.\d+\.\d+\/\d+/u);
     });
 });

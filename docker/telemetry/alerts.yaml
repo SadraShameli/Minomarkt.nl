@@ -1,0 +1,149 @@
+apiVersion: 1
+groups:
+    - orgId: 1
+      name: Winkel
+      folder: Winkel
+      interval: 1m
+      rules:
+          - uid: program-down
+            title: Een programma staat stil
+            for: 10m
+            condition: fault
+            noDataState: OK
+            execErrState: KeepLast
+            annotations:
+                summary: 'Het programma {{ $labels.service_name }} laat al ruim 10 minuten niets van zich horen.'
+            data:
+                - refId: found
+                  relativeTimeRange: { from: 600, to: 0 }
+                  datasourceUid: prometheus
+                  model:
+                      refId: found
+                      instant: true
+                      expr: >-
+                          absent_over_time(process_uptime_seconds{service_name="web"}[3m])
+                          or absent_over_time(process_uptime_seconds{service_name="medusa"}[3m])
+                          or absent_over_time(process_uptime_seconds{service_name="worker"}[3m])
+                          or absent_over_time(process_uptime_seconds{service_name="render"}[3m])
+                - &fault
+                  refId: fault
+                  datasourceUid: __expr__
+                  model:
+                      refId: fault
+                      type: threshold
+                      expression: found
+                      conditions:
+                          - evaluator: { type: gt, params: [0] }
+          - uid: slow-answers
+            title: De winkel antwoordt traag
+            for: 10m
+            condition: fault
+            noDataState: OK
+            execErrState: KeepLast
+            annotations:
+                summary: 'Het programma {{ $labels.service_name }} doet over 1 op de 20 antwoorden langer dan {{ printf "%.1f" $values.found.Value }} seconden.'
+            data:
+                - refId: found
+                  relativeTimeRange: { from: 600, to: 0 }
+                  datasourceUid: prometheus
+                  model:
+                      refId: found
+                      instant: true
+                      expr: >-
+                          histogram_quantile(0.95, sum by (service_name, le) (rate(http_server_request_duration_seconds_bucket{service_name=~"web|medusa", http_route!="/_next/static"}[10m]))) > 2
+                          and on (service_name)
+                          sum by (service_name) (increase(http_server_request_duration_seconds_count{http_route!="/_next/static"}[10m])) > 30
+                - *fault
+          - uid: job-late
+            title: Een taak is niet op tijd klaar
+            for: 15m
+            condition: fault
+            noDataState: OK
+            execErrState: KeepLast
+            annotations:
+                summary: 'De taak {{ $labels.task }} is niet op tijd gelukt.'
+            data:
+                - refId: found
+                  relativeTimeRange: { from: 600, to: 0 }
+                  datasourceUid: prometheus
+                  model:
+                      refId: found
+                      instant: true
+                      expr: >-
+                          max by (task) (shop_job_late) > 0
+                          or label_replace(time() - max(shop_figures_read_seconds) > 600, "task", "figures", "", "")
+                - *fault
+          - uid: outside-failing
+            title: Een dienst van buiten doet het niet
+            for: 5m
+            condition: fault
+            noDataState: OK
+            execErrState: KeepLast
+            annotations:
+                summary: 'De dienst {{ $labels.service }} neemt al langer dan een half uur niets aan.'
+            data:
+                - refId: found
+                  relativeTimeRange: { from: 2400, to: 0 }
+                  datasourceUid: prometheus
+                  model:
+                      refId: found
+                      instant: true
+                      expr: >-
+                          max by (service) (shop_outside_failing_seconds) > 1800
+                          or label_replace(max by (channel) (shop_messages_stuck_seconds) > 1800 and min by (channel) (min_over_time(shop_messages_waiting[30m])) > 0, "service", "$1", "channel", "(.*)")
+                - *fault
+          - uid: disk-full
+            title: De schijf is bijna vol
+            for: 15m
+            condition: fault
+            noDataState: OK
+            execErrState: KeepLast
+            annotations:
+                summary: 'Nog {{ printf "%.0f" $values.found.Value }} procent van de schijf van de server is vrij.'
+            data:
+                - refId: found
+                  relativeTimeRange: { from: 600, to: 0 }
+                  datasourceUid: prometheus
+                  model:
+                      refId: found
+                      instant: true
+                      expr: 100 * max(server_disk_free_bytes) / max(server_disk_size_bytes) < 10
+                - *fault
+          - uid: memory-full
+            title: Het geheugen is bijna vol
+            for: 10m
+            condition: fault
+            noDataState: OK
+            execErrState: KeepLast
+            annotations:
+                summary: 'Het geheugen van {{ $labels.container }} is voor {{ printf "%.0f" $values.found.Value }} procent vol.'
+            data:
+                - refId: found
+                  relativeTimeRange: { from: 600, to: 0 }
+                  datasourceUid: prometheus
+                  model:
+                      refId: found
+                      instant: true
+                      expr: >-
+                          100 * max by (container) (container_memory_usage_bytes) / max by (container) (container_memory_limit_bytes) > 90
+                          or label_replace(100 * (1 - sum(system_linux_memory_available_bytes) / sum(system_memory_usage_bytes)) > 95, "container", "de hele server", "", "")
+                - *fault
+          - uid: payments-failing
+            title: Betalingen mislukken
+            for: 1m
+            condition: fault
+            noDataState: OK
+            execErrState: KeepLast
+            annotations:
+                summary: 'In het laatste uur mislukten {{ printf "%.0f" $values.found.Value }} betalingen, en er lukte er geen.'
+            data:
+                - refId: found
+                  relativeTimeRange: { from: 3600, to: 0 }
+                  datasourceUid: prometheus
+                  model:
+                      refId: found
+                      instant: true
+                      expr: >-
+                          sum(increase(shop_payments_today{state="failed"}[1h])) > 2.5
+                          unless sum(increase(shop_payments_today{state="paid"}[1h])) > 0.5
+                - *fault

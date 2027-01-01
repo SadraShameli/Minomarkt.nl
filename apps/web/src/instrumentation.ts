@@ -38,6 +38,10 @@ export async function register(): Promise<void> {
             await import('@minomarkt/observability/server-sentry');
         startServerReports(dsn);
     }
+    if (process.env.TELEMETRY_URL) {
+        const { startTelemetry } = await import('~/server/telemetry');
+        await startTelemetry();
+    }
     const { checkPhotoLibrary } =
         await import('~/features/error-reports/photo-library');
     void checkPhotoLibrary();

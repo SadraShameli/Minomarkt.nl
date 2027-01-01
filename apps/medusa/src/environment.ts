@@ -44,6 +44,7 @@ const SETTINGS = {
     MFA_ENCRYPTION_KEY: key,
     MOLLIE_API_ENDPOINT: pretend('Mollie'),
     PERSON_KEY: key,
+    PROFILES_URL: webAddress.optional(),
     REDIS_URL: z.url({ protocol: /^rediss?$/ }),
     RENDER_URL: webAddress,
     SENTRY_DSN: z.string().optional(),
@@ -53,6 +54,7 @@ const SETTINGS = {
     SITE_KEY: key,
     SITE_URL: webAddress,
     TELEGRAM_API_ROOT: pretend('Telegram'),
+    TELEMETRY_URL: webAddress.optional(),
     WORKER_MODE: z.enum(WorkerMode),
 };
 

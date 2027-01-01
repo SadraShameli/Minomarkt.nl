@@ -33,7 +33,7 @@ import {
 import { unknownErrorInDutch } from '~/content/hooks/refuse-file';
 import {
     dropEmptyRefusal,
-    reportLostConnections,
+    watchConnections,
 } from '~/content/hooks/report-lost-connections';
 import { globals } from '~/content/lists/globals';
 import { refresh } from '~/content/plugins/refresh';
@@ -153,7 +153,7 @@ const built = buildConfig({
         })),
     },
     jobs: { autoRun: [{ cron: '* * * * *' }] },
-    onInit: reportLostConnections,
+    onInit: watchConnections,
     plugins: [refresh, seo],
     secret: environment.PAYLOAD_SECRET,
     sharp,

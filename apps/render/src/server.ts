@@ -1,8 +1,10 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 
 import { CHOICES } from '@minomarkt/observability/choices';
+import { noteRequest, startFigures } from '@minomarkt/observability/figures';
 import { logger } from '@minomarkt/observability/logger';
 import { cleanLogs } from '@minomarkt/observability/logs';
+import { aboutRequest } from '@minomarkt/observability/requests';
 import { cleanText } from '@minomarkt/observability/scrub';
 
 import { PageBrowser } from './browser.ts';
@@ -19,6 +21,7 @@ import {
 } from './schemas.ts';
 
 cleanLogs();
+await startFigures('render');
 
 const environment = readEnvironment();
 const browser = new PageBrowser(environment.chromiumPath, environment.siteKey);
@@ -41,20 +44,26 @@ const server = Bun.serve({
         '/health': { GET: () => new Response('OK') },
         '/pdf': {
             POST: withKey((request) =>
-                answerFile(request, {
-                    make: (wanted, signal) => browser.makePdf(wanted, signal),
-                    read: readPdfRequest,
-                    type: 'application/pdf',
-                }),
+                timed('/pdf', () =>
+                    answerFile(request, {
+                        make: (wanted, signal) =>
+                            browser.makePdf(wanted, signal),
+                        read: readPdfRequest,
+                        type: 'application/pdf',
+                    }),
+                ),
             ),
         },
         '/image': {
             POST: withKey((request) =>
-                answerFile(request, {
-                    make: (wanted, signal) => browser.makeImage(wanted, signal),
-                    read: readImageRequest,
-                    type: 'image/png',
-                }),
+                timed('/image', () =>
+                    answerFile(request, {
+                        make: (wanted, signal) =>
+                            browser.makeImage(wanted, signal),
+                        read: readImageRequest,
+                        type: 'image/png',
+                    }),
+                ),
             ),
         },
     },
@@ -79,6 +88,19 @@ function withKey(handler: Handler): Handler {
             ? handler(request)
             : notFound();
     };
+}
+
+async function timed(
+    route: string,
+    answer: () => Promise<Response>,
+): Promise<Response> {
+    const startedAt = performance.now();
+    const response = await answer();
+    noteRequest(
+        aboutRequest('POST', route, response.status),
+        (performance.now() - startedAt) / 1000,
+    );
+    return response;
 }
 
 async function answerFile<T>(

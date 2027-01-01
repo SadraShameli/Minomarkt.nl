@@ -1,0 +1,13 @@
+import { startFigures } from '@minomarkt/observability/figures';
+import { startProfiles } from '@minomarkt/observability/profiles';
+import { watchRequests } from '@minomarkt/observability/requests';
+
+import { requestRoute } from './request-route';
+
+const PROGRAM = 'web';
+
+export async function startTelemetry(): Promise<void> {
+    await startFigures(PROGRAM);
+    watchRequests(({ address, status }) => requestRoute(address, status));
+    startProfiles(PROGRAM);
+}

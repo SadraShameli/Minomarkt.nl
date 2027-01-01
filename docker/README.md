@@ -10,6 +10,7 @@
 | `docker-compose.preview.yml`    | What `make preview` changes of the production file                                                          |
 | `app/Dockerfile`                | The images of `web` and of `medusa`, `worker` and `migrate`                                                 |
 | `render/Dockerfile`             | The image of `render`                                                                                       |
+| `telemetry/`                    | The image of `telemetry`: Grafana with the dashboard and the alerts                                         |
 | `preview.env`                   | The settings of `make preview`                                                                              |
 
 The build context is the root of the repository. Compose takes relative paths from this folder, the folder of the first file.
