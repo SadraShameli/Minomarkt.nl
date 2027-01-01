@@ -150,7 +150,6 @@ export function PackageTile({
                 tone.card,
                 shape.card,
             )}
-            data-drawing-area=""
             role="article"
         >
             <div className={cn('relative min-w-0', shape.photo)}>
@@ -161,7 +160,7 @@ export function PackageTile({
                     tabIndex={-1}
                 >
                     <DishPhoto
-                        className="aspect-auto h-full [--photo-closed:16%_24%] [--photo-corner:21px] desktop:[--photo-corner:30px]"
+                        className="aspect-auto h-full [--photo-corner:21px] desktop:[--photo-corner:30px]"
                         isFirst={isFirst}
                         photo={
                             look.shape === TileShape.Big
@@ -172,10 +171,7 @@ export function PackageTile({
                         sizes={PHOTO_SIZES[shape.photoPlace]}
                     />
                 </Link>
-                <span
-                    className="pointer-events-none absolute start-1.5 top-1.5 max-w-[calc(100%-12px)] desktop:start-2.5 desktop:top-2.5"
-                    data-saving=""
-                >
+                <span className="pointer-events-none absolute start-1.5 top-1.5 max-w-[calc(100%-12px)] desktop:start-2.5 desktop:top-2.5">
                     <PackageSaving
                         className="h-auto gap-1.5 bg-primary-950 py-[5px] text-[14px] leading-[1.2] font-semibold text-white has-[>svg]:ps-2 has-[>svg]:pe-[9px] max-[380px]:has-[>svg]:px-[7px] max-[349px]:shrink max-[349px]:text-[13px] max-[349px]:whitespace-normal max-[349px]:has-[>svg]:px-1.5 desktop:py-[7px] desktop:text-[15px] desktop:has-[>svg]:ps-[11px] desktop:has-[>svg]:pe-3.5 max-[380px]:[&>svg]:hidden"
                         icon={<Tag />}
@@ -217,7 +213,6 @@ export function PackageTile({
                                     look.shape === TileShape.Full &&
                                         'mt-2.5 gap-2 desktop:mt-6 desktop:gap-3.5',
                                 )}
-                                data-packed=""
                             >
                                 {drawn.map(({ drawing, pieces, word }) => (
                                     <li

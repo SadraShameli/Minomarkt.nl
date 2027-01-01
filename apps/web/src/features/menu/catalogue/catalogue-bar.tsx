@@ -92,7 +92,6 @@ export function CatalogueBar({ drawing, rows }: CatalogueBarProps) {
                             BUTTON,
                             "grid min-w-0 flex-1 grid-cols-[calc(var(--spacing-size-46-54)-18px)_minmax(0,1fr)] gap-[7px] ps-space-8-9 pe-space-11-13 text-start leading-[1.05] whitespace-normal max-[359px]:gap-[5px] max-[359px]:px-1.5 min-[375px]:grid-cols-[calc(var(--spacing-size-46-54)-18px)_minmax(0,1fr)_var(--spacing-size-16-18)] min-[600px]:flex-[0_1_340px] large-text:flex-[1_0_100%] large-text:text-start [&_svg:not([class*='size-'])]:size-full",
                         )}
-                        data-drawing-area=""
                         onClick={() => setListOpen(true)}
                         size="none"
                         variant="soft"

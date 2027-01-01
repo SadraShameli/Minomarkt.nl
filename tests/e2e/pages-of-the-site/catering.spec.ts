@@ -77,6 +77,5 @@ test('without scripts the start leads to the request', async ({
     const anchor = await startForm(page).getAttribute('action');
     expect(anchor).toMatch(/^#.+/);
     await expect(page.locator(anchor ?? '')).toHaveCount(1);
-    await expect(page.locator('[data-slot="dome"]')).toHaveCount(0);
     await context.close();
 });

@@ -1,6 +1,3 @@
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
-import { SplitWords } from '~/components/motion/split-title';
 import { ActionButton } from '~/components/page/page-actions';
 import { Panel } from '~/components/page/panels';
 import { cn } from '~/lib/utils';
@@ -49,28 +46,16 @@ export function CateringPanel({
                         : 'desktop:ms-auto desktop:w-[calc(50vw-var(--spacing-gutter)-56px)]',
                 )}
             >
-                {title !== '' && (
-                    <Enter
-                        className={TITLE}
-                        effect={EntranceEffect.Title}
-                        render={<h2 />}
-                    >
-                        <SplitWords>{title}</SplitWords>
-                    </Enter>
-                )}
+                {title !== '' && <h2 className={TITLE}>{title}</h2>}
                 <PanelText className={TEXT}>{text}</PanelText>
                 <PanelFacts
                     className="max-w-[30rem] desktop:mb-[clamp(18px,3.4svh,32px)] tablet:[--fact-size:58px]"
                     facts={facts}
                 />
                 {link && (
-                    <Enter
-                        className="w-fit"
-                        data-bar-rival=""
-                        effect={EntranceEffect.Pop}
-                    >
+                    <div className="w-fit" data-bar-rival="">
                         <ActionButton link={link} />
-                    </Enter>
+                    </div>
                 )}
             </div>
         </Panel>

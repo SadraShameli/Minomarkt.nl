@@ -1,5 +1,3 @@
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import {
     Breadcrumb,
     BreadcrumbItem,
@@ -17,20 +15,14 @@ export interface TrailLink {
 }
 
 export interface TrailProps {
-    readonly beat?: number | undefined;
     readonly className?: string;
     readonly links: readonly TrailLink[];
 }
 
-export function Trail({ beat, className, links }: TrailProps) {
+export function Trail({ className, links }: TrailProps) {
     return (
         links.length > 0 && (
-            <Enter
-                beat={beat}
-                className={cn('mb-1 desktop:mb-2.5', className)}
-                effect={EntranceEffect.Rise}
-                render={<Breadcrumb />}
-            >
+            <Breadcrumb className={cn('mb-1 desktop:mb-2.5', className)}>
                 <BreadcrumbList>
                     {links.map(({ title, url }) => (
                         <BreadcrumbItem key={title}>
@@ -46,7 +38,7 @@ export function Trail({ beat, className, links }: TrailProps) {
                         </BreadcrumbItem>
                     ))}
                 </BreadcrumbList>
-            </Enter>
+            </Breadcrumb>
         )
     );
 }

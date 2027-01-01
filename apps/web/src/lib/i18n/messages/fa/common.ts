@@ -187,12 +187,8 @@ export const common: Translated<typeof source> = {
         previousPhotos: 'عکس‌های قبلی',
         previousReview: 'نظر قبلی',
         rateUs: 'در Google به ما امتیاز بدهید',
-        slicesLeft:
-            '{count, plural, one {{count} برش} other {{count} برش}} {dish, select, baklava {باقلوا} turkish {پیتزای ترکی} other {پیتزا}} مانده',
         table: 'جدول',
         tableOf: 'جدول: {title}',
-        takeSlice:
-            'یک برش {dish, select, baklava {باقلوا} turkish {پیتزای ترکی} other {پیتزا}} بردارید',
     },
     wait: 'یک لحظه',
     window: {

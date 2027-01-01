@@ -10,6 +10,7 @@ const BUNDLE_MS = 400;
 export type ListedCard = {
     readonly listName: ListName;
     readonly item: MeasuredItem;
+    readonly place?: number;
 };
 
 const watched = new Map<Element, ListedCard>();
@@ -44,12 +45,20 @@ function sendWaiting(): void {
         const dishes = countedIn(listName);
         const items: ListedItem[] = [];
         for (const [place, element] of elementsOf(listName).entries()) {
-            const item = watched.get(element)?.item;
-            if (!item || !waiting.has(element) || dishes.has(item.googleId)) {
+            const card = watched.get(element);
+            if (!card || !waiting.has(element)) {
+                continue;
+            }
+            const { item } = card;
+            if (dishes.has(item.googleId)) {
                 continue;
             }
             dishes.add(item.googleId);
-            items.push({ ...item, quantity: 1, index: place + 1 });
+            items.push({
+                ...item,
+                quantity: 1,
+                index: card.place ?? place + 1,
+            });
         }
         measureViewItemList(listName, items);
     }
@@ -99,7 +108,7 @@ export function measureOpenedCard(element: Element): void {
         measureSelectItem(card.listName, {
             ...card.item,
             quantity: 1,
-            index: elementsOf(card.listName).indexOf(element) + 1,
+            index: card.place ?? elementsOf(card.listName).indexOf(element) + 1,
         });
     }
 }

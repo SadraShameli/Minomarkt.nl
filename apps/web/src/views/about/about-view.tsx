@@ -3,8 +3,6 @@ import * as z from 'zod';
 import { QuestionList } from '~/blocks/accordion/accordion';
 import { SliderQuote } from '~/blocks/slider-quote/slider-quote';
 import { ShopMap } from '~/components/map/shop-map';
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { ArrowLink } from '~/components/page/arrow-link';
 import { OpeningLayout, PageOpening } from '~/components/page/page-opening';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
@@ -66,12 +64,9 @@ function QuestionsPart({
                 <PanelTitle>{title}</PanelTitle>
                 <PanelText text={text} />
                 {link && (
-                    <Enter
-                        className="mt-1 w-fit desktop:mt-4"
-                        effect={EntranceEffect.Rise}
-                    >
+                    <div className="mt-1 w-fit desktop:mt-4">
                         <ArrowLink link={link} />
-                    </Enter>
+                    </div>
                 )}
             </div>
             <QuestionList questions={questions} />

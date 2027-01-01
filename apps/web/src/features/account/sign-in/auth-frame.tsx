@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { AccountPizza } from '~/components/drawings/account-pizza';
-import { TurningDrawing } from '~/components/drawings/turning-drawing';
+import { ShadowedDrawing } from '~/components/drawings/shadowed-drawing';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import { ACCOUNT_ROOM } from '~/features/account/frame/account-looks';
 import { NeedsScripts } from '~/features/account/frame/needs-scripts';
@@ -23,9 +23,9 @@ export function AuthFrame({ children, showsPoints }: AuthFrameProps) {
     return (
         <Panels className={ACCOUNT_ROOM}>
             <Panel className={OPENING} tone={PanelTone.Sand}>
-                <TurningDrawing className={PIZZA} isBeside>
+                <ShadowedDrawing className={PIZZA} isBeside>
                     <AccountPizza />
-                </TurningDrawing>
+                </ShadowedDrawing>
                 <div className="relative desktop:max-w-(--beside-column)">
                     <NeedsScripts />
                     {children}

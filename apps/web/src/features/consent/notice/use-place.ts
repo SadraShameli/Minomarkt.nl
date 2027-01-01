@@ -27,7 +27,7 @@ const TITLES = `main :is(h1, h2), ${MAIN_ACTIONS}`;
 const WINDOWS =
     '[role="dialog"][data-open], [role="alertdialog"][data-open], header [aria-expanded="true"]';
 const TWINS = `[${CONSENT_OPENER_MARK}], [data-consent-switches], footer`;
-const CONTENTS = '[data-enter="contents"]';
+const CONTENTS = '[data-slot="page-contents"]';
 const MOVES = [
     'animationend',
     'click',

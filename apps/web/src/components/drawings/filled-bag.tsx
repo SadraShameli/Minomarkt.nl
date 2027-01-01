@@ -362,7 +362,6 @@ export function FilledBag({ className }: DrawingProps) {
             <path d="M56 196h164v14H56z" fill="var(--color-primary-400)" />
             <path
                 d="M98 203c0 74 80 74 80 0"
-                data-part="handle"
                 fill="none"
                 stroke="var(--color-primary-100)"
                 strokeLinecap="round"

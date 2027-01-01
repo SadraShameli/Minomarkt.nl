@@ -1,8 +1,6 @@
 import { useTranslations } from 'next-intl';
 
 import { Envelope } from '~/components/drawings/envelope';
-import { MovementName } from '~/components/drawings/motions';
-import { MovingDrawing } from '~/components/drawings/moving-drawing';
 import { LinkState } from '~/features/link-notice/link-answer';
 import {
     LinkNotice,
@@ -16,9 +14,9 @@ import { answerStockAlert } from './actions';
 import { AlertAct, type AlertLink } from './alert-link';
 
 const ENVELOPE = (
-    <MovingDrawing movement={MovementName.Envelope}>
+    <span className="block [&>svg]:overflow-visible">
         <Envelope />
-    </MovingDrawing>
+    </span>
 );
 
 const DRAWINGS = {

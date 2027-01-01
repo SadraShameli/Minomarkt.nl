@@ -1,6 +1,4 @@
 import { NamedDrawing } from '~/components/drawings/named-drawing';
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { linkTarget } from '~/components/page/arrow-link';
 import { PlainLink } from '~/components/page/plain-link';
 import { unbroken } from '~/lib/unbroken';
@@ -41,23 +39,15 @@ const TEXT =
     'wrap-anywhere max-[349px]:col-span-full max-[349px]:text-[clamp(14px,3.8vw,15px)] max-[349px]:tracking-[-0.03em] short:col-span-full short:text-[clamp(14px,3.8vw,15px)] short:leading-[1.25] short:tracking-[-0.02em] desktop:mt-2 lowest:mt-[3px]';
 
 export function OptionList({
-    beats,
     options,
 }: {
-    readonly beats: readonly number[];
     readonly options: readonly ContactOption[];
 }) {
     return (
         <ul className={LIST}>
             {options.map(
                 ({ address, drawing, opensNewTab, text, title }, place) => (
-                    <Enter
-                        beat={beats[place]}
-                        data-drawing-area=""
-                        effect={EntranceEffect.Card}
-                        key={address}
-                        render={<li />}
-                    >
+                    <li key={address}>
                         <PlainLink
                             className={cn(LINK, place === 0 && FIRST)}
                             {...linkTarget({
@@ -74,7 +64,7 @@ export function OptionList({
                                 </span>
                             </span>
                         </PlainLink>
-                    </Enter>
+                    </li>
                 ),
             )}
         </ul>

@@ -1,8 +1,6 @@
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { Panel, PanelTone } from '~/components/page/panels';
 import { Card, CardContent, CardTitle } from '~/components/ui/card';
 import {
@@ -56,17 +54,11 @@ function PageCard({
     readonly title?: string;
 }) {
     return (
-        <Enter
-            data-drawing-area=""
-            effect={EntranceEffect.Card}
-            render={
-                <Card
-                    className={cn(
-                        CORNERS,
-                        'gap-space-9-10 desktop:data-[size=default]:py-8',
-                    )}
-                />
-            }
+        <Card
+            className={cn(
+                CORNERS,
+                'gap-space-9-10 desktop:data-[size=default]:py-8',
+            )}
         >
             {title !== undefined && (
                 <CardTitle
@@ -81,7 +73,7 @@ function PageCard({
                 </CardTitle>
             )}
             <CardContent>{children}</CardContent>
-        </Enter>
+        </Card>
     );
 }
 

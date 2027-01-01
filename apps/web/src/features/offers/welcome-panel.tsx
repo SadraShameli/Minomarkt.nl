@@ -18,8 +18,6 @@ import { routes } from '~/lib/routes';
 import { CopyState, useCopy } from '~/lib/use-copy';
 import { cn } from '~/lib/utils';
 
-import { PHOTO_ARRIVES, WORDS_ARRIVE } from './offer-panel';
-
 const LABELS = {
     [CopyState.Copied]: 'copied',
     [CopyState.Ready]: 'copy',
@@ -43,7 +41,6 @@ function SmallTicket({
     return (
         <div
             className={cn(
-                PHOTO_ARRIVES,
                 '@container grid aspect-square -rotate-3 grid-rows-[1fr_auto] overflow-clip rounded-[24px] text-center desktop:rounded-[32px]',
                 isUsed
                     ? 'bg-primary-300 text-primary-950'
@@ -120,12 +117,7 @@ export function WelcomePanel({
                 state={state}
                 value={value}
             />
-            <div
-                className={cn(
-                    WORDS_ARRIVE,
-                    'grid justify-items-start gap-3 desktop:gap-4',
-                )}
-            >
+            <div className="grid justify-items-start gap-3 desktop:gap-4">
                 {!isUsed && (
                     <Badge
                         className="h-auto bg-primary-950 px-3.5 py-1.5 font-bold text-white"

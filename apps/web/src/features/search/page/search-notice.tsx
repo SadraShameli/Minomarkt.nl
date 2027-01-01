@@ -2,8 +2,6 @@
 
 import { createContext, type ReactNode, useContext } from 'react';
 
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { unbroken } from '~/lib/unbroken';
 
 export interface SearchNotice {
@@ -23,11 +21,7 @@ export function Notice({ drawing }: { readonly drawing: ReactNode }) {
     const { text, title } = notice;
 
     return (
-        <Enter
-            className="mb-[33px] grid justify-items-center text-center desktop:mb-16"
-            data-drawing-area=""
-            effect={EntranceEffect.Rise}
-        >
+        <div className="mb-[33px] grid justify-items-center text-center desktop:mb-16">
             {drawing}
             <h2 className="mt-space-20-24 text-[calc(clamp(34px,4vw,56px)*var(--title-scale))] leading-none font-extrabold tracking-[-0.03em] text-balance">
                 {unbroken(title)}
@@ -37,6 +31,6 @@ export function Notice({ drawing }: { readonly drawing: ReactNode }) {
                     {unbroken(text)}
                 </p>
             )}
-        </Enter>
+        </div>
     );
 }

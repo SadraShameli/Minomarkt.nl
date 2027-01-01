@@ -104,7 +104,6 @@ export function Clock({ className }: DrawingProps) {
             <g transform="rotate(180 80 80)">
                 <path
                     d="M80 80V48"
-                    data-part="hour"
                     stroke="var(--color-primary-950)"
                     strokeLinecap="round"
                     strokeWidth="10"
@@ -112,7 +111,6 @@ export function Clock({ className }: DrawingProps) {
             </g>
             <path
                 d="M80 80V34"
-                data-part="minute"
                 stroke="var(--color-primary-950)"
                 strokeLinecap="round"
                 strokeWidth="6"

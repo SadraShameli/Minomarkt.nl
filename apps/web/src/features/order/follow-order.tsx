@@ -11,7 +11,6 @@ import {
     useState,
 } from 'react';
 
-import { Arrived } from '~/components/motion/enter';
 import { useCart } from '~/features/cart';
 import { CustomerReviews } from '~/features/measuring';
 import { onDemand } from '~/lib/on-demand';
@@ -81,12 +80,7 @@ function OrderInSight({ around, first, owner }: SeenOrder) {
         shown && (
             <>
                 {live ? (
-                    <Arrived>
-                        <live.view.WholeOrder
-                            around={around}
-                            shown={live.answer}
-                        />
-                    </Arrived>
+                    <live.view.WholeOrder around={around} shown={live.answer} />
                 ) : (
                     first
                 )}

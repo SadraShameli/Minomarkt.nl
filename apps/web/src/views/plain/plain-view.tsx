@@ -1,8 +1,4 @@
 import { Cloche } from '~/components/drawings/cloche';
-import { MovementName } from '~/components/drawings/motions';
-import { MovingDrawing } from '~/components/drawings/moving-drawing';
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { OpeningLayout, PageOpening } from '~/components/page/page-opening';
 import { Panel, Panels } from '~/components/page/panels';
 import { cn } from '~/lib/utils';
@@ -22,17 +18,14 @@ export const CONTENTS_LAYOUT =
 
 function ClocheAtEdge() {
     return (
-        <Enter
-            aria-hidden
-            beat={0}
+        <div
             className="pointer-events-none absolute end-gutter bottom-[-26px] w-[90px] desktop:bottom-[-40px] desktop:w-[clamp(200px,19vw,280px)]"
-            data-drawing-area=""
-            effect={EntranceEffect.Drawing}
+            aria-hidden
         >
-            <MovingDrawing movement={MovementName.Cloche}>
+            <span className="block [&>svg]:overflow-visible">
                 <Cloche className="h-auto w-full" />
-            </MovingDrawing>
-        </Enter>
+            </span>
+        </div>
     );
 }
 

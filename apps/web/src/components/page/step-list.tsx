@@ -36,7 +36,7 @@ function StepItem({
         props: {
             children: (
                 <>
-                    <div className={DRAWING} data-drawing="">
+                    <div className={DRAWING}>
                         <NamedDrawing className="h-full" name={drawing} />
                     </div>
                     <h3 className="col-start-1 text-[23px] leading-none font-extrabold tracking-[-0.02em] desktop:text-[clamp(24px,14.6cqi,34px)] low:text-[clamp(22px,14.6cqi,28px)]">

@@ -5,8 +5,6 @@ import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { useInView } from 'motion/react';
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from 'react';
 
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { hasReducedMotion } from '~/components/motion/reduced';
 import { Button } from '~/components/ui/button';
 import { Card } from '~/components/ui/card';
@@ -125,18 +123,17 @@ export function DesignCard({
     };
 
     return (
-        <Enter
-            aria-labelledby={titleId}
+        <Card
             className={cn(
                 CARD,
                 isLying && LYING,
                 chosenCount > 0 && !isWhole && PART_CHOSEN,
                 isWhole && WHOLE_CHOSEN,
             )}
+            role="article"
+            aria-labelledby={titleId}
             data-design={design.address}
-            effect={EntranceEffect.Card}
             ref={card}
-            render={<Card role="article" />}
         >
             <header
                 className={cn(
@@ -325,6 +322,6 @@ export function DesignCard({
                     )}
                 </div>
             </div>
-        </Enter>
+        </Card>
     );
 }

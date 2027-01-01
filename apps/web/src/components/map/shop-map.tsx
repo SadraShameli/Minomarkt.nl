@@ -6,8 +6,6 @@ import type { SiteSettings } from '@minomarkt/shared/shapes/site-settings';
 import { SHOP_NAME, STORE_NAME } from '@minomarkt/shared/shop-name';
 import { getTranslations } from 'next-intl/server';
 
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { ArrowLink } from '~/components/page/arrow-link';
 import { cn } from '~/lib/utils';
 import { readSettings } from '~/server/shop';
@@ -74,12 +72,11 @@ export async function ShopMap({
     const place = placeOf(keys, isStore);
 
     return (
-        <Enter
+        <div
             className={cn(
-                'relative h-64.5 overflow-hidden rounded-corner-31-36 bg-white text-primary-950 [--enter-y:90px] desktop:h-140 narrow:h-95 large-text:h-115',
+                'relative h-64.5 overflow-hidden rounded-corner-31-36 bg-white text-primary-950 desktop:h-140 narrow:h-95 large-text:h-115',
                 className,
             )}
-            effect={EntranceEffect.Rise}
         >
             <MapCanvas
                 apiKey={
@@ -96,7 +93,7 @@ export async function ShopMap({
                 zoom={zoom}
             />
             <ArrowLink
-                className="absolute start-4 bottom-6 h-size-44-48 min-h-0 rounded-pill bg-white ps-space-16-20 pe-space-16-18 text-16-18 shadow-float transition-colors hover:bg-primary-100 in-entering:animate-enter-mark [&_.link-line]:bg-none"
+                className="absolute start-4 bottom-6 h-size-44-48 min-h-0 rounded-pill bg-white ps-space-16-20 pe-space-16-18 text-16-18 shadow-float transition-colors hover:bg-primary-100 [&_.link-line]:bg-none"
                 data-map-route=""
                 link={{
                     opensNewTab: true,
@@ -104,6 +101,6 @@ export async function ShopMap({
                     url: routeAddress(place),
                 }}
             />
-        </Enter>
+        </div>
     );
 }

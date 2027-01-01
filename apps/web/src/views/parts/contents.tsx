@@ -4,9 +4,8 @@ import { ChevronDown } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 
-import { EntranceEffect, play } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { GlidingMarker } from '~/components/motion/gliding-marker';
+import { play } from '~/components/motion/play';
 import { hasReducedMotion } from '~/components/motion/reduced';
 import {
     Collapsible,
@@ -190,14 +189,13 @@ export function Contents({
     };
 
     return (
-        <Enter
+        <aside
             className={cn(
                 'rounded-[23px] bg-primary-100 px-2 desktop:sticky desktop:top-[120px] desktop:order-1 desktop:max-h-[calc(100dvh-240px)] desktop:self-start desktop:overflow-x-hidden desktop:overflow-y-auto desktop:rounded-[32px] desktop:px-3 desktop:pt-5.5 desktop:pb-3.5 desktop:transition-[opacity,visibility] print:hidden low:max-h-[calc(100dvh-208px)] low:pt-4 low:pb-2.5',
                 isLeaving && 'desktop:invisible desktop:opacity-0',
             )}
-            effect={EntranceEffect.Contents}
+            data-slot="page-contents"
             ref={contents}
-            render={<aside />}
         >
             <Collapsible
                 onOpenChange={(opens) => {
@@ -248,6 +246,6 @@ export function Contents({
                     </nav>
                 </CollapsibleContent>
             </Collapsible>
-        </Enter>
+        </aside>
     );
 }

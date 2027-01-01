@@ -1,8 +1,6 @@
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { ArrowLink } from '~/components/page/arrow-link';
 import { cn } from '~/lib/utils';
 
@@ -21,14 +19,13 @@ export function FormWithPhone({
     const t = useTranslations('pages');
 
     return (
-        <Enter
+        <div
             className={cn(
                 'relative',
                 phone !== '' &&
                     '[&_[data-slot=card]:has(form)]:pb-[70px] desktop:[&_[data-slot=card]:has(form)]:pb-[92px]',
                 className,
             )}
-            effect={EntranceEffect.Form}
         >
             {children}
             {phone !== '' && (
@@ -37,6 +34,6 @@ export function FormWithPhone({
                     link={{ title: t('callUs'), url: `tel:${phone}` }}
                 />
             )}
-        </Enter>
+        </div>
     );
 }

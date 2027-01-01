@@ -5,8 +5,6 @@ import type { Id } from '@minomarkt/shared/shapes/basics';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRef } from 'react';
 
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { Button } from '~/components/ui/button';
 import {
     OPENER_MARK,
@@ -137,15 +135,13 @@ export function MenuDish({ dish: shown, layout }: MenuDishProps) {
     };
 
     return (
-        <Enter
+        <li
             className={cn(
                 'relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-[9px] border-t-2 border-(--menu-line) py-space-12-14 desktop:min-h-23 desktop:gap-x-5 desktop:gap-y-1 large-text:grid-cols-1',
                 hasSizes && 'max-desktop:grid-cols-1',
                 isTwoColumns &&
                     'desktop:items-start min-[1361px]:min-h-19 min-[1361px]:items-center',
             )}
-            effect={EntranceEffect.Dish}
-            render={<li />}
             {...{ [DISH_MARK]: dish.id }}
         >
             <div>
@@ -221,6 +217,6 @@ export function MenuDish({ dish: shown, layout }: MenuDishProps) {
                     {t('unavailable')}
                 </p>
             )}
-        </Enter>
+        </li>
     );
 }

@@ -1,11 +1,7 @@
 import type { Photo as DishPhoto } from '@minomarkt/shared/shapes/catalogue';
 import type { ReactNode } from 'react';
 
-import { Bars } from '~/components/motion/bars';
-import { Digits } from '~/components/motion/digits';
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
-import { PhotoOpens } from '~/components/motion/photo-opens';
+import { Bars } from '~/components/page/bars';
 import { OrderPageLink } from '~/components/page/order-page-link';
 import { Parts } from '~/components/page/parts';
 import { Photo } from '~/components/photo/photo';
@@ -39,15 +35,19 @@ function OrderPhotos({ photos }: { readonly photos: readonly DishPhoto[] }) {
                 {photos.map((photo, place) => {
                     const isBeside = isTrio && place > 0;
                     return (
-                        <PhotoOpens
+                        <span
                             className={cn(
-                                PHOTO,
-                                isTrio && place === 0 && 'desktop:row-span-2',
-                                isBeside &&
-                                    'desktop:aspect-auto desktop:h-0 desktop:min-h-full',
+                                'rounded-(--photo-corner)',
+                                cn(
+                                    PHOTO,
+                                    isTrio &&
+                                        place === 0 &&
+                                        'desktop:row-span-2',
+                                    isBeside &&
+                                        'desktop:aspect-auto desktop:h-0 desktop:min-h-full',
+                                ),
                             )}
                             key={photo.id}
-                            order={place}
                         >
                             <Photo
                                 boxShape={1}
@@ -56,7 +56,7 @@ function OrderPhotos({ photos }: { readonly photos: readonly DishPhoto[] }) {
                                 photo={{ ...photo, alternativeText: '' }}
                                 sizes={isBeside ? SMALL_SIZES : BIG_SIZES}
                             />
-                        </PhotoOpens>
+                        </span>
                     );
                 })}
             </div>
@@ -90,47 +90,31 @@ const DETAILS =
 const ACTION =
     'mt-[calc(9px+var(--account-room)*0.032)] h-[calc(var(--spacing-size-44-50)+var(--account-room)*0.032)] w-full desktop:mt-[calc(12px+var(--account-room)*0.053)] desktop:h-[calc(52px+var(--account-room)*0.027)] desktop:w-auto';
 
-interface FirstCardProps {
-    readonly beat: number | undefined;
-}
-
 type FirstShown = NonNullable<ShownOverview['first']>;
 
-interface OrderCardProps extends FirstCardProps {
+interface OrderCardProps {
     readonly first: FirstShown;
 }
 
 function FirstCard({
-    beat,
     children,
     className,
-}: FirstCardProps & {
+}: {
     readonly children: ReactNode;
     readonly className?: string;
 }) {
-    return (
-        <Enter
-            beat={beat}
-            className={cn(CARD, className)}
-            effect={EntranceEffect.Card}
-            render={<article />}
-        >
-            {children}
-        </Enter>
-    );
+    return <article className={cn(CARD, className)}>{children}</article>;
 }
 
-function NextPickup({ beat, first: { day, order, parts } }: OrderCardProps) {
+function NextPickup({ first: { day, order, parts } }: OrderCardProps) {
     const { difference, photos, pickup, state, steps } = order;
 
     return (
-        <FirstCard beat={beat} className={NEXT}>
+        <FirstCard className={NEXT}>
             <div className={BODY}>
                 <h2 className="col-span-full">
                     <span className={DAY}>{day && <PickupDay {...day} />}</span>{' '}
-                    <span className={TIME}>
-                        {pickup && <Digits>{pickup.clock}</Digits>}
-                    </span>
+                    <span className={TIME}>{pickup && pickup.clock}</span>
                 </h2>
                 {steps.length > 0 && (
                     <div className="col-span-full mt-[calc(11px+var(--account-room)*0.024)] max-w-[560px] desktop:mt-[calc(14px+var(--account-room)*0.06)]">
@@ -160,13 +144,12 @@ function NextPickup({ beat, first: { day, order, parts } }: OrderCardProps) {
 }
 
 function LatestOrder({
-    beat,
     first: { day, heading, order, parts },
 }: OrderCardProps) {
     const { difference, photos, title } = order;
 
     return (
-        <FirstCard beat={beat}>
+        <FirstCard>
             <div className={BODY}>
                 <h2 className={TITLE}>{heading}</h2>
                 <p className={DETAILS}>
@@ -196,11 +179,12 @@ export interface NoOrders {
 }
 
 function NewCustomer({
-    beat,
     none: { order, picture, title },
-}: FirstCardProps & { readonly none: NoOrders }) {
+}: {
+    readonly none: NoOrders;
+}) {
     return (
-        <FirstCard beat={beat} className={NEW}>
+        <FirstCard className={NEW}>
             <div className={BODY}>
                 <h2 className={cn(TITLE, 'max-desktop:max-w-[56%]')}>
                     {title}
@@ -213,19 +197,18 @@ function NewCustomer({
 }
 
 export function FirstOrder({
-    beat,
     first,
     none,
-}: FirstCardProps & {
+}: {
     readonly first: ShownOverview['first'];
     readonly none: NoOrders;
 }) {
     if (first === null) {
-        return <NewCustomer beat={beat} none={none} />;
+        return <NewCustomer none={none} />;
     }
     return first.isNext ? (
-        <NextPickup beat={beat} first={first} />
+        <NextPickup first={first} />
     ) : (
-        <LatestOrder beat={beat} first={first} />
+        <LatestOrder first={first} />
     );
 }

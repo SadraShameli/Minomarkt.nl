@@ -8,8 +8,6 @@ import {
 } from '~/components/drawings/named-drawing';
 import { DrawingName } from '~/components/drawings/names';
 import { PointsPizza } from '~/components/drawings/points-pizza';
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { PageTitle } from '~/components/page/page-title';
 import { AccountFrame } from '~/features/account/frame/account-frame';
 import { ACCOUNT_TEXT } from '~/features/account/frame/account-looks';
@@ -145,33 +143,22 @@ export async function Overview({
                             })}
                         />
                         {isInsteadOfMissingPage && (
-                            <Enter
-                                className={ACCOUNT_TEXT}
-                                effect={EntranceEffect.Rise}
-                                render={<p />}
-                                role="status"
-                            >
+                            <p className={ACCOUNT_TEXT} role="status">
                                 {t('overview.missingPage')}
-                            </Enter>
+                            </p>
                         )}
                         {text && !isInsteadOfMissingPage && (
-                            <Enter
+                            <p
                                 className={cn(
                                     ACCOUNT_TEXT,
                                     'whitespace-pre-line',
                                 )}
-                                effect={EntranceEffect.Rise}
-                                render={<p />}
                             >
                                 {text}
-                            </Enter>
+                            </p>
                         )}
-                        <LiveFirstOrder beat={0} none={none} owner={customerId}>
-                            <FirstOrder
-                                beat={0}
-                                first={answer.first}
-                                none={none}
-                            />
+                        <LiveFirstOrder none={none} owner={customerId}>
+                            <FirstOrder first={answer.first} none={none} />
                         </LiveFirstOrder>
                     </>
                 }

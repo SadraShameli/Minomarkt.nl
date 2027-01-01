@@ -1,8 +1,6 @@
 import { ListName } from '@minomarkt/shared/values/measuring';
 import { getLocale, getTranslations } from 'next-intl/server';
 
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import { StepList } from '~/components/page/step-list';
 import { PartMessages } from '~/components/part-messages';
@@ -89,12 +87,7 @@ export async function WelcomeScreen({
                     <PanelTitle>{steps.title}</PanelTitle>
                     <StepList
                         className={STEPS}
-                        item={
-                            <Enter
-                                effect={EntranceEffect.Pop}
-                                render={<li />}
-                            />
-                        }
+                        item={<li />}
                         steps={steps.items}
                     />
                 </Panel>

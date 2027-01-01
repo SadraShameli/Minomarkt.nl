@@ -5,8 +5,6 @@ import { getLocale, getTranslations } from 'next-intl/server';
 
 import { NamedDrawing } from '~/components/drawings/named-drawing';
 import { DrawingName } from '~/components/drawings/names';
-import { beatsOf, EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { ButtonLink } from '~/components/page/button-link';
 import { PageTitle } from '~/components/page/page-title';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
@@ -30,13 +28,6 @@ import {
     splitIntroduction,
 } from './legal-document';
 import { LegalText } from './legal-text';
-
-const [TRAIL_BEAT, TITLE_BEAT, TEXT_BEAT, BUTTON_BEAT] = beatsOf([
-    EntranceEffect.Rise,
-    EntranceEffect.Title,
-    EntranceEffect.Rise,
-    EntranceEffect.Rise,
-]);
 
 const PAPER = 'print:m-0 print:block print:bg-transparent print:p-0 print:pb-6';
 
@@ -91,12 +82,10 @@ export async function LegalView({ page, searchParams }: ViewProps) {
             <Panels>
                 <Panel
                     className={cn('overflow-x-clip', OPENING, PAPER)}
-                    data-drawing-area=""
                     tone={PanelTone.Sand}
                 >
                     <div className="contents desktop:block print:block">
                         <Trail
-                            beat={TRAIL_BEAT}
                             className="max-desktop:col-span-full"
                             links={[
                                 { title: common('home'), url: routes.home },
@@ -104,49 +93,36 @@ export async function LegalView({ page, searchParams }: ViewProps) {
                             ]}
                         />
                         <PageTitle
-                            beat={TITLE_BEAT}
                             className="col-span-full"
                             title={page.title}
                         />
                         {(introduction !== '' || isTranslated) && (
-                            <Enter
-                                beat={TEXT_BEAT}
-                                className="mt-3 grid max-w-[44ch] gap-3 self-start text-[16px] max-desktop:col-span-full max-desktop:max-w-none desktop:mt-6 desktop:text-[20px] smallest:mt-[11px] smallest:leading-[1.35]"
-                                effect={EntranceEffect.Rise}
-                            >
+                            <div className="mt-3 grid max-w-[44ch] gap-3 self-start text-[16px] max-desktop:col-span-full max-desktop:max-w-none desktop:mt-6 desktop:text-[20px] smallest:mt-[11px] smallest:leading-[1.35]">
                                 {introduction !== '' && (
                                     <p>{unbroken(introduction)}</p>
                                 )}
                                 {isTranslated && (
                                     <DutchCounts address={page.address} />
                                 )}
-                            </Enter>
+                            </div>
                         )}
                         {address !== null && (
-                            <Enter
-                                beat={BUTTON_BEAT}
-                                effect={EntranceEffect.Rise}
-                                render={
-                                    <ButtonLink
-                                        className="col-start-1 row-start-4 mt-4 justify-self-start max-[375px]:px-4 desktop:mt-6 print:hidden smallest:mt-3"
-                                        href={address}
-                                        variant="dark"
-                                    />
-                                }
+                            <ButtonLink
+                                className="col-start-1 row-start-4 mt-4 justify-self-start max-[375px]:px-4 desktop:mt-6 print:hidden smallest:mt-3"
+                                href={address}
+                                variant="dark"
                             >
                                 {t('consent')}
-                            </Enter>
+                            </ButtonLink>
                         )}
                     </div>
-                    <Enter
-                        aria-hidden
-                        beat={0}
+                    <div
                         className={cn(
                             DRAWING,
                             address !== null &&
                                 'max-desktop:mt-3.5 max-desktop:-mb-12',
                         )}
-                        effect={EntranceEffect.Drawing}
+                        aria-hidden
                     >
                         <NamedDrawing
                             className="h-full"
@@ -156,7 +132,7 @@ export async function LegalView({ page, searchParams }: ViewProps) {
                                     : DrawingName.Cookie
                             }
                         />
-                    </Enter>
+                    </div>
                 </Panel>
                 <Panel
                     className={cn(

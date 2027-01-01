@@ -46,8 +46,6 @@ export function keepPresses({
     const FIELDS = 'input, select, textarea';
     const WRITTEN =
         ':is(input:not([type="checkbox"], [type="file"], [type="radio"]), select, textarea)';
-    const ENTERING = '[data-entered="opening"], [data-entered="entering"]';
-    const HELD = '[data-held]';
     const STEADY = 10;
     const LATEST_CLICK = 1000;
     const EXPANDED = 'aria-expanded';
@@ -581,11 +579,6 @@ export function keepPresses({
             x: clientX,
             y: clientY,
         };
-        let part = target.closest<HTMLElement>(ENTERING);
-        while (part) {
-            part.dataset.held = '';
-            part = part.parentElement?.closest<HTMLElement>(ENTERING) ?? null;
-        }
     };
 
     const followTouch = (event: PointerEvent): void => {
@@ -597,12 +590,6 @@ export function keepPresses({
     const lift = ({ timeStamp }: PointerEvent): void => {
         if (touched) {
             touched.liftedAt = timeStamp;
-        }
-    };
-
-    const showEntrances = (): void => {
-        for (const part of document.querySelectorAll<HTMLElement>(HELD)) {
-            delete part.dataset.held;
         }
     };
 
@@ -645,7 +632,6 @@ export function keepPresses({
     window.addEventListener('submit', sendOnce);
     window.addEventListener('pointerdown', standStill, { capture: true });
     window.addEventListener('pointercancel', moveOn);
-    window.addEventListener('keydown', showEntrances, { capture: true });
     window.addEventListener('keydown', (event) => keepTyped(event, event.key), {
         capture: true,
     });

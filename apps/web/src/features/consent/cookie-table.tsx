@@ -1,7 +1,6 @@
 import type { CartDays } from '@minomarkt/shared/cart-days';
 import { useTranslations } from 'next-intl';
 
-import { FOLD_PART_MARK } from '~/components/motion/fold-part';
 import { FoldCard, FoldCards } from '~/components/page/fold-cards';
 import {
     Table,
@@ -20,8 +19,6 @@ import {
     SERVICES,
     type StoredValue,
 } from './services';
-
-const PART = { [FOLD_PART_MARK]: '' };
 const HEADING =
     'mt-space-18-22 mb-1.5 text-16-18 leading-[1.3] font-bold max-desktop:px-1.5';
 const CELL =
@@ -60,27 +57,17 @@ function ServiceFold({
             note={consent(`kinds.${kind}.title`)}
             value={id}
         >
-            <h4 className={cn(HEADING, 'mt-0')} {...PART}>
-                {t('head.use')}
-            </h4>
-            <p className="max-desktop:px-1.5" {...PART}>
-                {t(`services.${id}.use`)}
-            </p>
-            <h4 className={HEADING} {...PART}>
-                {t('head.sharing')}
-            </h4>
-            <p className="max-desktop:px-1.5" {...PART}>
+            <h4 className={cn(HEADING, 'mt-0')}>{t('head.use')}</h4>
+            <p className="max-desktop:px-1.5">{t(`services.${id}.use`)}</p>
+            <h4 className={HEADING}>{t('head.sharing')}</h4>
+            <p className="max-desktop:px-1.5">
                 {sharedWith === null
                     ? t('notShared')
                     : t('sharedWith', { company: sharedWith })}
             </p>
-            <h4 className={HEADING} {...PART}>
-                {t('head.title')}
-            </h4>
+            <h4 className={HEADING}>{t('head.title')}</h4>
             {stored.length === 0 ? (
-                <p className="max-desktop:px-1.5" {...PART}>
-                    {t('nothingStored')}
-                </p>
+                <p className="max-desktop:px-1.5">{t('nothingStored')}</p>
             ) : (
                 <StoredTable cartDays={cartDays} stored={stored} />
             )}
@@ -98,7 +85,7 @@ function StoredTable({
     const purpose = t('head.purpose');
 
     return (
-        <div {...PART}>
+        <div>
             <Table
                 className="table-fixed text-[16px] desktop:text-[16px] desktop:max-[1340px]:text-[16px] min-[1341px]:text-[16px] @max-[680px]:block narrow:text-[16px] tablet:text-[16px]"
                 variant="white"

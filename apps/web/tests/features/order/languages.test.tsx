@@ -35,9 +35,6 @@ vi.mock('~/features/order-again', () => ({
     ),
 }));
 vi.mock('~/components/map/shop-map', () => ({ ShopMap: () => null }));
-vi.mock('~/components/drawings/moving-drawing', () => ({
-    MovingDrawing: ({ children }: PropsWithChildren) => children,
-}));
 
 describe.each(LOCALES)('an order in %s', (locale) => {
     const words = orderWordsIn(locale);

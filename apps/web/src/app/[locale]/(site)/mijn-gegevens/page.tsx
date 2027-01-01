@@ -4,8 +4,6 @@ import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
 import { Lock } from '~/components/drawings/lock';
-import { MovementName } from '~/components/drawings/motions';
-import { MovingDrawing } from '~/components/drawings/moving-drawing';
 import { NoticePage } from '~/components/page/notice-page';
 import { NoticeSign } from '~/components/page/notice-sign';
 import { PartMessages } from '~/components/part-messages';
@@ -49,9 +47,9 @@ export default async function OwnDataPage({
                             </PartMessages>
                         ),
                         drawing: (
-                            <MovingDrawing movement={MovementName.Lock}>
+                            <span className="block [&>svg]:overflow-visible">
                                 <Lock />
-                            </MovingDrawing>
+                            </span>
                         ),
                         text: t('ownData.text'),
                         title: t('ownData.title'),

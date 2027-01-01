@@ -6,8 +6,6 @@ import { useLocale, useTranslations } from 'next-intl';
 import { AccountPhone } from '~/components/drawings/account-phone';
 import { Bag } from '~/components/drawings/bag';
 import { Grill } from '~/components/drawings/grill';
-import { MovementName } from '~/components/drawings/motions';
-import { MovingDrawing } from '~/components/drawings/moving-drawing';
 import { DrawingName } from '~/components/drawings/names';
 import { Wrap } from '~/components/drawings/wrap';
 import { cn } from '~/lib/utils';
@@ -18,16 +16,15 @@ type ShownStep = ShownOrder['steps'][number];
 
 const STEP_DRAWINGS = {
     [DrawingName.AccountPhone]: {
-        movement: MovementName.Phone,
         Picture: AccountPhone,
     },
-    [DrawingName.Bag]: { movement: MovementName.Bag, Picture: Bag },
-    [DrawingName.Grill]: { movement: MovementName.Grill, Picture: Grill },
-    [DrawingName.Wrap]: { movement: MovementName.Wrap, Picture: Wrap },
+    [DrawingName.Bag]: { Picture: Bag },
+    [DrawingName.Grill]: { Picture: Grill },
+    [DrawingName.Wrap]: { Picture: Wrap },
 } as const;
 
 function StepDrawing({ drawing, isCurrent }: ShownStep) {
-    const { movement, Picture } = STEP_DRAWINGS[drawing];
+    const { Picture } = STEP_DRAWINGS[drawing];
     return (
         <span
             aria-hidden
@@ -36,13 +33,9 @@ function StepDrawing({ drawing, isCurrent }: ShownStep) {
                 !isCurrent && 'desktop:scale-78',
             )}
         >
-            <MovingDrawing
-                className="h-full"
-                isRepeating={isCurrent}
-                movement={movement}
-            >
+            <span className="block h-full [&>svg]:overflow-visible">
                 <Picture className="h-full w-auto" />
-            </MovingDrawing>
+            </span>
         </span>
     );
 }
@@ -85,7 +78,6 @@ export function OrderSteps({
                             'relative grid min-h-size-52-60 grid-cols-[26px_minmax(0,1fr)] items-center gap-1.5 rounded-[17px] px-space-8-9 py-1.5 desktop:min-h-40 desktop:grid-cols-1 desktop:items-end desktop:rounded-2xl desktop:px-6 desktop:pt-0 desktop:pb-6 narrow:px-4.5 narrow:pb-5',
                             lookOf(step),
                         )}
-                        data-drawing-area
                         key={step.label}
                     >
                         <StepDrawing {...step} />

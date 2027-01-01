@@ -1,11 +1,11 @@
 'use client';
 
 import { AnimatePresence } from 'motion/react';
-import { type ReactNode, type Ref, useRef, useState } from 'react';
+import { type ReactNode, type Ref, useRef } from 'react';
 
 import { OrderBagBack } from '~/components/drawings/order-bag-back';
 import { OrderBagFront } from '~/components/drawings/order-bag-front';
-import { useLeaving } from '~/components/motion/presence';
+import { useHasChanged, useLeaving } from '~/components/motion/presence';
 import type { MotionStyle } from '~/components/motion/timing';
 import { cn } from '~/lib/utils';
 
@@ -31,17 +31,18 @@ interface BagDishesProps {
 interface PackedDishProps {
     readonly className: string;
     readonly dishClassName: string | undefined;
+    readonly fallsIn: boolean;
     readonly picture: ReactNode;
     readonly style: MotionStyle;
 }
 
-const FIRST_FILL_MS = 650;
-const NEXT_FILL_MS = 260;
+const FILL_MS = 260;
 const EACH_DISH_MS = 110;
 
 function PackedDish({
     className,
     dishClassName,
+    fallsIn,
     picture,
     style,
 }: PackedDishProps) {
@@ -61,7 +62,9 @@ function PackedDish({
         >
             <span
                 className={cn(
-                    'block size-full transition-[translate] delay-(--fill-wait) duration-720 ease-[cubic-bezier(0.34,1.45,0.64,1)] starting:[translate:var(--sunk-x)_var(--sunk-y)] [&_svg]:size-full [&_svg]:overflow-visible',
+                    'block size-full transition-[translate] delay-(--fill-wait) duration-720 ease-[cubic-bezier(0.34,1.45,0.64,1)] [&_svg]:size-full [&_svg]:overflow-visible',
+                    fallsIn &&
+                        'starting:[translate:var(--sunk-x)_var(--sunk-y)]',
                     dishClassName,
                 )}
             >
@@ -79,8 +82,7 @@ export function BagDishes({
     ref,
 }: BagDishesProps) {
     const names = dishes.map(({ name }) => name).join(',');
-    const [firstNames] = useState(names);
-    const firstWait = names === firstNames ? FIRST_FILL_MS : NEXT_FILL_MS;
+    const hasChanged = useHasChanged(names);
 
     return (
         <div
@@ -100,7 +102,7 @@ export function BagDishes({
                             return [];
                         }
                         const style: MotionStyle = {
-                            '--fill-wait': `${firstWait + index * EACH_DISH_MS}ms`,
+                            '--fill-wait': `${FILL_MS + index * EACH_DISH_MS}ms`,
                             '--sunk-x': place.sunkX,
                             '--sunk-y': place.sunkY,
                         };
@@ -108,6 +110,7 @@ export function BagDishes({
                             <PackedDish
                                 className={place.className}
                                 dishClassName={dishClassName}
+                                fallsIn={hasChanged}
                                 key={`${names}:${name}`}
                                 picture={picture}
                                 style={style}

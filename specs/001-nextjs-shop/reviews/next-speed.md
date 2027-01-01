@@ -70,7 +70,7 @@ What was wrong, and is repaired:
 
 Left as it is:
 
-- **Entering texts.** On a dish, the packages, the menu, the checkout, signing in, catering and not found, the largest paint is a text that enters from see-through, and Chrome counts it when that movement ends: 0.9 to 1.2 seconds after the first paint. Without movement both are the same moment. The movement is the owner's design.
+- **Entering texts.** On a dish, the packages, the menu, the checkout, signing in, catering and not found, the largest paint is a text that enters from see-through, and Chrome counts it when that movement ends: 0.9 to 1.2 seconds after the first paint. Without movement both are the same moment. Repaired on 1 January 2027: nothing moves in any more (C111), and that text stands there at the first paint: 1.44 to 0.36 seconds on a dish, 1.31 to 0.39 on the packages, 1.28 to 0.34 on catering and 1.14 to 0.30 on the checkout, on an imitated phone 4 times slower with 10 Mbit.
 - **The cookie notice** is the largest text on contact and comes after the scripts, at 6.5 seconds. Lighter scripts bring it forward.
 - **Cart, empty:** the edge of the first package stands on the first screen and waits behind the scripts. Loading it early costs 32 kB before the first paint.
 - **A scope for the styles of a text** (`@scope`) saves about 10 ms on a slow phone, and a Safari before 17.4 would lose those styles. Not taken.

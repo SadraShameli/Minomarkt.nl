@@ -1,8 +1,5 @@
 import type { ReactNode } from 'react';
 
-import { beatsOf, EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
-import { PhotoOpens } from '~/components/motion/photo-opens';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
@@ -83,48 +80,17 @@ const ACTIONS =
 
 export interface PageOpeningProps {
     readonly actions?: readonly PageAction[];
-    readonly after?: (firstBeat: number) => ReactNode;
+    readonly after?: ReactNode;
     readonly bottom?: ReactNode;
     readonly className?: string | undefined;
     readonly introduction?: readonly ReactNode[];
     readonly layout: OpeningLayout;
     readonly photo?: ReactNode;
-    readonly photoCover?: ReactNode;
     readonly picture?: ReactNode;
     readonly text?: string;
     readonly title: string;
     readonly tone?: PanelTone;
     readonly trail?: readonly TrailLink[] | undefined;
-}
-
-function openingBeats({
-    hasActions,
-    hasText,
-    hasTrail,
-    introductions,
-}: {
-    readonly hasActions: boolean;
-    readonly hasText: boolean;
-    readonly hasTrail: boolean;
-    readonly introductions: number;
-}) {
-    const rises = (count: number) =>
-        Array.from({ length: count }, () => EntranceEffect.Rise);
-    const beats = beatsOf([
-        ...rises(Number(hasTrail)),
-        EntranceEffect.Title,
-        ...rises(Number(hasText) + introductions + Number(hasActions) + 1),
-    ]);
-    const next = () => beats.shift() ?? 0;
-
-    return {
-        trail: hasTrail ? next() : 0,
-        title: next(),
-        text: hasText ? next() : 0,
-        introduction: rises(introductions).map(next),
-        actions: hasActions ? next() : 0,
-        after: next(),
-    };
 }
 
 function SplitActions({
@@ -143,6 +109,24 @@ function SplitActions({
     ));
 }
 
+function ActionsRow({
+    actions,
+    className,
+    isSplit,
+}: {
+    readonly actions: readonly PageAction[];
+    readonly className: string;
+    readonly isSplit: boolean;
+}) {
+    return isSplit ? (
+        <div className={className}>
+            <SplitActions actions={actions} />
+        </div>
+    ) : (
+        <PageActions actions={actions} className={className} />
+    );
+}
+
 export function PageOpening({
     actions = [],
     after,
@@ -151,7 +135,6 @@ export function PageOpening({
     introduction = [],
     layout,
     photo,
-    photoCover,
     picture,
     text,
     title,
@@ -164,12 +147,6 @@ export function PageOpening({
     const hasFrame = isFramed && Boolean(photo);
     const look = LOOKS[layout];
     const short: LayoutLook = isFramed && hasActions ? SHORT_FRAME : {};
-    const beats = openingBeats({
-        hasActions,
-        hasText: Boolean(text),
-        hasTrail: trail.length > 0,
-        introductions: introduction.length,
-    });
 
     return (
         <Panel
@@ -187,13 +164,8 @@ export function PageOpening({
                 className={cn(look.content, short.content)}
                 data-slot="opening-content"
             >
-                <Trail
-                    beat={beats.trail}
-                    className={cn(look.trail, short.trail)}
-                    links={trail}
-                />
+                <Trail className={cn(look.trail, short.trail)} links={trail} />
                 <PageTitle
-                    beat={beats.title}
                     className={cn(look.title, short.title)}
                     title={title}
                 />
@@ -206,53 +178,36 @@ export function PageOpening({
                     data-slot="opening-introduction"
                 >
                     {text && (
-                        <Enter
-                            beat={beats.text}
+                        <p
                             className={cn(
                                 'max-w-[34em] text-pretty desktop:text-[20px] smallest:leading-[1.35]',
                                 look.text,
                                 short.text,
                             )}
                             data-slot="opening-text"
-                            effect={EntranceEffect.Rise}
-                            render={<p />}
                         >
                             {unbroken(text)}
-                        </Enter>
+                        </p>
                     )}
                     {introduction.map((part, place) => (
-                        <Enter
-                            beat={beats.introduction[place]}
-                            className={short.title}
-                            effect={EntranceEffect.Rise}
-                            key={place}
-                        >
+                        <div className={short.title} key={place}>
                             {part}
-                        </Enter>
+                        </div>
                     ))}
                     {hasActions && (
-                        <Enter
-                            beat={beats.actions}
+                        <ActionsRow
+                            actions={actions}
                             className={cn(
                                 ACTIONS_ROW,
                                 ACTIONS,
                                 look.actions,
                                 short.actions,
                             )}
-                            effect={EntranceEffect.Rise}
-                            render={
-                                isSplit ? (
-                                    <div />
-                                ) : (
-                                    <PageActions actions={actions} />
-                                )
-                            }
-                        >
-                            {isSplit && <SplitActions actions={actions} />}
-                        </Enter>
+                            isSplit={isSplit}
+                        />
                     )}
                 </div>
-                {after?.(beats.after)}
+                {after}
             </div>
             {hasFrame && (
                 <div
@@ -265,7 +220,6 @@ export function PageOpening({
                 >
                     <div className="absolute inset-0 overflow-clip rounded-[24px] desktop:rounded-[44px]">
                         {photo}
-                        {photoCover}
                     </div>
                 </div>
             )}
@@ -289,31 +243,28 @@ export function PhotoCollage({
 
     return (
         first !== undefined && (
-            <Enter
-                beat={0}
+            <div
                 className={cn(
                     'max-desktop:w-[clamp(84px,26vw,105px)] max-desktop:[grid-area:2/2] desktop:grid desktop:w-full desktop:max-w-[calc((100svh-240px)*1.52)] desktop:grid-cols-[calc((200%-14px)/3)_minmax(0,1fr)] desktop:gap-3.5 desktop:justify-self-end short:w-[clamp(80px,27vw,110px)]',
                     others.length === 0 &&
                         'desktop:max-w-[calc(100svh-240px)] desktop:grid-cols-[minmax(0,1fr)]',
                 )}
-                effect={EntranceEffect.Drawing}
             >
-                <PhotoOpens className="relative block aspect-square overflow-clip [--photo-corner:var(--radius-corner-24-28)] desktop:row-span-2 desktop:[--photo-corner:44px]">
+                <span className="relative block aspect-square overflow-clip rounded-(--photo-corner) [--photo-corner:var(--radius-corner-24-28)] desktop:row-span-2 desktop:[--photo-corner:44px]">
                     {first}
-                </PhotoOpens>
+                </span>
                 {others.map((photo, place) => (
-                    <PhotoOpens
+                    <span
                         className={cn(
-                            'relative block min-h-0 overflow-clip [--photo-corner:var(--radius-corner-24-28)] max-desktop:hidden',
+                            'relative block min-h-0 overflow-clip rounded-(--photo-corner) [--photo-corner:var(--radius-corner-24-28)] max-desktop:hidden',
                             others.length === 1 && 'row-span-2',
                         )}
                         key={place}
-                        order={place + 1}
                     >
                         {photo}
-                    </PhotoOpens>
+                    </span>
                 ))}
-            </Enter>
+            </div>
         )
     );
 }

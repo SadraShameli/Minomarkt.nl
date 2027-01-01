@@ -1,10 +1,7 @@
 import type { Photo as DishPhoto } from '@minomarkt/shared/shapes/catalogue';
 import { Clock } from 'lucide-react';
 
-import { Bars } from '~/components/motion/bars';
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
-import { PhotoOpens } from '~/components/motion/photo-opens';
+import { Bars } from '~/components/page/bars';
 import { Parts } from '~/components/page/parts';
 import { Photo } from '~/components/photo/photo';
 import { OrderTitle } from '~/features/account/frame/order-title';
@@ -60,9 +57,12 @@ function CardPhoto({
             )}
         >
             {photo && (
-                <PhotoOpens
-                    className={cn(PHOTO, isOpen && BIG_PHOTO)}
-                    order={0}
+                <span
+                    className={cn(
+                        'rounded-(--photo-corner)',
+                        PHOTO,
+                        isOpen && BIG_PHOTO,
+                    )}
                 >
                     <Photo
                         boxShape={1}
@@ -75,7 +75,7 @@ function CardPhoto({
                                 : '(max-width: 50em) 68px, 104px'
                         }
                     />
-                </PhotoOpens>
+                </span>
             )}
         </div>
     );
@@ -152,11 +152,9 @@ export function OrderCard({ order, pickupLabel }: OrderCardProps) {
     } = order;
 
     return (
-        <Enter
+        <li
             className={cn(CARD, isOpen ? OPEN : ENDED)}
             data-ended={isOpen ? undefined : ''}
-            effect={EntranceEffect.Card}
-            render={<li />}
         >
             <CardPhoto isOpen={isOpen} photo={photo} />
             <div
@@ -221,6 +219,6 @@ export function OrderCard({ order, pickupLabel }: OrderCardProps) {
             >
                 <OrderAction isShort={!isOpen} isWhite={isOpen} order={order} />
             </div>
-        </Enter>
+        </li>
     );
 }

@@ -4,8 +4,6 @@ import { List } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { MouseEvent } from 'react';
 
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { PanelTone } from '~/components/page/panels';
 import { Button } from '~/components/ui/button';
 import { ScrollArea } from '~/components/ui/scroll-area';
@@ -104,12 +102,11 @@ export function MenuGuide({ categories, guide, onOpenIndex }: MenuGuideProps) {
                 guide.isStuck && 'before:opacity-100',
             )}
         >
-            <Enter
+            <div
                 className={cn(
                     'relative flex h-full items-center gap-0.5 ps-[11px] transition-[opacity,visibility] desktop:gap-1.5 desktop:ps-gutter',
                     guide.isLeaving && 'invisible opacity-0',
                 )}
-                effect={EntranceEffect.Row}
             >
                 <Button
                     aria-haspopup="dialog"
@@ -146,7 +143,7 @@ export function MenuGuide({ categories, guide, onOpenIndex }: MenuGuideProps) {
                         )}
                     />
                 </ul>
-            </Enter>
+            </div>
         </nav>
     );
 }
@@ -160,7 +157,7 @@ export function MenuSide({ categories, guide }: GuideProps) {
         <aside className="pointer-events-none absolute start-(--side-edge) top-[calc(var(--radius-panel)+48px)] bottom-22 z-21 hidden w-(--side-width) navigation:block">
             <div
                 className={cn(
-                    'pointer-events-auto sticky top-28 flex max-h-[calc(100svh-128px)] flex-col overflow-clip rounded-corner-26-30 bg-primary-950 p-space-12-14 text-white shadow-[0_18px_20px] shadow-primary-950/26 transition-[background-color,opacity] duration-[300ms,800ms] ease-soft focus-on-dark starting:opacity-0',
+                    'pointer-events-auto sticky top-28 flex max-h-[calc(100svh-128px)] flex-col overflow-clip rounded-corner-26-30 bg-primary-950 p-space-12-14 text-white shadow-[0_18px_20px] shadow-primary-950/26 transition-[background-color] duration-300 ease-soft focus-on-dark',
                     isDark && 'bg-primary-900',
                 )}
             >

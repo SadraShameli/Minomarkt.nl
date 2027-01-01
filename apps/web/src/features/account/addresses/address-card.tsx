@@ -8,8 +8,6 @@ import { useId, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 
 import { MessageType, showMessage } from '~/components/messages';
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { ButtonLink } from '~/components/page/button-link';
 import { Button } from '~/components/ui/button';
 import { Parameter } from '~/lib/parameters';
@@ -102,11 +100,7 @@ export function AddressCard({
     const isBusy = removal.isBusy || choice.isBusy;
 
     return (
-        <Enter
-            className="flex flex-col rounded-[24px] bg-white px-5 py-[18px] desktop:rounded-[32px] desktop:px-8 desktop:pt-[30px] desktop:pb-7"
-            effect={EntranceEffect.Card}
-            render={<li />}
-        >
+        <li className="flex flex-col rounded-[24px] bg-white px-5 py-[18px] desktop:rounded-[32px] desktop:px-8 desktop:pt-[30px] desktop:pb-7">
             <div className="flex min-h-size-44-48 items-center gap-space-12-14">
                 <h3 className="-mb-[0.12em] line-clamp-2 min-w-0 pb-[0.12em] text-[23px] leading-[1.05] font-extrabold tracking-[-0.02em] wrap-anywhere desktop:text-[28px] rtl:-mb-[0.16em] rtl:pb-[0.16em]">
                     {name}
@@ -193,6 +187,6 @@ export function AddressCard({
                     )}
                 </div>
             )}
-        </Enter>
+        </li>
     );
 }

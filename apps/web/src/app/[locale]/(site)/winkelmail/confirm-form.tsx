@@ -5,8 +5,6 @@ import type { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import { useActionState } from 'react';
 
 import { Envelope } from '~/components/drawings/envelope';
-import { MovementName } from '~/components/drawings/motions';
-import { MovingDrawing } from '~/components/drawings/moving-drawing';
 import { NoticePage } from '~/components/page/notice-page';
 import { NoticeActions, NoticeSign } from '~/components/page/notice-sign';
 import { Button } from '~/components/ui/button';
@@ -39,9 +37,9 @@ export function ConfirmForm({ code }: { readonly code: string }) {
     const isDone = answer !== null && 'received' in answer;
     const face = {
         drawing: (
-            <MovingDrawing movement={MovementName.Envelope}>
+            <span className="block [&>svg]:overflow-visible">
                 <Envelope />
-            </MovingDrawing>
+            </span>
         ),
         title: TITLE,
     };
@@ -70,7 +68,6 @@ export function ConfirmForm({ code }: { readonly code: string }) {
 
     return (
         <NoticePage
-            isAnswer={answer !== null}
             trail={[{ title: 'Home', url: routes.home }, { title: TITLE }]}
         >
             <NoticeSign
@@ -84,7 +81,7 @@ export function ConfirmForm({ code }: { readonly code: string }) {
                           }
                         : question
                 }
-                previous={isDone ? question : undefined}
+                isAnswer={isDone}
             />
         </NoticePage>
     );

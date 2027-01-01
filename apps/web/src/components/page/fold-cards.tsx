@@ -1,8 +1,7 @@
 'use client';
 
-import { type ComponentProps, type ReactNode, useRef } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 
-import { enterFoldContent } from '~/components/motion/fold-content';
 import {
     Accordion,
     AccordionContent,
@@ -14,30 +13,11 @@ import { cn } from '~/lib/utils';
 export function FoldCards({
     className,
     ...props
-}: Omit<ComponentProps<typeof Accordion>, 'multiple' | 'onValueChange'>) {
-    const list = useRef<HTMLDivElement>(null);
-    const open = useRef<readonly string[]>([]);
-
-    const enterOpened = (values: readonly string[]): void => {
-        const opened = new Set(
-            values.filter((value) => !open.current.includes(value)),
-        );
-        open.current = values;
-        for (const fold of list.current?.querySelectorAll<HTMLElement>(
-            '[data-fold]',
-        ) ?? []) {
-            if (opened.has(fold.dataset.fold ?? '')) {
-                enterFoldContent(fold);
-            }
-        }
-    };
-
+}: Omit<ComponentProps<typeof Accordion>, 'multiple'>) {
     return (
         <Accordion
             className={cn('gap-space-9-10 border-t-0', className)}
             multiple
-            onValueChange={enterOpened}
-            ref={list}
             {...props}
         />
     );
@@ -73,10 +53,7 @@ export function FoldCard({
             value={value}
             {...props}
         >
-            <AccordionTrigger
-                className="mx-0 min-h-14 justify-start gap-space-12-14 px-4 py-2.75 pe-3.5 text-[16px] leading-[1.2] font-extrabold focus-visible:rounded-[21px] desktop:min-h-19 desktop:gap-space-12-14 desktop:px-6.5 desktop:py-3.5 desktop:pe-5.5 desktop:text-[21px] desktop:focus-visible:rounded-[28px] large-text:flex-wrap [&>svg]:size-size-20-22"
-                data-fold-words=""
-            >
+            <AccordionTrigger className="mx-0 min-h-14 justify-start gap-space-12-14 px-4 py-2.75 pe-3.5 text-[16px] leading-[1.2] font-extrabold focus-visible:rounded-[21px] desktop:min-h-19 desktop:gap-space-12-14 desktop:px-6.5 desktop:py-3.5 desktop:pe-5.5 desktop:text-[21px] desktop:focus-visible:rounded-[28px] large-text:flex-wrap [&>svg]:size-size-20-22">
                 <span className={cn(note === undefined && 'flex-1')}>
                     {name}
                 </span>

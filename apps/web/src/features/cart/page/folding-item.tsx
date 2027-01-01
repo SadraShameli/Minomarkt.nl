@@ -10,7 +10,7 @@ import {
     useState,
 } from 'react';
 
-import { play } from '~/components/motion/effects';
+import { play } from '~/components/motion/play';
 import { useLeaving } from '~/components/motion/presence';
 import { hasReducedMotion } from '~/components/motion/reduced';
 import { cn } from '~/lib/utils';

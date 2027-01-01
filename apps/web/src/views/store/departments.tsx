@@ -10,8 +10,6 @@ import {
     useState,
 } from 'react';
 
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { Button } from '~/components/ui/button';
 import { Card, CardContent } from '~/components/ui/card';
 import { unbroken } from '~/lib/unbroken';
@@ -63,13 +61,10 @@ export function Departments({
                 ({ details, id: department, name, picture }, place) => {
                     const isOpen = place === open;
                     return (
-                        <Enter
+                        <li
                             className={ITEM}
-                            data-drawing-area=""
                             data-open={isOpen ? '' : undefined}
-                            effect={EntranceEffect.Card}
                             key={department}
-                            render={<li />}
                         >
                             {picture}
                             <Button
@@ -102,7 +97,7 @@ export function Departments({
                                     </div>
                                 </CardContent>
                             </Card>
-                        </Enter>
+                        </li>
                     );
                 },
             )}

@@ -1,5 +1,3 @@
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { ArrowLink } from '~/components/page/arrow-link';
 import { Item, ItemContent } from '~/components/ui/item';
 import type { SearchResults } from '~/features/search/search-results';
@@ -15,11 +13,7 @@ export function SearchPages({
             {pages.map((page) => {
                 const { excerpt } = page;
                 return (
-                    <Enter
-                        effect={EntranceEffect.Card}
-                        key={page.id}
-                        render={<li />}
-                    >
+                    <li key={page.id}>
                         <Item
                             className="relative block h-full rounded-corner-24-28 bg-primary-100 px-4 pt-3 pb-4 in-data-[tone=light]:bg-white desktop:px-7 desktop:pt-5 desktop:pb-6"
                             variant="muted"
@@ -41,7 +35,7 @@ export function SearchPages({
                                 )}
                             </ItemContent>
                         </Item>
-                    </Enter>
+                    </li>
                 );
             })}
         </ul>

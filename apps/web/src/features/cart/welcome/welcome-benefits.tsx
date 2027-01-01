@@ -1,8 +1,6 @@
 import { useLocale } from 'next-intl';
 
 import { NamedDrawing } from '~/components/drawings/named-drawing';
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import type { PageLink } from '~/components/page/arrow-link';
 import { Panel, PanelTone } from '~/components/page/panels';
 import { unbroken } from '~/lib/unbroken';
@@ -23,20 +21,15 @@ function Benefit({ text }: { readonly text: string }) {
     const drawing = drawingOfBenefit(text, useLocale());
 
     return (
-        <Enter
+        <li
             className={cn(
                 'grid items-center gap-3.5 border-t-2 border-primary-800 py-3.5 text-[18px] leading-[1.2] font-bold tracking-[-0.01em] text-pretty first:border-t-0 last:pb-0 desktop:gap-6.5 desktop:py-5 desktop:text-[26px] narrow:gap-4.5 narrow:text-[21px]',
                 drawing !== null &&
                     'grid-cols-[minmax(0,1fr)_58px] desktop:grid-cols-[92px_minmax(0,1fr)] narrow:grid-cols-[72px_minmax(0,1fr)]',
             )}
-            effect={EntranceEffect.Row}
-            render={<li />}
         >
             {drawing !== null && (
-                <div
-                    className="justify-self-center max-desktop:order-1"
-                    data-drawing=""
-                >
+                <div className="justify-self-center max-desktop:order-1">
                     <NamedDrawing
                         className="[&>svg]:block [&>svg]:h-13.5 [&>svg]:w-auto [&>svg]:max-w-14.5 desktop:[&>svg]:h-21 desktop:[&>svg]:max-w-23 narrow:[&>svg]:h-16.5 narrow:[&>svg]:max-w-18"
                         name={drawing}
@@ -44,7 +37,7 @@ function Benefit({ text }: { readonly text: string }) {
                 </div>
             )}
             <span>{unbroken(text)}</span>
-        </Enter>
+        </li>
     );
 }
 
@@ -66,20 +59,13 @@ export function WelcomeBenefits({
             <div>
                 <PanelTitle>{title}</PanelTitle>
                 {text !== '' && (
-                    <Enter
-                        className="mt-3 max-w-[36ch] text-pretty desktop:mt-5.5 desktop:text-[20px]"
-                        effect={EntranceEffect.Rise}
-                        render={<p />}
-                    >
+                    <p className="mt-3 max-w-[36ch] text-pretty desktop:mt-5.5 desktop:text-[20px]">
                         {unbroken(text)}
-                    </Enter>
+                    </p>
                 )}
-                <Enter
-                    className="mt-space-25-30 max-desktop:hidden"
-                    effect={EntranceEffect.Rise}
-                >
+                <div className="mt-space-25-30 max-desktop:hidden">
                     <OrderAction link={order} />
-                </Enter>
+                </div>
             </div>
             <ul className="max-desktop:mt-2.75">
                 {benefits.map((benefit) => (

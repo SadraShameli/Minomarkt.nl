@@ -10,8 +10,6 @@ import { useLocale, useTranslations } from 'next-intl';
 
 import { NamedDrawing } from '~/components/drawings/named-drawing';
 import { DrawingName } from '~/components/drawings/names';
-import { beatsOf, EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import { type Step, StepList } from '~/components/page/step-list';
 import type { TrailLink } from '~/components/page/trail';
@@ -121,15 +119,6 @@ function PackageOpening({
 }: OpeningProps) {
     const t = useTranslations('dish.kinds');
     const contents = useTranslations('common.package')('contents');
-    const { Pop, Rise, Title } = EntranceEffect;
-    const [, titleBeat = 0, ...beats] = beatsOf([
-        Rise,
-        Title,
-        ...drawn.map(() => Pop),
-        Rise,
-        Rise,
-    ]);
-    const [priceBeat, orderBeat] = beats.slice(drawn.length);
     const photo = offered.squarePhoto ?? offered.photo;
     const priced = pricedPackage(offered);
 
@@ -143,11 +132,7 @@ function PackageOpening({
                 />
             }
             photo={
-                <Enter
-                    beat={0}
-                    className={PHOTO}
-                    effect={EntranceEffect.Drawing}
-                >
+                <div className={PHOTO}>
                     <DishPhoto
                         className="size-full"
                         isFirst
@@ -160,54 +145,40 @@ function PackageOpening({
                         }
                         sizes={PHOTO_SIZES.packagePage}
                     />
-                </Enter>
+                </div>
             }
             title={offered.name}
-            titleBeat={titleBeat}
             tone={PanelTone.Dark}
             trail={trail}
         >
             {drawn.length > 0 && (
                 <ul aria-label={contents} className={DRAWINGS_ROW}>
-                    {drawn.map(({ count, drawing, word }, place) => (
-                        <Enter
-                            beat={beats[place]}
-                            className={DRAWN_DISH}
-                            effect={Pop}
-                            key={word}
-                            render={<li />}
-                        >
-                            <span className={DRAWN_PICTURE} data-drawing="">
+                    {drawn.map(({ count, drawing, word }) => (
+                        <li className={DRAWN_DISH} key={word}>
+                            <span className={DRAWN_PICTURE}>
                                 <NamedDrawing name={drawing} />
                             </span>
                             <span>
                                 {t(word, { count }).replace(' ', '\u00A0')}
                             </span>
-                        </Enter>
+                        </li>
                     ))}
                 </ul>
             )}
             {hasHalal && (
-                <Enter
-                    beat={priceBeat}
+                <p
                     className={`${HALAL_LINE} mt-3 desktop:mt-[clamp(14px,2.2svh,24px)]`}
-                    effect={Rise}
-                    render={<p />}
                 >
                     <HalalLine />
-                </Enter>
+                </p>
             )}
-            <Enter beat={priceBeat} className={PRICE} effect={Rise}>
+            <div className={PRICE}>
                 <PackagePrice offered={priced} />
                 <PackageSaving className="tabular-nums" offered={priced} />
-            </Enter>
-            <Enter
-                beat={orderBeat}
-                className="max-desktop:hidden"
-                effect={Rise}
-            >
+            </div>
+            <div className="max-desktop:hidden">
                 <PackageOrder offered={toOrder} />
-            </Enter>
+            </div>
         </PhotoOpening>
     );
 }
@@ -253,13 +224,9 @@ export function PackagePage({
                         <header className="mb-[11px] desktop:col-span-full desktop:mb-5">
                             <RowTitle>{common('package.contents')}</RowTitle>
                             {rest !== '' && (
-                                <Enter
-                                    className="mt-[11px] text-[17px] leading-tight font-bold desktop:mt-4 desktop:text-[22px]"
-                                    effect={EntranceEffect.Rise}
-                                    render={<p />}
-                                >
+                                <p className="mt-[11px] text-[17px] leading-tight font-bold desktop:mt-4 desktop:text-[22px]">
                                     {unbroken(rest)}
-                                </Enter>
+                                </p>
                             )}
                         </header>
                         <ul>
@@ -290,25 +257,16 @@ export function PackagePage({
                         <RowTitle>{t('pickup.title')}</RowTitle>
                         <StepList
                             className="mb-0! desktop:mt-[calc(32px+var(--step-drawing)*0.36)]! desktop:[--step-drawing:132px]!"
-                            item={
-                                <Enter
-                                    effect={EntranceEffect.Card}
-                                    render={<li />}
-                                />
-                            }
+                            item={<li />}
                             steps={pickupSteps(toOrder.needsChoices, settings, {
                                 common,
                                 locale,
                                 t,
                             })}
                         />
-                        <Enter
-                            className={`${HALAL_LINE} mt-[23px] desktop:mt-12`}
-                            effect={EntranceEffect.Rise}
-                            render={<p />}
-                        >
+                        <p className={`${HALAL_LINE} mt-[23px] desktop:mt-12`}>
                             <HalalLine>{t('pickup.halal.text')}</HalalLine>
-                        </Enter>
+                        </p>
                     </Panel>
                     {beside.length > 0 && (
                         <Panel tone={PanelTone.Light}>

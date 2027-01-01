@@ -8,7 +8,6 @@ import {
     render,
     screen,
 } from '@testing-library/react';
-import type { PropsWithChildren } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PreferencesForm } from '~/features/account/preferences/preferences-form';
@@ -27,9 +26,6 @@ vi.mock('next/navigation', () => ({
 vi.mock('~/components/messages', () => ({
     MessageType: { Error: 'error', Info: 'info', Success: 'success' },
     showMessage: mocks.showMessage,
-}));
-vi.mock('~/components/motion/enter', () => ({
-    Enter: ({ children }: PropsWithChildren) => <div>{children}</div>,
 }));
 vi.mock('~/features/account/form-draft', () => ({
     keepDraft: mocks.keepDraft,

@@ -260,24 +260,6 @@ test('a window that cannot be loaded closes with a message', async ({
     await steps.isGone();
 });
 
-test('a card that is still sliding in opens at the first tap', async ({
-    page,
-    viewport,
-}) => {
-    test.skip((viewport?.width ?? 0) >= PHONE_WIDTH, 'As on a phone.');
-    const steps = new OrderSteps(page);
-    await page.goto('/pakketten/');
-    const button = page
-        .locator('[data-entered=waiting], [data-entered=entering]')
-        .getByRole('button', { name: /^Stel samen/ })
-        .first();
-    await button.evaluate((element: HTMLElement) => {
-        element.scrollIntoView({ behavior: 'instant', block: 'center' });
-        element.click();
-    });
-    await steps.isReady();
-});
-
 test.describe('with reduced motion', () => {
     test.use({ contextOptions: { reducedMotion: 'reduce' } });
 

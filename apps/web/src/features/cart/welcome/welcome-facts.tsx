@@ -4,8 +4,6 @@ import {
     DELIVERY_SERVICE,
     type OrderingFact,
 } from '~/blocks/ordering-facts/facts-from-settings';
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import type { PageLink } from '~/components/page/arrow-link';
 import { Panel, PanelTone } from '~/components/page/panels';
 import { PlainLink } from '~/components/page/plain-link';
@@ -86,7 +84,7 @@ export function WelcomeFacts({
     return (
         <Panel className={cn(photo && WITH_PHOTO)} tone={PanelTone.Light}>
             {photo && (
-                <Enter className={PHOTO} effect={EntranceEffect.Rise}>
+                <div className={PHOTO}>
                     <div className="relative h-full">
                         <Photo
                             boxShape={1}
@@ -97,15 +95,14 @@ export function WelcomeFacts({
                             sizes={PHOTO_SIZES}
                         />
                     </div>
-                </Enter>
+                </div>
             )}
             <div>
                 <PanelTitle>{title}</PanelTitle>
                 <dl className="mt-space-12-14 desktop:mt-7">
                     {facts.map((fact) => (
-                        <Enter
+                        <div
                             className="grid grid-cols-[5.375rem_minmax(0,1fr)] gap-x-3 gap-y-1 border-b-2 border-primary-200 py-space-12-14 last:border-b-0 last:pb-0 max-desktop:text-[16px] max-desktop:leading-[1.4] desktop:grid-cols-[8rem_minmax(0,1fr)] desktop:gap-x-6 narrow:grid-cols-[minmax(0,1fr)] large-text:grid-cols-[minmax(0,1fr)]"
-                            effect={EntranceEffect.Slide}
                             key={fact.label}
                         >
                             <dt className="font-extrabold">{fact.label}</dt>
@@ -115,7 +112,7 @@ export function WelcomeFacts({
                                     fact={fact}
                                 />
                             </dd>
-                        </Enter>
+                        </div>
                     ))}
                 </dl>
                 <OrderAction

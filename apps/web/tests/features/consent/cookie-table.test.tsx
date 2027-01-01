@@ -1,20 +1,12 @@
 import { Locale } from '@minomarkt/shared/values/locale';
 import { translatorIn } from '@minomarkt/web/tests/translator-in';
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { render } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
 
 import { CookieTable } from '~/features/consent/cookie-table';
 import { AS_LONG_AS_THE_CART, SERVICES } from '~/features/consent/services';
 import { cartPeriod } from '~/lib/cart-period';
 import { pages } from '~/lib/i18n/messages/nl/pages';
-
-const { enterFoldContent } = vi.hoisted(() => ({
-    enterFoldContent: vi.fn(),
-}));
-
-vi.mock('~/components/motion/fold-content', () => ({
-    enterFoldContent,
-}));
 
 const CART_DAYS = { cartDays: 3, cartDaysAccount: 10 };
 
@@ -57,15 +49,5 @@ describe('the cookie list', () => {
         const text = foldOf('mollie').textContent;
         expect(text).toContain('plaatst geen cookies');
         expect(foldOf('mollie').querySelector('table')).toBeNull();
-    });
-
-    it('lets the content of an opened fold come in, once', () => {
-        render(<CookieTable cartDays={CART_DAYS} />);
-        fireEvent.click(screen.getByRole('button', { name: /^Clarity/ }));
-        fireEvent.click(screen.getByRole('button', { name: /^Mollie/ }));
-        expect(enterFoldContent.mock.calls).toEqual([
-            [foldOf('clarity')],
-            [foldOf('mollie')],
-        ]);
     });
 });

@@ -1,6 +1,5 @@
 import { useTranslations } from 'next-intl';
 
-import { PhotoMark } from '~/components/motion/photo-opens';
 import { measureTitle } from '~/components/page/title-measure';
 import { Card } from '~/components/ui/card';
 import { Link } from '~/lib/i18n/navigation';
@@ -37,7 +36,6 @@ interface PackageCardProps {
 interface CardDishProps {
     readonly dish: PackageCardFacts['packed'][number]['dish'];
     readonly isWide: boolean;
-    readonly order: number;
     readonly pieces: number;
     readonly tone: PackageTone;
 }
@@ -103,7 +101,7 @@ function bodyRoom({ isInRow, isWide }: PackageLook): string {
     );
 }
 
-function CardDish({ dish, isWide, order, pieces, tone }: CardDishProps) {
+function CardDish({ dish, isWide, pieces, tone }: CardDishProps) {
     const name = `${pieces}× ${dish.name}`;
 
     return (
@@ -117,22 +115,20 @@ function CardDish({ dish, isWide, order, pieces, tone }: CardDishProps) {
                 <span className="relative flex-none">
                     <DishPhoto
                         className="w-[min(var(--card-dish),20cqi-0.8*var(--card-dish-gap))] [--photo-corner:14px] desktop:[--photo-corner:18px]"
-                        order={order}
                         photo={
                             dish.photo && { ...dish.photo, alternativeText: '' }
                         }
                         sizes={PHOTO_SIZES.packageCardDish}
                     />
                     {pieces > 1 && (
-                        <PhotoMark
+                        <span
                             className={cn(
                                 'absolute -end-2 -top-[7px] grid h-[max(var(--spacing-size-22-24),1.4em)] min-w-size-26-28 place-items-center rounded-pill bg-primary-700 px-1.5 text-[14px] leading-none font-extrabold text-white',
                                 tone === PackageTone.Terra && 'bg-primary-950',
                             )}
-                            order={order}
                         >
                             {pieces}×
-                        </PhotoMark>
+                        </span>
                     )}
                 </span>
                 <span
@@ -226,12 +222,11 @@ export function PackageCard({ look, offered }: PackageCardProps) {
                             '@min-[460px]:grid-cols-3',
                     )}
                 >
-                    {packed.map(({ dish, id, pieces }, index) => (
+                    {packed.map(({ dish, id, pieces }) => (
                         <CardDish
                             dish={dish}
                             isWide={isWide}
                             key={id}
-                            order={index + 1}
                             pieces={pieces}
                             tone={tone}
                         />

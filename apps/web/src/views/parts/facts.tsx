@@ -56,7 +56,6 @@ function FactItem({
                 </>
             ),
             className: cn(ITEM, link && 'relative'),
-            ...(drawing && { 'data-drawing-area': '' }),
         },
         render: item,
     });

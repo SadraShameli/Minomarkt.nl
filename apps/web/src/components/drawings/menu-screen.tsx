@@ -40,7 +40,7 @@ export function MenuScreen({ className }: DrawingProps) {
                 x="18"
                 y="32"
             />
-            <g data-part="lines">
+            <g>
                 <rect
                     fill="var(--color-primary-700)"
                     height="13"
@@ -114,7 +114,7 @@ export function MenuScreen({ className }: DrawingProps) {
                     y="116"
                 />
             </g>
-            <g data-part="pizza">
+            <g>
                 <path
                     d="M151 58c17-2 29 10 30 26s-9 30-27 31-32-11-32-28 13-28 29-29z"
                     fill="var(--color-primary-500)"
@@ -130,7 +130,7 @@ export function MenuScreen({ className }: DrawingProps) {
                     <circle cx="148" cy="97" r="6" />
                 </g>
             </g>
-            <g data-part="card">
+            <g>
                 <path
                     d="M176 92l58-9a8 8 0 0 1 9 7l9 74a8 8 0 0 1-7 9l-58 8a8 8 0 0 1-9-7l-9-73a8 8 0 0 1 7-9z"
                     fill="var(--color-white)"

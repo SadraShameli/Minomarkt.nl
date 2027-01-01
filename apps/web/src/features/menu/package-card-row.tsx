@@ -1,7 +1,5 @@
 import { useTranslations } from 'next-intl';
 
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import type { PageLink } from '~/components/page/arrow-link';
 import { MovingRow } from '~/components/page/on-demand';
 
@@ -37,7 +35,7 @@ export function PackageCardRow({
     return (
         <MenuNowPlace>
             <MovingRow
-                card={<Enter effect={EntranceEffect.Card} render={<li />} />}
+                card={<li />}
                 cardClassName={CARD_WIDTH}
                 heading={<RowTitle>{title}</RowTitle>}
                 label={title}

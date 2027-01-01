@@ -2,8 +2,6 @@ import { RefusalKind } from '@minomarkt/shared/values/people';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
-import { MovementName } from '~/components/drawings/motions';
-import { MovingDrawing } from '~/components/drawings/moving-drawing';
 import { Review } from '~/components/drawings/review';
 import { ReviewDone } from '~/components/drawings/review-done';
 import { ReviewFailed } from '~/components/drawings/review-failed';
@@ -39,9 +37,7 @@ function textsOf(kind: StopLink['kind'], t: PageTranslator): LinkTexts {
 }
 
 function moving(picture: ReactNode) {
-    return (
-        <MovingDrawing movement={MovementName.Review}>{picture}</MovingDrawing>
-    );
+    return <span className="block [&>svg]:overflow-visible">{picture}</span>;
 }
 
 const DRAWINGS = {

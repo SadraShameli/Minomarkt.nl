@@ -6,8 +6,6 @@ import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 
 import { showMessage } from '~/components/messages';
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { wholeEmailWord } from '~/components/page/title-measure';
 import { AccountMoment } from '~/components/problem-text/account';
 import { Button } from '~/components/ui/button';
@@ -68,10 +66,9 @@ export function ClaimOrders({
     }
 
     return (
-        <Enter
+        <Item
             className="mb-4 flex-col flex-nowrap items-stretch gap-3.5 rounded-[24px] p-5 desktop:mb-8 desktop:flex-row desktop:items-center desktop:justify-between desktop:gap-8 desktop:rounded-[32px] desktop:ps-8"
-            effect={EntranceEffect.Card}
-            render={<Item variant="white" />}
+            variant="white"
         >
             <ItemContent className="text-pretty desktop:text-[19px]">
                 <p role="status">
@@ -92,6 +89,6 @@ export function ClaimOrders({
                     </Button>
                 </ItemActions>
             )}
-        </Enter>
+        </Item>
     );
 }

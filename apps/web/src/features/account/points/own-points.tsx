@@ -3,7 +3,6 @@
 import type { Id } from '@minomarkt/shared/shapes/basics';
 import type { ReactNode } from 'react';
 
-import { Arrived } from '~/components/motion/enter';
 import { OwnList, type OwnListTexts } from '~/features/account/list/own-list';
 import { useOwnList } from '~/features/account/list/use-own-list';
 import { latePoints, ownPoints } from '~/features/account/queries';
@@ -46,18 +45,16 @@ export function LiveOpening({
     return live === null ? (
         children
     ) : (
-        <Arrived>
-            <live.view.PointsOpening
-                earning={earning}
-                opening={live.answer.opening}
-                order={order}
-                pizza={
-                    <LivePizza slices={live.answer.opening.slices}>
-                        {pizza}
-                    </LivePizza>
-                }
-            />
-        </Arrived>
+        <live.view.PointsOpening
+            earning={earning}
+            opening={live.answer.opening}
+            order={order}
+            pizza={
+                <LivePizza slices={live.answer.opening.slices}>
+                    {pizza}
+                </LivePizza>
+            }
+        />
     );
 }
 

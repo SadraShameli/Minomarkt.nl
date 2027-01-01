@@ -22,12 +22,10 @@ export function Wheat({ className }: DrawingProps) {
             />
             <path
                 d="M75 82c-4-24-20-36-42-36 0 24 16 40 42 36zM75 114c-4-24-20-36-42-36 0 24 16 40 42 36zM75 146c-4-24-20-36-42-36 0 24 16 40 42 36z"
-                data-part="left-leaves"
                 fill="var(--color-primary-400)"
             />
             <path
                 d="M75 82c4-24 20-36 42-36 0 24-16 40-42 36zM75 114c4-24 20-36 42-36 0 24-16 40-42 36zM75 146c4-24 20-36 42-36 0 24-16 40-42 36z"
-                data-part="right-leaves"
                 fill="var(--color-primary-600)"
             />
         </Drawing>

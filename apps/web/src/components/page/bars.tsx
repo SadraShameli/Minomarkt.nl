@@ -1,10 +1,4 @@
-import type { MotionStyle } from './timing';
-
-function barStyle(place: number): MotionStyle {
-    return { '--bar-order': String(place) };
-}
-
-export interface BarsProps {
+interface BarsProps {
     readonly filled: number;
     readonly total: number;
 }
@@ -21,10 +15,7 @@ export function Bars({ filled, total }: BarsProps) {
                     key={place}
                 >
                     {place < filled && (
-                        <span
-                            className="block h-full rounded-pill bg-primary-300 in-entering:animate-enter-bar"
-                            style={barStyle(place)}
-                        />
+                        <span className="block h-full rounded-pill bg-primary-300" />
                     )}
                 </span>
             ))}

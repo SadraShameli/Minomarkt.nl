@@ -19,7 +19,6 @@ export function ReviewFailed({ className }: DrawingProps) {
             />
             <path
                 d="M88 38v36M88 100v.1"
-                data-part="mark"
                 fill="none"
                 stroke="var(--color-white)"
                 strokeLinecap="round"

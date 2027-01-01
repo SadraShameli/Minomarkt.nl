@@ -4,8 +4,6 @@ import type { ReactNode } from 'react';
 import { DRAWINGS } from '~/components/drawings';
 import { NamedDrawing } from '~/components/drawings/named-drawing';
 import { DrawingName } from '~/components/drawings/names';
-import { beatsOf, EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { PAGE_IN_WORDS } from '~/components/page/page-in-words';
 import { PageTitle } from '~/components/page/page-title';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
@@ -35,15 +33,6 @@ interface PackagesScreenProps {
     readonly title: string;
     readonly trail: readonly TrailLink[];
 }
-
-const { Card, Pop, Rise, Title } = EntranceEffect;
-
-const [trailBeat = 0, titleBeat = 0, textBeat = 0, choicesBeat = 0] = beatsOf([
-    Rise,
-    Title,
-    Rise,
-    Pop,
-]);
 
 const BOX = 'rounded-[28px] desktop:rounded-[40px]';
 
@@ -81,25 +70,15 @@ function PackagesOpening({
         >
             <div className="@container flex min-w-0 flex-col gap-3 xl:justify-between xl:gap-6 xl:pb-11">
                 <div>
-                    <Trail
-                        beat={trailBeat}
-                        className="text-primary-200"
-                        links={trail}
-                    />
+                    <Trail className="text-primary-200" links={trail} />
                     <PageTitle
-                        beat={titleBeat}
                         className="leading-[0.96] tracking-[-0.045em] [--fit-size:43px] [--title-inset:0px] desktop:[--fit-size:52px] low:[--fit-size:52px]"
                         title={title}
                     />
                 </div>
-                <Enter
-                    beat={textBeat}
-                    className="text-[16px] text-primary-200 desktop:text-[17px]"
-                    effect={Rise}
-                    render={<p />}
-                >
+                <p className="text-[16px] text-primary-200 desktop:text-[17px]">
                     {unbroken(text)}
-                </Enter>
+                </p>
             </div>
             <div className="relative mt-2.5 h-[250px] min-w-0 desktop:h-[280px] xl:mt-0 xl:h-auto">
                 <OpeningBag pictures={pictures} />
@@ -115,12 +94,7 @@ function PackagesPicker({
     const drawings = drawingsOf(
         choices.map(({ drawing }) => drawing),
         (name) => (
-            <Enter
-                beat={choicesBeat}
-                className="flex-none"
-                effect={Pop}
-                render={<span />}
-            >
+            <span className="flex-none">
                 <NamedDrawing
                     className={cn(
                         'size-9 desktop:size-[42px] [&_svg]:size-full',
@@ -129,7 +103,7 @@ function PackagesPicker({
                     )}
                     name={name}
                 />
-            </Enter>
+            </span>
         ),
     );
 
@@ -180,18 +154,15 @@ function PickupSteps({ settings }: Pick<PackagesScreenProps, 'settings'>) {
     ];
 
     return (
-        <ul className="mt-2 grid gap-2 desktop:mt-4 desktop:grid-cols-2 desktop:gap-4 xl:grid-cols-4">
+        <ul className="mt-9 grid gap-2 desktop:mt-16 desktop:grid-cols-2 desktop:gap-4 xl:grid-cols-4">
             {steps.map(({ drawing, text, title }, place) => (
-                <Enter
+                <li
                     className={cn(
                         BOX,
                         'grid grid-cols-[72px_minmax(0,1fr)] items-center gap-x-4 px-5 py-[18px] desktop:block desktop:px-7 desktop:pt-6.5 desktop:pb-7.5',
                         STEP_GROUNDS[place],
                     )}
-                    data-drawing-area=""
-                    effect={Card}
                     key={title}
-                    render={<li />}
                 >
                     <NamedDrawing
                         className="row-span-2 size-[72px] desktop:mb-[18px] desktop:size-[92px] [&_svg]:size-full"
@@ -203,7 +174,7 @@ function PickupSteps({ settings }: Pick<PackagesScreenProps, 'settings'>) {
                     <p className="self-start text-[16px] leading-[1.35] desktop:text-[17px]">
                         {unbroken(text)}
                     </p>
-                </Enter>
+                </li>
             ))}
         </ul>
     );

@@ -409,16 +409,6 @@ describe('a page that moves under a press', () => {
         expect(movement.play).toHaveBeenCalledOnce();
         vi.unstubAllGlobals();
     });
-
-    it('keeps a part moving that is pressed, until a key is used', () => {
-        const card = part(
-            '<div data-entered="entering"><button type="button">Kies</button></div>',
-        );
-        touch(card.querySelector('button') ?? card);
-        expect(card.dataset.held).toBe('');
-        window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }));
-        expect(card.dataset.held).toBeUndefined();
-    });
 });
 
 describe('what was typed before the page works', () => {

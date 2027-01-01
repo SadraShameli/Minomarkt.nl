@@ -2,7 +2,6 @@ import type { MedusaAddress } from '@minomarkt/shared/shapes/addresses';
 import { answered } from '@minomarkt/web/tests/answered';
 import { WithQuery } from '@minomarkt/web/tests/with-query';
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import type { PropsWithChildren } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AddressCard } from '~/features/account/addresses/address-card';
@@ -18,11 +17,6 @@ const mocks = vi.hoisted(() => ({
 vi.mock('~/components/messages', () => ({
     MessageType: { Error: 'error', Info: 'info', Success: 'success' },
     showMessage: mocks.showMessage,
-}));
-vi.mock('~/components/motion/enter', () => ({
-    Enter: ({ children }: PropsWithChildren) => (
-        <div data-testid="card">{children}</div>
-    ),
 }));
 vi.mock('~/features/account/addresses/actions', () => ({
     submitDefault: mocks.submitDefault,
@@ -177,7 +171,7 @@ describe('AddressCard', () => {
         );
         for (const [place, id] of ['cuaddr_1', 'cuaddr_2'].entries()) {
             const card = within(
-                screen.getAllByTestId('card')[place] ?? document.body,
+                screen.getAllByRole('listitem')[place] ?? document.body,
             );
             fireEvent.click(
                 card.getByRole('button', { name: /^Verwijder adres/ }),

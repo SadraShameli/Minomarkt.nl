@@ -1,7 +1,5 @@
 import * as z from 'zod';
 
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { actionsOf } from '~/views/parts/actions';
 import {
     LinkValue,
@@ -32,12 +30,7 @@ export function SplitContent({ block }: BlockProps) {
             text={text}
             title={title}
         >
-            {facts.length > 0 && (
-                <Facts
-                    facts={facts}
-                    item={<Enter effect={EntranceEffect.Pop} render={<li />} />}
-                />
-            )}
+            {facts.length > 0 && <Facts facts={facts} item={<li />} />}
         </Section>
     );
 }

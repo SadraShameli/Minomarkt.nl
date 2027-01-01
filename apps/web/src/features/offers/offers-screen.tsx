@@ -1,9 +1,6 @@
 import { percentText } from '@minomarkt/shared/format';
 import { useLocale, useTranslations } from 'next-intl';
 
-import { Digits } from '~/components/motion/digits';
-import { beatsOf, EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { PageTitle } from '~/components/page/page-title';
 import { Panel, Panels, PanelTone } from '~/components/page/panels';
 import { Trail, type TrailLink } from '~/components/page/trail';
@@ -24,12 +21,6 @@ const SEATS = 4;
 
 type NamedSeat = TableOffer & { readonly name: string };
 
-const [TRAIL_BEAT = 0, TITLE_BEAT = 0, TEXT_BEAT = 0] = beatsOf([
-    EntranceEffect.Rise,
-    EntranceEffect.Title,
-    EntranceEffect.Rise,
-]);
-
 function Hub({ amount }: { readonly amount: string | null }) {
     const t = useTranslations('offers');
 
@@ -37,15 +28,9 @@ function Hub({ amount }: { readonly amount: string | null }) {
         t('deal')
     ) : (
         <>
-            <Enter
-                beat={0}
-                className="text-[2.6em] font-extrabold"
-                dir="ltr"
-                effect={EntranceEffect.Pop}
-                render={<b />}
-            >
-                <Digits>{amount}</Digits>
-            </Enter>
+            <b className="text-[2.6em] font-extrabold" dir="ltr">
+                {amount}
+            </b>
             <span>{t('discount')}</span>
         </>
     );
@@ -120,22 +105,16 @@ export function OffersScreen({
     const { coming, orderUrl, welcome } = offers;
     const opening = (
         <>
-            <Trail beat={TRAIL_BEAT} links={trail} />
+            <Trail links={trail} />
             <div className="@container">
                 <PageTitle
-                    beat={TITLE_BEAT}
                     className="[--title-inset:0px] desktop:[--fit-size:min(7.2vw,112px)]"
                     title={title}
                 />
             </div>
-            <Enter
-                beat={TEXT_BEAT}
-                className="mt-2.5 max-w-[34em] text-pretty desktop:mt-5 desktop:text-[20px]"
-                effect={EntranceEffect.Rise}
-                render={<p />}
-            >
+            <p className="mt-2.5 max-w-[34em] text-pretty desktop:mt-5 desktop:text-[20px]">
                 {unbroken(seats.length === 0 ? t('none') : text)}
-            </Enter>
+            </p>
         </>
     );
 

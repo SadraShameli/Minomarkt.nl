@@ -11,7 +11,6 @@ export function Lock({ className }: DrawingProps) {
         >
             <path
                 d="M38 84V52a37 37 0 0 1 74 0v32"
-                data-part="shackle"
                 fill="none"
                 stroke="var(--color-primary-950)"
                 strokeLinecap="round"
@@ -37,16 +36,9 @@ export function Lock({ className }: DrawingProps) {
                 x="24"
                 y="88"
             />
-            <circle
-                cx="74"
-                cy="117"
-                data-part="keyhole"
-                fill="var(--color-primary-950)"
-                r="14"
-            />
+            <circle cx="74" cy="117" fill="var(--color-primary-950)" r="14" />
             <path
                 d="M74 118v26"
-                data-part="keyhole"
                 stroke="var(--color-primary-950)"
                 strokeLinecap="round"
                 strokeWidth="12"

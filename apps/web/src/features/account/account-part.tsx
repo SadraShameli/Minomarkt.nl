@@ -1,7 +1,5 @@
 import type { ComponentProps, ReactNode } from 'react';
 
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { cn } from '~/lib/utils';
 
 export const PART_TITLE =
@@ -19,15 +17,14 @@ export function AccountPart({
     readonly className?: string;
 }) {
     return (
-        <Enter
+        <div
             className={cn(
                 'grid gap-4 rounded-[24px] bg-white px-4 py-5 desktop:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] desktop:gap-x-[72px] desktop:gap-y-6 desktop:rounded-[32px] desktop:px-12 desktop:pt-11 desktop:pb-12 narrow:gap-x-10 narrow:p-9',
                 className,
             )}
-            effect={EntranceEffect.Form}
         >
             {children}
-        </Enter>
+        </div>
     );
 }
 
@@ -45,11 +42,8 @@ export function PartTitle({
 
 export function SaveRow({ children }: { readonly children: ReactNode }) {
     return (
-        <Enter
-            className="mt-[5px] grid desktop:mt-3 desktop:justify-end"
-            effect={EntranceEffect.Rise}
-        >
+        <div className="mt-[5px] grid desktop:mt-3 desktop:justify-end">
             {children}
-        </Enter>
+        </div>
     );
 }

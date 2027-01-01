@@ -2,9 +2,6 @@ import { useTranslations } from 'next-intl';
 
 import { NamedDrawing } from '~/components/drawings/named-drawing';
 import { DrawingName } from '~/components/drawings/names';
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
-import { SplitTitle } from '~/components/motion/split-title';
 import type { MotionStyle } from '~/components/motion/timing';
 import type { PageLink } from '~/components/page/arrow-link';
 import { OpeningLayout, PageOpening } from '~/components/page/page-opening';
@@ -63,34 +60,22 @@ function Discount({ amount }: { readonly amount: string | null }) {
                         className="absolute end-0 bottom-[calc(100%-1.16em)] grid justify-items-end whitespace-nowrap text-primary-200"
                         style={length}
                     >
-                        <Enter
-                            beat={0}
-                            className="me-[0.05em] block text-[length:min(1em,3.4em/var(--discount-length))] leading-[0.78] font-extrabold tracking-[-0.05em]"
-                            effect={EntranceEffect.Rise}
-                            render={<strong />}
-                        >
+                        <strong className="me-[0.05em] block text-[length:min(1em,3.4em/var(--discount-length))] leading-[0.78] font-extrabold tracking-[-0.05em]">
                             {amount}
-                        </Enter>
-                        <SplitTitle
-                            beat={0}
-                            className="mt-[0.14em] block text-[0.416em] leading-[0.78] font-extrabold tracking-[-0.04em]"
-                            render={<span />}
-                        >
+                        </strong>
+                        <span className="mt-[0.14em] block text-[0.416em] leading-[0.78] font-extrabold tracking-[-0.04em]">
                             {t('discount')}
-                        </SplitTitle>
+                        </span>
                     </p>
                 )}
-                <Enter
-                    aria-hidden
-                    beat={0}
+                <div
                     className="absolute start-0 bottom-0 w-[0.906em] [&_svg]:block [&_svg]:h-auto [&_svg]:w-full [&_svg]:drop-shadow-[0_28px_24px] [&_svg]:drop-shadow-primary-950/45"
-                    data-drawing-area=""
-                    effect={EntranceEffect.Drawing}
+                    aria-hidden
                 >
-                    <div data-drawing="">
+                    <div>
                         <NamedDrawing name={DrawingName.AccountBurger} />
                     </div>
-                </Enter>
+                </div>
             </div>
         </div>
     );

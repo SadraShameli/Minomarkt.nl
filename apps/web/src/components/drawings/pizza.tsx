@@ -78,7 +78,7 @@ export function Pizza({ className }: DrawingProps) {
                 strokeWidth="4"
             />
             <g transform="translate(9 -9)">
-                <g data-part="slice">
+                <g>
                     <path
                         d="M80 80 109.08 9.79A76 76 0 0 1 150.21 50.92Z"
                         fill="var(--color-primary-500)"

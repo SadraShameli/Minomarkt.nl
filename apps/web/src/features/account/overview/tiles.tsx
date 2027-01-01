@@ -1,9 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-import { CountUp } from '~/components/motion/count-up';
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { wholeEmailWord } from '~/components/page/title-measure';
 import {
     accountAddress,
@@ -38,7 +35,6 @@ interface TileProps {
     readonly bodyClass?: string;
     readonly children: ReactNode;
     readonly className?: string;
-    readonly counts?: boolean;
     readonly isLarge?: boolean;
     readonly section: AccountSection;
     readonly text: string | null;
@@ -46,11 +42,9 @@ interface TileProps {
 }
 
 function TileTitle({
-    counts,
     isLarge,
     title,
 }: {
-    readonly counts: boolean;
     readonly isLarge: boolean;
     readonly title: string;
 }) {
@@ -64,9 +58,7 @@ function TileTitle({
                 isLarge ? LARGE_TITLE : SMALL_TITLE,
             )}
         >
-            {start !== '' && (
-                <>{counts ? <CountUp>{start}</CountUp> : start} </>
-            )}
+            {start !== '' && `${start} `}
             <span className="whitespace-nowrap">
                 {words.at(-1)}
                 <ArrowRight className="ms-[0.3em] inline size-[0.95em] align-[-0.08em] transition-[translate] duration-450 ease-soft motion-safe:group-hover/tile:translate-x-[0.25em] rtl:-scale-x-100 motion-safe:rtl:group-hover/tile:-translate-x-[0.25em]" />
@@ -79,18 +71,15 @@ function Tile({
     bodyClass,
     children,
     className,
-    counts = false,
     isLarge = false,
     section,
     text,
     title,
 }: TileProps) {
     return (
-        <Enter
+        <Link
             className={cn(TILE, isLarge ? LARGE_TILE : SMALL_TILE, className)}
-            data-drawing-area=""
-            effect={EntranceEffect.Card}
-            render={<Link href={accountAddress(section)} />}
+            href={accountAddress(section)}
         >
             {children}
             <span
@@ -100,7 +89,7 @@ function Tile({
                     bodyClass,
                 )}
             >
-                <TileTitle counts={counts} isLarge={isLarge} title={title} />
+                <TileTitle isLarge={isLarge} title={title} />
                 {text !== null && (
                     <span
                         className={cn(
@@ -114,7 +103,7 @@ function Tile({
                     </span>
                 )}
             </span>
-        </Enter>
+        </Link>
     );
 }
 
@@ -152,7 +141,6 @@ export function Tiles({
                 <Tile
                     bodyClass="max-w-[154px] desktop:max-w-[330px] narrow:max-w-none"
                     className="bg-primary-700 text-white desktop:col-span-7 narrow:col-span-6"
-                    counts
                     isLarge
                     section={AccountSection.Points}
                     text={points.text}

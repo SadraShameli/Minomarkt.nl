@@ -20,7 +20,6 @@ interface Opened {
 type Find = (page: Page, menu: FoundMenu) => Promise<Opened>;
 
 const CATERING = '/catering/';
-const NOT_ENTERED = '[data-entered]:not([data-entered="shown"])';
 const TURN = 600;
 const TURNS = 12;
 
@@ -106,10 +105,6 @@ function placesOf(page: Page) {
     }));
 }
 
-function isEntering(part: Element, notEntered: string): boolean {
-    return part.closest(notEntered) !== null;
-}
-
 async function openAndCompare(
     page: Page,
     { address, opener, part, prepare }: Opened,
@@ -117,9 +112,6 @@ async function openAndCompare(
     await openReady(page, address);
     await prepare?.();
     await opener.scrollIntoViewIfNeeded();
-    await expect
-        .poll(() => opener.evaluate(isEntering, NOT_ENTERED))
-        .toBe(false);
     await hasMoved(page);
     const before = await placesOf(page);
     expect(before.bar).toBeGreaterThan(0);

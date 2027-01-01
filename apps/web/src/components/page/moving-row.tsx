@@ -9,8 +9,6 @@ import {
     useState,
 } from 'react';
 
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { hasReducedMotion } from '~/components/motion/reduced';
 import {
     Carousel,
@@ -31,7 +29,7 @@ const CARD_PUSH = 60;
 const NEXT_CARD_PUSH = 260;
 const QUIET = 160;
 
-export function useTrackpad(api: CarouselApi): void {
+function useTrackpad(api: CarouselApi): void {
     const forward = forwardOf(useLocale());
 
     useEffect(() => {
@@ -139,16 +137,14 @@ export function MovingRow({
                 <RowButtons className={buttonsClassName} names={names} />
             </div>
             {text && (
-                <Enter
+                <p
                     className={cn(
                         'mt-3 max-w-[34em] text-pretty desktop:mt-5 desktop:text-[20px]',
                         textClassName,
                     )}
-                    effect={EntranceEffect.Rise}
-                    render={<p />}
                 >
                     {unbroken(text)}
-                </Enter>
+                </p>
             )}
             <CarouselContent
                 className={cn(
@@ -168,12 +164,9 @@ export function MovingRow({
                 ))}
             </CarouselContent>
             {link && (
-                <Enter
-                    className={cn('mt-space-14-16', linkClassName)}
-                    effect={EntranceEffect.Rise}
-                >
+                <div className={cn('mt-space-14-16', linkClassName)}>
                     <ArrowLink link={link} />
-                </Enter>
+                </div>
             )}
         </Carousel>
     );

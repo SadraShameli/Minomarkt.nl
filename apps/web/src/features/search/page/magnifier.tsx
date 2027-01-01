@@ -16,7 +16,7 @@ import type { DrawingProps } from '~/components/drawings/drawing';
 import { Magnifier as Handle } from '~/components/drawings/magnifier';
 import { MagnifierShine } from '~/components/drawings/magnifier-shine';
 import type { DrawingName } from '~/components/drawings/names';
-import { play } from '~/components/motion/effects';
+import { play } from '~/components/motion/play';
 import { useHasChanged, useLeaving } from '~/components/motion/presence';
 import { hasReducedMotion } from '~/components/motion/reduced';
 import { Easing } from '~/components/motion/timing';
@@ -142,7 +142,7 @@ export function Magnifier({ name, shakes }: MagnifierProps) {
     return (
         <div
             aria-hidden
-            className="relative mt-3.5 -mb-7 aspect-square w-full origin-[80%_80%] self-end drop-shadow-[0_22px_20px] drop-shadow-primary-950/34 transition-[opacity,translate,rotate] duration-1700 ease-glide desktop:mt-0 desktop:-mb-[46px] starting:translate-x-[calc(-55vw*var(--forward))] starting:translate-y-[46px] starting:rotate-[calc(-32deg*var(--forward))] starting:opacity-0 smallest:-mb-4"
+            className="relative mt-3.5 -mb-7 aspect-square w-full origin-[80%_80%] self-end drop-shadow-[0_22px_20px] drop-shadow-primary-950/34 desktop:mt-0 desktop:-mb-[46px] smallest:-mb-4"
             ref={element}
         >
             <Handle className="size-full" />

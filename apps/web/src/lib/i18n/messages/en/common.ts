@@ -188,12 +188,8 @@ export const common: Translated<typeof source> = {
         previousPhotos: 'Previous photos',
         previousReview: 'Previous review',
         rateUs: 'Review us on Google',
-        slicesLeft:
-            '{count, plural, one {{count} slice} other {{count} slices}} of {dish, select, baklava {baklava} turkish {Turkish pizza} other {pizza}} left',
         table: 'Table',
         tableOf: 'Table: {title}',
-        takeSlice:
-            'Take a slice of {dish, select, baklava {baklava} turkish {Turkish pizza} other {pizza}}',
     },
     wait: 'One moment',
     window: {

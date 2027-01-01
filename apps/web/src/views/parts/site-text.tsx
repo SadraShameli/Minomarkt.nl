@@ -21,7 +21,6 @@ import type { TextNode, TextView } from '~/server/content-view';
 import { PhotoValue } from './block-values';
 import { headingIdOf, wordsOf } from './headings';
 import { isFilled } from './is-filled';
-import { withEntrances } from './text-entrances';
 
 export const TEXT_PHOTO_SIZES = '(max-width: 50em) 92vw, 800px';
 
@@ -155,7 +154,14 @@ function convertersFor(
         }: JSXConverterArgs<SerializedTableRowNode>) => (
             <tr>{nodesToJSX({ nodes: node.children })}</tr>
         ),
-        upload: ({ node }: JSXConverterArgs) => <TextPhoto node={node} />,
+        upload: ({ node, parent }: JSXConverterArgs) =>
+            parent.type === 'root' ? (
+                <figure>
+                    <TextPhoto node={node} />
+                </figure>
+            ) : (
+                <TextPhoto node={node} />
+            ),
         ...(showBlock && {
             unknown: ({ node }: JSXConverterArgs) =>
                 node.type === 'block' ? showBlock(node) : null,
@@ -163,36 +169,20 @@ function convertersFor(
     };
 }
 
-export type AdaptConverters = (converters: JSXConverters) => JSXConverters;
-
 export interface SiteTextProps {
-    readonly adapt?: AdaptConverters;
     readonly className?: string | undefined;
-    readonly entersByPart?: boolean | undefined;
     readonly showBlock?: ShowBlock;
     readonly text: TextView | null;
 }
 
-export function SiteText({
-    adapt = (converters) => converters,
-    className,
-    entersByPart = false,
-    showBlock,
-    text,
-}: SiteTextProps) {
+export function SiteText({ className, showBlock, text }: SiteTextProps) {
     return (
         isFilled(text) && (
             <RichText
                 className={cn('typeset-site [&_strong]:font-bold', className)}
-                converters={({ defaultConverters }) => {
-                    const converters = convertersFor(
-                        defaultConverters,
-                        showBlock,
-                    );
-                    return adapt(
-                        entersByPart ? withEntrances(converters) : converters,
-                    );
-                }}
+                converters={({ defaultConverters }) =>
+                    convertersFor(defaultConverters, showBlock)
+                }
                 data={text}
             />
         )

@@ -8,9 +8,6 @@ import {
 } from '~/components/drawings/named-drawing';
 import { DrawingName } from '~/components/drawings/names';
 import { PointsPizza } from '~/components/drawings/points-pizza';
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
-import { SplitTitle } from '~/components/motion/split-title';
 import { Panel, PanelTone } from '~/components/page/panels';
 import { AccountEmpty } from '~/features/account/frame/account-empty';
 import { AccountFrame } from '~/features/account/frame/account-frame';
@@ -43,12 +40,9 @@ function PointsSteps({ settings }: { readonly settings: PointsForSite }) {
         <ul className="mt-5 grid gap-[11px] desktop:mt-26 desktop:grid-cols-3 desktop:gap-5">
             {pointsSteps(t, settings, locale).map(
                 ({ drawing, text, title }) => (
-                    <Enter
+                    <li
                         className="grid grid-cols-[var(--spacing-size-62-72)_minmax(0,1fr)] items-center gap-x-space-16-18 rounded-[24px] bg-white p-4 text-[16px] leading-[1.35] desktop:block desktop:rounded-[32px] desktop:px-7 desktop:pt-0 desktop:pb-7 desktop:text-[20px] desktop:leading-[1.45] narrow:px-5 narrow:pb-6 narrow:text-[18px]"
-                        data-drawing-area=""
-                        effect={EntranceEffect.Card}
                         key={title}
-                        render={<li />}
                     >
                         <NamedDrawing
                             className="row-span-2 h-14 justify-self-center desktop:-mt-12 desktop:mb-6 desktop:h-32 desktop:justify-self-auto [&_svg]:h-full [&_svg]:w-auto max-desktop:[&_svg]:max-w-[62px]"
@@ -59,7 +53,7 @@ function PointsSteps({ settings }: { readonly settings: PointsForSite }) {
                             {title}
                         </h3>
                         <p className="text-balance">{text}</p>
-                    </Enter>
+                    </li>
                 ),
             )}
         </ul>
@@ -120,23 +114,15 @@ export function PointsPage({ known, owner, settings, shown }: PointsPageProps) {
             showsPoints
         >
             <Panel>
-                <SplitTitle
+                <h2
                     className={cn(ACCOUNT_HEADING, 'scroll-mt-32')}
                     id="puntenoverzicht"
                 >
                     {t('points.history')}
-                </SplitTitle>
+                </h2>
                 <OwnHistory
                     fault={<AccountListFault address={POINTS} />}
-                    none={
-                        <Enter
-                            className={ACCOUNT_TEXT}
-                            effect={EntranceEffect.Rise}
-                            render={<p />}
-                        >
-                            {t('points.none')}
-                        </Enter>
-                    }
+                    none={<p className={ACCOUNT_TEXT}>{t('points.none')}</p>}
                     owner={owner}
                     texts={{
                         kind: t('frame.kind'),
@@ -156,17 +142,11 @@ export function PointsPage({ known, owner, settings, shown }: PointsPageProps) {
                 </OwnHistory>
             </Panel>
             <Panel tone={PanelTone.Light}>
-                <SplitTitle className={ACCOUNT_HEADING}>
-                    {t('points.howItWorks')}
-                </SplitTitle>
+                <h2 className={ACCOUNT_HEADING}>{t('points.howItWorks')}</h2>
                 <PointsSteps settings={settings} />
-                <Enter
-                    className="mt-4 text-[16px] desktop:mt-7 desktop:text-[18px]"
-                    effect={EntranceEffect.Rise}
-                    render={<p />}
-                >
+                <p className="mt-4 text-[16px] desktop:mt-7 desktop:text-[18px]">
                     <LiveConditions owner={owner}>{conditions}</LiveConditions>
-                </Enter>
+                </p>
                 <SignOutOnPhone />
             </Panel>
         </AccountFrame>

@@ -44,7 +44,6 @@ export function ArticleText({ dishes, page, searchParams }: ArticleTextProps) {
                             ? 'max-desktop:mt-[23px]'
                             : 'typeset-columns',
                     )}
-                    entersByPart
                     page={{ ...page, ...marked }}
                     searchParams={searchParams}
                 />

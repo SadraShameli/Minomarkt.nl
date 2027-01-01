@@ -1,7 +1,7 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { FormKind } from '@minomarkt/shared/values/requests';
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { type PropsWithChildren, type Ref, useImperativeHandle } from 'react';
+import { type Ref, useImperativeHandle } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { HumanCheckHandle } from '~/components/human-check/human-check';
@@ -23,12 +23,6 @@ vi.mock('~/components/messages', () => ({
     MessageType: { Error: 'error' },
     replaceMessages: mocks.replaceMessages,
     showMessage: mocks.showMessage,
-}));
-vi.mock('~/components/motion/enter', () => ({
-    Enter: ({ children }: PropsWithChildren) => children,
-}));
-vi.mock('~/components/drawings/moving-drawing', () => ({
-    MovingDrawing: () => null,
 }));
 vi.mock('~/features/measuring', () => ({
     measureFormError: mocks.measureFormError,

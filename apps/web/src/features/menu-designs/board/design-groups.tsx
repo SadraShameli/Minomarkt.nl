@@ -4,7 +4,6 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { hasReducedMotion } from '~/components/motion/reduced';
-import { SplitTitle } from '~/components/motion/split-title';
 import type { MotionStyle } from '~/components/motion/timing';
 import { Button } from '~/components/ui/button';
 import type { DesignPurpose } from '~/features/menu-designs/designs/design';
@@ -89,9 +88,9 @@ export function DesignGroups() {
                         data-purpose={purpose}
                         key={purpose}
                     >
-                        <SplitTitle className="mb-[11px] text-[24px] leading-none font-extrabold tracking-[-0.03em] desktop:mb-4 desktop:text-[30px]">
+                        <h2 className="mb-[11px] text-[24px] leading-none font-extrabold tracking-[-0.03em] desktop:mb-4 desktop:text-[30px]">
                             {t(`groups.${purpose}`)}
-                        </SplitTitle>
+                        </h2>
                         <div className="grid gap-[9px] desktop:gap-4">
                             {evenRows(
                                 designs,

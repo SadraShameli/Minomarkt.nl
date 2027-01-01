@@ -40,18 +40,15 @@ export function Birthday({ className }: DrawingProps) {
             />
             <path
                 d="M44 52h80v38c0 11-80 11-80 0z"
-                data-part="top-tier"
                 fill="var(--color-primary-600)"
             />
             <path
                 d="M44 52v8c4 12 14 12 17 2 3 13 16 13 20 2 4 12 18 12 22 0 4 10 17 10 21-2V52z"
-                data-part="top-tier"
                 fill="var(--color-white)"
             />
             <ellipse
                 cx="84"
                 cy="52"
-                data-part="top-tier"
                 fill="var(--color-primary-200)"
                 rx="40"
                 ry="9"
@@ -59,7 +56,6 @@ export function Birthday({ className }: DrawingProps) {
             <ellipse
                 cx="62"
                 cy="46"
-                data-part="fruit"
                 fill="var(--color-primary-800)"
                 rx="9"
                 ry="9"
@@ -67,7 +63,6 @@ export function Birthday({ className }: DrawingProps) {
             <ellipse
                 cx="84"
                 cy="42"
-                data-part="fruit"
                 fill="var(--color-primary-700)"
                 rx="10"
                 ry="10"
@@ -75,14 +70,12 @@ export function Birthday({ className }: DrawingProps) {
             <ellipse
                 cx="106"
                 cy="46"
-                data-part="fruit"
                 fill="var(--color-primary-800)"
                 rx="9"
                 ry="9"
             />
             <path
                 d="M84 34q2-14 14-18"
-                data-part="fruit"
                 fill="none"
                 stroke="var(--color-primary-950)"
                 strokeLinecap="round"

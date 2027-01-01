@@ -38,19 +38,16 @@ export function Card({ className }: DrawingProps) {
             <ellipse
                 cx="44"
                 cy="86"
-                data-part="head"
                 fill="var(--color-primary-600)"
                 rx="10"
                 ry="10"
             />
             <path
                 d="M26 118c2-14 10-18 18-18s16 4 18 18z"
-                data-part="shoulders"
                 fill="var(--color-primary-600)"
             />
             <path
                 d="M86 78h74M86 96h74M86 114h44"
-                data-part="lines"
                 fill="none"
                 stroke="var(--color-primary-100)"
                 strokeLinecap="round"

@@ -1,16 +1,11 @@
 import { answered } from '@minomarkt/web/tests/answered';
 import { render, screen } from '@testing-library/react';
-import type { ReactNode } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 
 import SiteFault from '~/app/[locale]/(site)/error';
 import { ChosenPages } from '~/components/frame/chosen-pages';
 import { USUAL_ADDRESSES } from '~/content/utilities/usual-addresses';
 import { noteLeaving, watchLeaving } from '~/lib/page-leaving';
-
-vi.mock('~/components/drawings/moving-drawing', () => ({
-    MovingDrawing: ({ children }: { readonly children: ReactNode }) => children,
-}));
 
 afterEach(() => {
     vi.unstubAllGlobals();

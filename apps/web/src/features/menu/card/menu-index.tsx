@@ -25,9 +25,6 @@ interface MenuIndexProps {
     readonly onOpenChange: (isOpen: boolean) => void;
 }
 
-const FIRST_NAME_MS = 100;
-const NEXT_NAME_MS = 20;
-
 export function MenuIndex({
     categories,
     isOpen,
@@ -82,16 +79,8 @@ export function MenuIndex({
                         }
                     >
                         {categories.map(
-                            ({ anchor, dishes, id, isDrinks, name }, index) => (
-                                <li
-                                    className="transition-[opacity,translate] delay-(--name-wait) duration-500 ease-soft starting:translate-y-[22px] starting:opacity-0"
-                                    key={id}
-                                    style={
-                                        {
-                                            '--name-wait': `${FIRST_NAME_MS + index * NEXT_NAME_MS}ms`,
-                                        } as MotionStyle
-                                    }
-                                >
+                            ({ anchor, dishes, id, isDrinks, name }) => (
+                                <li key={id}>
                                     <a
                                         className="flex w-fit items-baseline py-[11px] text-[length:clamp(14px,3.7vw,16px)] leading-line-20 font-extrabold tracking-[-0.01em] whitespace-nowrap desktop:text-[length:clamp(20px,2.7vw,27px)] desktop:leading-[1.1] desktop:tracking-[-0.02em]"
                                         href={`#${anchor}`}

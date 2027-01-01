@@ -1,9 +1,5 @@
 import { getTranslations } from 'next-intl/server';
 
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
-import { PhotoOpens } from '~/components/motion/photo-opens';
-import { SplitTitle } from '~/components/motion/split-title';
 import { ArrowLink } from '~/components/page/arrow-link';
 import { CategoryCards } from '~/components/page/category-cards';
 import { Panel } from '~/components/page/panels';
@@ -32,43 +28,37 @@ export async function MissingCategories() {
 
     return (
         <Panel>
-            <SplitTitle className={HEADING} id={TITLE_ID}>
+            <h2 className={HEADING} id={TITLE_ID}>
                 {(item?.link.text ?? '') || order.name}
-            </SplitTitle>
+            </h2>
             <div className="mt-5 mb-3.5 desktop:mt-10 desktop:mb-7">
                 <CategoryCards
                     cards={cards.map(({ count, name, photo, url }) => ({
                         count,
                         photo: photo && (
-                            <PhotoOpens className="absolute inset-0">
+                            <span className="absolute inset-0 rounded-(--photo-corner)">
                                 <Photo
                                     boxShape={1}
                                     photo={{ ...photo, alternativeText: '' }}
                                     sizes={PHOTO_SIZES}
                                 />
-                            </PhotoOpens>
+                            </span>
                         ),
                         title: name,
                         url,
                     }))}
-                    item={
-                        <Enter
-                            className="[--enter-y:90px]"
-                            effect={EntranceEffect.Rise}
-                            render={<li />}
-                        />
-                    }
+                    item={<li />}
                     labelledBy={TITLE_ID}
                 />
             </div>
-            <Enter effect={EntranceEffect.Rise}>
+            <div>
                 <ArrowLink
                     link={{
                         title: (item?.overviewText.trim() ?? '') || t('seeAll'),
                         url: order.address,
                     }}
                 />
-            </Enter>
+            </div>
         </Panel>
     );
 }

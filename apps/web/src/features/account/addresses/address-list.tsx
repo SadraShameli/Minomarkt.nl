@@ -7,9 +7,6 @@ import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import type { ReactNode } from 'react';
 
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
-import { SplitTitle } from '~/components/motion/split-title';
 import { ButtonLink } from '~/components/page/button-link';
 import { PART_TEXT, PART_TITLE } from '~/features/account/account-part';
 import {
@@ -39,40 +36,26 @@ function NoAddresses({ picture }: { readonly picture: ReactNode }) {
     return (
         <div className="grid items-center gap-5 desktop:grid-cols-2 desktop:gap-10">
             <div>
-                <SplitTitle
+                <h2
                     className={cn(ACCOUNT_HEADING, FOCUSED)}
                     id={TITLE_ID}
                     tabIndex={-1}
                 >
                     {t('empty')}
-                </SplitTitle>
-                <Enter
-                    className={ACCOUNT_TEXT}
-                    effect={EntranceEffect.Rise}
-                    render={<p />}
-                >
-                    {t('why')}
-                </Enter>
-                <Enter
-                    effect={EntranceEffect.Rise}
-                    render={
-                        <ButtonLink
-                            as={OpeningLink}
-                            className="mt-5 w-full desktop:mt-8 desktop:w-auto"
-                            href={NEW_ADDRESS}
-                            variant="dark"
-                        />
-                    }
+                </h2>
+                <p className={ACCOUNT_TEXT}>{t('why')}</p>
+                <ButtonLink
+                    className="mt-5 w-full desktop:mt-8 desktop:w-auto"
+                    as={OpeningLink}
+                    href={NEW_ADDRESS}
+                    variant="dark"
                 >
                     {t('add')}
-                </Enter>
+                </ButtonLink>
             </div>
-            <Enter
-                className="w-[min(60%,220px)] justify-self-center desktop:w-[min(100%,480px)] desktop:justify-self-start"
-                effect={EntranceEffect.Rise}
-            >
+            <div className="w-[min(60%,220px)] justify-self-center desktop:w-[min(100%,480px)] desktop:justify-self-start">
                 {picture}
-            </Enter>
+            </div>
         </div>
     );
 }
@@ -90,33 +73,18 @@ function Addresses({
         <>
             <div className="mb-4 grid gap-4 desktop:mb-8 desktop:flex desktop:items-center desktop:justify-between desktop:gap-6">
                 <div>
-                    <SplitTitle
+                    <h2
                         className={cn(PART_TITLE, FOCUSED)}
                         id={TITLE_ID}
                         tabIndex={-1}
                     >
                         {t('title')}
-                    </SplitTitle>
-                    <Enter
-                        className={PART_TEXT}
-                        effect={EntranceEffect.Rise}
-                        render={<p />}
-                    >
-                        {t('why')}
-                    </Enter>
+                    </h2>
+                    <p className={PART_TEXT}>{t('why')}</p>
                 </div>
-                <Enter
-                    effect={EntranceEffect.Rise}
-                    render={
-                        <ButtonLink
-                            as={OpeningLink}
-                            href={NEW_ADDRESS}
-                            variant="dark"
-                        />
-                    }
-                >
+                <ButtonLink as={OpeningLink} href={NEW_ADDRESS} variant="dark">
                     {t('add')}
-                </Enter>
+                </ButtonLink>
             </div>
             <ul className="grid gap-[11px] desktop:grid-cols-2 desktop:gap-5">
                 {addresses

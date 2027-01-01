@@ -1,8 +1,6 @@
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
-import { beatsOf, EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { PageTitle } from '~/components/page/page-title';
 import { Panel } from '~/components/page/panels';
 import { unbroken } from '~/lib/unbroken';
@@ -27,16 +25,6 @@ const MOMENT =
 
 const DRAWING =
     'absolute end-gutter -bottom-[34px] z-1 desktop:static desktop:mb-[calc(-48px-var(--opening-foot))] desktop:grid desktop:place-items-center desktop:self-end';
-
-const [TITLE_BEAT, TEXT_BEAT, ACTIONS_BEAT, FACTS_BEAT, DRAWING_BEAT] = beatsOf(
-    [
-        EntranceEffect.Title,
-        EntranceEffect.Rise,
-        EntranceEffect.Rise,
-        EntranceEffect.Card,
-        EntranceEffect.Drawing,
-    ],
-);
 
 interface OrderOpeningProps {
     readonly order: AskedOrder;
@@ -75,12 +63,7 @@ function Facts({
     const t = useTranslations('order.facts');
     const change = extras.find(({ kind }) => kind === OrderExtra.TimeChanged);
     return (
-        <Enter
-            beat={FACTS_BEAT}
-            className={FACTS}
-            effect={EntranceEffect.Card}
-            render={<dl />}
-        >
+        <dl className={FACTS}>
             {pickup !== null && (
                 <Fact isMoment label={pickup.label}>
                     <span className="inline-block first-letter:uppercase">
@@ -102,7 +85,7 @@ function Facts({
             <Fact label={t('placedAt')}>
                 {unbroken(placedAt.date)} · {placedAt.time}
             </Fact>
-        </Enter>
+        </dl>
     );
 }
 
@@ -113,21 +96,10 @@ export function OrderOpening({ order, shown }: OrderOpeningProps) {
     return (
         <Panel className={PANEL} tone={tone}>
             <div className="@container min-w-0 [--title-inset:0px]">
-                <PageTitle beat={TITLE_BEAT} key={title} title={title} />
-                <Enter
-                    beat={TEXT_BEAT}
-                    className={OPENING_TEXT}
-                    effect={EntranceEffect.Rise}
-                    render={<p />}
-                >
-                    {unbroken(text)}
-                </Enter>
+                <PageTitle key={title} title={title} />
+                <p className={OPENING_TEXT}>{unbroken(text)}</p>
                 {buttons.length > 0 && (
-                    <Enter
-                        beat={ACTIONS_BEAT}
-                        className={OPENING_ACTIONS}
-                        effect={EntranceEffect.Rise}
-                    >
+                    <div className={OPENING_ACTIONS}>
                         <OrderTiles>
                             <OrderButtonItems
                                 buttons={buttons}
@@ -136,20 +108,13 @@ export function OrderOpening({ order, shown }: OrderOpeningProps) {
                                 order={order}
                             />
                         </OrderTiles>
-                    </Enter>
+                    </div>
                 )}
                 <Facts shown={shown} />
             </div>
-            <Enter
-                aria-hidden
-                beat={DRAWING_BEAT}
-                className={DRAWING}
-                data-drawing-area=""
-                effect={EntranceEffect.Drawing}
-                key={drawing}
-            >
+            <div className={DRAWING} aria-hidden key={drawing}>
                 <OpeningDrawing name={drawing} />
-            </Enter>
+            </div>
         </Panel>
     );
 }

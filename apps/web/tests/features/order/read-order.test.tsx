@@ -58,9 +58,6 @@ vi.mock('~/features/order-again', () => ({
     ),
 }));
 vi.mock('~/components/map/shop-map', () => ({ ShopMap: () => null }));
-vi.mock('~/components/drawings/moving-drawing', () => ({
-    MovingDrawing: ({ children }: PropsWithChildren) => children,
-}));
 
 function exampleOf(row: OrderRow): OrderView {
     const example = ORDER_EXAMPLES.find((one) => one.row === row);

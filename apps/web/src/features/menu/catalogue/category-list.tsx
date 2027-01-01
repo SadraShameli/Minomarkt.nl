@@ -3,7 +3,6 @@
 import { useTranslations } from 'next-intl';
 import type { ComponentProps, ReactNode } from 'react';
 
-import type { MotionStyle } from '~/components/motion/timing';
 import { useList, WAITING_FADE } from '~/components/page/list';
 import { ScrollArea } from '~/components/ui/scroll-area';
 import { toggleVariants } from '~/components/ui/toggle';
@@ -45,12 +44,8 @@ interface CategoryRowsProps {
     readonly linkClassName: string;
     readonly markerClassName?: string;
     readonly onChoose: () => void;
-    readonly rowClassName?: string;
     readonly rows: readonly ShownCategoryRow[];
 }
-
-const FIRST_ROW_MS = 60;
-const NEXT_ROW_MS = 22;
 
 function CategoryLink({
     onChoose,
@@ -82,7 +77,6 @@ export function CategoryRows({
     linkClassName,
     markerClassName,
     onChoose,
-    rowClassName,
     rows,
 }: CategoryRowsProps) {
     const { chosen, isAsking, wished } = useCatalogueWish();
@@ -92,19 +86,11 @@ export function CategoryRows({
 
     return (
         <ul className={cn('grid gap-1', GLIDE_AREA)} ref={place}>
-            {rows.map((row, index) => {
+            {rows.map((row) => {
                 const { categories, count, name, opens, picture } = row;
                 const isActive = isActiveRow(row, wished);
                 return (
-                    <li
-                        className={rowClassName}
-                        key={categories.join(',') || 'everything'}
-                        style={
-                            {
-                                '--row-wait': `${FIRST_ROW_MS + index * NEXT_ROW_MS}ms`,
-                            } as MotionStyle
-                        }
-                    >
+                    <li key={categories.join(',') || 'everything'}>
                         <CategoryLink
                             aria-current={isActive || undefined}
                             className={cn(
@@ -112,7 +98,6 @@ export function CategoryRows({
                                 isActive && GLIDES_FROM,
                                 linkClassName,
                             )}
-                            data-drawing-area=""
                             onChoose={onChoose}
                             to={inCategories({ word }, opens)}
                         >
@@ -152,7 +137,7 @@ export function CategoryList({
     const { count } = useCatalogue().view;
 
     return (
-        <div className="pointer-events-auto sticky top-28 flex max-h-[calc(100svh-128px)] flex-col gap-space-9-10 rounded-corner-26-30 bg-primary-950 p-space-12-14 text-white shadow-[0_18px_20px] shadow-primary-950/26 transition-opacity duration-800 ease-soft [--side-row:clamp(37px,calc((100svh-316px)/12),48px)] focus-on-dark starting:opacity-0 [@media(scripting:none)]:static [@media(scripting:none)]:max-h-none">
+        <div className="pointer-events-auto sticky top-28 flex max-h-[calc(100svh-128px)] flex-col gap-space-9-10 rounded-corner-26-30 bg-primary-950 p-space-12-14 text-white shadow-[0_18px_20px] shadow-primary-950/26 [--side-row:clamp(37px,calc((100svh-316px)/12),48px)] focus-on-dark [@media(scripting:none)]:static [@media(scripting:none)]:max-h-none">
             <CatalogueSearch className="block flex-none text-primary-950 [&_[data-slot=input-group]]:h-size-44-52" />
             <div className="flex flex-none items-center justify-between gap-space-11-12 ps-space-9-10 text-15-16 font-semibold">
                 <p aria-busy={isWaiting} className={WAITING_FADE} role="status">

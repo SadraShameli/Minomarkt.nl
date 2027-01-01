@@ -1,8 +1,6 @@
 import { dateText } from '@minomarkt/shared/format';
 import { useLocale, useTranslations } from 'next-intl';
 
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import type { MotionStyle } from '~/components/motion/timing';
 import { Parts } from '~/components/page/parts';
 import { measureTitle } from '~/components/page/title-measure';
@@ -100,11 +98,7 @@ function ArticleCard({
     };
 
     return (
-        <Enter
-            className={cn('@container relative', parts.card)}
-            effect={EntranceEffect.Card}
-            render={<article />}
-        >
+        <article className={cn('@container relative', parts.card)}>
             <div
                 className={cn(
                     'relative overflow-clip bg-primary-100',
@@ -147,7 +141,7 @@ function ArticleCard({
                 </Link>
             </h3>
             {summary && <p className={parts.summary}>{unbroken(summary)}</p>}
-        </Enter>
+        </article>
     );
 }
 

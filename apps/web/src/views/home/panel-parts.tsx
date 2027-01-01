@@ -1,5 +1,3 @@
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { Photo } from '~/components/photo/photo';
 import type { PhotoView } from '~/content/utilities/photo-from-media';
 import { unbroken } from '~/lib/unbroken';
@@ -12,8 +10,6 @@ const HALF_PAGE_SHAPE = 0.85;
 
 export const WITH_PHOTO = 'max-desktop:pt-0 max-desktop:first:pt-0';
 
-const FACT = '[--enter-y:90px]';
-
 export function HalfPagePhoto({
     className,
     photo,
@@ -22,9 +18,9 @@ export function HalfPagePhoto({
     readonly photo: PhotoView;
 }) {
     return (
-        <Enter
+        <div
             className={cn(
-                'relative -mx-gutter h-[46svh] w-screen overflow-clip rounded-b-[28px] desktop:absolute desktop:top-0 desktop:mx-0 desktop:w-[50vw] max-desktop:waiting:opacity-100 desktop:entering:animate-[enter-photo_1300ms_var(--ease-soft)_backwards]',
+                'relative -mx-gutter h-[46svh] w-screen overflow-clip rounded-b-[28px] desktop:absolute desktop:top-0 desktop:mx-0 desktop:w-[50vw]',
                 className,
             )}
         >
@@ -34,7 +30,7 @@ export function HalfPagePhoto({
                 photo={photo}
                 sizes={HALF_PAGE_SIZES}
             />
-        </Enter>
+        </div>
     );
 }
 
@@ -47,13 +43,9 @@ export function PanelText({
 }) {
     return (
         children !== '' && (
-            <Enter
-                className={cn('text-[16px] text-balance', className)}
-                effect={EntranceEffect.Rise}
-                render={<p />}
-            >
+            <p className={cn('text-[16px] text-balance', className)}>
                 {unbroken(children)}
-            </Enter>
+            </p>
         )
     );
 }
@@ -65,17 +57,5 @@ export function PanelFacts({
     readonly className?: string;
     readonly facts: readonly Fact[];
 }) {
-    return (
-        <Facts
-            className={className}
-            facts={facts}
-            item={
-                <Enter
-                    className={FACT}
-                    effect={EntranceEffect.Rise}
-                    render={<li />}
-                />
-            }
-        />
-    );
+    return <Facts className={className} facts={facts} item={<li />} />;
 }

@@ -97,41 +97,6 @@ test.describe('before the scripts run', () => {
     });
 });
 
-for (const address of ['/', '/winkelmandje/', '/winkel/']) {
-    test(`a card beside the screen of ${address} enters with the slide`, async ({
-        page,
-    }) => {
-        await page.setViewportSize({ height: 844, width: 390 });
-        await page.goto(address);
-        await page
-            .getByRole('main')
-            .locator('[data-slot=carousel-content]')
-            .last()
-            .scrollIntoViewIfNeeded();
-        const row = page
-            .locator('[data-slot=carousel]')
-            .filter({ has: page.locator('[data-entered]') })
-            .filter({ has: page.getByRole('button', { name: /^Volgende/ }) })
-            .first();
-        await row.scrollIntoViewIfNeeded();
-        const waiting = row.locator('[data-entered=waiting]');
-        await expect(waiting).not.toHaveCount(0);
-        const last = await waiting.last().elementHandle();
-        const next = row.getByRole('button', { name: /^Volgende/ });
-        await expect(async () => {
-            if (await next.isEnabled()) {
-                await next.click({ timeout: 1000 });
-            }
-            expect(
-                await last.evaluate(
-                    (card) =>
-                        card instanceof HTMLElement && card.dataset.entered,
-                ),
-            ).toBe('shown');
-        }).toPass();
-    });
-}
-
 test('a row that fits has no buttons', async ({ menu, page }) => {
     await page.goto(dishPage(await dishInPackages(menu, 1)));
     const row = rowOf(page, 'Onderdeel van dit pakket');

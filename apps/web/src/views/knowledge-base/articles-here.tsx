@@ -6,8 +6,6 @@ import { useQuery } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { AddressHere } from '~/components/page/address-here';
 import { List, ListResults } from '~/components/page/list';
 import { ListBar } from '~/components/page/list-bar';
@@ -131,7 +129,7 @@ export function ArticlesHere({
         <>
             <AddressHere onRead={setSearch} />
             <List answeredHere={answeredHere} hasFailed={hasFailed}>
-                <Enter effect={EntranceEffect.Rise}>
+                <div>
                     <ListBar
                         choices={{
                             items: choices,
@@ -146,8 +144,8 @@ export function ArticlesHere({
                         }}
                         url={address}
                     />
-                </Enter>
-                <Enter effect={EntranceEffect.Rise}>
+                </div>
+                <div>
                     <ListStatus
                         clearLabel={clearLabel(question, common)}
                         count={t('count', { count: total })}
@@ -156,7 +154,7 @@ export function ArticlesHere({
                         }
                         url={address}
                     />
-                </Enter>
+                </div>
                 <ListResults>
                     {hasFailed && (
                         <p className="mb-space-20-24 font-bold" role="alert">

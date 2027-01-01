@@ -9,8 +9,6 @@ import {
 } from 'lucide-react';
 
 import { BareInfo } from '~/components/icons';
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import {
     Table,
     TableBody,
@@ -149,10 +147,7 @@ export function PointsTable({
     worth,
 }: PointsTableProps) {
     return (
-        <Enter
-            className="grid min-h-(--list-lowest) grid-cols-[minmax(0,1fr)] rounded-[24px] bg-primary-100 px-4 py-1 desktop:rounded-[32px] desktop:px-8 desktop:py-3"
-            effect={EntranceEffect.Table}
-        >
+        <div className="grid min-h-(--list-lowest) grid-cols-[minmax(0,1fr)] rounded-[24px] bg-primary-100 px-4 py-1 desktop:rounded-[32px] desktop:px-8 desktop:py-3">
             <Table
                 className="table-fixed text-[15px]! max-desktop:block desktop:h-full desktop:text-16-18!"
                 role="table"
@@ -242,6 +237,6 @@ export function PointsTable({
                     </TableRow>
                 </TableFooter>
             </Table>
-        </Enter>
+        </div>
     );
 }

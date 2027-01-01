@@ -1,8 +1,6 @@
 import { type DrawingName, DRAWINGS } from '~/components/drawings';
 import { cn } from '~/lib/utils';
 
-import { MovingDrawing } from './moving-drawing';
-
 export const DrawingShadow = {
     Large: '[&_svg]:drop-shadow-[0_22px_20px] [&_svg]:drop-shadow-primary-950/34',
     Small: '[&_svg]:drop-shadow-[0_10px_9px] [&_svg]:drop-shadow-primary-950/26',
@@ -19,14 +17,11 @@ export function NamedDrawing({
     readonly name: DrawingName;
     readonly shadow?: DrawingShadow;
 }) {
-    const { movement, picture } = DRAWINGS[name];
-    const look = cn('block', shadow, className);
-
-    return movement === null ? (
-        <span className={look}>{picture}</span>
-    ) : (
-        <MovingDrawing className={look} movement={movement}>
-            {picture}
-        </MovingDrawing>
+    return (
+        <span
+            className={cn('block [&>svg]:overflow-visible', shadow, className)}
+        >
+            {DRAWINGS[name].picture}
+        </span>
     );
 }

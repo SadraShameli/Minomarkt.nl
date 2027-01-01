@@ -45,20 +45,24 @@ const BUTTON =
     'pointer-events-auto max-[349px]:px-4 [@media(min-width:540px)_and_(max-height:500px)]:mt-px [@media(min-width:540px)_and_(max-height:500px)]:h-11 [@media(min-width:901px)_and_(max-width:1000px)_and_(min-height:501px)]:px-5';
 
 const PHOTO =
-    'pointer-events-none absolute top-(--photo-top) start-(--photo-left) z-1 h-(--photo-height) w-(--photo-width) overflow-clip rounded-(--photo-corner) bg-primary-300 home-dishes-photo [@media(max-width:900px),(max-height:500px)]:drop-shadow-[0_10px_9px] [@media(max-width:900px),(max-height:500px)]:drop-shadow-primary-950/26 [@media(min-width:901px)_and_(min-height:501px)]:shadow-[0_22px_40px] [@media(min-width:901px)_and_(min-height:501px)]:shadow-primary-950/34';
+    'pointer-events-none absolute top-(--photo-top) start-(--photo-left) z-1 h-(--photo-height) w-(--photo-width) overflow-clip rounded-(--photo-corner) bg-primary-300 [@media(max-width:900px),(max-height:500px)]:drop-shadow-[0_10px_9px] [@media(max-width:900px),(max-height:500px)]:drop-shadow-primary-950/26 [@media(min-width:901px)_and_(min-height:501px)]:shadow-[0_22px_40px] [@media(min-width:901px)_and_(min-height:501px)]:shadow-primary-950/34';
 
 export function DishSlide({
     depositMode,
     dish: shown,
+    isCurrent,
     isEarly,
     isFirst,
     isSmall,
+    place,
 }: {
     readonly depositMode: DepositMode;
     readonly dish: HomeDish;
+    readonly isCurrent: boolean;
     readonly isEarly: boolean;
     readonly isFirst: boolean;
     readonly isSmall: boolean;
+    readonly place: number;
 }) {
     const dish = useDishNow(shown);
     const t = useTranslations('common');
@@ -68,13 +72,14 @@ export function DishSlide({
 
     useEffect(() => {
         const element = photo.current;
-        return element
+        return element && isCurrent
             ? watchCard(element, {
                   item: dishItem(dish),
                   listName: ListName.ProductSelection,
+                  place,
               })
             : undefined;
-    }, [dish]);
+    }, [dish, isCurrent, place]);
 
     const measureOpening = () => {
         if (photo.current) {
@@ -95,7 +100,7 @@ export function DishSlide({
                 preorderTitle(dish, t, locale) === null ? undefined : ''
             }
         >
-            <div className="home-dishes-words relative z-3" data-dish-words="">
+            <div className="relative z-3" data-dish-words="">
                 <h2 className={TITLE} style={letters}>
                     <Link
                         className="pointer-events-auto tap-target block justify-self-start"
@@ -127,7 +132,7 @@ export function DishSlide({
                 </div>
             </div>
             <div
-                className="home-dishes-words relative z-3 mt-(--order-top) flex items-start gap-(--order-gap) self-start large-text:max-w-(--copy-width) large-text:flex-wrap"
+                className="relative z-3 mt-(--order-top) flex items-start gap-(--order-gap) self-start large-text:max-w-(--copy-width) large-text:flex-wrap"
                 data-dish-words=""
             >
                 <DishPrice

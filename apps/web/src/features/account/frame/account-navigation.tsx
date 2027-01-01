@@ -1,8 +1,6 @@
 import { CircleStar, Heart, House, ReceiptText, User } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { GlidingMarker } from '~/components/motion/gliding-marker';
 import {
     NavigationMenu,
@@ -161,11 +159,9 @@ export function AccountTabs({ section }: { readonly section: AccountSection }) {
     const t = useTranslations('account.frame.tabs');
 
     return (
-        <Enter
-            aria-label={t('label')}
+        <nav
             className="relative isolate mt-4 grid max-w-[620px] grid-cols-[1.4fr_1fr_1.15fr] gap-1 rounded-pill bg-white p-[5px] desktop:mt-10 desktop:grid-cols-3 narrow:max-w-[min(620px,100%-212px)]"
-            effect={EntranceEffect.Rise}
-            render={<nav />}
+            aria-label={t('label')}
         >
             {TABS.map(({ label, section: target }) => {
                 const isChosen = target === section;
@@ -190,6 +186,6 @@ export function AccountTabs({ section }: { readonly section: AccountSection }) {
                     </Link>
                 );
             })}
-        </Enter>
+        </nav>
     );
 }

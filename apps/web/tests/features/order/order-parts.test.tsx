@@ -2,8 +2,7 @@ import { DishUnit } from '@minomarkt/shared/values/catalogue';
 import { Locale } from '@minomarkt/shared/values/locale';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { render, screen } from '@testing-library/react';
-import type { PropsWithChildren } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { OrderAmounts } from '~/features/order/order-amounts';
 import { orderEntries, orderSums } from '~/features/order/order-contents';
@@ -13,10 +12,6 @@ import { OrderSteps } from '~/features/order/order-steps';
 
 import { mixedOrder } from './mixed-order';
 import { orderWordsIn } from './order-words-in';
-
-vi.mock('~/components/drawings/moving-drawing', () => ({
-    MovingDrawing: ({ children }: PropsWithChildren) => children,
-}));
 
 function stepsOf(state: OrderState) {
     return orderState(

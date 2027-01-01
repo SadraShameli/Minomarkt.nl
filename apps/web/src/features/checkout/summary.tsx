@@ -5,8 +5,6 @@ import { ChevronDown, ExclamationMark } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { Alert, AlertContent } from '~/components/ui/alert';
 import {
     Collapsible,
@@ -24,7 +22,6 @@ import { Link } from '~/lib/i18n/navigation';
 import { routes } from '~/lib/routes';
 import { cn } from '~/lib/utils';
 
-import { SUMMARY_BEAT } from './beats';
 import { SummaryDishes } from './summary-dishes';
 
 const FOLDING_MS = 600;
@@ -45,16 +42,13 @@ export function Summary({
     const [isOpen, setIsOpen] = useState(false);
 
     return (
-        <Enter
-            aria-labelledby={TITLE_ID}
-            beat={SUMMARY_BEAT}
+        <aside
             className={cn(
                 'min-w-0 rounded-[24px] bg-primary-950 px-4.5 pt-5.25 pb-5 text-white focus-on-dark desktop:rounded-[32px] desktop:px-9 desktop:pt-8 desktop:pb-9 min-[1001px]:sticky min-[1001px]:top-29 narrow:px-7 narrow:pt-7 narrow:pb-7.5',
                 className,
             )}
-            effect={EntranceEffect.Card}
+            aria-labelledby={TITLE_ID}
             ref={summary}
-            render={<aside />}
         >
             <div className="mb-space-16-20 flex items-baseline justify-between gap-space-14-16 large-text:flex-wrap">
                 <h2
@@ -107,6 +101,6 @@ export function Summary({
             <MemberPoints cart={cart} />
             <CouponForm cart={cart} />
             <GuestPoints cart={cart} />
-        </Enter>
+        </aside>
     );
 }

@@ -186,12 +186,8 @@ export const common: Translated<typeof source> = {
         previousPhotos: 'Попередні фото',
         previousReview: 'Попередній відгук',
         rateUs: 'Оцініть нас у Google',
-        slicesLeft:
-            'Залишилося: {count, plural, one {{count} шматок} few {{count} шматки} many {{count} шматків} other {{count} шматка}} {dish, select, baklava {пахлави} turkish {турецької піци} other {піци}}',
         table: 'Таблиця',
         tableOf: 'Таблиця: {title}',
-        takeSlice:
-            'Візьміть шматок {dish, select, baklava {пахлави} turkish {турецької піци} other {піци}}',
     },
     wait: 'Зачекайте',
     window: {

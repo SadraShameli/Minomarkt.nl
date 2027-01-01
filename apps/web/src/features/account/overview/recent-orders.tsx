@@ -1,7 +1,3 @@
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
-import { PhotoOpens } from '~/components/motion/photo-opens';
-import { SplitTitle } from '~/components/motion/split-title';
 import { ArrowLink } from '~/components/page/arrow-link';
 import { Parts } from '~/components/page/parts';
 import { Photo } from '~/components/photo/photo';
@@ -42,21 +38,20 @@ function RecentOrder({ order }: { readonly order: RecentShown }) {
     const photos = order.photos.slice(0, MOST_PHOTOS);
 
     return (
-        <Enter className={ORDER} effect={EntranceEffect.Card} render={<li />}>
+        <li className={ORDER}>
             {photos.length > 0 && (
                 <div aria-hidden className={PHOTOS}>
-                    {photos.map((photo, place) => (
-                        <PhotoOpens
-                            className="relative block aspect-square overflow-clip [--photo-corner:16px] desktop:[--photo-corner:22px]"
+                    {photos.map((photo) => (
+                        <span
+                            className="relative block aspect-square overflow-clip rounded-(--photo-corner) [--photo-corner:16px] desktop:[--photo-corner:22px]"
                             key={photo.id}
-                            order={place}
                         >
                             <Photo
                                 boxShape={1}
                                 photo={{ ...photo, alternativeText: '' }}
                                 sizes={PHOTO_SIZES}
                             />
-                        </PhotoOpens>
+                        </span>
                     ))}
                 </div>
             )}
@@ -81,7 +76,7 @@ function RecentOrder({ order }: { readonly order: RecentShown }) {
                     order={order}
                 />
             </div>
-        </Enter>
+        </li>
     );
 }
 
@@ -94,27 +89,27 @@ export function RecentOrders({
 }) {
     return (
         <>
-            <SplitTitle
+            <h2
                 className={cn(
                     ACCOUNT_HEADING,
                     'mb-4 desktop:mb-11 narrow:mb-8',
                 )}
             >
                 {texts.title}
-            </SplitTitle>
+            </h2>
             <ul className="grid gap-[11px] desktop:gap-5 min-[1181px]:grid-cols-3">
                 {orders.map((order) => (
                     <RecentOrder key={order.number} order={order} />
                 ))}
             </ul>
-            <Enter className="mt-4 desktop:mt-7" effect={EntranceEffect.Rise}>
+            <div className="mt-4 desktop:mt-7">
                 <ArrowLink
                     link={{
                         title: texts.all,
                         url: accountAddress(AccountSection.Orders),
                     }}
                 />
-            </Enter>
+            </div>
         </>
     );
 }

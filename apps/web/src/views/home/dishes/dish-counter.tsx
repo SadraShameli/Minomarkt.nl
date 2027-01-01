@@ -108,7 +108,6 @@ export function DishCounter({
                 {groups.map(({ drawing, key, name }, order) => (
                     <Toggle
                         className="home-counter-dish"
-                        data-drawing-area=""
                         key={key}
                         onClick={() => onChoose(key)}
                         onFocus={({ currentTarget }) => {

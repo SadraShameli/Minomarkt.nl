@@ -10,8 +10,6 @@ import {
     useState,
 } from 'react';
 
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import { AddressHere } from '~/components/page/address-here';
 import { List, ListResults } from '~/components/page/list';
 import { ListBar } from '~/components/page/list-bar';
@@ -179,10 +177,7 @@ export function PackageTiles({
                   {
                       className: cn('min-w-0', SPANS[look.shape]),
                       content: (
-                          <Enter
-                              className="h-full min-w-0"
-                              effect={EntranceEffect.Tile}
-                          >
+                          <div className="h-full min-w-0">
                               <PackageTile
                                   drawings={drawings}
                                   isFirst={index === 0}
@@ -190,7 +185,7 @@ export function PackageTiles({
                                   offered={offered}
                                   pictures={pictures}
                               />
-                          </Enter>
+                          </div>
                       ),
                       id: offered.id,
                   },

@@ -3,8 +3,6 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
 
-import { EntranceEffect } from '~/components/motion/effects';
-import { Enter } from '~/components/motion/enter';
 import type { MotionStyle } from '~/components/motion/timing';
 import { LinkedWords } from '~/components/page/linked-words';
 import { Button } from '~/components/ui/button';
@@ -86,14 +84,12 @@ export function MenuCategory({
             {...{ [CATEGORY_MARK]: '' }}
         >
             <div className="mb-4 desktop:sticky desktop:top-(--menu-landing) desktop:mb-0 desktop:self-start desktop:max-[1360px]:static min-[1361px]:[container-type:inline-size]">
-                <Enter
+                <h2
                     className={cn(
                         'text-[length:min(39px,calc((84vw-34px)/7))] leading-[0.92] font-extrabold tracking-[-0.03em] text-balance outline-none desktop:text-[length:clamp(40px,4.3vw,62px)] min-[1361px]:text-[length:min(4.3vw,14.6cqi,62px)]',
                         isFiltered && 'max-desktop:text-[29px]',
                     )}
-                    effect={EntranceEffect.Title}
                     id={titleId}
-                    render={<h2 />}
                     tabIndex={-1}
                 >
                     <Link
@@ -104,13 +100,9 @@ export function MenuCategory({
                             {unbroken(name)}
                         </span>
                     </Link>
-                </Enter>
+                </h2>
                 {!isFiltered && summary !== '' && (
-                    <Enter
-                        className="mt-[9px] text-[16px] leading-[1.4] text-(--menu-quiet) desktop:mt-[18px] desktop:text-[18px] desktop:leading-[1.45]"
-                        effect={EntranceEffect.Rise}
-                        render={<p />}
-                    >
+                    <p className="mt-[9px] text-[16px] leading-[1.4] text-(--menu-quiet) desktop:mt-[18px] desktop:text-[18px] desktop:leading-[1.45]">
                         <LinkedWords>{summary}</LinkedWords>{' '}
                         {details !== '' && (
                             <>
@@ -138,10 +130,10 @@ export function MenuCategory({
                                 </Button>
                             </>
                         )}
-                    </Enter>
+                    </p>
                 )}
                 {!isFiltered && facts.length > 0 && (
-                    <Enter
+                    <dl
                         className={cn(
                             'mt-space-11-12 grid w-fit gap-2 rounded-corner-17-20 bg-(--menu-soft) px-space-14-16 pt-space-11-13 pb-space-12-14 text-15-16 leading-[1.35] desktop:mt-[18px]',
                             !isOpen &&
@@ -149,8 +141,6 @@ export function MenuCategory({
                                 details !== '' &&
                                 FOLDED_ON_PHONE,
                         )}
-                        effect={EntranceEffect.Rise}
-                        render={<dl />}
                     >
                         {facts.map((fact) => (
                             <Fact
@@ -159,7 +149,7 @@ export function MenuCategory({
                                 key={fact.title}
                             />
                         ))}
-                    </Enter>
+                    </dl>
                 )}
             </div>
             <ul

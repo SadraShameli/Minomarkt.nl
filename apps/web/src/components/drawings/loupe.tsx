@@ -17,7 +17,7 @@ export function Loupe({ className }: DrawingProps) {
                 </clipPath>
             </defs>
             <use href={`#${id}-dish`} x="40" />
-            <g data-part="glass">
+            <g>
                 <path
                     d="M88 354l-50 50"
                     stroke="var(--color-primary-500)"
@@ -36,7 +36,7 @@ export function Loupe({ className }: DrawingProps) {
                     r="92"
                 />
                 <g clipPath={`url(#${id}-lens)`}>
-                    <g data-part="image">
+                    <g>
                         <use
                             href={`#${id}-dish`}
                             transform="translate(-41.2 -200.2) scale(1.7)"
