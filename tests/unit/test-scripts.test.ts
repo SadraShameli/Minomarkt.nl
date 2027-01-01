@@ -60,7 +60,7 @@ function browserProjectsOf(file: string) {
 }
 
 function timesReached(file: string, command = ''): number {
-    if (command.includes('playwright test')) {
+    if (command.includes('tests/browser-shop.ts')) {
         return file.startsWith('tests/e2e/') &&
             browserProjectsOf(file).length > 0
             ? 1

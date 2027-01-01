@@ -110,7 +110,7 @@ test('1.5 changed choices stay in place and become equal', async ({
     await expect(steps.choice(group, first)).toBeChecked();
     await steps.choice(group, third).check();
     await expect(steps.submit).toContainText('Opslaan');
-    await steps.submit.click();
+    await steps.send();
     await steps.isGone();
     await expect(cart.lines.first()).toContainText(third);
     await expect(cart.lines).toHaveCount(3);
@@ -118,7 +118,7 @@ test('1.5 changed choices stay in place and become equal', async ({
     await change(cart.lines.last()).click();
     await steps.isReady();
     await steps.choice(group, third).check();
-    await steps.submit.click();
+    await steps.send();
     await steps.isGone();
     await expect(cart.lines).toHaveCount(2);
     await cart.holds(3);

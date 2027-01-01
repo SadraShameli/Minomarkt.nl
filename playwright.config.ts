@@ -71,14 +71,15 @@ const config = defineConfig({
     use: {
         actionTimeout: 10_000,
         baseURL: OWN_ADDRESSES.SITE_ADDRESS,
+        contextOptions: { reducedMotion: 'reduce' },
         locale: 'nl-NL',
         screenshot: 'only-on-failure',
         serviceWorkers: 'block',
         timezoneId: 'Europe/Amsterdam',
-        trace: readMode() === ShopMode.Test ? 'off' : 'retain-on-failure',
+        trace: 'off',
     },
     webServer: OWN_PROGRAMS,
-    workers: 3,
+    workers: 10,
 });
 
 export default config;

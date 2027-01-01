@@ -18,8 +18,8 @@ type Program = Extract<
 const SHOP_FOLDER = fileURLToPath(new URL('../../../', import.meta.url));
 
 const FIRST_PORT = 11_000;
-const CHECKOUTS = 800;
-const PORTS_PER_CHECKOUT = 10;
+const CHECKOUTS = 700;
+const PORTS_PER_CHECKOUT = 11;
 const LONGEST_START_MS = 120_000;
 const LONGEST_STOP_MS = 20_000;
 const LOCALHOST = '127.0.0.1';
@@ -34,7 +34,11 @@ const PLACES = [
     'telegram',
     'outside',
     'reports',
+    'medusa 1',
+    'medusa 2',
+    'medusa 3',
 ] as const;
+const MEDUSAS = ['medusa 1', 'medusa 2', 'medusa 3'] as const;
 
 function portOf(place: (typeof PLACES)[number]): string {
     const checkout =
@@ -97,10 +101,18 @@ export const OWN_PROGRAMS: Program[] = [
               }),
           ]
         : []),
+    ...MEDUSAS.map((place) =>
+        program(place, {
+            command: START_MEDUSA,
+            cwd: MEDUSA_BUILD,
+            env: { PORT: portOf(place), WORKER_MODE: WorkerMode.Server },
+            url: `${addressOf(place)}/health`,
+        }),
+    ),
     program('medusa', {
-        command: START_MEDUSA,
-        cwd: MEDUSA_BUILD,
-        env: { PORT: portOf('medusa'), WORKER_MODE: WorkerMode.Server },
+        command: ['bun', 'tests/e2e/share-medusa.ts', portOf('medusa')]
+            .concat(MEDUSAS.map(portOf))
+            .join(' '),
         url: `${addressOf('medusa')}/health`,
     }),
     program('worker', {

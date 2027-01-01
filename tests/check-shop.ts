@@ -4,21 +4,14 @@ import path from 'node:path';
 
 import { decryptText } from '@minomarkt/medusa/src/modules/system/settings/cipher';
 import { readMode, ShopMode } from '@minomarkt/shared/mode';
-import { RedisClient, SQL } from 'bun';
+import { SQL } from 'bun';
 import { z } from 'zod';
 
 import { readSetting } from './e2e/fixtures/settings.ts';
+import { localAddress, withCopy, withEmptyRedis } from './shop-copies.ts';
 
-const LOCAL = new Set(['localhost', '127.0.0.1', '[::1]']);
+const REDIS_DATABASE = 14;
 const Names = z.array(z.object({ name: z.string() }));
-
-function localAddress(setting: string): URL {
-    const address = new URL(readSetting(setting));
-    if (!LOCAL.has(address.hostname)) {
-        throw new Error(`${setting} must refer to the local test shop`);
-    }
-    return address;
-}
 
 async function requireMigrations(
     applied: unknown,
@@ -80,43 +73,21 @@ async function requireFixtures(shop: SQL, site: SQL): Promise<void> {
     }
 }
 
-async function withCopy(
-    source: URL,
-    work: (address: string) => Promise<void>,
-): Promise<void> {
-    const admin = new URL('/postgres', source);
-    await using sql = new SQL(admin.href, { max: 1 });
-    const name = `gate_${crypto.randomUUID().replaceAll('-', '')}`;
-    const original = decodeURIComponent(source.pathname.slice(1));
-    await sql`create database ${sql(name)} template ${sql(original)}`;
-    try {
-        await work(new URL('/' + name, source).href);
-    } finally {
-        await sql`drop database ${sql(name)} with (force)`;
-    }
-}
-
 async function run(): Promise<void> {
     if (readMode() !== ShopMode.Local) {
         throw new Error('The release gate requires a local shop');
     }
     const medusa = localAddress('MEDUSA_DATABASE_URL');
     const payload = localAddress('PAYLOAD_DATABASE_URL');
-    const redis = localAddress('REDIS_URL');
-    redis.pathname = '/14';
-    const browser = new RedisClient(redis.href);
+    {
+        await using shop = new SQL(medusa.href, { max: 1 });
+        await using site = new SQL(payload.href, { max: 1 });
+        await requireFixtures(shop, site);
+    }
+    const folder = await mkdtemp(path.join(tmpdir(), 'mino-check-'));
     try {
-        if (Number(await browser.send('DBSIZE', [])) !== 0) {
-            throw new Error('Redis database 14 must be empty for the browser');
-        }
-        {
-            await using shop = new SQL(medusa.href, { max: 1 });
-            await using site = new SQL(payload.href, { max: 1 });
-            await requireFixtures(shop, site);
-        }
-        const folder = await mkdtemp(path.join(tmpdir(), 'mino-check-'));
-        try {
-            await withCopy(medusa, (shop) =>
+        await withEmptyRedis(REDIS_DATABASE, (redis) =>
+            withCopy(medusa, (shop) =>
                 withCopy(payload, async (site) => {
                     const gate = Bun.spawn(['bun', 'run', 'check:shop'], {
                         env: {
@@ -125,19 +96,16 @@ async function run(): Promise<void> {
                             PAYLOAD_DATABASE_URL: site,
                             MESSAGES_FOLDER: folder,
                             GATE_FOLDER: folder,
-                            BROWSER_REDIS_URL: redis.href,
+                            BROWSER_REDIS_URL: redis,
                         },
                         stdio: ['inherit', 'inherit', 'inherit'],
                     });
                     process.exitCode = await gate.exited;
                 }),
-            );
-        } finally {
-            await browser.send('FLUSHDB', []);
-            await rm(folder, { recursive: true, force: true });
-        }
+            ),
+        );
     } finally {
-        browser.close();
+        await rm(folder, { recursive: true, force: true });
     }
 }
 

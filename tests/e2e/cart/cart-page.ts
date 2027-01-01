@@ -39,7 +39,7 @@ export class CartPage {
             if (choice) {
                 await this.steps.choice(choice.group, choice.label).check();
             }
-            await this.steps.submit.click();
+            await this.steps.send();
             await this.steps.isGone();
         }
         await this.steps.cartHolds(before + 1);
