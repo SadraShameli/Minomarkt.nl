@@ -86,6 +86,7 @@ describe('the settings of Next.js', () => {
         const whole = await loadConfig();
         expect(whole.output).toBe('standalone');
         expect(whole.experimental?.isrFlushToDisk).toBe(false);
+        expect(whole.experimental?.serverMinification).toBe(false);
         expect(whole.images?.customCacheHandler).toBe(true);
         expect(existsSync(whole.cacheHandler ?? '')).toBe(true);
     });

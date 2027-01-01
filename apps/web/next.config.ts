@@ -57,7 +57,10 @@ const config: NextConfig = {
     devIndicators: false,
     env: { NEXT_PUBLIC_SENTRY_DSN: reportsTo },
     experimental: {
-        ...(isAotBuild && { isrFlushToDisk: false }),
+        ...(isAotBuild && {
+            isrFlushToDisk: false,
+            serverMinification: false,
+        }),
         cachedNavigations: true,
         devMemoryThresholdRestart: false,
         instantInsights: { validationLevel: 'manual-warning' },
