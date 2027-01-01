@@ -24,6 +24,11 @@ vi.mock('~/workflows/messages/raise-alert', async () => {
     };
 });
 
+vi.mock('~/workflows/search/fill-list', async (original) => ({
+    ...(await original<object>()),
+    withOneReading: (_scope: unknown, work: () => Promise<unknown>) => work(),
+}));
+
 const reindex = vi.fn();
 const error = vi.fn();
 
