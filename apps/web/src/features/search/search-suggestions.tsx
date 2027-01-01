@@ -140,8 +140,10 @@ function SuggestionField({
     useEffect(() => () => clearTimeout(pause.current), []);
 
     const takeFocus = useEffectEvent(() => {
-        if (hasFocus) {
-            input.current?.focus({ preventScroll: true });
+        const field = input.current;
+        if (hasFocus && field) {
+            field.focus({ preventScroll: true });
+            field.setSelectionRange(field.value.length, field.value.length);
         }
     });
     useEffect(() => takeFocus(), []);
