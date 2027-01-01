@@ -3,14 +3,14 @@ set -u
 shopt -s nullglob
 declare -A names
 name_of() {
-    local id=${1:0:12} address name=other rest
+    local id=${1:0:12} address name=other found rest
     if [[ -n ${names[$id]:-} ]]; then
         return
     fi
     if [[ $id == "$HOSTNAME" ]]; then
         name=telemetry
-    elif read -r address rest < <(getent hosts "$id") && read -r rest name rest < <(getent hosts "$address"); then
-        name=${name%%.*}
+    elif read -r address rest < <(getent hosts "$id") && read -r rest found rest < <(getent hosts "$address") && [[ $found == "$APP_NAME-"* ]]; then
+        name=${found%%.*}
         name=${name#"$APP_NAME-"}
         name=${name%-1}
     fi
@@ -63,7 +63,11 @@ collect() {
         "$(gauge server.disk.size "$(point server "$((bytes * size))")")"
 }
 until [[ -f /tmp/ready ]]; do sleep 2; done
+turn=0
 while :; do
+    if ((turn++ % 10 == 0)); then
+        names=()
+    fi
     collect | curl -fsS --max-time 5 -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:4318/v1/metrics > /dev/null
     sleep 60
 done

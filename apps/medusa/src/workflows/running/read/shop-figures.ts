@@ -43,8 +43,17 @@ const PAYMENTS = `
 const MESSAGES = `
     select "channel",
         count(*) filter (where "state" <> :failed)::int as "waiting",
-        count(*) filter (where "state" = :failed)::int as "failed"
+        count(*) filter (where "state" = :failed)::int as "failed",
+        coalesce(extract(epoch from now() - min("created_at") filter (
+            where "state" <> :failed
+                and "created_at" > coalesce("last_sent", '-infinity')
+        )), 0)::float8 as "stuck"
     from "message"
+    cross join lateral (
+        select max("sent_at") as "last_sent" from "message" as "sent"
+        where "sent"."channel" = "message"."channel"
+            and "sent"."state" = :sent
+    ) as "last"
     where "deleted_at" is null and (
         ("state" in (:open, :sending)
             and ("due_at" <= now() or "attempts" > 0))
@@ -82,6 +91,7 @@ const Messages = z.array(
     z.object({
         channel: z.enum(MessageChannel),
         failed: Count,
+        stuck: z.number(),
         waiting: Count,
     }),
 );
@@ -156,6 +166,7 @@ export async function readShopFigures(
             failed: MessageState.Failed,
             open: MessageState.Open,
             sending: MessageState.Sending,
+            sent: MessageState.Sent,
         }),
         ask(OUTSIDE, {}),
         readJobFigures(scope, now),

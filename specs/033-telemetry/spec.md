@@ -30,18 +30,18 @@ The two addresses are `TELEMETRY_URL` and `PROFILES_URL`. Compose fills both fro
 
 ## What is measured
 
-| Name                                                                                       | With                                                                                 |
-| ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
-| `http.server.request.duration`                                                             | Pattern of the address, method, `2xx` to `5xx`, or `left` when the visitor went away |
-| `nodejs.eventloop.delay.p99`, `process.memory.usage`, `process.cpu.time`, `process.uptime` | Program                                                                              |
-| `db.client.connection.count`, `db.client.connection.pending_requests`                      | Program, used or idle                                                                |
-| `shop.job.duration`                                                                        | Task, outcome                                                                        |
-| `shop.job.age`, `shop.job.late`                                                            | Task. Late is what "Status" calls late or failed                                     |
-| `shop.messages.waiting`, `shop.messages.failed`                                            | Channel. Waiting: due, or tried before. Failed: of the last 24 hours                 |
-| `shop.outside.waiting`, `shop.outside.failing`                                             | Service. Failing: seconds since the first refusal after the last success             |
-| `shop.orders.today`, `shop.payments.today`                                                 | State. Counts of this Dutch day, no amounts                                          |
-| `shop.figures.read`                                                                        | When the worker last read the tables                                                 |
-| `container.*`, `server.disk.*`, `system.*`                                                 | Container. Those of other projects are one sum, `other`                              |
+| Name                                                                                       | With                                                                                                                                                 |
+| ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `http.server.request.duration`                                                             | Pattern of the address, method, `2xx` to `5xx`, or `left` when the visitor went away                                                                 |
+| `nodejs.eventloop.delay.p99`, `process.memory.usage`, `process.cpu.time`, `process.uptime` | Program                                                                                                                                              |
+| `db.client.connection.count`, `db.client.connection.pending_requests`                      | Program, used or idle                                                                                                                                |
+| `shop.job.duration`                                                                        | Task, outcome                                                                                                                                        |
+| `shop.job.age`, `shop.job.late`                                                            | Task. Late is what "Status" calls late or failed                                                                                                     |
+| `shop.messages.waiting`, `shop.messages.stuck`, `shop.messages.failed`                     | Channel. Waiting: due, or tried before. Failed: of the last 24 hours Stuck: seconds since the oldest one that waits and came after the last one sent |
+| `shop.outside.waiting`, `shop.outside.failing`                                             | Service. Failing: seconds since the first refusal after the last success                                                                             |
+| `shop.orders.today`, `shop.payments.today`                                                 | State. Counts of this Dutch day, no amounts                                                                                                          |
+| `shop.figures.read`                                                                        | When the worker last read the tables                                                                                                                 |
+| `container.*`, `server.disk.*`, `system.*`                                                 | Container. Those of other projects are one sum, `other`                                                                                              |
 
 The pattern of an address is made with the list of known words that the error reports use: everything else is a star, and what is not there is `~missing`. Medusa's pattern is that of its route. A program sends at most 400 series per figure.
 
@@ -61,7 +61,7 @@ The name of a container comes from Docker's own name server, which only knows th
 | Een programma staat stil            | `web`, `medusa`, `worker` or `render` sends nothing for about 13 minutes: longer than a release |
 | De winkel antwoordt traag           | 1 in 20 answers takes more than 2 seconds for 10 minutes, with more than 30 answers             |
 | Een taak is niet op tijd klaar      | Late or failed for 15 minutes, or the worker reads no figures for 10                            |
-| Een dienst van buiten doet het niet | It takes nothing for 30 minutes, or messages of a channel wait that long                        |
+| Een dienst van buiten doet het niet | It takes nothing for 30 minutes, or messages of a channel wait that long while none was sent    |
 | De schijf is bijna vol              | Less than 10% free for 15 minutes                                                               |
 | Het geheugen is bijna vol           | A container of the shop above 90% of its limit, or the server above 95%, for 10 minutes         |
 | Betalingen mislukken                | 3 or more failed in an hour and none succeeded. Cancelled and expired ones do not count         |
@@ -70,16 +70,18 @@ Without `ALERT_TELEGRAM_TOKEN` and `ALERT_TELEGRAM_CHAT` they show in Grafana on
 
 ## What it costs
 
-Measured on 1 January 2027 on a Mac, on the built programs, in turns with and without.
+Measured on 1 January 2027 on a Mac that did other work too, on the built programs, in turns. Two identical programs differed by up to 19 ms on the menu answer, so a smaller difference between two programs says nothing.
 
-| What                                          | Without | With     |
-| --------------------------------------------- | ------- | -------- |
-| Menu answer of Medusa, figures and traces     | 188 ms  | The same |
-| The same, in a minute with a profile going on | 188 ms  | 211 ms   |
-| Kept page of the site                         | 2.57 ms | 2.62 ms  |
-| Cart, made per visit                          | 27.3 ms | 27.7 ms  |
+| What                                                                         | Without             | With                |
+| ---------------------------------------------------------------------------- | ------------------- | ------------------- |
+| Menu answer of Medusa, figures and traces, 5 and 5 fresh starts              | 216 ms (202 to 228) | 221 ms (208 to 236) |
+| The same answer inside one program, in the pause and while a profile is made | 222 ms              | 226 ms              |
+| Kept page of the site, everything on                                         | 2.57 ms             | 2.62 ms             |
+| Cart, made per visit, everything on                                          | 27.3 ms             | 27.7 ms             |
 
-That is why a profile runs a quarter of the time. The seconds in a flame graph are a quarter of the real ones; the shares are right.
+The container uses 500 to 750 MB of its 1 GB. Under constant load Tempo and Pyroscope together grew about 12 MB in 20 minutes, so less than 1 GB a day; a quiet shop writes far less.
+
+A profile runs a quarter of the time, so its cost stays below 1%. The seconds in a flame graph are a quarter of the real ones; the shares are right.
 
 **Real names in the profile of the site**: `serverMinification: false`, only in the build of the program. The program grows from 257 to 312 MB, starts in 0.35 instead of 0.31 seconds, and is as fast. About 40% of the time is in the part that Next.js delivers ready-made, and keeps its short names.
 

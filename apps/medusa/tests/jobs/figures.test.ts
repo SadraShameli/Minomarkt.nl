@@ -43,7 +43,7 @@ it('tells every figure, also the zeros', async () => {
             { ageSeconds: 60, isLate: false, name: 'messages' },
             { ageSeconds: null, isLate: true, name: 'offers' },
         ],
-        messages: [{ channel: 'email', failed: 1, waiting: 2 }],
+        messages: [{ channel: 'email', failed: 1, stuck: 90, waiting: 2 }],
         orders: { cancelled: 0, placed: 4, received: 3 },
         outside: [{ failing: 2400, service: 'algolia', waiting: 7 }],
         payments: { failed: 1, paid: 3 },
@@ -53,6 +53,7 @@ it('tells every figure, also the zeros', async () => {
         expect.arrayContaining([
             [Figure.JobAge, 60, { task: 'messages' }],
             [Figure.JobLate, 1, { task: 'offers' }],
+            [Figure.MessagesStuck, 90, { channel: 'email' }],
             [Figure.MessagesWaiting, 0, { channel: 'sms' }],
             [Figure.MessagesWaiting, 2, { channel: 'email' }],
             [Figure.Orders, 3, { state: 'received' }],

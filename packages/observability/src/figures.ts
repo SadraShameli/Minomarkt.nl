@@ -13,6 +13,7 @@ export const Figure = {
     JobAge: 'shop.job.age',
     JobLate: 'shop.job.late',
     MessagesFailed: 'shop.messages.failed',
+    MessagesStuck: 'shop.messages.stuck',
     MessagesWaiting: 'shop.messages.waiting',
     Orders: 'shop.orders.today',
     OutsideFailing: 'shop.outside.failing',
@@ -25,6 +26,7 @@ export type Figure = (typeof Figure)[keyof typeof Figure];
 
 const IN_SECONDS: ReadonlySet<Figure> = new Set([
     Figure.JobAge,
+    Figure.MessagesStuck,
     Figure.OutsideFailing,
     Figure.ReadAt,
 ]);

@@ -91,12 +91,6 @@ class CleanExporter implements SpanExporter {
     }
 }
 
-class ProcessorThatNeverWaits extends BatchSpanProcessor {
-    override async shutdown(): Promise<void> {
-        super.shutdown().catch(() => null);
-    }
-}
-
 export function startTraces(program: string, server: string): void {
     const exporter = new OTLPTraceExporter({
         timeoutMillis: LONGEST_SENDING_MS,
@@ -113,7 +107,7 @@ export function startTraces(program: string, server: string): void {
         }),
         serviceName: program,
         spanProcessors: [
-            new ProcessorThatNeverWaits({
+            new BatchSpanProcessor({
                 exporter: new CleanExporter(exporter),
             }),
         ],

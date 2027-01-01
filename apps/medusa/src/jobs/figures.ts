@@ -35,6 +35,7 @@ function tell({
     for (const channel of Object.values(MessageChannel)) {
         const found = messages.find((row) => row.channel === channel);
         setFigure(Figure.MessagesFailed, found?.failed ?? 0, { channel });
+        setFigure(Figure.MessagesStuck, found?.stuck ?? 0, { channel });
         setFigure(Figure.MessagesWaiting, found?.waiting ?? 0, { channel });
     }
     for (const service of Object.values(OutsideCopyService)) {

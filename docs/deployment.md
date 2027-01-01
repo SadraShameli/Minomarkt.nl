@@ -127,7 +127,7 @@ On a new server: "Set up", then this list. The old server stays off, or two work
 
 What it shows and why: [spec.md](../specs/033-telemetry/spec.md). The release that brings it changes nothing by itself. To switch it on, with the shop closed, because `web`, `medusa`, `worker` and `render` start again:
 
-1. Look at the room: `free -g` and `df -h /`. It may take 1 GB of memory, and a few GB on the disk after 30 days.
+1. Look at the room: `free -g` and `df -h /`. It may take 1 GB of memory. On the disk the figures stop at 2 GB; traces and profiles are kept 30 days without a limit in size, less than 1 GB a day even under constant load.
 2. At Cloudflare: an address record `grafana` of the shop's domain to this server, through the proxy, as the other two hosts. Otherwise everybody gets a 403.
 3. In Telegram: a bot of its own for the developer, made at BotFather, never the shop's. Send it a message, and read the number of the chat at `https://api.telegram.org/bot<token>/getUpdates`. May also come later.
 4. "Environment", and the same in the owner's store:
@@ -141,7 +141,7 @@ What it shows and why: [spec.md](../specs/033-telemetry/spec.md). The release th
 
 5. "Deploy". Then open `https://<GRAFANA_HOST>` and sign in as `admin`. After two minutes "Programma's aan" says 4, and "Geheugen" names `web`, `medusa`, `worker`, `render`, `database`, `redis` and `telemetry`. A name that is missing there: Docker keeps its containers in another folder than `/sys/fs/cgroup/system.slice`.
 6. Test the message: "Alerting", "Contact points", "Developer", "Test".
-7. After a week: `docker system df -v | grep telemetry_data`, and `docker stats --no-stream <app>-telemetry-1`.
+7. After a day, and again after a week: `docker system df -v | grep telemetry_data`, and `docker stats --no-stream <app>-telemetry-1`.
 
 - **When Grafana does not start**, the deploy is red although the shop runs: the log of `telemetry` says why.
 - **Off**: take `COMPOSE_PROFILES` and `GRAFANA_HOST` out, "Deploy", and then `docker rm --force <app>-telemetry-1`, because Compose leaves it running. The disk `<app>_telemetry_data` stays until somebody removes it.
