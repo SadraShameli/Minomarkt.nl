@@ -14,6 +14,7 @@ import {
     type StockWish,
     writeVariantStock,
 } from '@minomarkt/medusa/src/workflows/catalogue/variant-stock';
+import { findUnsettledOrders } from '@minomarkt/medusa/src/workflows/customers/find-unsettled-orders';
 import { changeContact } from '@minomarkt/medusa/src/workflows/orders/change-contact';
 import { handOver } from '@minomarkt/medusa/src/workflows/orders/hand-over';
 import { finishStoppedWork } from '@minomarkt/medusa/src/workflows/orders/whole-order';
@@ -41,7 +42,11 @@ import {
 
 import { askedBy } from '../integration/money/invented-order.ts';
 import { changeDishes } from './change.ts';
-import { HALF_BACK_FROM_PICKED_UP, HALF_READY } from './half-step.ts';
+import {
+    HALF_BACK_FROM_PICKED_UP,
+    HALF_CONTACT,
+    HALF_READY,
+} from './half-step.ts';
 import { expectCancelled, orderUpTo } from './kills/stocked-order.ts';
 import type { PretendMollie } from './mollie.ts';
 import { startPretendMoneyShop } from './setup.ts';
@@ -305,4 +310,57 @@ describe('a new contact that is refused halfway', () => {
         });
         await expectUntouched(orderId, 1);
     });
+});
+
+describe('the night of points and an order that stopped halfway', () => {
+    it(
+        'finds a half step and a half contact until they are finished',
+        async () => {
+            const { id } = await shop.newDish({ priceCents: DISH_CENTS });
+            const prepared = () =>
+                orderUpTo(
+                    shop,
+                    owner,
+                    { dishes: [{ dishId: id }] },
+                    WayToPay.Cash,
+                    OrderState.Preparing,
+                );
+            const [whole, ready, contact] = [
+                await prepared(),
+                await prepared(),
+                await prepared(),
+            ];
+            const orderIds = [whole, ready, contact];
+            expect(await findUnsettledOrders(shop.scope, orderIds)).toEqual([]);
+            await stopActionAt(
+                shop,
+                {
+                    action: StoppedAction.MakeReady,
+                    input: { ...askedBy(owner), orderId: ready },
+                },
+                HALF_READY,
+            );
+            await stopActionAt(
+                shop,
+                {
+                    action: StoppedAction.ChangeContact,
+                    input: {
+                        ...askedBy(owner),
+                        contact: FIRST_CONTACT,
+                        orderId: contact,
+                    },
+                },
+                HALF_CONTACT,
+            );
+            expect(await findUnsettledOrders(shop.scope, orderIds)).toEqual([
+                ready,
+                contact,
+            ]);
+            for (const orderId of [ready, contact]) {
+                await finishStoppedWork(shop.scope).run({ input: { orderId } });
+            }
+            expect(await findUnsettledOrders(shop.scope, orderIds)).toEqual([]);
+        },
+        LONG_TEST,
+    );
 });
