@@ -39,6 +39,7 @@ import {
 } from '@minomarkt/medusa/src/workflows/place/write-amount-rows';
 import {
     continueCancel,
+    refundAndFinish,
     startCancel,
 } from '@minomarkt/medusa/src/workflows/refunds/cancel-order';
 import { previewRefund } from '@minomarkt/medusa/src/workflows/refunds/preview-refund';
@@ -608,6 +609,14 @@ describe('money check 3: the same thing asked twice at once', () => {
         expect(refused.map(({ code }) => code)).toEqual([
             ProblemCode.AlreadyDone,
         ]);
+        expect(await readRefunds(shop, orderId)).toHaveLength(1);
+        await expectNothingLeft(orderId);
+    });
+
+    it('a late recovery sees the completed cancellation', async () => {
+        const orderId = await paidOrder();
+        await cancel(orderId);
+        expect(await refundAndFinish(shop.scope, orderId)).toEqual([]);
         expect(await readRefunds(shop, orderId)).toHaveLength(1);
         await expectNothingLeft(orderId);
     });
