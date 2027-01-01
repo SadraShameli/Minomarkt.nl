@@ -22,7 +22,7 @@ function valueOf(value: unknown) {
         : { stringValue: String(value) };
 }
 
-export function tracedSpan(span: StreamedSpanJSON) {
+function tracedSpan(span: StreamedSpanJSON) {
     const {
         attributes,
         end_timestamp: end = span.start_timestamp,
