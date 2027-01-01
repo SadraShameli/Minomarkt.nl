@@ -111,6 +111,11 @@ async function warnIfSilent(
                 `${service} gaf geen duidelijk antwoord. We weten dus niet of dit werkt.`,
             ];
         }
+        case ServiceAnswer.OverQuota: {
+            return [
+                `Het tegoed bij ${service} is op. We weten dus niet of dit werkt.`,
+            ];
+        }
         case ServiceAnswer.Good:
         case ServiceAnswer.NotAsked: {
             return [];

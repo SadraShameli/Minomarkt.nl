@@ -18,6 +18,7 @@ import {
 import { z } from 'zod';
 
 import { readAhead } from '~/lib/do-each';
+import { fingerprintOf } from '~/lib/outside-copy';
 import {
     type CatalogueReader,
     openCatalogue,
@@ -243,6 +244,28 @@ async function readAll(
             .toSorted(({ id: one }, { id: other }) => (one < other ? -1 : 1)),
         [],
     );
+}
+
+export async function fingerprintLists(
+    scope: MedusaContainer,
+): Promise<string> {
+    const lists = await Promise.all(
+        LOCALES.map(async (language) => {
+            const [pages, dishes] = await Promise.all([
+                readPagesOrNothing(language),
+                readMenuDocuments(scope, language),
+            ]);
+            return [...dishes, ...(pages ?? [])]
+                .map((document) => [
+                    document.id,
+                    ...COMPARED_FIELDS.map((field) =>
+                        comparable(document[field]),
+                    ),
+                ])
+                .toSorted(([one = ''], [other = '']) => (one < other ? -1 : 1));
+        }),
+    );
+    return fingerprintOf(lists);
 }
 
 export async function* fillList(

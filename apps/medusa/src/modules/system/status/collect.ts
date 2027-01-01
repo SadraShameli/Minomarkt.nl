@@ -47,6 +47,7 @@ const Concern = {
     MessagesFailed: 'messages_failed',
     PrinterSilent: 'printer_silent',
     PrintsUncertain: 'prints_uncertain',
+    QuotaUsed: 'quota_used',
     VatMissing: 'vat_missing',
 } as const;
 
@@ -146,6 +147,9 @@ function connectionsToTell({
             }
             if (key === KeyHealth.Missing) {
                 return [about(Concern.KeyMissing, service)];
+            }
+            if (answer === ServiceAnswer.OverQuota) {
+                return [about(Concern.QuotaUsed, service)];
             }
             return answer === ServiceAnswer.Refused
                 ? [about(Concern.KeyRefused, service)]

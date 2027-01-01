@@ -5,6 +5,7 @@ import { Lettermint } from 'lettermint';
 import { z } from 'zod';
 
 import { readBrevoAccount, readBrevoList } from '~/lib/brevo/client';
+import { isOverQuota } from '~/lib/over-quota';
 
 const LONGEST_ANSWER_MS = 10_000;
 const LONGEST_ANSWER_SECONDS = LONGEST_ANSWER_MS / 1000;
@@ -30,6 +31,7 @@ const HttpStatus = {
 
 export const ServiceAnswer = {
     Good: 'good',
+    OverQuota: 'over_quota',
     Refused: 'refused',
     Unknown: 'unknown',
     NotAsked: 'not_asked',
@@ -63,6 +65,9 @@ async function ask(
     try {
         return (await question()) ? ServiceAnswer.Good : ServiceAnswer.Refused;
     } catch (error) {
+        if (isOverQuota(error)) {
+            return ServiceAnswer.OverQuota;
+        }
         const status = statusOf(error);
         return status !== null && refusals.includes(status)
             ? ServiceAnswer.Refused

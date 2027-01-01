@@ -13,6 +13,7 @@ import {
 } from '~/workflows/search/dish-document';
 import {
     fillList,
+    fingerprintLists,
     followDishes,
     type ListChange,
     withOneMenu,
@@ -341,4 +342,33 @@ it('gives only the named documents when asked for them', async () => {
     });
     expect(sentIds(changes)).toEqual(['dish_b']);
     expect(goneIds(changes)).toEqual(['dish_x']);
+});
+
+describe('the fingerprint of all lists', () => {
+    async function fingerprintOfShop(shop: Menu): Promise<string> {
+        openCatalogue.mockResolvedValue(async () => shop);
+        readPageDocuments.mockResolvedValue([makePage('over-ons')]);
+        return fingerprintLists(scope);
+    }
+
+    it('stays the same in another order, and asks no list', async () => {
+        const shop = makeShop();
+        const before = await fingerprintOfShop(shop);
+        const after = await fingerprintOfShop({
+            ...shop,
+            dishes: shop.dishes.toReversed(),
+        });
+        expect(after).toBe(before);
+        expect(search).not.toHaveBeenCalled();
+    });
+
+    it('is another one when a dish has another name', async () => {
+        const shop = makeShop();
+        const before = await fingerprintOfShop(shop);
+        const after = await fingerprintOfShop({
+            ...shop,
+            dishes: shop.dishes.map((dish) => ({ ...dish, name: 'Nieuw' })),
+        });
+        expect(after).not.toBe(before);
+    });
 });

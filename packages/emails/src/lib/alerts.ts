@@ -77,6 +77,7 @@ export const KeyFault = {
     Unreadable: 'unreadable',
     Refused: 'refused',
     NoCredit: 'no_credit',
+    QuotaUsed: 'quota_used',
     MailsRefused: 'mails_refused',
     PermissionGone: 'permission_gone',
 } as const;

@@ -9,11 +9,14 @@ import algolia, {
 } from '~/integrations/algolia';
 import { SEARCH_LISTS } from '~/workflows/search/search-lists';
 
-const { raise, readOutsideCopy, refresh } = vi.hoisted(() => ({
-    raise: vi.fn(),
-    readOutsideCopy: vi.fn(),
-    refresh: vi.fn(),
-}));
+const { fingerprintLists, raise, readOutsideCopy, refresh } = vi.hoisted(
+    () => ({
+        fingerprintLists: vi.fn(),
+        raise: vi.fn(),
+        readOutsideCopy: vi.fn(),
+        refresh: vi.fn(),
+    }),
+);
 
 vi.mock('~/lib/outside-copy', async (importOriginal) => ({
     ...(await importOriginal<object>()),
@@ -22,6 +25,11 @@ vi.mock('~/lib/outside-copy', async (importOriginal) => ({
 
 vi.mock('~/workflows/menu/read-catalogue', () => ({
     openCatalogue: async () => vi.fn(),
+}));
+
+vi.mock('~/workflows/search/fill-list', async (importOriginal) => ({
+    ...(await importOriginal<object>()),
+    fingerprintLists,
 }));
 
 vi.mock('~/workflows/messages/raise-alert', () => ({
@@ -52,8 +60,13 @@ function refusal(status: number): Error {
 
 beforeEach(() => {
     vi.useFakeTimers({ now: NOW });
+    fingerprintLists.mockReset().mockResolvedValue('new');
     raise.mockReset();
-    readOutsideCopy.mockReset().mockResolvedValue({ sent_at: LAST });
+    readOutsideCopy.mockReset().mockResolvedValue({
+        error: null,
+        fingerprint: 'old',
+        sent_at: LAST,
+    });
     refresh.mockReset().mockResolvedValue(outcome());
     reindex.mockReset().mockResolvedValue({});
     warn.mockReset();
@@ -66,7 +79,7 @@ afterEach(() => {
 describe('the turn of every 5 minutes', () => {
     it('sends what changed since the last good turn', async () => {
         await expect(algolia.send(scope, CHANGED_DOCUMENTS)).resolves.toEqual({
-            fingerprint: null,
+            fingerprint: 'new',
             sentAt: NOW,
             againAt: new Date('2027-01-09T12:04:00.000Z'),
         });
@@ -74,6 +87,27 @@ describe('the turn of every 5 minutes', () => {
             SEARCH_LISTS.map((index) => [{ index, since: LAST }]),
         );
         expect(warn).not.toHaveBeenCalled();
+    });
+
+    it('asks Algolia nothing when nothing changed', async () => {
+        fingerprintLists.mockResolvedValue('old');
+        await expect(algolia.send(scope, CHANGED_DOCUMENTS)).resolves.toEqual({
+            fingerprint: 'old',
+            sentAt: NOW,
+            againAt: new Date('2027-01-09T12:04:00.000Z'),
+        });
+        expect(reindex).not.toHaveBeenCalled();
+    });
+
+    it('compares again after a fault, also when nothing changed', async () => {
+        fingerprintLists.mockResolvedValue('old');
+        readOutsideCopy.mockResolvedValue({
+            error: 'ApiError 403',
+            fingerprint: 'old',
+            sent_at: LAST,
+        });
+        await algolia.send(scope, CHANGED_DOCUMENTS);
+        expect(reindex).toHaveBeenCalledTimes(SEARCH_LISTS.length);
     });
 
     it('starts no full rebuild when Algolia is away', async () => {
@@ -169,7 +203,14 @@ describe('a full rebuild', () => {
     it('fails when a list was not made', async () => {
         refresh.mockResolvedValue(
             outcome({
-                failed: [{ error: 'Error', list: 'site', status: null }],
+                failed: [
+                    {
+                        error: 'Error',
+                        isOverQuota: false,
+                        list: 'site',
+                        status: null,
+                    },
+                ],
             }),
         );
         await expect(algolia.send(scope, FULL_REBUILD)).rejects.toThrow(
@@ -204,10 +245,49 @@ describe('a key that Algolia refuses', () => {
     it('is told too when a full rebuild finds it', async () => {
         refresh.mockResolvedValue(
             outcome({
-                failed: [{ error: 'Error 403', list: 'site', status: 403 }],
+                failed: [
+                    {
+                        error: 'Error 403',
+                        isOverQuota: false,
+                        list: 'site',
+                        status: 403,
+                    },
+                ],
             }),
         );
         await expect(algolia.send(scope, FULL_REBUILD)).rejects.toThrow();
         expect(raise).toHaveBeenCalledTimes(1);
     });
+
+    it.each([CHANGED_DOCUMENTS, FULL_REBUILD])(
+        'is not blamed when the quota is used up, in %s',
+        async (subject) => {
+            reindex.mockRejectedValue(
+                Object.assign(
+                    new Error('Operations quota exceeded. Change plan.'),
+                    { status: 403 },
+                ),
+            );
+            refresh.mockResolvedValue(
+                outcome({
+                    failed: [
+                        {
+                            error: 'ApiError 403',
+                            isOverQuota: true,
+                            list: 'site',
+                            status: 403,
+                        },
+                    ],
+                }),
+            );
+            await expect(algolia.send(scope, subject)).rejects.toThrow();
+            expect(raise).toHaveBeenCalledWith({
+                input: {
+                    kind: AlertKind.KeysUnreadable,
+                    subject: { type: 'service', id: 'algolia:2027-01-09' },
+                    values: { fault: 'quota_used', service: 'algolia' },
+                },
+            });
+        },
+    );
 });
