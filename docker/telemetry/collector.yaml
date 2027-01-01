@@ -1,0 +1,23 @@
+receivers:
+    host_metrics:
+        root_path: /host
+        collection_interval: 60s
+        scrapers:
+            cpu:
+                metrics:
+                    system.cpu.time:
+                        enabled: false
+                    system.cpu.utilization:
+                        enabled: true
+            memory:
+                metrics:
+                    system.linux.memory.available:
+                        enabled: true
+service:
+    pipelines:
+        metrics:
+            receivers: [otlp]
+        metrics/host:
+            receivers: [host_metrics]
+            processors: [batch]
+            exporters: [otlp_http/metrics]
