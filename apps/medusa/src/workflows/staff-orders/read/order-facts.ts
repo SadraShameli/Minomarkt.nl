@@ -55,6 +55,17 @@ import { choicesOf } from './order-lines';
 import { type MoneyRows, readMoneyRows } from './order-money';
 
 export type BookingRow = InferTypeOf<typeof PickupBooking>;
+
+const TIME_COLUMNS = [
+    'id',
+    'order_id',
+    'day',
+    'starts_at',
+    'ends_at',
+    'state',
+] as const satisfies readonly (keyof BookingRow)[];
+
+export type BookedTime = Pick<BookingRow, (typeof TIME_COLUMNS)[number]>;
 export type NoteRow = InferTypeOf<typeof OrderNote>;
 export type PointsRow = InferTypeOf<typeof PointsEntry>;
 export type LogRow = InferTypeOf<typeof ActionLog>;
@@ -242,9 +253,26 @@ async function readCoupons(
     }));
 }
 
-export function bookingOfNow(
-    newestFirst: readonly BookingRow[],
-): BookingRow | null {
+export async function readBookedTimes(
+    scope: MedusaContainer,
+    orderIds: readonly string[],
+): Promise<(orderId: string) => BookedTime | null> {
+    const bookings: BookedTime[] = await scope
+        .resolve<PickupService>(PICKUP_MODULE)
+        .listPickupBookings(
+            { order_id: [...orderIds] },
+            {
+                order: { created_at: 'DESC', id: 'DESC' },
+                select: [...TIME_COLUMNS],
+            },
+        );
+    const newestFirst = Map.groupBy(bookings, ({ order_id }) => order_id);
+    return (orderId) => bookingOfNow(newestFirst.get(orderId) ?? []);
+}
+
+function bookingOfNow<Row extends Pick<BookingRow, 'state'>>(
+    newestFirst: readonly Row[],
+): Row | null {
     return (
         newestFirst.find(({ state }) => state === BookingState.Active) ??
         newestFirst[0] ??

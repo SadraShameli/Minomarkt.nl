@@ -7,22 +7,20 @@ import { z } from 'zod';
 import type { OrderRow } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
-import { PICKUP_MODULE } from '~/modules/pickup/index';
-import type { PickupService } from '~/modules/pickup/service';
 import { chosenTimeOf } from '~/modules/pickup/times';
 
 import {
-    bookingOfNow,
-    type BookingRow,
+    type BookedTime,
     MedusaOrder,
     type NoteRow,
+    readBookedTimes,
 } from './order-facts';
 import { choicesOf } from './order-lines';
 import {
     methodOf,
     moneyForStaff,
-    type MoneyRows,
-    readMoneyRows,
+    type MoneyInShort,
+    readMoneyInShort,
 } from './order-money';
 
 const OrderWithAddress = z.object({
@@ -32,8 +30,8 @@ const OrderWithAddress = z.object({
 
 export interface ShortFacts {
     readonly address: MedusaOrder['shipping_address'];
-    readonly booking: BookingRow | null;
-    readonly money: MoneyRows;
+    readonly booking: BookedTime | null;
+    readonly money: MoneyInShort;
     readonly notes: readonly NoteRow[];
     readonly record: OrderRow;
 }
@@ -95,8 +93,8 @@ export async function readInShort(
         return [];
     }
     const orderIds = records.map((record) => record.order_id);
-    const [moneyOf, { data }, allBookings, allNotes] = await Promise.all([
-        readMoneyRows(scope, orderIds),
+    const [moneyOf, { data }, bookingOf, allNotes] = await Promise.all([
+        readMoneyInShort(scope, orderIds),
         scope.resolve(ContainerRegistrationKeys.QUERY).graph({
             entity: 'order',
             fields: [
@@ -107,12 +105,7 @@ export async function readInShort(
             ],
             filters: { id: orderIds },
         }),
-        scope
-            .resolve<PickupService>(PICKUP_MODULE)
-            .listPickupBookings(
-                { order_id: orderIds },
-                { order: { created_at: 'DESC', id: 'DESC' } },
-            ),
+        readBookedTimes(scope, orderIds),
         scope
             .resolve<OrdersService>(ORDERS_MODULE)
             .listOrderNotes(
@@ -126,12 +119,11 @@ export async function readInShort(
             .parse(data)
             .map(({ id, shipping_address }) => [id, shipping_address]),
     );
-    const bookings = Map.groupBy(allBookings, (booking) => booking.order_id);
     const notes = Map.groupBy(allNotes, (note) => note.order_id);
     return records.map((record) =>
         assembleShort({
             address: addresses.get(record.order_id),
-            booking: bookingOfNow(bookings.get(record.order_id) ?? []),
+            booking: bookingOf(record.order_id),
             money: moneyOf(record.order_id),
             notes: notes.get(record.order_id) ?? [],
             record,
