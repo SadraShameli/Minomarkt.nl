@@ -13,12 +13,12 @@ import { throwProblem } from '~/lib/problem';
 
 import { changeCartOnce, changeOf, REFRESH } from './change-cart';
 import { answersFrom, isSameDish, requireLines } from './check-line';
-import { type CartRow, readOpenCart, type ShopCart } from './read-cart';
+import { readOpenSavedCart, type SavedRow } from './read-cart';
 
-export function requireLooseLine(
-    { lines }: Pick<ShopCart, 'lines'>,
+export function requireLooseLine<Row extends SavedRow>(
+    { lines }: { readonly lines: readonly Row[] },
     lineId: string,
-): CartRow {
+): Row {
     const line = lines.find(({ id }) => id === lineId);
     if (line === undefined) {
         return throwProblem(ProblemCode.LineGone, {});
@@ -34,7 +34,7 @@ const planChangedLine = createStep(
         { cartId, choices, lineId, pieces: askedPieces }: ChangeLineInput,
         { container },
     ) => {
-        const cart = await readOpenCart(container, cartId);
+        const cart = await readOpenSavedCart(container, cartId);
         const line = requireLooseLine(cart, lineId);
         const pieces = askedPieces ?? line.pieces;
         if (choices === undefined && pieces <= line.pieces) {

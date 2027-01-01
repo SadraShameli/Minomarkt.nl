@@ -12,13 +12,13 @@ import { throwProblem } from '~/lib/problem';
 
 import { readWelcomeCode } from './apply-remembered';
 import { changeCartOnce, changeOf, REFRESH } from './change-cart';
-import { readOpenCart } from './read-cart';
+import { readOpenSavedCart } from './read-cart';
 
 const planRememberedWelcome = createStep(
     'plan-remembered-welcome',
     async ({ cartId }: RememberWelcomeInput, { container }) => {
         const [cart, code] = await Promise.all([
-            readOpenCart(container, cartId),
+            readOpenSavedCart(container, cartId),
             readWelcomeCode(container),
         ]);
         return new StepResponse(

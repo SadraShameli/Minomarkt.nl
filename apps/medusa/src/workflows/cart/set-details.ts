@@ -23,7 +23,7 @@ import {
     changeOf,
     REFRESH,
 } from './change-cart';
-import { readOpenCart, type ShopCart } from './read-cart';
+import { readOpenSavedCart, type SavedCart } from './read-cart';
 
 type WaysToPay = Pick<OrderingSettings, 'payMethods' | 'vatDay' | 'waysToPay'>;
 
@@ -46,7 +46,7 @@ export function requireWayThatIsOn(
 }
 
 function contactOf(
-    { addressId }: ShopCart,
+    { addressId }: SavedCart,
     { email, firstName, lastName, phone }: CartDetails,
 ): CartContact {
     const address = withoutEmpty({
@@ -67,7 +67,7 @@ function contactOf(
     };
 }
 
-function hasCoupon({ notes, promotions }: ShopCart): boolean {
+function hasCoupon({ notes, promotions }: SavedCart): boolean {
     return (
         promotions.length > 0 ||
         notes.discountOrder.some((name) => name !== POINTS_DISCOUNT)
@@ -75,7 +75,7 @@ function hasCoupon({ notes, promotions }: ShopCart): boolean {
 }
 
 function refreshFor(
-    cart: ShopCart,
+    cart: SavedCart,
     { email, phone, pickup }: CartDetails,
     { vatDay }: WaysToPay,
     now: Date,
@@ -95,7 +95,7 @@ function refreshFor(
 }
 
 export function planDetails(
-    cart: ShopCart,
+    cart: SavedCart,
     details: CartDetails,
     ordering: WaysToPay,
     now: Date,
@@ -120,7 +120,7 @@ const planDetailsStep = createStep(
     'plan-details',
     async ({ cartId, details }: SetDetailsInput, { container }) => {
         const [cart, ordering] = await Promise.all([
-            readOpenCart(container, cartId),
+            readOpenSavedCart(container, cartId),
             readSettings(SettingGroup.Ordering),
         ]);
         return new StepResponse(

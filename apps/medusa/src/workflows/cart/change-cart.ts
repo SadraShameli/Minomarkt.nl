@@ -26,7 +26,7 @@ import { readSettings } from '~/modules/system/settings/read';
 
 import { laterEndOfCart, readCartStay } from './cart-end';
 import { type AcceptedLine, isSameDish } from './check-line';
-import { LineNotes, NEW_NOTES, type ShopCart } from './read-cart';
+import { LineNotes, NEW_NOTES, type SavedCart } from './read-cart';
 import { changeNotes, readNotes, writeNotes } from './write-notes';
 
 const MOST_REMEMBERED = 50;
@@ -127,7 +127,7 @@ export function changeOf(
 export function nextPosition({
     lines,
     notes,
-}: Pick<ShopCart, 'lines' | 'notes'>): number {
+}: Pick<SavedCart, 'lines' | 'notes'>): number {
     const taken = [
         ...lines,
         ...notes.removedLines.flatMap((removed) => removed.lines),
@@ -136,7 +136,7 @@ export function nextPosition({
 }
 
 export function addingLines(
-    cart: ShopCart,
+    cart: Pick<SavedCart, 'lines'>,
     lines: readonly AcceptedLine[],
     positionOf: (index: number) => number,
 ): Pick<CartChange, 'added' | 'changed'> {
