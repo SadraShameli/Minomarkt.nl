@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import { expectAccessible } from '../fixtures/accessibility.ts';
 import type { FoundMenu } from '../fixtures/found-menu.ts';
 import type { FoundPages } from '../fixtures/found-pages.ts';
-import { openReady } from '../fixtures/ready.ts';
+import { isAlive, openReady } from '../fixtures/ready.ts';
 import {
     expect,
     foundCard,
@@ -63,7 +63,9 @@ test('a chosen kind stands alone, and in the address', async ({
     const { word } = await sharedWord(menu, pages);
     await openReady(page, `/zoeken/?zoek=${word}`);
     const kinds = page.getByRole('group', { name: 'Soort' });
-    await kinds.getByRole('link', { name: 'Kennisbank' }).click();
+    const articles = kinds.getByRole('link', { name: 'Kennisbank' });
+    await isAlive(articles);
+    await articles.click();
     await expect(page).toHaveURL(/soort=artikel/);
     await expect(page.getByRole('region', { name: 'Gerechten' })).toHaveCount(
         0,

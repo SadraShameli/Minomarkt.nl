@@ -115,13 +115,13 @@ export function List({
     useShownMark(root, 'data-panels-shown', isPanels ? '' : null);
     const owesStep = useRef(false);
     const opensResults = useRef(false);
+    const hasOpenedResults = useRef(false);
     const turnsPage = useRef(false);
     const goodAddress = useRef<string | null>(null);
     const [isMoving, startMoving] = useTransition();
     const [asked, setAsked] = useOptimistic<string | null>(null);
     const [isTyping, setTyping] = useState(false);
     const [isLate, setLate] = useState(false);
-    const [moves, setMoves] = useState(0);
     const [good, setGood] = useState(children);
     const waitsFor = answeredHere?.waitsFor ?? null;
     const isBusy = isMoving || waitsFor !== null;
@@ -146,7 +146,7 @@ export function List({
     };
 
     const move = (address: string, step: ListStep) => {
-        setMoves((before) => before + 1);
+        hasOpenedResults.current = false;
         const here = answeredHere ? addressHere(address, locale) : null;
         if (here !== null) {
             writeAddress(address, here, step);
@@ -233,6 +233,18 @@ export function List({
         if (isTurned) {
             showStart();
         } else if (hasOpened) {
+            hasOpenedResults.current = true;
+            focusFirstResult();
+        }
+    });
+
+    const followResults = useEffectEvent(() => {
+        const isFocusLost =
+            hasOpenedResults.current &&
+            document.activeElement === document.body;
+        if (!isBusy && (opensResults.current || isFocusLost)) {
+            opensResults.current = false;
+            hasOpenedResults.current = true;
             focusFirstResult();
         }
     });
@@ -253,6 +265,10 @@ export function List({
     }, []);
 
     useEffect(() => {
+        followResults();
+    }, [children]);
+
+    useEffect(() => {
         if (!isBusy) {
             const { href } = window.location;
             const settling = window.setTimeout(() => settle(href), 0);
@@ -260,7 +276,7 @@ export function List({
         }
         const timer = window.setTimeout(() => giveUp(), LONGEST_WAIT);
         return () => window.clearTimeout(timer);
-    }, [isBusy, moves]);
+    }, [isBusy]);
 
     return (
         <ListContext value={state}>

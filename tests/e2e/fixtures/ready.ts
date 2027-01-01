@@ -1,5 +1,10 @@
 import { PRESSES_READY } from '@minomarkt/web/src/components/frame/keep-presses';
-import { type BrowserContext, expect, type Page } from '@playwright/test';
+import {
+    type BrowserContext,
+    expect,
+    type Locator,
+    type Page,
+} from '@playwright/test';
 
 const MARK = 'isShopReady';
 const PRESS_RESTS_MS = 500;
@@ -48,6 +53,18 @@ export async function loadLateFields(page: Page): Promise<void> {
             );
         }).toPass();
     }
+}
+
+export async function isAlive(part: Locator): Promise<void> {
+    await expect
+        .poll(() =>
+            part.evaluate((element) =>
+                Object.keys(element).some((key) =>
+                    key.startsWith('__reactProps'),
+                ),
+            ),
+        )
+        .toBe(true);
 }
 
 export async function pressCounts(page: Page): Promise<void> {
