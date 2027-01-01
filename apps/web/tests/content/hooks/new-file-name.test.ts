@@ -37,6 +37,12 @@ it('gives a new photo such a name too, so no address is used twice', () => {
     expect(nameAfter('create', 'pizza.jpg')).toBe(`pizza-${NOW.getTime()}.jpg`);
 });
 
+it('names every kind of photo, also one that is stored as another', () => {
+    expect(nameAfter('create', 'pizza.tiff', 'image/tiff')).toBe(
+        `pizza-${NOW.getTime()}.tiff`,
+    );
+});
+
 it('leaves the name of another file, which visitors read', () => {
     expect(nameAfter('update', 'menu.pdf', 'application/pdf')).toBe('menu.pdf');
 });

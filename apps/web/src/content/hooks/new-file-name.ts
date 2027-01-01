@@ -2,7 +2,7 @@ import path from 'node:path';
 
 import type { PayloadRequest } from 'payload';
 
-import { isShownKind } from '~/content/utilities/photo-kinds';
+import { isPhotoKind } from '~/content/utilities/photo-kinds';
 
 const MOMENT_OF_EARLIER = /-\d{13}$/;
 
@@ -18,7 +18,7 @@ export function namePhotoOnce({ operation, req }: Change): void {
     if (
         !STORING.has(operation) ||
         file === undefined ||
-        !isShownKind(file.mimetype)
+        !isPhotoKind(file.mimetype)
     ) {
         return;
     }
