@@ -149,7 +149,7 @@ function lineOfChange(orderId: string, { id }: StoredContactChange) {
     };
 }
 
-async function findUnfollowed(
+export async function findUnfollowed(
     scope: MedusaContainer,
     orderIds: readonly string[],
 ): Promise<string[]> {

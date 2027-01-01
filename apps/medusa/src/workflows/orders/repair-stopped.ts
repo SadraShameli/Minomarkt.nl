@@ -1,30 +1,21 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { subDays } from 'date-fns';
 
-import { doEach, doEachTogether } from '~/lib/do-each';
+import { doEach, doEachTogether, readAhead } from '~/lib/do-each';
 import { type StateChangeRow, StateReason } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { findUnlogged, writeLog } from '~/modules/staff/access/log';
 import { isFromThisShop } from '~/workflows/messages/mail-start';
 
-import { findHalfSteps, readChanges } from './finish-stopped';
+import { findHalfOrders } from './find-stopped';
+import { readChanges } from './finish-stopped';
 import { findUnfollowedContacts } from './follow-contact';
 import { findUnfollowedMoves } from './follow-move';
 import { entryOfStep, lineOfStep } from './log-step';
 import { finishStoppedWork } from './whole-order';
 
 const DAYS_TO_LOOK_BACK = 3;
-
-type FindStopped = (
-    scope: MedusaContainer,
-    since: Date,
-    settled: Date,
-) => Promise<string[]>;
-
-function firstDay(): Date {
-    return subDays(new Date(), DAYS_TO_LOOK_BACK);
-}
 
 async function readTouched(
     scope: MedusaContainer,
@@ -45,12 +36,11 @@ async function readTouched(
           );
 }
 
-export async function writeMissingLines(
+async function writeMissingLines(
     scope: MedusaContainer,
-    settled: Date,
+    changes: readonly StateChangeRow[],
+    since: Date,
 ): Promise<number> {
-    const since = firstDay();
-    const changes = await readTouched(scope, since, settled);
     const taken = [...Map.groupBy(changes, (change) => change.order_id)]
         .flatMap(([, ofOrder]) =>
             ofOrder.filter(
@@ -73,32 +63,28 @@ export async function writeMissingLines(
     );
 }
 
-async function findHalfOrders(
-    scope: MedusaContainer,
-    since: Date,
-    settled: Date,
-): Promise<string[]> {
-    const changes = await readTouched(scope, since, settled);
-    return [...(await findHalfSteps(scope, changes)).keys()];
-}
-
-const FINDERS: readonly FindStopped[] = [
-    findHalfOrders,
-    findUnfollowedMoves,
-    findUnfollowedContacts,
-];
-
 export async function repairStopped(
     scope: MedusaContainer,
     settled: Date,
 ): Promise<number> {
-    let repaired = 0;
-    await doEach(FINDERS, async (find) => {
-        const done = await doEachTogether(
-            await find(scope, firstDay(), settled),
-            (orderId) => finishStoppedWork(scope).run({ input: { orderId } }),
+    const since = subDays(new Date(), DAYS_TO_LOOK_BACK);
+    const touched = readAhead(readTouched(scope, since, settled));
+    const finish = async (finding: Promise<string[]>): Promise<number> =>
+        doEachTogether(await finding, (orderId) =>
+            finishStoppedWork(scope).run({ input: { orderId } }),
         );
-        repaired += done;
-    });
+    let repaired = 0;
+    await doEach(
+        [
+            async () => writeMissingLines(scope, await touched, since),
+            async () => finish(findHalfOrders(scope, await touched)),
+            () => finish(findUnfollowedMoves(scope, since, settled)),
+            () => finish(findUnfollowedContacts(scope, since, settled)),
+        ],
+        async (repair) => {
+            const done = await repair();
+            repaired += done;
+        },
+    );
     return repaired;
 }
