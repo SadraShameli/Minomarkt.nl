@@ -3,7 +3,7 @@
 import { NEWSLETTER_FIELD } from '@minomarkt/shared/newsletter-field';
 import { FormKind } from '@minomarkt/shared/values/requests';
 import { ExclamationMark } from 'lucide-react';
-import { useEffect, useEffectEvent, useRef } from 'react';
+import { useEffect, useEffectEvent, useId, useRef } from 'react';
 import { Controller } from 'react-hook-form';
 
 import { HumanCheck } from '~/components/human-check/human-check';
@@ -11,6 +11,7 @@ import { Alert, AlertContent } from '~/components/ui/alert';
 
 import { NEWSLETTER_ANCHOR } from './form-names';
 import { NewsletterLine } from './newsletter-line';
+import { RequestField } from './request-field';
 import { RequestThanks } from './request-thanks';
 import { Outcome } from './texts';
 import { useRequestForm } from './use-request-form';
@@ -30,6 +31,7 @@ export function NewsletterSending({
 }: {
     readonly start?: NewsletterStart;
 }) {
+    const id = useId();
     const line = useRef<HTMLFormElement>(null);
     const {
         control,
@@ -86,25 +88,30 @@ export function NewsletterSending({
                 render={({ field: { onBlur, onChange, value } }) => (
                     <NewsletterLine
                         action={submitAction}
-                        error={errorOf(EMAIL)}
-                        fieldRef={(element) => {
-                            keepElement(EMAIL, element);
-                        }}
-                        hasFocus={
-                            start?.hasFocus === true ||
-                            firstEarlierFault === EMAIL
-                        }
                         isSending={isSending}
-                        onBlur={onBlur}
-                        onChange={onChange}
                         onFocus={startCheck}
                         onSubmit={(event) => {
                             void submit(event);
                         }}
                         ref={line}
                         trap={trapRef}
-                        value={value}
-                    />
+                    >
+                        <RequestField
+                            error={errorOf(EMAIL)}
+                            field={NEWSLETTER_FIELD}
+                            fieldRef={(element) => {
+                                keepElement(EMAIL, element);
+                            }}
+                            hasFocus={
+                                start?.hasFocus === true ||
+                                firstEarlierFault === EMAIL
+                            }
+                            id={id}
+                            onBlur={onBlur}
+                            onChange={onChange}
+                            value={value}
+                        />
+                    </NewsletterLine>
                 )}
             />
             <HumanCheck action={FormKind.Newsletter} ref={humanCheck} />

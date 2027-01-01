@@ -11,7 +11,7 @@ import {
 
 import { Button } from '~/components/ui/button';
 import { ButtonGroup } from '~/components/ui/button-group';
-import { Input } from '~/components/ui/input';
+import { inputLook } from '~/components/ui/input-look';
 import { cn } from '~/lib/utils';
 
 export const LEAST_PIECES = 1;
@@ -110,10 +110,15 @@ export function AmountField({
             >
                 −
             </Button>
-            <Input
+            <input
                 aria-label={shownLabel}
                 autoComplete="off"
-                className="h-full w-(--stepper-number,52px) flex-none! [appearance:textfield]! rounded-none border-0 bg-transparent p-0 text-center text-18-20 font-bold tabular-nums outline-none focus-visible:border-0 focus-visible:outline-none desktop:w-[calc(var(--stepper-size,var(--spacing-size-52-60))/2+8px)] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                className={cn(
+                    inputLook,
+                    'h-full w-(--stepper-number,52px) flex-none! [appearance:textfield]! rounded-none border-0 bg-transparent p-0 text-center text-18-20 font-bold tabular-nums outline-none focus-visible:border-0 focus-visible:outline-none desktop:w-[calc(var(--stepper-size,var(--spacing-size-52-60))/2+8px)] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none',
+                )}
+                data-slot="input"
+                dir="auto"
                 inputMode="numeric"
                 max={most}
                 min={LEAST_PIECES}

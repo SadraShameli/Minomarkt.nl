@@ -1,0 +1,12 @@
+import { cn } from '~/lib/utils';
+
+export const fieldLook =
+    'w-full min-w-0 rounded-corner-17-20 border-2 border-primary-700 bg-white text-16-18 leading-[1.45] font-medium text-primary-950 transition-[border-color] placeholder:text-primary-950 placeholder:opacity-100 hover:border-primary-800 focus-visible:field-focus disabled:cursor-default disabled:opacity-45 aria-invalid:border-3 aria-invalid:border-primary-700';
+
+export const fieldHeight = 'h-[var(--field-height,var(--spacing-size-52-60))]';
+
+export const inputLook = cn(
+    fieldLook,
+    fieldHeight,
+    'appearance-none px-space-16-20 file:me-space-12-14 file:h-full file:border-0 file:bg-transparent file:font-bold',
+);

@@ -3,7 +3,7 @@
 import { Field as FieldPrimitive } from '@base-ui/react/field';
 import * as React from 'react';
 
-import { fieldLook } from '~/components/ui/input';
+import { fieldLook } from '~/components/ui/input-look';
 import { cn } from '~/lib/utils';
 
 function TextareaControl({
