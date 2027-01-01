@@ -397,7 +397,7 @@ async function readSaleNow(
     return saleOf(stored, assembleSale(stored, now));
 }
 
-export async function readAllergensToAvoid(
+async function readAllergensToAvoid(
     scope: MedusaContainer,
     { customer }: ShopCart,
 ): Promise<string[]> {
