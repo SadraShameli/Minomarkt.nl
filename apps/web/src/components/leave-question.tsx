@@ -3,9 +3,8 @@
 import { useTranslations } from 'next-intl';
 
 import { useLeaving } from '~/lib/leaving';
-import { onDemand, useLatePart } from '~/lib/on-demand';
 
-const question = onDemand(() => import('./confirm-dialog'));
+import { LateConfirmDialog } from './late-confirm-dialog';
 
 interface LeaveQuestionProps {
     readonly hasOwnSearch?: boolean;
@@ -17,15 +16,14 @@ export function LeaveQuestion({
     isTyped,
 }: LeaveQuestionProps) {
     const t = useTranslations('faults');
-    const loaded = useLatePart(question, isTyped);
     const { isAsked, isLeaving, leave, stay } = useLeaving(
-        isTyped && loaded !== null,
+        isTyped,
         hasOwnSearch,
     );
 
     return (
-        loaded && (
-            <loaded.ConfirmDialog
+        (isTyped || isAsked) && (
+            <LateConfirmDialog
                 cancelLabel={t('stay')}
                 confirmLabel={t('leaveAnyway')}
                 confirmVariant="dark"

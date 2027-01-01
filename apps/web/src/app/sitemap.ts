@@ -176,11 +176,9 @@ function listedOffersPage(
     const offered = dishes.filter(({ id }) =>
         offers.some(({ dishId }) => dishId === id),
     );
+    const dated = offered.length === 0 && updatedAt === null ? dishes : offered;
     return {
-        changed: newestOf([
-            updatedAt,
-            ...offered.map((dish) => dish.updatedAt),
-        ]),
+        changed: newestOf([updatedAt, ...dated.map((dish) => dish.updatedAt)]),
         paths: { nl: routes.offers },
         photos: [],
         titleLanguages,

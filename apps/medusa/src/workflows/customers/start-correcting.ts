@@ -492,6 +492,7 @@ async function carryOut(
                     input: {
                         ...base,
                         firstName: account.firstName,
+                        language: await languageOfPerson(scope, account),
                         linkSubjects: await readLinkSubjects(scope, account),
                         newEmail: correction.email,
                         oldEmail: account.email,

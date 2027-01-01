@@ -1,6 +1,6 @@
 import { textIn } from '@minomarkt/emails/lib/text-in';
+import { dayOf } from '@minomarkt/shared/dates';
 import { dateText } from '@minomarkt/shared/format';
-import type { Moment } from '@minomarkt/shared/shapes/basics';
 import { StoredLocale } from '@minomarkt/shared/shapes/locale';
 import { directionOf, type Locale } from '@minomarkt/shared/values/locale';
 import { z } from 'zod';
@@ -90,8 +90,17 @@ function writePart({ records, title }: DataPart, locale: Locale): string {
     return `<section><h2>${escape(title)}</h2>${written.join('')}</section>`;
 }
 
-export function fileName(madeAt: Moment, type: DataFileType): string {
-    return `mijn-gegevens-${madeAt.slice(0, 10)}.${type}`;
+export function fileName(
+    { language, madeAt }: Pick<DataFile, 'language' | 'madeAt'>,
+    type: DataFileType,
+): string {
+    const name = textIn(
+        language,
+        'privacy',
+    )('file.title')
+        .toLocaleLowerCase(language)
+        .replaceAll(' ', '-');
+    return `${name}-${dayOf(new Date(madeAt))}.${type}`;
 }
 
 export function writeDataFile(

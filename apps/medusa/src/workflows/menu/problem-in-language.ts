@@ -93,6 +93,16 @@ async function readRecordIds(
     return new Map([[choice.id, labelIdOf(dish.id, choice.id)]]);
 }
 
+export function restoreProblemNames(
+    problem: ShopProblem,
+    names: ReadonlyMap<string, string>,
+): ShopProblem {
+    return ShopProblem.parse({
+        code: problem.code,
+        values: renamed(problem.values, names),
+    });
+}
+
 export async function problemInLanguage(
     scope: MedusaContainer,
     language: Locale,
@@ -108,11 +118,8 @@ export async function problemInLanguage(
         language,
         named.map(({ id, name }) => ({ id: recordIds.get(id) ?? id, name })),
     );
-    return ShopProblem.parse({
-        code: problem.code,
-        values: renamed(
-            problem.values,
-            new Map(named.map(({ id, name }, at) => [id, names[at] ?? name])),
-        ),
-    });
+    return restoreProblemNames(
+        problem,
+        new Map(named.map(({ id, name }, at) => [id, names[at] ?? name])),
+    );
 }

@@ -2,7 +2,11 @@ import { textsIn } from '@minomarkt/emails/texts/index';
 import { directionOf, Locale, LOCALES } from '@minomarkt/shared/values/locale';
 import { describe, expect, it } from 'vitest';
 
-import { DataFileType, writeDataFile } from '~/workflows/customers/data-file';
+import {
+    DataFileType,
+    fileName,
+    writeDataFile,
+} from '~/workflows/customers/data-file';
 import { exportWords, lines } from '~/workflows/customers/erase/source';
 
 const FILE = {
@@ -25,6 +29,16 @@ const FILE = {
 };
 
 describe('the data file', () => {
+    it.each([
+        ['2027-01-09T23:30:00.000Z', '2027-01-10'],
+        ['2027-06-09T22:30:00.000Z', '2027-06-10'],
+    ])('names the export by the Amsterdam day of %s', (madeAt, day) => {
+        const file = { language: Locale.Persian, madeAt };
+        expect(fileName(file, DataFileType.Json)).toBe(
+            `اطلاعات-من-${day}.json`,
+        );
+    });
+
     it('shows what a person wrote as plain text', () => {
         const html = writeDataFile(FILE, DataFileType.Html);
         expect(html).not.toContain('<script');

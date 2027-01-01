@@ -7,6 +7,7 @@ import { addMinutes } from '@minomarkt/shared/dates';
 import { localizedPath } from '@minomarkt/shared/locale-path';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { StoredLocale } from '@minomarkt/shared/shapes/locale';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import {
     PaymentOutcome,
     type PaymentPurpose,
@@ -44,6 +45,7 @@ const MAY_STILL_APPEAR_MINUTES = 2;
 export type AttemptRow = InferTypeOf<typeof MolliePayment>;
 
 export interface NewAttempt {
+    readonly language?: Locale;
     readonly orderId: string;
     readonly amountCents: number;
     readonly method: PayMethod | null;
@@ -212,8 +214,10 @@ function endAttempt(
 
 export async function makeAttempt(
     scope: MedusaContainer,
-    { actionKey, amountCents, cardToken, method, orderId, purpose }: NewAttempt,
+    input: NewAttempt,
 ): Promise<AttemptRow> {
+    const { actionKey, amountCents, cardToken, method, orderId, purpose } =
+        input;
     const [last] = await readAttempts(scope, orderId);
     const id =
         pressId(orderId, cardToken, actionKey) ??
@@ -221,6 +225,7 @@ export async function makeAttempt(
     return serviceOf(scope).createMolliePayments({
         id,
         order_id: orderId,
+        language: input.language ?? null,
         attempt: (last?.attempt ?? 0) + 1,
         method,
         amount_cents: amountCents,
@@ -249,7 +254,7 @@ async function askForPayment(
 ) {
     const number = String(order.visible_number);
     const { address } = orderAddresses(number, order.access_key);
-    const language = StoredLocale.parse(order.language);
+    const language = StoredLocale.parse(attempt.language ?? order.language);
     return createPayment({
         attemptId: attempt.id,
         orderId: order.order_id,

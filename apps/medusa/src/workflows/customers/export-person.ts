@@ -79,7 +79,7 @@ async function makeDataFile(
 function writtenAs(file: DataFile, type: DataFileType): WrittenFile {
     return {
         content: writeDataFile(file, type),
-        name: fileName(file.madeAt, type),
+        name: fileName(file, type),
         type,
     };
 }

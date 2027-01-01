@@ -60,6 +60,8 @@ function scriptsOf(page: Page): Promise<string[]> {
 }
 
 test.describe('a shop that is not live, with the numbers of the live one', () => {
+    test.describe.configure({ mode: 'default' });
+
     let earlier: z.infer<typeof Stored>['content'];
 
     test.beforeEach(async ({ ownerPage }, { project }) => {

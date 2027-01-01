@@ -1,3 +1,5 @@
+import { LOCALES } from '@minomarkt/shared/values/locale';
+import { withMessages } from '@minomarkt/web/tests/with-messages';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import type { PropsWithChildren } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -23,10 +25,15 @@ const { allowMap, browser, google, readSettings, showMissingPart } = vi.hoisted(
 vi.mock('@vis.gl/react-google-maps', () => ({
     APIProvider: ({
         children,
+        language,
         onError,
-    }: PropsWithChildren<{ onError: () => void }>) => {
+    }: PropsWithChildren<{ language: string; onError: () => void }>) => {
         google.failed = onError;
-        return <div data-testid="google">{children}</div>;
+        return (
+            <div data-testid="google" lang={language}>
+                {children}
+            </div>
+        );
     },
     Map: ({ onTilesLoaded }: { onTilesLoaded: () => void }) => {
         if (google.isBroken) {
@@ -127,6 +134,13 @@ describe('after a yes', () => {
         expect(isGoogleAsked()).toBe(false);
         expect(button()).toBeDefined();
         expect(report).toHaveBeenCalled();
+    });
+
+    it.each(LOCALES)('requests the map in %s', (locale) => {
+        browser.isAllowed = true;
+        browser.isNear = true;
+        render(withMessages(locale, map()));
+        expect(screen.getByTestId('google').lang).toBe(locale);
     });
 
     it('loads only near the screen', () => {

@@ -39,6 +39,7 @@
         "algoliasearch": "catalog:",
         "chalk": "6.0.1",
         "citty": "0.2.2",
+        "content-disposition": "catalog:",
         "cron-parser": "5.10.4",
         "date-fns": "catalog:",
         "google-auth-library": "11.4.1",

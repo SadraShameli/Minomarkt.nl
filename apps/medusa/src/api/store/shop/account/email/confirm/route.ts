@@ -3,7 +3,11 @@ import { CodeInput } from '@minomarkt/shared/shapes/basics';
 import type { EmailChanged } from '@minomarkt/shared/shapes/sign-in';
 
 import { readInput } from '~/api/read-input';
-import { customerIdOf, type VisitorRequest } from '~/api/store/shop/visitor';
+import {
+    customerIdOf,
+    languageOf,
+    type VisitorRequest,
+} from '~/api/store/shop/visitor';
 import { confirmEmailChange } from '~/workflows/account/email-change';
 
 export async function POST(
@@ -15,6 +19,7 @@ export async function POST(
         await confirmEmailChange(request.scope, {
             code,
             customerId: customerIdOf(request),
+            language: languageOf(request),
         }),
     );
 }

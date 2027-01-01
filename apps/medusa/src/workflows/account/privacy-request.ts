@@ -56,6 +56,10 @@ interface FoundRequest extends PrivacyAsked {
     readonly needsLink: boolean;
 }
 
+interface Confirmation extends CodeInput {
+    readonly language: Locale;
+}
+
 interface ConfirmedRequest extends PrivacyAsked {
     readonly confirmedAt: string;
     readonly id: string;
@@ -260,7 +264,10 @@ const findRequestStep = createStep(
 const confirmRequestStep = createStep(
     'confirm-privacy-request',
     async (
-        { requestId }: { readonly requestId: string | null },
+        {
+            requestId,
+            language,
+        }: { readonly requestId: string | null; readonly language: Locale },
         { container },
     ) => {
         const people = container.resolve<PeopleService>(PEOPLE_MODULE);
@@ -282,6 +289,7 @@ const confirmRequestStep = createStep(
         if (isNew) {
             await people.updatePrivacyRequests({
                 id,
+                language,
                 state: PrivacyState.Confirmed,
                 waits_for_orders: waitsForOrders,
             });
@@ -295,7 +303,7 @@ const confirmRequestStep = createStep(
         };
         return new StepResponse(
             confirmed,
-            isNew ? { id, waits_for_orders } : null,
+            isNew ? { id, language: request.language, waits_for_orders } : null,
         );
     },
     async (previous, { container }) => {
@@ -349,12 +357,15 @@ export const askPrivacy = createWorkflow(
 
 export const confirmPrivacy = createWorkflow(
     'confirm-privacy',
-    (input: WorkflowData<CodeInput>) => {
+    (input: WorkflowData<Confirmation>) => {
         const link = useOneTimeLink({
             code: input.code,
             kind: LinkKind.Privacy,
         });
-        const request = confirmRequestStep({ requestId: link.subject });
+        const request = confirmRequestStep({
+            language: input.language,
+            requestId: link.subject,
+        });
         when(
             'request-is-confirmed-now',
             { request },

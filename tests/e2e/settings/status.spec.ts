@@ -251,6 +251,7 @@ test.describe('the page Status', () => {
             await expect(
                 staff.page.getByRole('button', { name: TRY_AGAIN }),
             ).toHaveCount(0);
+            await staff.page.close();
 
             await repairSms();
             await forgetSending(receiver);

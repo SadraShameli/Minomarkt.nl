@@ -1,6 +1,8 @@
 import { randomInt } from 'node:crypto';
 
 import { momentOf } from '@minomarkt/shared/dates';
+import { DELAY_MINUTES, minutesOf } from '@minomarkt/shared/pickup-steps';
+import { ClockTime } from '@minomarkt/shared/shapes/basics';
 import { ChosenTime } from '@minomarkt/shared/shapes/cart-details';
 import type { Dish } from '@minomarkt/shared/shapes/catalogue';
 import { RefundPreview, RefundWhat } from '@minomarkt/shared/shapes/refund';
@@ -25,7 +27,7 @@ const ORDER_PAGE = /\/afrekenen\/bestelling-ontvangen\/(\d+)\//;
 const LOOK_MS = 2000;
 const PLACE_TIME = 30_000;
 const MESSAGE_TIME = 90_000;
-const TIMES_FOR_DELAYS = 3;
+const DELAYS = 2;
 
 const Order = z.object({
     id: z.string(),
@@ -52,14 +54,34 @@ export function inventCustomer(hasEmail: boolean): Customer {
 
 async function chooseTime(page: Page): Promise<void> {
     const days = page.getByRole('radiogroup', { name: /Datum/ });
-    await days.getByRole('radio').nth(1).check({ force: true });
+    const dates = days.getByRole('radio', { disabled: false });
     const times = page.getByRole('combobox', { name: /Tijdstip/ });
-    const free = times.locator('option:enabled');
-    await expect(free).not.toHaveCount(0);
-    const value = await free
-        .nth(randomInt(Math.max(1, (await free.count()) - TIMES_FOR_DELAYS)))
-        .getAttribute('value');
-    await times.selectOption(value);
+    const free = times.locator('option:enabled:not([value=""])');
+    const count = await dates.count();
+    for (let index = count - 1; index >= 0; index -= 1) {
+        const date = dates.nth(index);
+        await date.check({ force: true });
+        await expect(date).toBeChecked();
+        await expect(free).not.toHaveCount(0);
+        const starts = ClockTime.array().parse(
+            await free.evaluateAll((options) =>
+                options.map((option) => option.getAttribute('value')),
+            ),
+        );
+        const minutes = new Set(starts.map(minutesOf));
+        const start = starts.find((time) =>
+            Array.from(
+                { length: DELAYS },
+                (_, step) => minutesOf(time) + (step + 1) * DELAY_MINUTES,
+            ).every((later) => minutes.has(later)),
+        );
+        if (start !== undefined) {
+            await times.selectOption(start);
+            await expect(times).toHaveValue(start);
+            return;
+        }
+    }
+    throw new Error('No pickup time with room for both delays.');
 }
 
 async function placeOrder(

@@ -47,7 +47,7 @@ export function keyOfToldReturn(returned: ReturnToTell): string {
 const readReturn = createStep(
     'read-returned-payment',
     async ({ orderId, refundId }: ReturnToTell, { container }) => {
-        const [refund, { customer }, { kinds }] = await Promise.all([
+        const [refund, { customer, shop }, { kinds }] = await Promise.all([
             readRefundRecord(container, refundId),
             readMessageOrder(container, orderId),
             readSettings(SettingGroup.Messages),
@@ -80,6 +80,7 @@ const readReturn = createStep(
                     refundId,
                 ].join(':'),
                 kind: MessageKind.PaymentReturned,
+                language: shop.language,
                 subject: { type: SubjectType.Order, id: orderId },
                 values: {
                     amountCents: refund.amount_cents,

@@ -1,6 +1,7 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
 import { captureError } from '@minomarkt/observability/logger';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import { SignupState } from '@minomarkt/shared/values/requests';
 import { OutsideCopyService } from '@minomarkt/shared/values/staff-actions';
 import { addMinutes } from 'date-fns';
@@ -62,9 +63,10 @@ async function putNewsletterBack(
 export const moveNewsletter = createStep(
     'move-newsletter-to-address',
     async (
-        { customerId, newEmail, oldEmail }: NewsletterMove,
+        move: NewsletterMove & { readonly language: Locale },
         { container },
     ) => {
+        const { customerId, newEmail, oldEmail, language } = move;
         const [profile] = await peopleOf(container).listCustomerProfiles(
             { customer_id: customerId, newsletter_consent: true },
             { take: 1 },
@@ -99,6 +101,7 @@ export const moveNewsletter = createStep(
             undo.signupId = await saveSignup(
                 container,
                 addressOf(newEmail),
+                language,
                 later,
             );
         } catch (error) {

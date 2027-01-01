@@ -19,7 +19,10 @@ import { inDatabase } from '../access/own-staff.ts';
 import { saveGroup } from '../settings/settings-page.ts';
 import { OUTPUT_FOLDER } from './settings.ts';
 
-const FILE = path.join(path.dirname(OUTPUT_FOLDER), '.env.mollie-key');
+const FILE = path.join(
+    process.env.GATE_FOLDER ?? path.dirname(OUTPUT_FOLDER),
+    '.env.mollie-key',
+);
 const TEST_KEY = 'test_verzonnenSleutelVanDeProefwinkel';
 
 const Row = z.object({

@@ -4,6 +4,7 @@ import {
     openScope,
 } from '@minomarkt/medusa/tests/open-scope';
 import type { ShopMode } from '@minomarkt/shared/mode';
+import { startOutside } from '@minomarkt/tests/fakes/outside/server';
 import { inject } from 'vitest';
 
 import { copyPreparedDatabase, emptyRedis } from './databases.ts';
@@ -41,30 +42,46 @@ export async function startShop({
     mode,
     settings: ownSettings,
 }: ShopChoices = {}): Promise<StartedShop> {
-    const { keys, outsideAddress, place, publishableKey } =
-        inject('preparedShop');
-    const settings: Settings = {
-        ...medusaSettings({
-            databaseAddress: await copyPreparedDatabase(place),
-            keys,
-            mode,
-            outsideAddress,
-            redisAddress: await emptyRedis(
-                place,
-                Number(process.env.VITEST_POOL_ID),
-            ),
-        }),
-        ...ownSettings,
-    };
-    const stops: (() => Promise<void>)[] = [];
+    const { keys, place, publishableKey } = inject('preparedShop');
+    const [databaseAddress, redisAddress] = await Promise.all([
+        copyPreparedDatabase(place),
+        emptyRedis(place, Number(process.env.VITEST_POOL_ID)),
+    ]);
+    const outside = startOutside({ port: 0, redisAddress });
+    const stops: (() => Promise<void>)[] = [outside.stop];
     try {
-        const server = await Program.started('Medusa', settings);
-        stops.push(() => server.stop());
-        const worker = await Program.started('The worker', {
-            ...settings,
-            WORKER_MODE: WorkerMode.Worker,
-        });
-        stops.push(() => worker.stop());
+        const settings: Settings = {
+            ...medusaSettings({
+                databaseAddress,
+                keys,
+                mode,
+                outsideAddress: outside.address,
+                redisAddress,
+            }),
+            ...ownSettings,
+        };
+        const [api, jobs] = await Promise.allSettled([
+            Program.started('Medusa', settings),
+            Program.started('The worker', {
+                ...settings,
+                WORKER_MODE: WorkerMode.Worker,
+            }),
+        ]);
+        for (const result of [api, jobs]) {
+            if (result.status === 'fulfilled') {
+                stops.push(() => result.value.stop());
+            }
+        }
+        if (api.status === 'rejected' || jobs.status === 'rejected') {
+            throw new AggregateError(
+                [api, jobs].flatMap((result): unknown[] =>
+                    result.status === 'rejected' ? [result.reason] : [],
+                ),
+                'The test shop did not start.',
+            );
+        }
+        const server = api.value;
+        const worker = jobs.value;
         const opened = await openScope(MEDUSA_FOLDER, settings);
         stops.push(opened.close);
         return {

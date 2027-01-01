@@ -30,6 +30,7 @@ export const ORDER: OrderRow = {
     handed_over_together: false,
     measuring: null,
     google_review_asked_at: null,
+    contact_language: null,
     language: 'nl',
     placed_at: PLACED_AT,
     received_at: null,
@@ -62,6 +63,7 @@ export function pretendPayments() {
             const now = new Date();
             const row: AttemptRow = {
                 mollie_id: null,
+                language: null,
                 order_id: ORDER.order_id,
                 payment_id: null,
                 attempt: 1,

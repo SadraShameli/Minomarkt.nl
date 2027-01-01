@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 
 type Go = () => void;
 
@@ -93,7 +93,7 @@ export function useLeaving(isTyped: boolean, hasOwnSearch: boolean) {
     const isHeld = isTyped && !isLeaving;
     const stay = (): void => setAsked(null);
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         if (!isHeld) {
             return undefined;
         }

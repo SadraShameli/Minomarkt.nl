@@ -76,6 +76,36 @@ beforeAll(async () => {
 
 afterAll(() => shop.stop());
 
+it('keeps each queued message in its chosen language', async () => {
+    const orderId = await orderIn(Locale.Dutch);
+    const records = shop.scope.resolve<OrdersService>(ORDERS_MODULE);
+    const [record] = await records.listOrderRecords({ order_id: orderId });
+    if (!record) {
+        throw new Error('Missing invented order');
+    }
+    await records.updateOrderRecords({
+        id: record.id,
+        contact_language: Locale.Persian,
+    });
+    await queuePaymentLink(shop.scope).run({
+        input: { attemptId: crypto.randomUUID(), isChange: true, orderId },
+    });
+    await records.updateOrderRecords({
+        id: record.id,
+        contact_language: Locale.Polish,
+    });
+    await sendReminders(shop.scope, { again: crypto.randomUUID(), orderId });
+    const payment = await mailOf(MessageKind.PaymentLink, orderId);
+    const reminder = await mailOf(MessageKind.OrderReminder, orderId);
+    expect(payment.language).toBe(Locale.Persian);
+    expect(payment.text).toContain(
+        localizedPath('/afrekenen/betalen/', Locale.Persian),
+    );
+    expect(reminder.language).toBe(Locale.Polish);
+    const { orders } = textsIn(Locale.Polish);
+    expect(reminder.text).toContain(orders.reminder.text);
+});
+
 describe.each([Locale.Arabic, Locale.Polish])(
     'a mail that goes out later, for an order in %s',
     (language) => {

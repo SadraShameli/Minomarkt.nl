@@ -10,6 +10,7 @@ import {
 } from '@medusajs/framework/workflows-sdk';
 import { paymentAddress } from '@minomarkt/shared/payment-address';
 import { ProblemCode } from '@minomarkt/shared/problems';
+import { StoredLocale } from '@minomarkt/shared/shapes/locale';
 import type { StartPaymentInput } from '@minomarkt/shared/shapes/order';
 import {
     OrderState,
@@ -20,6 +21,7 @@ import {
 } from '@minomarkt/shared/values/order';
 
 import { throwProblem } from '~/lib/problem';
+import { contactLanguage } from '~/modules/orders/contact-language';
 import { type OrderRow, readRecord } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
@@ -47,12 +49,14 @@ export interface PaymentToStart extends StartPaymentInput {
 }
 
 export interface StartedPayment {
+    readonly differentLanguage: boolean;
     readonly state: PaymentState;
     readonly attemptId: string;
     readonly payAddress: string | null;
 }
 
 interface WantedPayment {
+    readonly language?: StartPaymentInput['language'];
     readonly amountCents: number;
     readonly method: PayMethod | null;
     readonly purpose: PaymentPurpose;
@@ -108,6 +112,11 @@ export async function openAttempt(
     actionKey?: string,
 ): Promise<AttemptRow> {
     const attempts = await readAttempts(scope, order.order_id);
+    const matches = (attempt: AttemptRow) =>
+        isWanted(attempt, wanted) &&
+        (wanted.language === undefined ||
+            StoredLocale.parse(attempt.language ?? order.language) ===
+                wanted.language);
     const paid = attempts.find(isPaidButNotSettled);
     if (paid) {
         return paid;
@@ -141,7 +150,7 @@ export async function openAttempt(
             isAlreadyPlaced ||
             attempt.state === PaymentState.Creating ||
             attempt.state === PaymentState.Pending ||
-            (isWanted(attempt, wanted) &&
+            (matches(attempt) &&
                 !lacksLink(attempt) &&
                 !isForAnotherCard(attempt, cardToken))
         ) {
@@ -153,7 +162,7 @@ export async function openAttempt(
         const closed = await closeOneAttempt(scope, attempt, true);
         if (closed.state === PaymentState.Open) {
             if (
-                isWanted(closed, wanted) &&
+                matches(closed) &&
                 !lacksLink(closed) &&
                 !isForAnotherCard(closed, cardToken)
             ) {
@@ -211,6 +220,7 @@ const openAttemptStep = createStep(
             cardToken,
             expectedOpenCents,
             key,
+            language,
             method,
             orderId,
             placedForCents,
@@ -239,16 +249,25 @@ const openAttemptStep = createStep(
         )
             ? PaymentPurpose.Difference
             : PaymentPurpose.Order;
+        const requested = language ?? contactLanguage(record);
         const attempt = await openAttempt(
             container,
             record,
-            { amountCents: money.openCents, method, purpose },
+            {
+                amountCents: money.openCents,
+                language: requested,
+                method,
+                purpose,
+            },
             cardToken,
             placedForCents !== undefined,
             key,
         );
         return new StepResponse({
             attemptId: attempt.id,
+            differentLanguage:
+                StoredLocale.parse(attempt.language ?? record.language) !==
+                requested,
             payAddress: attempt.pay_address,
             state: isPaidButNotSettled(attempt)
                 ? PaymentState.Paid
@@ -299,6 +318,7 @@ export const startPayment = createWorkflow(
             transform({ attempt }, (given): StartedPayment => ({
                 state: given.attempt.state,
                 attemptId: given.attempt.attemptId,
+                differentLanguage: given.attempt.differentLanguage,
                 payAddress: given.attempt.payAddress,
             })),
         );

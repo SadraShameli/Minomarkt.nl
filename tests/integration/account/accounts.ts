@@ -5,6 +5,12 @@ import type { PeopleService } from '@minomarkt/medusa/src/modules/people/service
 import { SYSTEM_MODULE } from '@minomarkt/medusa/src/modules/system/index';
 import type { SystemService } from '@minomarkt/medusa/src/modules/system/service';
 import { makeSession } from '@minomarkt/medusa/src/workflows/account/customer-token';
+import { openContent } from '@minomarkt/medusa/src/workflows/messages/saved-content';
+import type { Locale } from '@minomarkt/shared/values/locale';
+import {
+    MessageChannel,
+    type MessageKind,
+} from '@minomarkt/shared/values/message-kinds';
 
 import type { StartedShop } from '../start.ts';
 
@@ -33,12 +39,28 @@ export function accountsOf(shop: StartedShop) {
             const session = { customerId, staySignedIn };
             return (await makeSession(shop.scope, session)).token;
         },
-        async post(path: string, body: object, token?: string) {
+        async mailLanguages(customerId: string, kind: MessageKind) {
+            const messages = await system.listMessages({
+                channel: MessageChannel.Email,
+                kind,
+                subject: `customer:${customerId}`,
+            });
+            return messages.map(
+                ({ values }) => openContent(values ?? '').language,
+            );
+        },
+        async post(
+            path: string,
+            body: object,
+            token?: string,
+            language?: Locale,
+        ) {
             lastVisitor += 1;
             const response = await shop.ask(`/store/shop/${path}`, {
                 body: JSON.stringify(body),
                 headers: {
                     'content-type': 'application/json',
+                    ...(language && { 'x-medusa-locale': language }),
                     'x-visitor-ip': `203.0.113.${lastVisitor % 250}`,
                     ...(token && { authorization: `Bearer ${token}` }),
                 },

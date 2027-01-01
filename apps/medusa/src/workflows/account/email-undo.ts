@@ -11,6 +11,7 @@ import {
     type EmailUndone,
     EmailUndoResult,
 } from '@minomarkt/shared/shapes/sign-in';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import { AlertKind, MessageKind } from '@minomarkt/shared/values/message-kinds';
 import {
     ActorKind,
@@ -41,6 +42,7 @@ import {
 } from './one-time-links';
 
 interface UndoneChange {
+    readonly language: Locale;
     readonly account: AccountContact;
     readonly code: string;
     readonly linkSubjects: string[];
@@ -72,6 +74,7 @@ const undoChange = createWorkflow(
             putOnAddress(
                 transform({ input }, ({ input: given }) => ({
                     customerId: given.account.customerId,
+                    language: given.language,
                     newEmail: given.oldEmail,
                     oldEmail: given.account.email,
                 })),
@@ -85,6 +88,7 @@ const undoChange = createWorkflow(
                 transform({ input, link }, (given) => ({
                     key: `account:${MessageKind.EmailChanged}:${given.link.id}`,
                     kind: MessageKind.EmailChanged,
+                    language: given.input.language,
                     receiver: given.input.oldEmail,
                     subject: {
                         id: given.input.account.customerId,
@@ -164,6 +168,7 @@ export async function readLinkSubjects(
 export async function undoEmailChange(
     scope: MedusaContainer,
     code: string,
+    language: Locale,
 ): Promise<EmailUndone> {
     const people = scope.resolve<PeopleService>(PEOPLE_MODULE);
     const { id, kind, subject, target } = await people.lookAtLink({ code });
@@ -185,6 +190,7 @@ export async function undoEmailChange(
                 input: {
                     account,
                     code,
+                    language,
                     linkSubjects: await readLinkSubjects(scope, account),
                     oldEmail,
                     result: await resultOf(scope, account, oldEmail),

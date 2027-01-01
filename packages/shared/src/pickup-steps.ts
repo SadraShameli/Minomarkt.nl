@@ -1,5 +1,7 @@
 import type { ClockTime } from './shapes/basics.ts';
 
+export const DELAY_MINUTES = 15;
+
 const MINUTES_IN_HOUR = 60;
 
 export interface OpenHours {

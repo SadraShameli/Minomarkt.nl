@@ -161,3 +161,18 @@ Its start command names a folder of this repository. The program and the shop be
 | Receipts and reports on paper through Chromium (`apps/render`), not `@react-pdf/renderer` as in sadra.nl | The menu designs are web pages and need Chromium for paper, so one way for all paper is simpler than two |
 | Numbering                                                                                                | Medusa has none; its guide shows the pattern                                                             |
 | Page "Bonnen"                                                                                            | Medusa has no such page                                                                                  |
+
+Order timestamps identify placement. Document dates identify issue, including
+on receipts made later, refunds, invoices, reprints and receipt emails. Keep
+both original timestamps and label them separately in every language.
+
+Use the translated document and order names in the PDF title and download
+name. The date in this name is the Amsterdam order day. The site validates
+and preserves the shop's filename, including non-Latin letters. Use
+content-disposition for HTTP filename encoding, as in sadra.nl.
+
+Use the order line id to match translations when two dishes share a name.
+A line without an id uses the stored name, package and choices. Keep the
+original name if that still leaves several possible dishes. Never use
+the translation id in a document or print fingerprint. Adding it must not
+issue another number or make an existing print stale.

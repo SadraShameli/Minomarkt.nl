@@ -16,6 +16,7 @@ import { DocumentKind } from '@minomarkt/shared/values/order';
 import type { StoredDocument } from '~/modules/documents/service';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
+import { orderMessageLanguage } from '~/workflows/messages/language-of';
 import {
     subjectOf,
     subjectText,
@@ -129,17 +130,18 @@ const prepareReceiptMail = createStep(
         if (await hasReceiptMail(container, orderId, documentId)) {
             return new StepResponse(null);
         }
-        const [{ kind, ...refund }, order, shownReceipt] = await Promise.all([
+        const [language, dutch, { kind, ...refund }] = await Promise.all([
+            orderMessageLanguage(container, orderId),
+            readCustomerOrder(container, orderId),
             refundOfMail(container, input),
-            asCustomerRead(
-                container,
-                orderId,
-                await readCustomerOrder(container, orderId),
-            ),
-            receiptAsCustomerRead(container, orderId, receipt),
+        ]);
+        const [order, shownReceipt] = await Promise.all([
+            asCustomerRead(container, orderId, dutch, language),
+            receiptAsCustomerRead(container, orderId, receipt, language, dutch),
         ]);
         return new StepResponse({
             key: mailKey(orderId, kind, documentId),
+            language,
             kind,
             subject: { id: orderId, type: SubjectType.Order },
             values: ReceiptValues.parse({

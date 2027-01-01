@@ -45,7 +45,15 @@ export class Program {
         }
         const started = spawn(
             'bun',
-            ['--bun', 'medusa', 'start', '--port', String(this.port)],
+            [
+                '--bun',
+                'medusa',
+                'start',
+                '--host',
+                LOCALHOST,
+                '--port',
+                String(this.port),
+            ],
             {
                 cwd: MEDUSA_FOLDER,
                 detached: true,

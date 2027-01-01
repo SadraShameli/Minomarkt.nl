@@ -19,6 +19,7 @@ import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { PeopleService } from '~/modules/people/service';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
+import { orderMessageLanguage } from '~/workflows/messages/language-of';
 import { SubjectType } from '~/workflows/messages/person-message';
 import { queueMessage } from '~/workflows/messages/queue-message';
 import { asCustomerRead } from '~/workflows/orders/read/as-customer-read';
@@ -143,22 +144,21 @@ const prepareReminder = createStep(
             again,
             orderId,
         });
-        return new StepResponse(
-            reminder === undefined
-                ? null
-                : {
-                      key: reminder.key,
-                      kind: MessageKind.OrderReminder,
-                      subject: { id: orderId, type: SubjectType.Order },
-                      values: {
-                          order: await asCustomerRead(
-                              container,
-                              orderId,
-                              await readCustomerOrder(container, orderId),
-                          ),
-                      },
-                  },
-        );
+        if (reminder === undefined) {
+            return new StepResponse(null);
+        }
+        const [language, dutch] = await Promise.all([
+            orderMessageLanguage(container, orderId),
+            readCustomerOrder(container, orderId),
+        ]);
+        const order = await asCustomerRead(container, orderId, dutch, language);
+        return new StepResponse({
+            key: reminder.key,
+            kind: MessageKind.OrderReminder,
+            language,
+            subject: { id: orderId, type: SubjectType.Order },
+            values: { order },
+        });
     },
 );
 

@@ -1,6 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { centsOfPieces } from '@minomarkt/money';
-import { StoredLocale } from '@minomarkt/shared/shapes/locale';
 import type { OrderForStaff } from '@minomarkt/shared/shapes/order';
 import type { NamedPerson } from '@minomarkt/shared/shapes/staff';
 import {
@@ -11,6 +10,7 @@ import {
 import { Channel } from '@minomarkt/shared/values/people';
 
 import { textOrNull } from '~/lib/text-or-null';
+import { contactLanguage } from '~/modules/orders/contact-language';
 import { chosenTimeOf } from '~/modules/pickup/times';
 import { collectorOf } from '~/workflows/orders/read/collector';
 import { pointsOfOrder } from '~/workflows/orders/read/points-of-order';
@@ -117,7 +117,7 @@ export function assembleOrder(facts: OrderFacts): OrderForStaff {
             source: record.origin ?? OrderSource.Unknown,
             detail: record.origin_detail ?? '',
         },
-        language: StoredLocale.parse(record.language),
+        language: contactLanguage(record),
         allergensToAvoid: [...facts.allergensToAvoid],
         linesToAvoid: lines
             .filter(({ allergens }) =>

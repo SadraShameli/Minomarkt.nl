@@ -416,6 +416,7 @@ export const PlacedOrder = z.object({
 export type PlacedOrder = z.infer<typeof PlacedOrder>;
 
 export const StartPaymentInput = OrderInput.extend({
+    language: StoredLocale.optional(),
     method: z.enum(PayMethod).nullable(),
     cardToken: z.string().min(1).max(500).nullable(),
 });

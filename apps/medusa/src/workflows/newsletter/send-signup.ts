@@ -94,9 +94,12 @@ async function save(
 
 async function readAskedLanguage(
     scope: MedusaContainer,
-    { contact: email, request_id: requestId }: Signup,
+    { contact: email, language, request_id: requestId }: Signup,
 ): Promise<Locale | null> {
     if (requestId === null) {
+        if (language !== null) {
+            return StoredLocale.parse(language);
+        }
         const [profile] = email
             ? await peopleOf(scope).listCustomerProfiles(
                   { confirmed_email: email },

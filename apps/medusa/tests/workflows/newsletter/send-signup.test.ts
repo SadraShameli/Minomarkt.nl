@@ -59,6 +59,7 @@ type Row = ReturnType<typeof started> & {
     contact: string;
     email_key: string;
     id: string;
+    language?: Locale;
     request_id: string | null;
 };
 
@@ -147,6 +148,16 @@ describe('sending a signup', () => {
     it('asks and leads back in the language of the form', async () => {
         language = Locale.Turkish;
         await attemptSignup(scope, add(1));
+        expect(brevo.invite).toHaveBeenCalledWith(
+            { email: 'gast-1@example.test' },
+            'https://shop.example.test/tr/bulten/onaylandi/?code=invented',
+            Locale.Turkish,
+        );
+    });
+
+    it('keeps the language of the account action on retry', async () => {
+        const id = add(1, { language: Locale.Turkish, request_id: null });
+        await attemptSignup(scope, id, true);
         expect(brevo.invite).toHaveBeenCalledWith(
             { email: 'gast-1@example.test' },
             'https://shop.example.test/tr/bulten/onaylandi/?code=invented',

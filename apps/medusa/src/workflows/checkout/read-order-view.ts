@@ -5,6 +5,7 @@ import type { Locale } from '@minomarkt/shared/values/locale';
 
 import { throwProblem } from '~/lib/problem';
 import { isSameSecret } from '~/lib/same-secret';
+import { contactLanguage } from '~/modules/orders/contact-language';
 import type { OrderRow } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
@@ -49,13 +50,28 @@ async function isOwner(
 export async function findAskedOrder(
     scope: MedusaContainer,
     { customerId, key, number }: AskedOrder,
-): Promise<string> {
+) {
     const record = await findRecord(scope, number);
     const hasKey = isSameSecret(key ?? undefined, record?.access_key ?? null);
     const maySee =
         record !== null &&
         (hasKey || (await isOwner(scope, customerId, record)));
-    return maySee ? record.order_id : throwProblem(ProblemCode.NotFound, {});
+    if (!maySee) {
+        return throwProblem(ProblemCode.NotFound, {});
+    }
+    return {
+        orderId: record.order_id,
+        rememberLanguage: async (language: Locale): Promise<void> => {
+            if (language === contactLanguage(record)) {
+                return;
+            }
+            const orders = scope.resolve<OrdersService>(ORDERS_MODULE);
+            await orders.updateOrderRecords({
+                id: record.id,
+                contact_language: language,
+            });
+        },
+    };
 }
 
 export async function viewOfOrder(
@@ -63,7 +79,7 @@ export async function viewOfOrder(
     orderId: string,
     language: Locale,
 ): Promise<OrderView> {
-    const dutch = await readCustomerOrder(scope, orderId);
+    const dutch = await readCustomerOrder(scope, orderId, language);
     const [order, messagesBy] = await Promise.all([
         asCustomerRead(scope, orderId, dutch, language),
         readMessagesWay(scope, dutch.contact),
@@ -98,5 +114,6 @@ export async function readOrderView(
     asked: AskedOrder,
     language: Locale,
 ): Promise<OrderView> {
-    return viewOfOrder(scope, await findAskedOrder(scope, asked), language);
+    const { orderId } = await findAskedOrder(scope, asked);
+    return viewOfOrder(scope, orderId, language);
 }

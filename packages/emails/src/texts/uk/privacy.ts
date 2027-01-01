@@ -52,7 +52,7 @@ export const privacy: Translated<typeof source> = {
             expiresOn: 'Дійсні до',
             firstName: 'Ім’я',
             lastName: 'Прізвище',
-            madeOn: 'Дата створення',
+            madeOn: 'Дата видачі',
             marketing: 'Згода на маркетинг',
             measuringNumbers: 'Номери вимірювання',
             name: 'Ім’я',

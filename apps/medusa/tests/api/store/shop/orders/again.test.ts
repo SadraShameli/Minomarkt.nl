@@ -1,5 +1,6 @@
 import type { MedusaResponse } from '@medusajs/framework/http';
 import { Modules } from '@medusajs/framework/utils';
+import { Locale } from '@minomarkt/shared/values/locale';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { POST } from '~/api/store/shop/orders/[id]/again/route';
@@ -28,6 +29,7 @@ interface Click {
     readonly customerId?: string;
     readonly key?: string;
     readonly number?: string;
+    readonly locale?: Locale;
 }
 
 async function click({
@@ -35,12 +37,14 @@ async function click({
     customerId,
     key = 'invented-press-1',
     number = '1001',
+    locale = Locale.Dutch,
 }: Click = {}): Promise<unknown> {
     const json = vi.fn();
     const response = { json, set: () => response };
     const request = {
         auth_context: customerId && { actor_id: customerId },
         body: { cartId: cartId ?? null, fromLink: false, key },
+        locale,
         params: { id: number },
         query: {},
         scope: { resolve: (name: string) => services[name] },
@@ -52,9 +56,12 @@ async function click({
 beforeEach(() => {
     kept.clear();
     orderAgain.mockReset();
-    orderAgain.mockImplementation(async () => ({
-        cart: `cart_${orderAgain.mock.calls.length}`,
-    }));
+    orderAgain.mockImplementation(
+        async (
+            _scope: unknown,
+            { input, language }: { input: { key: string }; language: Locale },
+        ) => ({ key: input.key, language }),
+    );
 });
 
 describe('ordering again', () => {
@@ -71,18 +78,25 @@ describe('ordering again', () => {
             { customerId: 'cus_1', key: 'invented-press-2' },
         ],
     ])(
-        'gives a second click from %s the first answer',
+        'reuses the action key for %s and reads the language again',
         async (_, first, second) => {
-            const answer = await click(first);
-            expect(await click(second)).toEqual(answer);
-            expect(orderAgain).toHaveBeenCalledOnce();
+            await click(first);
+            expect(await click({ ...second, locale: Locale.Persian })).toEqual({
+                key: 'invented-press-1',
+                language: Locale.Persian,
+            });
+            expect(orderAgain).toHaveBeenCalledTimes(2);
         },
     );
 
     it.each([
         ['guest', {}, { key: 'invented-press-2' }],
-        ['cart', { cartId: 'cart_1' }, { cartId: 'cart_2' }],
-        ['order', {}, { number: '1002' }],
+        [
+            'cart',
+            { cartId: 'cart_1' },
+            { cartId: 'cart_2', key: 'invented-press-2' },
+        ],
+        ['order', {}, { number: '1002', key: 'invented-press-2' }],
     ])('never gives it to another %s', async (_, first, second) => {
         const answer = await click(first);
         expect(await click(second)).not.toEqual(answer);

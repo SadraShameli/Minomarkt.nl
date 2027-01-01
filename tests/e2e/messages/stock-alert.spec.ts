@@ -84,6 +84,8 @@ async function linkIn(
 }
 
 test.describe('a stock alert', () => {
+    test.describe.configure({ mode: 'default' });
+
     test.beforeEach(({}, { project }) => {
         test.skip(
             project.name !== ONE_PROJECT,

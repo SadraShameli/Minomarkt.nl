@@ -1,4 +1,4 @@
-import { receiptPage } from '@minomarkt/print/layout/render';
+import { receiptFileName, receiptPage } from '@minomarkt/print/layout/render';
 import { forgetPersonOf } from '@minomarkt/print/receipt/build-receipt';
 import { receiptTextsIn } from '@minomarkt/print/texts/index';
 import { directionOf, Locale, LOCALES } from '@minomarkt/shared/values/locale';
@@ -39,6 +39,37 @@ describe.each(LOCALES)('a receipt on A4 in %s', (locale) => {
     const words = wordsOf(page);
     const texts = receiptTextsIn(locale);
 
+    it('names a later document by kind and order day', () => {
+        const later = {
+            ...INVOICE,
+            orderedAt: '2026-05-18T22:30:00.000Z',
+            madeOn: '2026-12-28T10:00:00.000Z',
+        };
+        const name = receiptFileName(later, PaperLayout.A4, locale);
+        expect(name).toContain('-2026-05-19-');
+        expect(name).toContain(texts.order.toLocaleLowerCase(locale));
+        expect(name).not.toContain('2026-12-28');
+        expect(receiptPage(later, PaperLayout.A4, locale)).toContain(
+            `<title>${name}</title>`,
+        );
+    });
+
+    it('distinguishes every document in a download', () => {
+        const names = Object.values(DocumentKind).map((kind) =>
+            receiptFileName({ ...INVOICE, kind }, PaperLayout.A4, locale),
+        );
+        expect(new Set(names).size).toBe(names.length);
+        if (locale === Locale.Persian) {
+            expect(names).toEqual(
+                expect.arrayContaining([
+                    expect.stringContaining('-رسید-'),
+                    expect.stringContaining('-فاکتور-'),
+                    expect.stringContaining('-رسید-بازپرداخت-'),
+                ]),
+            );
+        }
+    });
+
     it('says its language and direction', () => {
         expect(page).toContain(
             `<html dir="${directionOf(locale)}" lang="${locale}">`,
@@ -48,6 +79,8 @@ describe.each(LOCALES)('a receipt on A4 in %s', (locale) => {
     it('has its own words, and the Dutch ones of the law', () => {
         for (const text of [
             texts.documents.invoice,
+            texts.orderedOn,
+            texts.date,
             texts.total,
             texts.vatInside,
             texts.payStates.partPaid,

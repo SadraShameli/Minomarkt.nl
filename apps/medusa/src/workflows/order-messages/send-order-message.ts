@@ -70,6 +70,7 @@ async function receiptValues(
     orderId: string,
     order: CustomerOrder,
     kind: DocumentKind,
+    language: OrderFacts['language'],
 ) {
     const newest = order.receipts
         .filter((receipt) => receipt.kind === kind)
@@ -92,6 +93,7 @@ async function receiptValues(
             scope,
             orderId,
             Receipt.parse(document.content),
+            language,
         ),
         receiptAddress: receiptAddress(order.address, newest.id),
     });
@@ -101,7 +103,7 @@ async function contentOf(
     scope: MedusaContainer,
     orderId: string,
     kind: SendableKind,
-    { order, payAddress, refund, usable }: OrderFacts,
+    { language, order, payAddress, refund, usable }: OrderFacts,
 ): Promise<Content> {
     const sms = smsValuesOf(order);
     switch (kind) {
@@ -176,6 +178,7 @@ async function contentOf(
                     orderId,
                     order,
                     RECEIPT_KINDS[kind],
+                    language,
                 ),
             };
         }
@@ -204,6 +207,7 @@ const prepareOrderMessage = createStep(
         const { order, refund, smsEnabled, usable } = facts;
         const shared = {
             byHand: true,
+            language: facts.language,
             subject: { id: orderId, type: SubjectType.Order },
         };
         if ('note' in input) {

@@ -73,6 +73,7 @@ const queueOrderDetails = createWorkflow(
                     given.input.changeId,
                 ].join(':'),
                 kind: MessageKind.OrderDetails,
+                language: given.order.shop.language,
                 subject: { type: SubjectType.Order, id: given.input.orderId },
                 values: { order: given.order.customer },
             })),

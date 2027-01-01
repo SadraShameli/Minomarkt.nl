@@ -8,6 +8,7 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import { LimitName } from '@minomarkt/shared/limits';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import { NewsletterChange } from '@minomarkt/shared/values/people';
 import { SignupState } from '@minomarkt/shared/values/requests';
 
@@ -28,6 +29,7 @@ import { started } from './states';
 const EVERYBODY = 'everybody';
 
 export interface SetNewsletterInput {
+    readonly language: Locale;
     readonly customerId: string;
     readonly on: boolean;
 }
@@ -55,6 +57,7 @@ async function readAddress(
 export function saveSignup(
     scope: MedusaContainer,
     { email, emailKey }: Address,
+    language: Locale,
     firstAttempt = new Date(),
 ): Promise<string> {
     const people = scope.resolve<PeopleService>(PEOPLE_MODULE);
@@ -63,6 +66,7 @@ export function saveSignup(
             ...started(firstAttempt),
             contact: email,
             email_key: emailKey,
+            language,
         };
         const [earlier] = await people.listNewsletterSignups(
             { email_key: emailKey, request_id: null },
@@ -83,8 +87,9 @@ export function saveSignup(
 async function switchOn(
     scope: MedusaContainer,
     address: Address,
+    language: Locale,
 ): Promise<NewsletterChange> {
-    const signupId = await saveSignup(scope, address);
+    const signupId = await saveSignup(scope, address, language);
     try {
         const { result: state } = await sendSignup(scope).run({
             input: { signupId },
@@ -125,11 +130,12 @@ async function switchOff(
 
 const setNewsletterStep = createStep(
     { maxRetries: 0, name: 'set-newsletter' },
-    async ({ customerId, on }: SetNewsletterInput, { container }) => {
+    async (input: SetNewsletterInput, { container }) => {
+        const { customerId, language, on } = input;
         const address = await readAddress(container, customerId);
         return new StepResponse<NewsletterChange | null>(
             on
-                ? await switchOn(container, address)
+                ? await switchOn(container, address, language)
                 : await switchOff(container, customerId, address),
         );
     },

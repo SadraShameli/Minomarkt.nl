@@ -7,7 +7,7 @@ import {
     WayToPay,
 } from '../values/order.ts';
 import { AmountColumns, RateAmounts } from './amounts.ts';
-import { Moment, Pieces, SignedCents } from './basics.ts';
+import { Id, Moment, Pieces, SignedCents } from './basics.ts';
 import { ChosenTime } from './cart-details.ts';
 import { OrderedChoices } from './choices.ts';
 
@@ -60,6 +60,10 @@ export const Buyer = z.object({
 });
 export type Buyer = z.infer<typeof Buyer>;
 
+const Sources = z
+    .array(z.object({ lineId: Id, cents: SignedCents }))
+    .default([]);
+
 export const Receipt = z.object({
     kind: z.enum(DocumentKind),
     number: z.string(),
@@ -81,6 +85,7 @@ export const Receipt = z.object({
     refundedCents: SignedCents.default(0),
     lines: z.array(
         z.object({
+            lineId: Id.nullable().default(null),
             name: z.string(),
             pieces: Pieces.nullable(),
             choices: OrderedChoices,
@@ -89,10 +94,16 @@ export const Receipt = z.object({
         }),
     ),
     removedDishes: z
-        .array(z.object({ name: z.string(), grossCents: SignedCents }))
+        .array(
+            z.object({
+                name: z.string(),
+                grossCents: SignedCents,
+                sources: Sources,
+            }),
+        )
         .default([]),
     packageDiscounts: z.array(
-        z.object({ name: z.string(), cents: SignedCents }),
+        z.object({ name: z.string(), cents: SignedCents, sources: Sources }),
     ),
     coupons: z.array(z.object({ code: z.string(), cents: SignedCents })),
     pointsCents: SignedCents,

@@ -1,6 +1,7 @@
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { isProblem } from '@minomarkt/shared/shapes/answers';
 import { Id } from '@minomarkt/shared/shapes/basics';
+import { create } from 'content-disposition';
 import { getTranslations } from 'next-intl/server';
 import type { NextRequest } from 'next/server';
 import { z } from 'zod';
@@ -59,7 +60,7 @@ export async function GET(
     return new Response(receipt, {
         headers: {
             ...HEADERS,
-            'content-disposition': `inline; filename="minomarkt-bon-${encodeURIComponent(number)}.pdf"`,
+            'content-disposition': create(receipt.name, { type: 'inline' }),
             'content-type': 'application/pdf',
         },
     });

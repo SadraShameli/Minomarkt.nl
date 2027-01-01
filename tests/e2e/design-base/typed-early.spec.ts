@@ -101,8 +101,8 @@ test('a time and a name from before the page works stay', async ({
     await page.goto('/afrekenen/', { waitUntil: 'commit' });
     await checkout.firstName.fill('Noor');
     const start = await checkout.time
-        .locator('option:enabled:not([value=""])')
-        .nth(PIECES)
+        .locator('option:enabled:not([value=""]):not(:checked)')
+        .last()
         .getAttribute('value');
     await checkout.time.focus();
     await page.keyboard.type(start ?? '');

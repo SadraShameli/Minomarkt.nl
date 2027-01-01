@@ -48,6 +48,7 @@ export const queuePaymentLink = createWorkflow(
                     given.input.attemptId,
                 ].join(':'),
                 kind: MessageKind.PaymentLink,
+                language: given.order.shop.language,
                 subject: { type: SubjectType.Order, id: given.input.orderId },
                 values: {
                     changed: given.input.isChange,

@@ -139,7 +139,17 @@ export async function refundAndFinish(
         ({ answer }) => answer === RefundAnswer.Accepted,
     );
     if (isAccepted && left === 0 && onTheWayCents === 0) {
-        await finishCancel(scope).run({ input: { orderId } });
+        try {
+            await finishCancel(scope).run({ input: { orderId } });
+        } catch (error) {
+            const problem = readProblem(error);
+            if (
+                problem?.code !== ProblemCode.AlreadyDone ||
+                problem.values.state !== OrderState.Cancelled
+            ) {
+                throw error;
+            }
+        }
     }
     return refunds;
 }

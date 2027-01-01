@@ -19,6 +19,7 @@ import { subDays } from 'date-fns';
 
 import { settleTogether } from '~/lib/do-each';
 import { SmallLock, underSmallLock } from '~/lib/locks';
+import { contactLanguage } from '~/modules/orders/contact-language';
 import type { OrderRow } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
@@ -86,8 +87,9 @@ async function readFacts(scope: MedusaContainer, record: OrderRow, now: Date) {
         readCustomerOrder(scope, record.order_id),
         readSettings(SettingGroup.Reviews),
     ]);
-    const order = await asCustomerRead(scope, record.order_id, dutch);
-    return { now, order, record, settings };
+    const language = contactLanguage(record);
+    const order = await asCustomerRead(scope, record.order_id, dutch, language);
+    return { language, now, order, record, settings };
 }
 
 async function judgeEach(
@@ -188,6 +190,7 @@ const prepareRequest = createStep(
             message: {
                 key: messageKey(orderId, request.sent_at),
                 kind: MessageKind.ReviewRequest,
+                language: facts.language,
                 subject: { id: orderId, type: SubjectType.Order },
                 values: {
                     ...stopAddresses(record.access_key),

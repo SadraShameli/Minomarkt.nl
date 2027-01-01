@@ -1,4 +1,5 @@
 import { textsIn } from '@minomarkt/emails/texts/index';
+import { LinkParameter } from '@minomarkt/shared/link-parameters';
 import { localizedPath } from '@minomarkt/shared/locale-path';
 import { SHOP_NAME } from '@minomarkt/shared/shop-name';
 import { directionOf, Locale } from '@minomarkt/shared/values/locale';
@@ -39,7 +40,11 @@ async function findOrder(number: string): Promise<string> {
     const [{ id }] = Found.parse(
         await inDatabase(
             (sql) =>
-                sql`select "id" from "order" where "display_id" = ${number}`,
+                sql`
+                    select order_id as id
+                    from order_record
+                    where visible_number = ${Number(number)}
+                `,
         ),
     );
     return id;
@@ -119,13 +124,35 @@ for (const locale of [Locale.Turkish, Locale.Arabic, Locale.Ukrainian]) {
                 .match(/\d+(?=\/)/g)
                 ?.at(-1) ?? '';
         await handOver(staffPage, await findOrder(number));
-        const { search } = new URL(page.url());
+        const orderPath = localizedPath(
+            `/afrekenen/bestelling-ontvangen/${number}/`,
+            locale,
+        );
+        const link = [...(mail.html ?? '').matchAll(/href="([^"]+)"/g)]
+            .map((match) => new URL(match[1] ?? '', page.url()))
+            .find((address) => address.pathname === orderPath);
+        const code = link?.searchParams.get(LinkParameter.Key);
+        if (!code) {
+            throw new Error('The confirmation has no private order link.');
+        }
+        const search = `?${new URLSearchParams({ [LinkParameter.Key]: code })}`;
         const receipt = localizedPath(
             `/afrekenen/bestelling-ontvangen/${number}/bon/`,
             locale,
         );
         const file = await page.request.get(onSite(`${receipt}${search}`));
         expect(file.headers()['content-type']).toContain('application/pdf');
+        const persian = localizedPath(
+            `/afrekenen/bestelling-ontvangen/${number}/bon/`,
+            Locale.Persian,
+        );
+        const translated = await page.request.get(
+            onSite(`${persian}${search}`),
+        );
+        expect(translated.status()).toBe(200);
+        const header = translated.headers()['content-disposition'] ?? '';
+        expect(header).toContain(encodeURIComponent('رسید'));
+        expect(header).toContain(encodeURIComponent(`سفارش-${number}`));
 
         const words = mail.text.replaceAll(/\s+/g, ' ');
         expect(words).toMatch(

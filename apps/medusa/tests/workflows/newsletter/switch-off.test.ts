@@ -130,7 +130,7 @@ describe('switching the newsletter off', () => {
             seen.push(hasConsent);
         });
         const { result } = await setNewsletter(scope).run({
-            input: { customerId: 'cus_1', on: false },
+            input: { customerId: 'cus_1', language: 'nl', on: false },
         });
         expect(result).toBeNull();
         expect(seen).toEqual([false]);

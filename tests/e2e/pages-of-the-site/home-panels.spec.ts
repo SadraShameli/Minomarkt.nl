@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 
+import { isDrawn, openReady } from '../fixtures/ready.ts';
 import { expect, test } from '../fixtures/shop.ts';
 
 const HOMES = ['/', '/en', '/fa'];
@@ -68,7 +69,11 @@ for (const home of HOMES) {
 }
 
 test('the parts stand under each other and scroll along', async ({ page }) => {
-    await page.goto('/');
+    await openReady(page, '/');
+    await page.evaluate(async () => {
+        await document.fonts.ready;
+    });
+    await isDrawn(page);
     const placesOf = () =>
         panelsOf(page).evaluateAll((panels) =>
             panels.map((panel) => {

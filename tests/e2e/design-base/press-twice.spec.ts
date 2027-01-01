@@ -99,8 +99,18 @@ test('two presses on the heart are on and off again', async ({
     await expect(heart).toHaveAttribute('aria-pressed', 'false');
     await pressTwice(heart, hasTouch);
     await expect(heart).toHaveAttribute('aria-pressed', 'false');
+    const notice = page.getByRole('region', { name: 'Meldingen' });
+    await expect(
+        notice.getByText('Verwijderd uit verlanglijst', { exact: true }),
+    ).toBeVisible();
+    const saved = page.waitForResponse(
+        (response) => response.request().headers()['next-action'] !== undefined,
+    );
     await heart.click();
     await expect(heart).toHaveAttribute('aria-pressed', 'true');
+    const answer = await saved;
+    expect(answer.ok()).toBe(true);
+    await answer.finished();
     await account.open('/account/verlanglijst/');
     await expect(page.locator('[data-saved-tile]')).toHaveCount(1);
 });

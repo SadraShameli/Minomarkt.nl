@@ -85,11 +85,16 @@ describe('a password through a link', () => {
         const before = await accounts.tokenOf(customerId);
         const older = await makeCode();
         const code = await makeCode();
-        const { answer, status } = await accounts.post('account/password/set', {
-            code,
-            password: ` ${NEW} `,
-        });
+        const { answer, status } = await accounts.post(
+            'account/password/set',
+            { code, password: ` ${NEW} ` },
+            undefined,
+            'fa',
+        );
         expect(status).toBe(200);
+        expect(
+            await accounts.mailLanguages(customerId, 'password_changed'),
+        ).toEqual(['fa']);
         const session = Session.parse(answer);
         expect(session.keepUntil).toBeNull();
         expect(await accounts.isSignedIn(session.token)).toBe(true);
@@ -101,9 +106,6 @@ describe('a password through a link', () => {
         expect((await signIn(NEW)).status).toBe(200);
         expect((await accounts.profileOf(customerId))?.confirmed_email).toBe(
             email,
-        );
-        expect(await accounts.kindsAbout(customerId)).toContain(
-            'password_changed',
         );
         for (const dead of [code, older]) {
             expect(
@@ -180,7 +182,11 @@ describe('changing a password', () => {
             'account/password/change',
             { currentPassword: PASSWORD, password: NEW },
             token,
+            'tr',
         );
+        expect(
+            await accounts.mailLanguages(customerId, 'password_changed'),
+        ).toEqual(['tr']);
         expect(status).toBe(200);
         const session = Session.parse(answer);
         expect(session.keepUntil).not.toBeNull();

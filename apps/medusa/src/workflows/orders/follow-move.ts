@@ -11,6 +11,7 @@ import {
 import { emitEventStep } from '@medusajs/medusa/core-flows';
 import { timeOf } from '@minomarkt/shared/dates';
 import { ShopEvent } from '@minomarkt/shared/events';
+import { DELAY_MINUTES } from '@minomarkt/shared/pickup-steps';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import {
     ActionResult,
@@ -31,8 +32,6 @@ import {
 
 import { followTaxDay } from './move-tax-day';
 import { readMessageOrderStep, smsValuesOf } from './order-messages';
-
-export const DELAY_MINUTES = 15;
 
 interface MoveOfOrder {
     readonly move: StoredMove;
@@ -147,6 +146,7 @@ export const followMove = createWorkflow(
                 transform({ found, order }, (given) => ({
                     key: `order:${given.order.orderId}:${MessageKind.OrderDelayedSms}:${given.found.move.id}`,
                     kind: MessageKind.OrderDelayedSms,
+                    language: given.order.shop.language,
                     subject: {
                         type: SubjectType.Order,
                         id: given.order.orderId,

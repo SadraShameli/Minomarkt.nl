@@ -201,6 +201,7 @@ describe('asking for a review', () => {
         await sendReviewRequests(scope, NOW);
         expect(calls.queue).toHaveBeenCalledExactlyOnceWith({
             key: `order:${ORDER_ID}:review_request`,
+            language: 'nl',
             kind: MessageKind.ReviewRequest,
             subject: { id: ORDER_ID, type: 'order' },
             values: expect.objectContaining({

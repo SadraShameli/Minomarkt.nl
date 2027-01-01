@@ -144,18 +144,29 @@ export function withWords<Line extends LineToName>(
             ordered === null
                 ? null
                 : { ...ordered, name: words.packageName ?? ordered.name },
-        choices: choices.map((choice) => {
-            const shown = words.choices.find(
-                ({ choiceId }) =>
-                    choiceId !== null && choiceId === choice.choiceId,
-            );
-            return shown === undefined
-                ? choice
-                : {
-                      ...choice,
-                      groupTitle: shown.groupTitle,
-                      label: shown.label,
-                  };
-        }),
+        choices: choicesWithWords(choices, words),
     };
+}
+
+export function choicesWithWords<Choice extends ChosenHere>(
+    choices: readonly Choice[],
+    words: LineWords,
+): Choice[] {
+    return choices.map((choice, index) => {
+        const atPosition = words.choices[index];
+        const shown =
+            atPosition?.choiceId === choice.choiceId
+                ? atPosition
+                : words.choices.find(
+                      ({ choiceId }) =>
+                          choiceId !== null && choiceId === choice.choiceId,
+                  );
+        return shown === undefined
+            ? choice
+            : {
+                  ...choice,
+                  groupTitle: shown.groupTitle,
+                  label: shown.label,
+              };
+    });
 }

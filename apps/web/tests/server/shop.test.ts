@@ -6,6 +6,7 @@ import {
     PayMethod,
     WayToPay,
 } from '@minomarkt/shared/values/order';
+import { create } from 'content-disposition';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { OwnDataKind } from '~/lib/own-data-kind';
@@ -725,9 +726,13 @@ describe('no good answer', () => {
 
 describe('a file', () => {
     it('is passed on as it is', async () => {
+        const name = 'minomarkt-رسید-2026-05-19-سفارش-1001-a4.pdf';
         ask.mockResolvedValue(
             new Response('%PDF', {
-                headers: { 'content-type': 'application/pdf' },
+                headers: {
+                    'content-disposition': create(name, { type: 'inline' }),
+                    'content-type': 'application/pdf',
+                },
             }),
         );
         const file = await readReceipt(
@@ -737,12 +742,30 @@ describe('a file', () => {
         if (isProblem(file)) {
             throw new Error('The receipt was refused.');
         }
+        expect(file.name).toBe(name);
         await expect(file.text()).resolves.toBe('%PDF');
         expect(lastAddress()).toBe(
             `${PLACE}/orders/1001/receipt?document=document_1&key=${SECRET}`,
         );
         expect(ask.mock.lastCall?.[1]).toMatchObject({ cache: 'no-store' });
     });
+
+    it.each(['../other.pdf', 'minomarkt-other.html', ''])(
+        'refuses a receipt filename outside the contract: %s',
+        async (name) => {
+            ask.mockResolvedValue(
+                new Response('%PDF', {
+                    headers: {
+                        'content-disposition': create(name, { type: 'inline' }),
+                        'content-type': 'application/pdf',
+                    },
+                }),
+            );
+            await expect(
+                readReceipt({ key: SECRET, number: '1001' }, null),
+            ).resolves.toEqual({ code: ProblemCode.Busy, values: {} });
+        },
+    );
 
     it('of another kind is refused', async () => {
         ask.mockResolvedValue(Response.json({}));

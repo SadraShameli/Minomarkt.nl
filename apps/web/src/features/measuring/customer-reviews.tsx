@@ -1,7 +1,9 @@
 'use client';
 
 import type { Day } from '@minomarkt/shared/shapes/basics';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import { ConsentKind } from '@minomarkt/shared/values/people';
+import { useLocale } from 'next-intl';
 import Script from 'next/script';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
@@ -24,6 +26,7 @@ type ReviewQuestion = {
 
 declare global {
     interface Window {
+        ___gcfg?: { readonly lang: Locale };
         gapi?: {
             load: (part: string, ready: () => void) => void;
             surveyoptin?: { render: (question: ReviewQuestion) => void };
@@ -55,6 +58,7 @@ export function CustomerReviews({
     merchantId,
     order,
 }: Props) {
+    const locale = useLocale();
     const consent = useConsent();
     const isClaimed = useRef(false);
     const [isAsking, setIsAsking] = useState(false);
@@ -72,7 +76,11 @@ export function CustomerReviews({
         }
         isClaimed.current = true;
         try {
-            return await claimQuestion();
+            const granted = await claimQuestion();
+            if (granted) {
+                window.___gcfg = { ...window.___gcfg, lang: locale };
+            }
+            return granted;
         } catch (error) {
             reportError(error);
             return false;

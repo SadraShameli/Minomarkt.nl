@@ -24,7 +24,7 @@ import {
 import { ActorKind, Channel } from '@minomarkt/shared/values/people';
 import { PageAction } from '@minomarkt/tests/fakes/mollie/page';
 import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { mollieClient, type PretendMollie } from './mollie.ts';
 import { startPretendMoneyShop } from './setup.ts';
@@ -111,6 +111,10 @@ async function expectPaidOnce(orderId: string): Promise<void> {
 
 beforeAll(async () => {
     shop = await startPretendMoneyShop();
+    return () => shop.stop();
+});
+
+beforeAll(async () => {
     dish = await shop.newDish({ priceCents: DISH_CENTS });
 });
 
@@ -120,8 +124,6 @@ afterEach(async () => {
     }
     checked = [];
 });
-
-afterAll(() => shop.stop());
 
 describe('money check 2: messages of Mollie', () => {
     it('books a paid response before a webhook or return', async () => {

@@ -1,5 +1,6 @@
 import type { MedusaResponse } from '@medusajs/framework/http';
 import { ReportFileType } from '@minomarkt/shared/values/staff-actions';
+import { create } from 'content-disposition';
 
 import {
     FileKind,
@@ -27,7 +28,9 @@ export function sendFile(
     if (kind !== FileKind.Html) {
         response.setHeader(
             'Content-Disposition',
-            `${opens}; filename="${name}"`,
+            opens === 'inline'
+                ? create(name, { type: opens })
+                : `attachment; filename="${name}"`,
         );
     }
     response.type(CONTENT_TYPES[kind]).send(content);

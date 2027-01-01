@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
 import { captureError } from '@minomarkt/observability/logger';
@@ -12,6 +14,12 @@ const TAG = 'made-once';
 const Kept = z.object({ answer: z.unknown() });
 
 export const ACTION_KEY_HEADER = 'x-action-key';
+
+export function scopedActionKey(scoped: string): string {
+    return ActionKey.safeParse(scoped).success
+        ? scoped
+        : createHash('sha256').update(scoped).digest('hex');
+}
 
 export async function makeOnce<Answer>(
     scope: MedusaContainer,

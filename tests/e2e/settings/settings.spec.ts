@@ -89,7 +89,12 @@ test.describe('the settings of the shop', () => {
             await expect(page.getByText(name, { exact: true })).toBeVisible();
         }
         await expectAccessible(page, { within: 'main' });
-        await openGroup(page, SettingGroup.Company);
+        await page
+            .getByRole('link', { exact: true, name: 'Bedrijfsgegevens' })
+            .click();
+        await expect(page).toHaveURL(
+            dashboard(`/app/settings/winkel/${SettingGroup.Company}`),
+        );
         const { address } = WithPlace.parse(earlier.get(SettingGroup.Company));
         await expect(page.getByLabel(PLACE)).toHaveValue(address.locality);
         await expectAccessible(page, { within: 'main' });

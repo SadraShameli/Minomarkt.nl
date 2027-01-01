@@ -108,7 +108,21 @@ test('keeps the time when another day has it, also with the arrow keys', async (
     const checkout = new CheckoutPage(page);
     await checkout.start(await menu.dish());
     await checkout.chooseDay(DAY_WITH_ROOM);
-    const start = await ownTime(checkout, info, 0);
+    const freeTimes = () =>
+        checkout.time
+            .locator('option:enabled:not([value=""])')
+            .evaluateAll((options) =>
+                options.map((option) => option.getAttribute('value')),
+            );
+    const first = await freeTimes();
+    await checkout.chooseDay(ANOTHER_DAY);
+    const second = await freeTimes();
+    const shared = first.filter((time) => time && second.includes(time));
+    const start = shared.at(info.project.name === 'phone chromium' ? -1 : -2);
+    if (!start) {
+        throw new Error('The two days need a shared pickup time.');
+    }
+    await checkout.chooseDay(DAY_WITH_ROOM);
     await checkout.chooseTime(start);
     await checkout.days.getByRole('radio', { checked: true }).focus();
     await page.keyboard.press('ArrowRight');

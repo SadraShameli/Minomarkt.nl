@@ -11,6 +11,7 @@ import {
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { CodeInput } from '@minomarkt/shared/shapes/basics';
 import { StoredLocale } from '@minomarkt/shared/shapes/locale';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import { MessageKind } from '@minomarkt/shared/values/message-kinds';
 import { LinkKind } from '@minomarkt/shared/values/people';
 
@@ -30,7 +31,12 @@ import {
     underAddressLock,
 } from './open-alert';
 
+interface Confirmation extends CodeInput {
+    readonly language: Locale;
+}
+
 interface Confirmed {
+    readonly previousLanguage: string;
     readonly alertId: string;
     readonly linkId: string;
 }
@@ -60,7 +66,7 @@ async function wasConfirmedBefore(
 
 async function confirmAlert(
     scope: MedusaContainer,
-    code: string,
+    { code, language }: Confirmation,
 ): Promise<Confirmed | null> {
     const people = peopleOf(scope);
     const { id: linkId, subject } = await people.useLink({
@@ -81,19 +87,24 @@ async function confirmAlert(
         }
         await people.updateStockAlerts({
             confirmed_at: new Date(),
+            language,
             id: alert.id,
         });
-        return { alertId: alert.id, linkId };
+        return {
+            alertId: alert.id,
+            linkId,
+            previousLanguage: present.language,
+        };
     });
 }
 
 const confirmStep = createStep(
     'confirm-stock-alert-address',
-    async ({ code }: CodeInput, { container }) => {
+    async (input: Confirmation, { container }) => {
         await requireStockAlerts();
-        const confirmed = (await wasConfirmedBefore(container, code))
+        const confirmed = (await wasConfirmedBefore(container, input.code))
             ? null
-            : await confirmAlert(container, code);
+            : await confirmAlert(container, input);
         return new StepResponse(confirmed, confirmed);
     },
     async (confirmed, { container }) => {
@@ -101,6 +112,7 @@ const confirmStep = createStep(
             const people = peopleOf(container);
             await people.updateStockAlerts({
                 confirmed_at: null,
+                language: confirmed.previousLanguage,
                 id: confirmed.alertId,
             });
             await people.updateOneTimeLinks({
@@ -143,7 +155,7 @@ const writeConfirmedStep = createStep(
 
 export const confirmStockAlert = createWorkflow(
     'confirm-stock-alert',
-    (input: WorkflowData<CodeInput>) => {
+    (input: WorkflowData<Confirmation>) => {
         const confirmed = confirmStep(input);
         const message = writeConfirmedStep(confirmed);
         when(

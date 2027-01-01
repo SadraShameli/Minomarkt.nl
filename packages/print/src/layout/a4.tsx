@@ -1,6 +1,5 @@
 import { amountText } from '@minomarkt/shared/amounts';
 import { choiceText } from '@minomarkt/shared/choices/choice-text';
-import { momentText } from '@minomarkt/shared/format';
 import { isolated } from '@minomarkt/shared/isolated';
 import type { Receipt } from '@minomarkt/shared/shapes/receipt';
 import type { Locale } from '@minomarkt/shared/values/locale';
@@ -10,6 +9,7 @@ import type { ReactNode } from 'react';
 import {
     detailRows,
     discountRows,
+    orderMoment,
     sellerRows,
     settledRows,
     totalLabel,
@@ -121,7 +121,7 @@ export function A4Receipt({
     return (
         <A4Frame
             brand={seller.name}
-            createdLabel={momentText(receipt.orderedAt, locale)}
+            createdLabel={orderMoment(receipt, locale)}
             number={isolated(`#${receipt.orderNumber}`, locale)}
             orderLabel={texts.order}
         >

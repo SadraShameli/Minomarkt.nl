@@ -34,8 +34,12 @@ const FIXED: Partial<Receipt>[] = [
     { kind: DocumentKind.Invoice },
     { lines: [] },
     { coupons: [{ code: 'proef10', cents: 100 }] },
-    { packageDiscounts: [{ name: 'Voorbeeldpakket', cents: 100 }] },
-    { removedDishes: [{ name: 'Lamsspies', grossCents: 200 }] },
+    {
+        packageDiscounts: [
+            { name: 'Voorbeeldpakket', cents: 100, sources: [] },
+        ],
+    },
+    { removedDishes: [{ name: 'Lamsspies', grossCents: 200, sources: [] }] },
     { pointsCents: 100 },
     { depositCents: 0 },
     { rates: [] },
@@ -51,6 +55,34 @@ const FIXED: Partial<Receipt>[] = [
         },
     },
 ];
+
+it('ignores translation ids on existing prints and documents', () => {
+    const receipt = inventReceipt();
+    const older = {
+        ...receipt,
+        lines: receipt.lines.map((line) => ({ ...line, lineId: null })),
+    };
+    expect(printFingerprint(older)).toBe(printFingerprint(receipt));
+    expect(documentFingerprint(older)).toBe(documentFingerprint(receipt));
+});
+
+it('ignores source allocations on removed dishes and discounts', () => {
+    const row = { name: 'Soep', grossCents: 100, sources: [] };
+    const discount = { name: 'Pakket', cents: 100, sources: [] };
+    const receipt = {
+        ...inventReceipt(),
+        removedDishes: [row],
+        packageDiscounts: [discount],
+    };
+    const sources = [{ lineId: 'soup', cents: 100 }];
+    const current = {
+        ...receipt,
+        removedDishes: [{ ...row, sources }],
+        packageDiscounts: [{ ...discount, sources }],
+    };
+    expect(printFingerprint(current)).toBe(printFingerprint(receipt));
+    expect(documentFingerprint(current)).toBe(documentFingerprint(receipt));
+});
 
 describe('the fingerprint of a print', () => {
     const receipt = inventReceipt();

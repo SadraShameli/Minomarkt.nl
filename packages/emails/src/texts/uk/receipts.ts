@@ -2,7 +2,7 @@ import type { receipts as source } from '@minomarkt/emails/texts/nl/receipts';
 import type { Translated } from '@minomarkt/shared/translated';
 
 export const receipts: Translated<typeof source> = {
-    date: 'Дата',
+    date: 'Дата видачі',
     difference: {
         subject:
             'Чек на різницю, яку ми повертаємо за замовлення в {shop}, № {number}',

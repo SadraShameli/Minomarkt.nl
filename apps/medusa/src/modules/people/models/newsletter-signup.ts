@@ -5,6 +5,7 @@ export const NewsletterSignup = model
     .define('newsletter_signup', {
         id: model.id({ prefix: 'signup' }).primaryKey(),
         request_id: model.text().nullable(),
+        language: model.text().nullable(),
         contact: model.text().nullable(),
         email_key: model.text(),
         list: model.text().nullable(),

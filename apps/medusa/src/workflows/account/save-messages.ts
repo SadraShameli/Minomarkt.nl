@@ -10,6 +10,7 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import type { MessageChoices } from '@minomarkt/shared/shapes/account';
+import type { Locale } from '@minomarkt/shared/values/locale';
 import { type ActorKind, RefusalKind } from '@minomarkt/shared/values/people';
 
 import { personKeys } from '~/lib/person-key';
@@ -32,6 +33,7 @@ const CHOICE_OF = {
 } as const satisfies Readonly<Record<OwnKind, keyof MessageChoices>>;
 
 export interface SaveMessagesInput {
+    readonly language: Locale;
     readonly actor: {
         readonly customerId: string;
         readonly kind: typeof ActorKind.Customer;
@@ -152,6 +154,7 @@ export const saveMessages = createWorkflow(
             setNewsletter.runAsStep({
                 input: transform({ input }, ({ input: given }) => ({
                     customerId: given.actor.customerId,
+                    language: given.language,
                     on: given.choices.newsletter,
                 })),
             }),

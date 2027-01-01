@@ -1,5 +1,5 @@
 export const receipts = {
-    date: 'Datum',
+    date: 'Uitgiftedatum',
     difference: {
         subject:
             'Bon van het verschil dat je terugkrijgt van {shop}, bestelling nr. {number}',

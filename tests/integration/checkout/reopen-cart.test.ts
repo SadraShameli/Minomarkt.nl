@@ -33,7 +33,7 @@ import { ReopenedCart } from '@minomarkt/shared/shapes/cart';
 import { ChangedOrder } from '@minomarkt/shared/shapes/checkout';
 import { ShopProblem } from '@minomarkt/shared/shapes/problem';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
-import { DEFAULT_LOCALE } from '@minomarkt/shared/values/locale';
+import { DEFAULT_LOCALE, Locale } from '@minomarkt/shared/values/locale';
 import {
     CouponUseState,
     OrderState,
@@ -86,6 +86,7 @@ interface Asked {
     readonly cancelsOrder?: boolean;
     readonly cartId?: string | null;
     readonly press?: string;
+    readonly language?: Locale;
     readonly token?: string;
 }
 
@@ -187,6 +188,7 @@ async function press(
         cancelsOrder = true,
         cartId = null,
         press: pressKey = crypto.randomUUID(),
+        language = DEFAULT_LOCALE,
         token = '',
     }: Asked = {},
 ): Promise<unknown> {
@@ -198,6 +200,7 @@ async function press(
             headers: {
                 'content-type': 'application/json',
                 'x-visitor-ip': `203.0.113.${presses}`,
+                'x-medusa-locale': language,
                 ...(token && { authorization: `Bearer ${token}` }),
             },
             method: 'POST',
@@ -408,11 +411,26 @@ describe('opening the cart of an unpaid order again', () => {
 });
 
 describe('pressing more than once', () => {
-    it('gives the same cart for the same press', async () => {
+    it('shows the same reopened cart in the new language', async () => {
+        await shop.scope.resolve(Modules.TRANSLATION).createTranslations([
+            {
+                locale_code: Locale.Turkish,
+                reference: 'product',
+                reference_id: grill.productId,
+                translations: { title: 'Izgara tabağı' },
+            },
+        ]);
         const { order } = await newOrder();
-        const pressKey = crypto.randomUUID();
+        const pressKey = crypto.randomUUID().padEnd(200, 'b');
         const first = await reopened(order, { press: pressKey });
-        const second = await reopened(order, { press: pressKey });
+        const second = await reopened(order, {
+            language: Locale.Turkish,
+            press: pressKey,
+        });
+        expect(first.cart.lines[0]?.name).toBe('Grillschotel');
+        expect(second.cart.lines[0]?.name).toBe('Izgara tabağı');
+        expect(second.cart.count).toBe(first.cart.count);
+        expect(second.lines).toEqual(first.lines);
         expect(second.cartId).toBe(first.cartId);
     });
 

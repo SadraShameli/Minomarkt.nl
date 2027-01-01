@@ -45,7 +45,7 @@ async function addCustomer(
 
 async function set(customerId: string, on: boolean) {
     const { result } = await setNewsletter(shop.scope).run({
-        input: { customerId, on },
+        input: { customerId, language: 'fa', on },
     });
     return result;
 }
@@ -131,6 +131,7 @@ describe('the switch in the account', () => {
     ])('asks for a click for %s', async (email, confirmed) => {
         const id = await addCustomer(email, { confirmed });
         expect(await set(id, true)).toBe('invited');
+        expect((await signupsOf(email))[0]?.language).toBe('fa');
         expect((await profileOf(id))?.newsletter_consent).toBe(false);
     });
 

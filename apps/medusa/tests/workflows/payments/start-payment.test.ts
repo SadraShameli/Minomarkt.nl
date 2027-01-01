@@ -2,6 +2,8 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
+import { ProblemCode } from '@minomarkt/shared/problems';
+import { Locale } from '@minomarkt/shared/values/locale';
 import {
     PaymentOutcome,
     PaymentState,
@@ -11,6 +13,7 @@ import { startMollie } from '@minomarkt/tests/fakes/mollie/server';
 import { PaymentChoice } from '@minomarkt/tests/fakes/mollie/store';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { readProblem } from '~/lib/problem';
 import { payKey, PaymentAtMollie } from '~/modules/mollie/schemas';
 import {
     closeOneAttempt,
@@ -110,6 +113,27 @@ describe('openAttempt', () => {
         });
         expect(attempt.mollie_id).toMatch(/^tr_/);
         expect(attempt.pay_address).toContain('/pay/');
+    });
+
+    it('returns to the current page language after switching', async () => {
+        const method = PayMethod.Bancontact;
+        const first = await open({ method });
+        const wanted = { ...WANTED, method, language: Locale.Persian };
+        const next = await openAttempt(payments.scope, ORDER, wanted, null);
+        expect(next.id).not.toBe(first.id);
+        expect(next.language).toBe(Locale.Persian);
+        const answer = await choose(next.mollie_id, PaymentChoice.Paid);
+        expect(answer.headers.get('location')).toContain('/fa/');
+    });
+
+    it('never duplicates an open iDEAL payment on a language switch', async () => {
+        const first = await open();
+        const wanted = { ...WANTED, language: Locale.Persian };
+        const attempt = openAttempt(payments.scope, ORDER, wanted, null);
+        const result = await attempt.catch((error: unknown) => error);
+        expect(readProblem(result)?.code).toBe(ProblemCode.PaymentUnanswered);
+        expect(payments.rows.size).toBe(1);
+        expect(payments.rows.get(first.id)?.state).toBe(PaymentState.Open);
     });
 
     it.each(Object.values(PayMethod))(

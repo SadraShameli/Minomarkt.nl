@@ -403,8 +403,16 @@ test('the whole checkout works with the keyboard', async ({ menu, page }) => {
             selector,
         );
     await reach(hasFocus('[role=radio]'));
+    const days = checkout.days.getByRole('radio');
+    const chosen = await days.evaluateAll((items) =>
+        items.findIndex((item) => item.getAttribute('aria-checked') === 'true'),
+    );
+    expect(chosen).toBeGreaterThanOrEqual(0);
+    const next = (chosen + 1) % (await days.count());
+    expect(next).not.toBe(chosen);
+    await expect(days.nth(chosen)).toBeFocused();
     await page.keyboard.press('ArrowRight');
-    await expect(checkout.days.getByRole('radio').nth(1)).toBeChecked();
+    await expect(days.nth(next)).toBeChecked();
     await reach(hasFocus('[role=radio]'));
     await page.keyboard.press('ArrowUp');
     await expect(

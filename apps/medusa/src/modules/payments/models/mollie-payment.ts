@@ -12,6 +12,7 @@ export const MolliePayment = model
         mollie_id: model.text().unique().nullable(),
         order_id: model.text(),
         payment_id: model.text().nullable(),
+        language: model.text().nullable(),
         attempt: model.number().default(1),
         method: model.enum(PayMethod).nullable(),
         amount_cents: model.number(),

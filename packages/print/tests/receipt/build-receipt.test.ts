@@ -69,9 +69,13 @@ describe('a receipt', () => {
     });
 
     it('shows number, date, seller, pickup and payment', () => {
-        const { rows } = connectorData(inventReceipt());
+        const { rows, createdLabel } = connectorData({
+            ...inventReceipt(),
+            madeOn: '2027-02-11T12:00:00.000Z',
+        });
+        expect(createdLabel).toContain('Besteld op 9 jan');
         expect(valueOf(rows, 'Bon')).toBe('BON-2027-00001');
-        expect(valueOf(rows, 'Datum')).toBe('9 januari 2027');
+        expect(valueOf(rows, 'Uitgiftedatum')).toBe('11 februari 2027');
         expect(valueOf(rows, 'Bedrijfsnaam')).toBe('Voorbeeld Eten B.V.');
         expect(valueOf(rows, 'KvK')).toBe('00000000');
         expect(valueOf(rows, 'Btw-nummer')).toBe('NL000000000B00');
@@ -158,8 +162,12 @@ describe('a receipt', () => {
         );
         const { fees } = connectorData(receipt);
         expect(receipt.packageDiscounts).toEqual([
-            { name: 'Voorbeeldpakket', cents: 430 },
-            { name: '', cents: 370 },
+            {
+                name: 'Voorbeeldpakket',
+                cents: 430,
+                sources: [{ lineId: 'falafel', cents: 430 }],
+            },
+            { name: '', cents: 370, sources: [] },
         ]);
         expect(valueOf(fees, 'Pakketkorting')).toBe('-€3,70');
         expect(rowsOf(receipt)).toBe(receipt.total.netCents);
@@ -444,6 +452,7 @@ describe('a refund receipt', () => {
         };
         expect(receipt.lines).toEqual([
             {
+                lineId: 'soup',
                 name: 'Linzensoep',
                 pieces: 1,
                 choices: [],
@@ -473,6 +482,7 @@ describe('a refund receipt', () => {
         const changedLines = linesOfChange(before, after);
         expect(changedLines).toEqual([
             {
+                lineId: 'soup',
                 name: 'Linzensoep',
                 pieces: 1,
                 choices: [],
@@ -490,6 +500,7 @@ describe('a refund receipt', () => {
                 amountsOfRefund({ ...refund, changedLines: lines }).lines,
             ).toEqual([
                 {
+                    lineId: null,
                     name: 'Verlaging van de bestelling',
                     pieces: null,
                     choices: [],
@@ -498,6 +509,42 @@ describe('a refund receipt', () => {
                 },
             ]);
         }
+    });
+
+    it('matches the removed line even when another has the same name', () => {
+        const other = inventLine(SOUP.name, [inventAmounts('other', 800, 66)], {
+            choices: [
+                {
+                    choiceId: 'large',
+                    groupId: 'size',
+                    groupTitle: 'Formaat',
+                    label: 'Groot',
+                    priceCents: 0,
+                },
+            ],
+        });
+        const before = inventReceipt(inventOrder([SOUP, other]));
+        const left = inventAmounts('other', 200, 17, { pieces: 0 });
+        const after = inventReceipt(
+            inventOrder([SOUP], {
+                removedDishes: [
+                    {
+                        id: other.id,
+                        name: other.name,
+                        amounts: [left],
+                        refunded: left,
+                    },
+                ],
+            }),
+        );
+        expect(linesOfChange(before, after)).toMatchObject([
+            { lineId: other.id, choices: other.choices, grossCents: 600 },
+        ]);
+        const legacy = {
+            ...after,
+            removedDishes: [{ name: other.name, grossCents: 200, sources: [] }],
+        };
+        expect(linesOfChange(before, legacy)).toEqual([]);
     });
 
     it('lowers a dish that was taken off by what was not refunded', () => {

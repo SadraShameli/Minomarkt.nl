@@ -93,6 +93,7 @@ function grossOf(amounts: readonly RateAmounts[], part: AmountPart): number {
 
 function lineOfOrder(line: OrderLine): Receipt['lines'][number] {
     return {
+        lineId: line.id,
         name: line.name,
         pieces: line.pieces,
         choices: line.choices,
@@ -104,23 +105,37 @@ function lineOfOrder(line: OrderLine): Receipt['lines'][number] {
 export function amountsOfOrder(order: ReceiptOrder): ReceiptAmounts {
     const { amounts, lines } = order;
     const { looseSavingCents, removed } = shownSums(order);
-    const names = new Map(
-        lines.flatMap(({ package: ordered }) =>
-            ordered === null ? [] : [[ordered.key, ordered.name] as const],
+    const packages = new Map(
+        lines.flatMap(({ id, package: ordered }) =>
+            ordered ? [[ordered.key, { id, name: ordered.name }] as const] : [],
         ),
     );
+    const removedByName = Map.groupBy(order.removedDishes, (dish) => dish.name);
     return {
         lines: lines.map(lineOfOrder),
         removedDishes: removed.map(({ cents, name }) => ({
             name,
             grossCents: cents,
+            sources: (removedByName.get(name) ?? []).map(({ id, amounts }) => ({
+                lineId: id,
+                cents: grossOf(amounts, AmountPart.Goods),
+            })),
         })),
         packageDiscounts: [
             ...amounts.packages.flatMap(({ key, savingCents }) => {
-                const name = names.get(key);
-                return name === undefined ? [] : [{ name, cents: savingCents }];
+                const ordered = packages.get(key);
+                if (!ordered) {
+                    return [];
+                }
+                return [
+                    {
+                        name: ordered.name,
+                        cents: savingCents,
+                        sources: [{ lineId: ordered.id, cents: savingCents }],
+                    },
+                ];
             }),
-            { name: '', cents: looseSavingCents },
+            { name: '', cents: looseSavingCents, sources: [] },
         ].filter(({ cents }) => cents > 0),
         coupons: amounts.coupons
             .filter(({ cents, code }) => cents > 0 && code !== POINTS_DISCOUNT)
@@ -147,6 +162,7 @@ function amountsOfChange({
             ? [...changedLines]
             : [
                   {
+                      lineId: null,
                       name: dutchReceipt.lowerOrder,
                       pieces: null,
                       choices: [],
@@ -156,7 +172,9 @@ function amountsOfChange({
               ],
         removedDishes: [],
         packageDiscounts:
-            packageCents === 0 ? [] : [{ name: '', cents: packageCents }],
+            packageCents === 0
+                ? []
+                : [{ name: '', cents: packageCents, sources: [] }],
         coupons: couponCents === 0 ? [] : [{ code: '', cents: couponCents }],
         pointsCents,
         depositCents: grossOf(rates, AmountPart.Deposit),
@@ -189,6 +207,7 @@ export function amountsOfRefund(refund: RefundToShow): ReceiptAmounts {
     return {
         lines: goods.map(({ amounts, choices, name, packageName }) => ({
             name,
+            lineId: amounts.lineId,
             pieces: amounts.pieces > 0 ? amounts.pieces : null,
             choices,
             packageName,
@@ -200,7 +219,15 @@ export function amountsOfRefund(refund: RefundToShow): ReceiptAmounts {
                 ({ amounts, packageName }) =>
                     [packageName ?? '', amounts.packageCents] as const,
             ),
-        ).map(([name, cents]) => ({ name, cents })),
+        ).map(([name, cents]) => ({
+            name,
+            cents,
+            sources: shares.flatMap(({ amounts, packageName }) =>
+                (packageName ?? '') === name && amounts.packageCents !== 0
+                    ? [{ lineId: amounts.lineId, cents: amounts.packageCents }]
+                    : [],
+            ),
+        })),
         coupons: coupons.map(([code, cents]) => ({ code, cents })),
         pointsCents: total.pointsCents,
         depositCents: grossOf(rates, AmountPart.Deposit),
@@ -321,22 +348,71 @@ export function linesOfChange(
     before: ReceiptDishes,
     after: ReceiptDishes,
 ): Receipt['lines'] {
-    const linesOf = ({ lines, removedDishes }: ReceiptDishes) => [
-        ...lines,
-        ...removedDishes.map(({ grossCents, name }) => ({
-            choices: [],
-            packageName: null,
-            ...before.lines.find((line) => line.name === name),
-            grossCents,
-            name,
-            pieces: null,
-        })),
-    ];
+    function linesOf({ lines, removedDishes }: ReceiptDishes) {
+        const result = [...lines];
+        for (const { name, grossCents, sources } of removedDishes) {
+            if (
+                sources.length > 0 &&
+                sum(sources.map(({ cents }) => cents)) !== grossCents
+            ) {
+                return null;
+            }
+            const parts =
+                sources.length > 0
+                    ? sources
+                    : [{ lineId: null, cents: grossCents }];
+            for (const { lineId, cents } of parts) {
+                if (cents === 0) {
+                    continue;
+                }
+                const original = before.lines.find(
+                    (line) => lineId !== null && line.lineId === lineId,
+                );
+                const matches = original
+                    ? [original]
+                    : before.lines.filter(
+                          (line) =>
+                              line.name === name &&
+                              (lineId === null || line.lineId === null),
+                      );
+                if (matches.length > 1) {
+                    return null;
+                }
+                result.push({
+                    choices: [],
+                    packageName: null,
+                    ...matches[0],
+                    lineId: matches[0] ? matches[0].lineId : lineId,
+                    grossCents: cents,
+                    name,
+                    pieces: null,
+                });
+            }
+        }
+        return result;
+    }
+    const previous = linesOf(before);
+    const current = linesOf(after);
+    if (!previous || !current) {
+        return [];
+    }
     const all = [
-        ...linesOf(before).map((line) => ({ line, sign: 1 })),
-        ...linesOf(after).map((line) => ({ line, sign: -1 })),
+        ...previous.map((line) => ({ line, sign: 1 })),
+        ...current.map((line) => ({ line, sign: -1 })),
     ];
-    const groups = Map.groupBy(all, ({ line }) => sameLine(line));
+    const known = new Set(
+        previous.flatMap(({ lineId }) => (lineId === null ? [] : [lineId])),
+    );
+    const kept = new Set(
+        current.flatMap(({ lineId }) =>
+            lineId !== null && known.has(lineId) ? [lineId] : [],
+        ),
+    );
+    const groups = Map.groupBy(all, ({ line }) =>
+        line.lineId !== null && kept.has(line.lineId)
+            ? JSON.stringify([line.lineId, sameLine(line)])
+            : sameLine(line),
+    );
     return [...groups.values()].flatMap((group) => {
         const total = (of: (line: Receipt['lines'][number]) => number) =>
             sum(group.map(({ line, sign }) => sign * of(line)));
@@ -348,6 +424,11 @@ export function linesOfChange(
             : [
                   {
                       ...first.line,
+                      lineId: group.every(
+                          ({ line }) => line.lineId === first.line.lineId,
+                      )
+                          ? first.line.lineId
+                          : null,
                       grossCents,
                       pieces: pieces > 0 ? pieces : null,
                   },

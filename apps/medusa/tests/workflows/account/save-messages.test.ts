@@ -83,6 +83,7 @@ function save(changes: Partial<MessageChoices>) {
     return saveMessages(scope).run({
         input: {
             actor: { customerId: 'cus_1', kind: ActorKind.Customer },
+            language: 'fa',
             choices: {
                 newsletter: hasNewsletter,
                 reminder: true,
@@ -171,6 +172,7 @@ describe('the choice of messages', () => {
             expect(result.newsletterChange).toBe(change);
             expect(setNewsletter).toHaveBeenCalledExactlyOnceWith({
                 customerId: 'cus_1',
+                language: 'fa',
                 on: true,
             });
         },

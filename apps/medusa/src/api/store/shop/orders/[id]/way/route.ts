@@ -8,6 +8,7 @@ import { readInput } from '~/api/read-input';
 import {
     actionOf,
     askedOrderOf,
+    languageOf,
     type VisitorRequest,
 } from '~/api/store/shop/visitor';
 import { changeOrderWay } from '~/workflows/checkout/order-actions';
@@ -18,11 +19,17 @@ export async function POST(
     response: MedusaResponse<PlacedOrder>,
 ): Promise<void> {
     const { scope } = request;
-    const orderId = await findAskedOrder(scope, askedOrderOf(request));
+    const language = languageOf(request);
+    const { orderId, rememberLanguage } = await findAskedOrder(
+        scope,
+        askedOrderOf(request),
+    );
     const input = readInput(ChangeWayOfPayingInput, {
         ...actionOf(request),
+        language,
         orderId,
     });
+    await rememberLanguage(language);
     response
         .set('cache-control', 'no-store')
         .json(await changeOrderWay(scope, input));

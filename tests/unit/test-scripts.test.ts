@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
 const SHOP = fileURLToPath(new URL('../../', import.meta.url));
-const SCRIPTS = ['test', 'test:integration', 'test:money', 'test:e2e'];
+const SCRIPTS = ['test', 'test:integration', 'test:money', 'test:browser'];
 const TEST_FILE = /\.(?:spec|test)\.tsx?$/;
 const PROJECT = /--project (\S+)/g;
 const PART = /\stests\/\S+/g;
@@ -98,9 +98,23 @@ describe('every test file', () => {
         );
         expect(scripts['check:pr']?.split(' && ')).toEqual([
             'bun --env-file=.env tests/money/test-key.ts',
-            'bun run check',
-            ...SCRIPTS.map((name) => `bun run ${name}`),
+            'bun --env-file=.env tests/check-shop.ts',
         ]);
+        expect(scripts['check:shop']?.split(' && ')).toEqual([
+            'bun run check',
+            'bun run test',
+            'bun run test:provider',
+            'bun run --parallel --no-exit-on-error test:backend test:browser',
+        ]);
+        expect(scripts['test:backend']).toBe(
+            'bun run test:integration && bun run test:money',
+        );
+        expect(scripts['test:provider']).toBe(
+            'bun --env-file=.env tests/e2e/build-shop.ts',
+        );
+        expect(scripts['test:e2e']).toBe(
+            'bun run test:provider && bun run test:browser',
+        );
     });
 
     it('is reached by exactly one script, once', async () => {

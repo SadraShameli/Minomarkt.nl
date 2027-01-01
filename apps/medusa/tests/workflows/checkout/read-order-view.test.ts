@@ -30,31 +30,41 @@ vi.mock('~/workflows/messages/messages-way', () => ({
     readMessagesWay,
 }));
 
+const updateOrderRecords = vi.fn();
 const KEY = 'k'.repeat(43);
 
 const scope = {
     resolve: (name: string) =>
         name === ORDERS_MODULE
             ? {
+                  updateOrderRecords,
                   listOrderRecords: async ({
                       visible_number,
                   }: {
                       visible_number: number;
                   }) =>
                       visible_number === 1042
-                          ? [{ access_key: KEY, order_id: 'order_1' }]
+                          ? [
+                                {
+                                    access_key: KEY,
+                                    id: 'record_1',
+                                    language: Locale.Dutch,
+                                    order_id: 'order_1',
+                                },
+                            ]
                           : [],
               }
             : undefined,
 } as unknown as MedusaContainer;
 
-function ask(changes: Partial<AskedOrder>) {
-    return findAskedOrder(scope, {
+async function ask(changes: Partial<AskedOrder>) {
+    const { orderId } = await findAskedOrder(scope, {
         customerId: null,
         key: null,
         number: '1042',
         ...changes,
     });
+    return orderId;
 }
 
 beforeEach(() => {
@@ -62,6 +72,20 @@ beforeEach(() => {
 });
 
 describe('who may see an order', () => {
+    it('remembers only authorized actions for later messages', async () => {
+        const asked = { customerId: null, key: KEY, number: '1042' };
+        const { rememberLanguage } = await findAskedOrder(scope, asked);
+        await expect(
+            findAskedOrder(scope, { ...asked, key: null }),
+        ).rejects.toThrow();
+        expect(updateOrderRecords).not.toHaveBeenCalled();
+        await rememberLanguage(Locale.Persian);
+        expect(updateOrderRecords).toHaveBeenCalledExactlyOnceWith({
+            id: 'record_1',
+            contact_language: Locale.Persian,
+        });
+    });
+
     it('is the one with its key', async () => {
         expect(await ask({ key: KEY })).toBe('order_1');
         expect(await ask({ customerId: 'cus_2', key: KEY })).toBe('order_1');

@@ -16,6 +16,7 @@ import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import type { PaymentsService } from '~/modules/payments/service';
 import { SYSTEM_MODULE } from '~/modules/system/index';
 import type { SystemService } from '~/modules/system/service';
+import { orderMessageLanguage } from '~/workflows/messages/language-of';
 import { SubjectType } from '~/workflows/messages/person-message';
 import { queueMessage } from '~/workflows/messages/queue-message';
 import { asCustomerRead } from '~/workflows/orders/read/as-customer-read';
@@ -78,12 +79,13 @@ const prepareRefundMessage = createStep(
             return new StepResponse(null);
         }
         const { actionId, kind, ...refund } = message;
-        const order = await asCustomerRead(
-            container,
-            orderId,
-            await readCustomerOrder(container, orderId),
-        );
+        const [language, dutch] = await Promise.all([
+            orderMessageLanguage(container, orderId),
+            readCustomerOrder(container, orderId),
+        ]);
+        const order = await asCustomerRead(container, orderId, dutch, language);
         return new StepResponse({
+            language,
             key: refundMessageKey(orderId, kind, actionId),
             kind,
             subject: { id: orderId, type: SubjectType.Order },

@@ -1,9 +1,11 @@
+import { LOCALES } from '@minomarkt/shared/values/locale';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { use, useState } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import GlobalError from '~/app/global-error';
 import { PRESSES_READY } from '~/components/frame/keep-presses';
+import { messagesIn } from '~/lib/i18n/messages';
 import { noteLeaving, watchLeaving } from '~/lib/page-leaving';
 
 vi.mock('next-intl', async (load) => ({
@@ -43,6 +45,19 @@ it.each([
     expect(/Foutnummer.*$/.exec(document.body.textContent)?.[0] ?? null).toBe(
         number,
     );
+});
+
+it.each(LOCALES)('uses the %s address before the layout loads', (locale) => {
+    const before = window.location.href;
+    try {
+        window.history.replaceState(null, '', `/${locale}/`);
+        render(<GlobalError error={BROKEN} reset={vi.fn()} retry={vi.fn()} />);
+        const { faults } = messagesIn(locale);
+        expect(screen.getByRole('button').textContent).toBe(faults.retry);
+        expect(document.body.textContent).toContain(faults.general);
+    } finally {
+        window.history.replaceState(null, '', before);
+    }
 });
 
 it('says that a press can be answered, so an early one is not lost', async () => {

@@ -41,14 +41,32 @@ async function readMessage(file: string): Promise<KeptMessage | null> {
     }
 }
 
+const byFile = new Map<string, KeptMessage>();
+
 async function readKept(): Promise<readonly KeptMessage[]> {
-    const files = await readdir(KEPT_FOLDER).catch(() => []);
-    const kept = await Promise.all(
-        files.filter((file) => file.endsWith('.json')).map(readMessage),
+    const files = (
+        await readdir(KEPT_FOLDER).catch((error: unknown) => {
+            if (
+                error instanceof Error &&
+                'code' in error &&
+                error.code === 'ENOENT'
+            ) {
+                return [];
+            }
+            throw error;
+        })
+    ).filter((name) => name.endsWith('.json'));
+    await Promise.all(
+        files
+            .filter((file) => !byFile.has(file))
+            .map(async (file) => {
+                const message = await readMessage(file);
+                if (message) {
+                    byFile.set(file, message);
+                }
+            }),
     );
-    return kept
-        .filter((message) => message !== null)
-        .toSorted((one, other) => other.keptAt.localeCompare(one.keptAt));
+    return files.flatMap((file) => byFile.get(file) ?? []);
 }
 
 export class KeptMessages {
@@ -57,24 +75,36 @@ export class KeptMessages {
         kind,
         receiver,
     }: WantedMessage): Promise<readonly KeptMessage[]> {
-        return (await readKept()).filter(
-            (message) =>
-                message.channel === channel &&
-                message.kind === kind &&
-                message.receiver === receiver,
-        );
+        return (await readKept())
+            .filter(
+                (message) =>
+                    message.channel === channel &&
+                    message.kind === kind &&
+                    message.receiver === receiver,
+            )
+            .toSorted((one, other) => other.keptAt.localeCompare(one.keptAt));
     }
 
     public async waitFor(wanted: WantedMessage): Promise<KeptMessage> {
+        const found: KeptMessage[] = [];
         await expect
-            .poll(async () => (await this.find(wanted)).length, {
-                message: `${wanted.kind} by ${wanted.channel}`,
-                timeout: MESSAGE_TIME,
-            })
+            .poll(
+                async () => {
+                    const [message] = await this.find(wanted);
+                    if (message) {
+                        found.push(message);
+                    }
+                    return found.length;
+                },
+                {
+                    message: `${wanted.kind} by ${wanted.channel}`,
+                    timeout: MESSAGE_TIME,
+                },
+            )
             .toBeGreaterThan(0);
-        const [newest] = await this.find(wanted);
+        const [newest] = found;
         if (newest === undefined) {
-            throw new Error(`${wanted.kind} was removed again.`);
+            throw new Error(`No message for ${wanted.kind}`);
         }
         return newest;
     }

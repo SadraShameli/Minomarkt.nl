@@ -7,7 +7,11 @@ import { describe, expect, it } from 'vitest';
 
 import { CHOICES_MODULE } from '~/modules/choices/index';
 import { inLanguage } from '~/workflows/menu/in-language';
-import { linesInLanguage, withWords } from '~/workflows/menu/names-in-language';
+import {
+    choicesWithWords,
+    linesInLanguage,
+    withWords,
+} from '~/workflows/menu/names-in-language';
 
 import { translatedScope } from './translated-scope';
 
@@ -69,6 +73,25 @@ describe('the lines of a cart in another language', () => {
             lines,
         );
         expect(words?.choices[0]?.label).toBe('Bol sarımsaklı');
+    });
+
+    it('keeps older choices without ids distinct', () => {
+        const choices = CHOICES.map((choice) => ({
+            ...choice,
+            choiceId: null,
+        }));
+        const shown = choicesWithWords(choices, {
+            name: 'Tost',
+            packageName: null,
+            choices: [
+                { choiceId: null, groupTitle: 'Sos', label: 'Sarımsaklı' },
+                { choiceId: null, groupTitle: 'Sos', label: 'Hafif' },
+            ],
+        });
+        expect(shown.map(({ label }) => label)).toEqual([
+            'Sarımsaklı',
+            'Hafif',
+        ]);
     });
 
     it('change nothing but words', async () => {
