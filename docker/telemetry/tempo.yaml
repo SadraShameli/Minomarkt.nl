@@ -32,5 +32,20 @@ backend_scheduler:
 backend_worker:
     compaction:
         block_retention: 168h
+metrics_generator:
+    processor:
+        span_metrics:
+            dimensions:
+                - http.route
+                - http.method
+    storage:
+        path: /data/tempo/generator/wal
+        remote_write:
+            - url: http://127.0.0.1:9090/api/v1/write
+              send_exemplars: true
+overrides:
+    defaults:
+        metrics_generator:
+            processors: [service-graphs, span-metrics]
 usage_report:
     reporting_enabled: false

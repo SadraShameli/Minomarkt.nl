@@ -6,8 +6,8 @@ import { captureError } from './logger.ts';
 const SAMPLE_EVERY_MICROSECONDS = 10_000;
 const LONGEST_SAMPLE_MICROSECONDS = 2 * SAMPLE_EVERY_MICROSECONDS;
 const PARTS_PER_SECOND = 1000;
-const PROFILE_MS = 15_000;
-const PAUSE_MS = 45_000;
+const PROFILE_MS = 30_000;
+const PAUSE_MS = 30_000;
 const LONGEST_SENDING_MS = 5000;
 const PAUSE_AFTER_FAULT_MS = 5 * 60_000;
 const NOT_WORKING: ReadonlySet<string> = new Set([

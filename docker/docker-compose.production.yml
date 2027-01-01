@@ -321,7 +321,7 @@ services:
             - traefik.http.routers.${APP_NAME}-grafana.service=${APP_NAME}-grafana
             - traefik.http.middlewares.${APP_NAME}-grafana-cloudflare.ipallowlist.sourcerange=${CLOUDFLARE_ADDRESSES:?set the address ranges of Cloudflare, with commas}
             - traefik.http.middlewares.${APP_NAME}-grafana-limit.ratelimit.average=50
-            - traefik.http.middlewares.${APP_NAME}-grafana-limit.ratelimit.burst=100
+            - traefik.http.middlewares.${APP_NAME}-grafana-limit.ratelimit.burst=600
             - traefik.http.middlewares.${APP_NAME}-grafana-limit.ratelimit.sourcecriterion.requestheadername=CF-Connecting-IP
             - traefik.http.middlewares.${APP_NAME}-grafana.headers.stsSeconds=63072000
             - traefik.http.routers.${APP_NAME}-grafana-http.rule=Host(`${GRAFANA_HOST:-}`)
@@ -334,7 +334,7 @@ services:
             resources:
                 limits:
                     cpus: '1.0'
-                    memory: 1G
+                    memory: 2G
                     pids: 512
 
     database:

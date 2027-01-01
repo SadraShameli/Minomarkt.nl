@@ -13,7 +13,6 @@ ENV GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES=false \
     GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH=/etc/shop/dashboards/shop.json \
     GF_DATE_FORMATS_DEFAULT_TIMEZONE=Europe/Amsterdam \
     GF_METRICS_ENABLED=false \
-    GF_PLUGINS_PREINSTALL_DISABLED=true \
     GF_PUBLIC_DASHBOARDS_ENABLED=false \
     GF_SECURITY_ALLOW_EMBEDDING=false \
     GF_SECURITY_COOKIE_SECURE=true \
@@ -21,7 +20,7 @@ ENV GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES=false \
     GF_SECURITY_DISABLE_GRAVATAR=true \
     GF_SNAPSHOTS_EXTERNAL_ENABLED=false \
     GF_USERS_ALLOW_SIGN_UP=false \
-    LOKI_EXTRA_ARGS="-store.retention=168h -compactor.retention-enabled=true -compactor.delete-request-store=filesystem -distributor.ingestion-rate-limit-mb=1 -distributor.ingestion-burst-size-mb=2 -reporting.enabled=false" \
+    LOKI_EXTRA_ARGS="-pattern-ingester.enabled=true -store.retention=168h -compactor.retention-enabled=true -compactor.delete-request-store=filesystem -distributor.ingestion-rate-limit-mb=1 -distributor.ingestion-burst-size-mb=2 -reporting.enabled=false" \
     OTELCOL_EXTRA_ARGS=--config=file:/etc/shop/collector.yaml \
     PROMETHEUS_EXTRA_ARGS="--storage.tsdb.retention.time=30d --storage.tsdb.retention.size=2GB" \
     PYROSCOPE_EXTRA_ARGS="-retention-period=7d -usage-stats.enabled=false"
