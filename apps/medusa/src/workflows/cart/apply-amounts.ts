@@ -495,12 +495,12 @@ export async function applyAmounts(
             });
             written.discountOrder = { after, before };
         }
-        const added = await service.setLineItemAdjustments(
-            cartId,
-            adjustmentsOf(amounts, coupons),
-        );
-        written.addedAdjustments = added.map(({ id }) => id);
-        written.removedAdjustments = withoutCode(cart);
+        const wanted = adjustmentsOf(amounts, coupons);
+        if (wanted.length > 0 || cart.adjustments.length > 0) {
+            const added = await service.setLineItemAdjustments(cartId, wanted);
+            written.addedAdjustments = added.map(({ id }) => id);
+            written.removedAdjustments = withoutCode(cart);
+        }
         return written;
     } catch (error) {
         await undoAmounts(scope, written);
