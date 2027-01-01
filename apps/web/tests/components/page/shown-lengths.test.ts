@@ -1,12 +1,27 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
-import { shownLength } from '~/components/page/short-text';
+import { shownLengths } from '~/components/page/shown-lengths';
+
+const seen = vi.fn<(what: string) => void>();
+
+function paper(text: string, room: number) {
+    let written = '';
+    return {
+        fits: () => {
+            seen('read');
+            return written.length <= room;
+        },
+        text,
+        write: (shown: string) => {
+            seen('write');
+            written = shown;
+        },
+    };
+}
 
 function shorten(text: string, room: number): string {
-    return text.slice(
-        0,
-        shownLength(text, (shown) => shown.length <= room),
-    );
+    const [length] = shownLengths([paper(text, room)]);
+    return text.slice(0, length);
 }
 
 describe('a text that is cut', () => {
@@ -46,5 +61,29 @@ describe('a text that is cut', () => {
 
     it('keeps one word when nothing fits', () => {
         expect(shorten('Knoflooksaus erbij', 3)).toBe('Knoflooksaus');
+    });
+
+    it('is measured together with all others, writing before reading', () => {
+        seen.mockClear();
+        const texts = [
+            ['Gegrilde kip met knoflooksaus', 18],
+            ['Tomaat, kaas en ham', 40],
+            ['Tomaat, kaas, ham, verse champignons', 28],
+        ] as const;
+        const lengths = shownLengths(
+            texts.map(([text, room]) => paper(text, room)),
+        );
+        expect(lengths).toEqual(
+            texts.map(([text, room]) => shorten(text, room).length),
+        );
+        const rounds = seen.mock.calls.slice(0, 6).flat();
+        expect(rounds).toEqual([
+            'write',
+            'write',
+            'write',
+            'read',
+            'read',
+            'read',
+        ]);
     });
 });

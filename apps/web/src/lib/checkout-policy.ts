@@ -6,7 +6,6 @@ import {
     runsUntilRefused,
 } from '~/features/consent/choice';
 import { isPrivateAddress } from '~/features/measuring/private-address';
-import { folders, routes } from '~/lib/routes';
 
 export const NONCE_HEADER = 'x-nonce';
 export const POLICY_HEADER = 'Content-Security-Policy';
@@ -30,14 +29,6 @@ export const ONLY_OWN_CODE = [
 
 export function writePolicy(rules: readonly (readonly string[])[]): string {
     return rules.map((rule) => rule.join(' ')).join('; ');
-}
-
-export function isCheckout(path: string): boolean {
-    return (
-        path === folders.checkout ||
-        path === routes.checkout.index ||
-        path.startsWith(`${folders.orderPay}/`)
-    );
 }
 
 function hostsOfChoice(address: string, cookies: string) {

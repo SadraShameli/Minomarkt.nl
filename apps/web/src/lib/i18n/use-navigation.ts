@@ -10,6 +10,8 @@ import { useMemo } from 'react';
 
 import { shownPath } from '~/lib/inside-paths';
 
+import { openDocument, opensOwnDocument } from './own-document';
+
 type Router = ReturnType<typeof useNextRouter>;
 
 export function usePathname(): string {
@@ -26,10 +28,20 @@ export function useRouter(): Router {
                 router.prefetch(localizedPath(href, locale), options);
             },
             push: (...[href, options]: Parameters<Router['push']>) => {
-                router.push(localizedPath(href, locale), options);
+                const address = localizedPath(href, locale);
+                if (opensOwnDocument(address)) {
+                    openDocument(address, false);
+                } else {
+                    router.push(address, options);
+                }
             },
             replace: (...[href, options]: Parameters<Router['replace']>) => {
-                router.replace(localizedPath(href, locale), options);
+                const address = localizedPath(href, locale);
+                if (opensOwnDocument(address)) {
+                    openDocument(address, true);
+                } else {
+                    router.replace(address, options);
+                }
             },
         }),
         [locale, router],

@@ -9,6 +9,7 @@ import type * as React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
+    readDishDrawings,
     readFavourites,
     readSearchCategories,
     readSearchData,
@@ -99,14 +100,23 @@ describe('what the fields need', () => {
         expect(prices.feest).toEqual({ text: '€45,00' });
     });
 
+    it('is the drawing of every dish, also of one that is not listed', async () => {
+        await expect(readDishDrawings()).resolves.toEqual({
+            cola: expect.any(String) as unknown,
+            kaas: expect.any(String) as unknown,
+            op: expect.any(String) as unknown,
+            salami: expect.any(String) as unknown,
+        });
+    });
+
     it('is nothing but an empty list when the shop is away', async () => {
         readMenu.mockResolvedValue({ code: ProblemCode.Busy, values: {} });
         await expect(readSearchData()).resolves.toEqual({
-            drawings: {},
             favourites: [],
             list: null,
             prices: {},
         });
+        await expect(readDishDrawings()).resolves.toEqual({});
     });
 });
 

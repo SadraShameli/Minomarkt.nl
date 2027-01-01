@@ -22,9 +22,10 @@ import { MovingProvider } from '~/lib/moving';
 import { QueryProvider } from '~/lib/query/query-provider';
 import { cn } from '~/lib/utils';
 
-import { EarlyPresses, EarlyPressesAnswer } from './early-presses';
+import { EarlyPressesAnswer } from './early-presses';
 import { HoldFaults } from './hold-faults';
 import { PlaceBoundary } from './place-boundary';
+import { PressScript } from './press-script';
 
 export async function PageBase({
     children,
@@ -50,7 +51,7 @@ export async function PageBase({
             <head>
                 <OtherLetters locale={locale} />
                 <EarlyScript nonce={nonce} />
-                <EarlyPresses nonce={nonce} />
+                <PressScript nonce={nonce} />
                 <PhotoScripts nonce={nonce} />
             </head>
             <body className={cn('overflow-x-visible', FIRST_PANEL_COLOR)}>
