@@ -6,7 +6,6 @@ const CONTENT_FIT = '--kit-fit';
 const LETTER_FIT = '--kit-letter-fit';
 const TITLE_FIT = '--kit-title-fit';
 const ROUNDING = 1;
-const PHOTO_IN_FIXED_BOX = 'img[data-nimg="fill"]';
 
 function findAll(root: HTMLElement, mark: string): HTMLElement[] {
     return [...root.querySelectorAll<HTMLElement>(`[${CSS.escape(mark)}]`)];
@@ -53,10 +52,22 @@ function fitSheet(root: HTMLElement): void {
     }
 }
 
+function photosIn(root: HTMLElement): HTMLImageElement[] {
+    return [...root.querySelectorAll('img')];
+}
+
+function boxOf({ offsetHeight, offsetWidth }: HTMLElement): string {
+    return `${offsetWidth}x${offsetHeight}`;
+}
+
+function photoBoxesIn(root: HTMLElement): Map<EventTarget, string> {
+    return new Map(photosIn(root).map((photo) => [photo, boxOf(photo)]));
+}
+
 function isComplete(root: HTMLElement): boolean {
     return (
         document.fonts.status === 'loaded' &&
-        [...root.querySelectorAll('img')].every(({ complete }) => complete)
+        photosIn(root).every(({ complete }) => complete)
     );
 }
 
@@ -67,6 +78,7 @@ export function useFitScale(rootRef: RefObject<HTMLElement | null>): void {
             return;
         }
         let fittedSize = '';
+        let fittedPhotos = photoBoxesIn(root);
         const sizeOf = () => `${root.clientWidth}x${root.clientHeight}`;
         const markReady = () => {
             root.toggleAttribute(
@@ -78,13 +90,14 @@ export function useFitScale(rootRef: RefObject<HTMLElement | null>): void {
             if (root.getClientRects().length > 0) {
                 fitSheet(root);
                 fittedSize = sizeOf();
+                fittedPhotos = photoBoxesIn(root);
                 markReady();
             }
         };
         const followPhoto = ({ target }: Event) => {
             if (
-                target instanceof Element &&
-                target.matches(PHOTO_IN_FIXED_BOX)
+                target instanceof HTMLElement &&
+                fittedPhotos.get(target) === boxOf(target)
             ) {
                 markReady();
             } else {

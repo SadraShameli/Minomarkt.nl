@@ -87,7 +87,7 @@ describe('a sheet that fits its letters', () => {
         expect(sheet.dataset.fitReady).toBeDefined();
     });
 
-    it('does not fit again for a photo that fills its box', () => {
+    it('fits again for a photo only when its box becomes another size', () => {
         pretendSizes(() => false);
         fonts.status = 'loaded';
         const isComplete = vi
@@ -95,8 +95,7 @@ describe('a sheet that fits its letters', () => {
             .mockReturnValue(false);
         const { container, getByAltText } = render(
             <Sheet>
-                <img alt="Pizza" data-nimg="fill" />
-                <img alt="Mino" />
+                <img alt="Pizza" />
             </Sheet>,
         );
         const sheet = sheetOf(container);
@@ -110,7 +109,12 @@ describe('a sheet that fits its letters', () => {
         expect(fit).not.toHaveBeenCalled();
         expect(sheet.dataset.fitReady).toBeDefined();
 
-        fireEvent.load(getByAltText('Mino'));
+        vi.spyOn(
+            getByAltText('Pizza'),
+            'offsetWidth',
+            'get',
+        ).mockReturnValue(40);
+        fireEvent.load(getByAltText('Pizza'));
         expect(fit).toHaveBeenCalled();
     });
 
