@@ -5,7 +5,15 @@ import type { DishLabel } from '@minomarkt/shared/values/catalogue';
 import { ListGroup } from '@minomarkt/shared/values/search';
 import { useQueryClient } from '@tanstack/react-query';
 import { useLocale } from 'next-intl';
-import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
+import {
+    useCallback,
+    useEffect,
+    useEffectEvent,
+    useLayoutEffect,
+    useMemo,
+    useRef,
+    useState,
+} from 'react';
 
 import { measureTypedWord } from '~/features/measuring';
 import { foundIds } from '~/features/search/found-ids-query';
@@ -50,12 +58,28 @@ export function useMenuFilter(
     const request = useRef(0);
     const pause = useRef<number>(undefined);
 
-    const write = (next: Partial<typeof asked>): void => {
-        const isFirst = asked.word === '' && asked.labels.length === 0;
-        void inAddress?.setAsked(next, {
-            history: isFirst ? 'push' : 'replace',
-        });
-    };
+    const address = useRef(inAddress);
+    const pending = useRef<Partial<AddressFilter['asked']> | null>(null);
+
+    const write = useCallback((next: Partial<typeof asked>): void => {
+        const current = address.current;
+        if (!current) {
+            pending.current = { ...pending.current, ...next };
+            return;
+        }
+        const { word, labels } = current.asked;
+        const isFirst = word === '' && labels.length === 0;
+        void current.setAsked(next, { history: isFirst ? 'push' : 'replace' });
+    }, []);
+
+    useLayoutEffect(() => {
+        address.current = inAddress;
+        if (inAddress && pending.current) {
+            const next = pending.current;
+            pending.current = null;
+            write(next);
+        }
+    }, [inAddress, write]);
 
     const cancel = (): void => {
         window.clearTimeout(pause.current);
@@ -169,6 +193,7 @@ export function useMenuFilter(
             setFound(null);
             setFailed(false);
             setWaiting(false);
+            pending.current = null;
             void inAddress?.setAsked(NOTHING_ASKED, { history: 'replace' });
         },
         filter,
@@ -176,7 +201,8 @@ export function useMenuFilter(
         isWaiting,
         labels: asked.labels,
         press: (label) => {
-            write({ labels: pressLabel(asked.labels, label) });
+            const labels = pending.current?.labels ?? asked.labels;
+            write({ labels: pressLabel(labels, label) });
         },
         send: () => {
             find(cleanWord(typed));

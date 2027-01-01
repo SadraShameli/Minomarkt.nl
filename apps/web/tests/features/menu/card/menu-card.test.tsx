@@ -1,8 +1,11 @@
+import { DishLabel } from '@minomarkt/shared/values/catalogue';
 import { WithQuery } from '@minomarkt/web/tests/with-query';
 import {
+    act,
     cleanup,
     fireEvent,
     render,
+    renderHook,
     screen,
     waitFor,
     within,
@@ -185,6 +188,25 @@ describe('the way through the card', () => {
 });
 
 describe('searching on the card', () => {
+    it('keeps filter presses until the address is ready', () => {
+        const setAsked = vi.fn(async () => new URLSearchParams());
+        const { result, rerender } = renderHook(
+            (ready: boolean) =>
+                useMenuFilter(
+                    ready
+                        ? { asked: { labels: [], word: '' }, setAsked }
+                        : null,
+                ),
+            { initialProps: false, wrapper: WithQuery },
+        );
+        act(() => result.current.press(DishLabel.Vegetarian));
+        rerender(true);
+        expect(setAsked).toHaveBeenCalledExactlyOnceWith(
+            { labels: [DishLabel.Vegetarian] },
+            { history: 'push' },
+        );
+    });
+
     it('keeps a word received before the first passive effect', async () => {
         askFoundIds.mockRejectedValue(new Error('No answer'));
         function EarlySearch() {

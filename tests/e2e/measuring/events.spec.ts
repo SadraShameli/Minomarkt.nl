@@ -206,7 +206,7 @@ const MOMENTS: Readonly<
         return [{ placement: 'catalogue' }];
     },
     [BrowserEventName.FilterMenu]: async ({ page, services }) => {
-        await page.goto('/menu/');
+        await openReady(page, '/menu/');
         const label = page
             .getByRole('group', { name: 'Toon alleen' })
             .getByRole('button', { name: 'Vegetarisch' });
