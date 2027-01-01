@@ -152,6 +152,10 @@
             transition-duration: 0.01ms !important;
         }
 
+        [data-slot='header-dim'] {
+            transition-duration: 0s, 300ms !important;
+        }
+
         :not([data-slot='spinner']),
         ::before,
         ::after {

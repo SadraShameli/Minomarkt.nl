@@ -52,7 +52,7 @@ export function CatalogueOpening({
                     )}
                 >
                     <PickupStatus
-                        className="max-[599px]:min-h-[2lh] min-[1001px]:max-[1140px]:min-h-[2lh]"
+                        className="max-[599px]:min-h-[2lh] max-[429px]:min-h-[3lh] max-[345px]:min-h-[4lh] min-[1001px]:max-[1140px]:min-h-[2lh]"
                         status={status}
                     />
                     {deliveryUrl !== '' && (

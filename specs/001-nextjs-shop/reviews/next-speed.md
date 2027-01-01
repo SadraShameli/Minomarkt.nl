@@ -151,7 +151,7 @@ All the script of a first visit, until 4.5 seconds after loading, gzip, in Chrom
 - The newsletter line and the amount of a dish are plain fields. They brought the forms of Base UI to every page.
 - The links of the account no longer use the navigation menu: about 37 kB.
 - The page of a broken site had the button a second time: 5 kB on every page.
-- The texts about the cart load when the page is at rest: 4 kB.
+- The texts about the cart stay on the page, although they are 4 kB: a visitor whose connection drops must read that it went wrong.
 - The window of the phone menu, about 39 kB, still loads on every phone right after opening, so that the first press on Menu does not wait.
 - **Heavier than before:** a computer loads 12 to 42 kB more in total. Turbopack puts parts that several late windows share in more than one file.
 
