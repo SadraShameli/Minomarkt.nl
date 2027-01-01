@@ -46,6 +46,7 @@ const owner: StaffPerson = {
     secondStepDone: true,
 };
 const STORED = {
+    alerts: ['orders'],
     bot: 'main',
     chat_id: '-1001',
     events: ['received'],
@@ -58,6 +59,7 @@ const STORED = {
     topics: { orders: 4 },
 };
 const CHAT: WantedChat = {
+    alerts: ['orders'],
     bot: 'main',
     chatId: '-1001',
     events: ['received'],
@@ -94,6 +96,14 @@ describe('the chats of Telegram', () => {
         const { result } = await save(CHAT);
         expect(result).toEqual({ isChanged: false });
         expect(calls.logAction).not.toHaveBeenCalled();
+    });
+
+    it('saves who gets the technical alerts', async () => {
+        await save({ ...CHAT, alerts: ['orders', 'technical'] });
+        const [changed] = calls.updateTelegramChats.mock.lastCall ?? [];
+        expect(changed).toMatchObject([
+            { alerts: ['orders', 'technical'], id: 'tgchat_1' },
+        ]);
     });
 
     it('keeps the topics, but not for another chat number', async () => {

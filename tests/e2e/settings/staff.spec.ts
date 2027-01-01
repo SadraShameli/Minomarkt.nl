@@ -239,6 +239,7 @@ test.describe('staff', () => {
                         chats: [
                             ...chats,
                             {
+                                alerts: [],
                                 bot: BOT,
                                 chatId: String(STRANGER),
                                 events: [],
