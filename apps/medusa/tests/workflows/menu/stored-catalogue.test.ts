@@ -109,6 +109,11 @@ function shopWith(
                 about?: { onlyIds?: string[] | null },
             ) => {
                 if (question.includes('from "product_type"')) {
+                    asked.push(
+                        ...question
+                            .matchAll(/"(\w+)"/g)
+                            .map(([, name = '']) => name),
+                    );
                     const ids = about?.onlyIds;
                     return {
                         rows: products.filter(
@@ -119,7 +124,7 @@ function shopWith(
                 if (question.includes('"tax_rate_rule"')) {
                     asked.push('vat');
                     await vat;
-                } else {
+                } else if (!question.includes('"inventory_level"')) {
                     asked.push('history');
                 }
                 return { rows: [] };
@@ -213,7 +218,7 @@ describe('what is stored of the menu', () => {
         expect(stored.dishes.map(({ id }) => id)).toEqual(['soup']);
         expect(stored.packages.map(({ id }) => id)).toEqual(['box']);
         expect(stored.prices.get('variant_soup')?.priceCents).toBe(1000);
-        for (const field of ['title', 'description', 'images.url']) {
+        for (const field of ['title', 'description', 'image']) {
             expect(asked).not.toContain(field);
         }
     });

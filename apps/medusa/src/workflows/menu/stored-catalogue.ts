@@ -34,7 +34,6 @@ import {
     type PriceRow,
     readMedusaPrices,
 } from '~/workflows/catalogue/write-price-change';
-import { freePiecesAt, readFreePieces } from '~/workflows/stock/stock-levels';
 
 import { type TextFacts, textFactsOf } from './dish-text';
 import { readLastVersions, readRatings } from './menu-history';
@@ -97,16 +96,33 @@ export type StoredProduct = z.infer<typeof StoredProduct>;
 
 const StoredProducts = z.object({ rows: z.array(StoredProduct) });
 
-const PRODUCTS = `
-    select "product"."id", "product"."title", "product"."updated_at",
-        "product"."subtitle", "product"."description", "product"."handle",
-        "product"."weight", "product"."metadata",
+const COLUMNS_OF_ITEM = `
         (
             select jsonb_build_object('value', "type"."value")
             from "product_type" as "type"
             where "type"."id" = "product"."type_id"
                 and "type"."deleted_at" is null
         ) as "type",
+        (
+            select jsonb_agg(jsonb_build_object('id', "link"."dish_term_id"))
+            from "product_product_dish_dish_term" as "link"
+            where "link"."product_id" = "product"."id"
+                and "link"."deleted_at" is null
+        ) as "dish_terms",
+        (
+            select jsonb_agg(
+                jsonb_build_object('id', "variant"."id", 'sku', "variant"."sku")
+                order by "variant"."id"
+            )
+            from "product_variant" as "variant"
+            where "variant"."product_id" = "product"."id"
+                and "variant"."deleted_at" is null
+        ) as "variants"`;
+
+const PRODUCTS = `
+    select "product"."id", "product"."title", "product"."updated_at",
+        "product"."subtitle", "product"."description", "product"."handle",
+        "product"."weight", "product"."metadata",
         (
             select jsonb_agg(jsonb_build_object(
                 'id', "image"."id",
@@ -135,21 +151,7 @@ const PRODUCTS = `
             where "link"."product_id" = "product"."id"
                 and "tag"."deleted_at" is null
         ) as "tags",
-        (
-            select jsonb_agg(jsonb_build_object('id', "link"."dish_term_id"))
-            from "product_product_dish_dish_term" as "link"
-            where "link"."product_id" = "product"."id"
-                and "link"."deleted_at" is null
-        ) as "dish_terms",
-        (
-            select jsonb_agg(
-                jsonb_build_object('id', "variant"."id", 'sku', "variant"."sku")
-                order by "variant"."id"
-            )
-            from "product_variant" as "variant"
-            where "variant"."product_id" = "product"."id"
-                and "variant"."deleted_at" is null
-        ) as "variants"
+        ${COLUMNS_OF_ITEM}
     from "product"
     where "product"."deleted_at" is null
         and ("product"."status" = :published or "product"."id" = :draftId)
@@ -163,6 +165,15 @@ const ProductNow = StoredProduct.pick({
     dish_terms: true,
 }).extend({ variants: manyOf(WithId) });
 export type ProductNow = z.infer<typeof ProductNow>;
+
+const ProductsNow = z.object({ rows: z.array(ProductNow) });
+
+const PRODUCTS_NOW = `
+    select "product"."id", "product"."handle",
+        ${COLUMNS_OF_ITEM}
+    from "product"
+    where "product"."deleted_at" is null and "product"."status" = ?
+    order by "product"."id"`;
 
 const StoredCategory = z.object({
     id: z.string(),
@@ -188,21 +199,26 @@ const StoredCategory = z.object({
 });
 export type StoredCategory = z.infer<typeof StoredCategory>;
 
-const StoredVariant = z.object({
-    id: z.string(),
-    allow_backorder: z.boolean(),
-    inventory_items: manyOf(
-        z.object({
-            inventory_item_id: z.string(),
-            inventory: z
-                .object({
-                    location_levels: manyOf(
-                        z.object({ location_id: z.string() }),
-                    ),
-                })
-                .nullish(),
-        }),
-    ),
+const COUNTED_STOCK = `
+    select distinct on ("variant"."id") "variant"."id",
+        coalesce("level"."stocked_quantity" - "level"."reserved_quantity", 0)
+            as "free"
+    from "product_variant" as "variant"
+    left join "product_variant_inventory_item" as "link"
+        on "link"."variant_id" = "variant"."id"
+        and "link"."deleted_at" is null
+    left join "inventory_item" as "item"
+        on "item"."id" = "link"."inventory_item_id"
+        and "item"."deleted_at" is null
+    left join "inventory_level" as "level"
+        on "level"."inventory_item_id" = "item"."id"
+        and "level"."deleted_at" is null
+    where "variant"."deleted_at" is null and "variant"."id" = any(?)
+        and "variant"."manage_inventory" and not "variant"."allow_backorder"
+    order by "variant"."id", "link"."id", "level"."id"`;
+
+const CountedStock = z.object({
+    rows: z.array(z.object({ free: z.coerce.number(), id: z.string() })),
 });
 
 const TermsOfChoices = z.array(
@@ -348,12 +364,10 @@ async function readProducts(
 }
 
 async function readProductsNow(scope: MedusaContainer): Promise<ProductNow[]> {
-    const { data } = await queryOf(scope).graph({
-        entity: 'product',
-        fields: ['id', 'handle', 'type.value', 'dish_terms.id', 'variants.id'],
-        filters: { status: ProductStatus.PUBLISHED },
-    });
-    return z.array(ProductNow).parse(data).filter(isShown);
+    const found: unknown = await scope
+        .resolve(ContainerRegistrationKeys.PG_CONNECTION)
+        .raw(PRODUCTS_NOW, [ProductStatus.PUBLISHED]);
+    return ProductsNow.parse(found).rows.filter(isShown);
 }
 
 export async function readCategories(
@@ -402,42 +416,13 @@ async function readStock(
     scope: MedusaContainer,
     variantIds: readonly string[],
 ): Promise<ReadonlyMap<string, number>> {
-    const { data } = await queryOf(scope).graph({
-        entity: 'product_variant',
-        fields: [
-            'id',
-            'allow_backorder',
-            'inventory_items.inventory_item_id',
-            'inventory_items.inventory.location_levels.location_id',
-        ],
-        filters: { id: [...variantIds], manage_inventory: true },
-    });
-    const counted = z
-        .array(StoredVariant)
-        .parse(data)
-        .filter(({ allow_backorder }) => !allow_backorder)
-        .map(({ id, inventory_items: items }) => {
-            const [item] = items;
-            const [level] = item?.inventory?.location_levels ?? [];
-            return {
-                id,
-                place:
-                    item && level
-                        ? {
-                              itemId: item.inventory_item_id,
-                              locationId: level.location_id,
-                          }
-                        : null,
-            };
-        });
-    const free = await readFreePieces(
-        scope,
-        counted.flatMap(({ place }) => place ?? []),
-    );
+    const found: unknown = await scope
+        .resolve(ContainerRegistrationKeys.PG_CONNECTION)
+        .raw(COUNTED_STOCK, [[...variantIds]]);
     return new Map(
-        counted.map(({ id, place }) => [
+        CountedStock.parse(found).rows.map(({ free, id }) => [
             id,
-            place ? Math.max(0, freePiecesAt(free, place)) : 0,
+            Math.max(0, free),
         ]),
     );
 }

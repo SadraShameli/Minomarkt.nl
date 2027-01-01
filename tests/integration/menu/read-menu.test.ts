@@ -288,6 +288,45 @@ it('knows the languages, addresses, photos and tags of a dish', async () => {
     expect(addresses?.current[pizzaId]).toEqual({ en: 'invented-pizza' });
 });
 
+it('counts the free pieces of a dish, and none without a place', async () => {
+    const products = shop.scope.resolve(Modules.PRODUCT);
+    const inventory = shop.scope.resolve(Modules.INVENTORY);
+    const [store] = await shop.scope.resolve(Modules.STORE).listStores();
+    const locationId = store?.default_location_id ?? '';
+    const counted = await makeProduct('proef-geteld', 5);
+    const placeless = await makeProduct('proef-zonder-plaats', 5);
+    for (const { variantId } of [counted, placeless]) {
+        await products.updateProductVariants(variantId, {
+            manage_inventory: true,
+        });
+    }
+    const item = await inventory.createInventoryItems({ title: 'Geteld' });
+    await shop.scope.resolve(ContainerRegistrationKeys.LINK).create({
+        [Modules.PRODUCT]: { variant_id: counted.variantId },
+        [Modules.INVENTORY]: { inventory_item_id: item.id },
+        data: { required_quantity: 1 },
+    });
+    await inventory.createInventoryLevels({
+        inventory_item_id: item.id,
+        location_id: locationId,
+        stocked_quantity: 7,
+    });
+    await inventory.createReservationItems({
+        inventory_item_id: item.id,
+        location_id: locationId,
+        quantity: 3,
+    });
+    const stockOf = async (id: string) =>
+        (await readCatalogue(shop.scope)).dishes.find((dish) => dish.id === id)
+            ?.stock;
+    expect(await stockOf(counted.id)).toBe(4);
+    expect(await stockOf(placeless.id)).toBe(0);
+    await products.updateProductVariants(counted.variantId, {
+        allow_backorder: true,
+    });
+    expect(await stockOf(counted.id)).toBeNull();
+});
+
 it('gives a draft only by its own id', async () => {
     const hasDraft = async (id: string | null) => {
         const { dishes } = await readCatalogue(shop.scope, id);
