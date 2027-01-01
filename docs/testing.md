@@ -45,7 +45,7 @@ Every test file belongs to exactly one of these commands: `tests/unit/test-scrip
 ## The programs of the browser tests
 
 - Playwright starts them from `tests/e2e/fixtures/own-programs.ts`: the pretend services, among them a receiver of error reports, the built Medusa, its worker, the render service and the compiled site, as the images start them. It stops them at the end.
-- Three Medusa servers share the work behind one address, `tests/e2e/share-medusa.ts`: one alone keeps ten browsers waiting.
+- Three Medusa servers share the work behind one address, `tests/e2e/share-medusa.ts`: one alone keeps eight browsers waiting.
 - Each checkout has twelve ports of its own, from 11000 to 18799. That file changes the addresses of `.env` for the programs and for the tests. A port that is taken stops the run; nothing that runs already is used.
 - The keys come from `.env`; the databases, Redis, photos and messages are the own ones of the run. A development shop may keep running.
 - `bun run test:e2e` builds the site with the address of that receiver. After a plain `bun run build` the test of the reports is skipped.

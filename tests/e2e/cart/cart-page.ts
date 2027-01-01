@@ -97,8 +97,11 @@ export class CartPage {
     }
 
     public async takeBack(name: string): Promise<void> {
-        await this.page.locator('[data-sonner-toast][data-front=true]').hover();
-        await this.undo(name).press('Enter');
+        const front = this.page.locator('[data-sonner-toast][data-front=true]');
+        await expect(async () => {
+            await front.hover({ timeout: 1000 });
+            await this.undo(name).press('Enter', { timeout: 1000 });
+        }).toPass();
     }
 
     public checkout(): Locator {

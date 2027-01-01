@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 
+import { pressCounts } from '../fixtures/ready.ts';
 import { expect } from '../fixtures/shop.ts';
 
 const COUNT_COOKIE = 'mino_cart_size';
@@ -36,6 +37,7 @@ export class OrderSteps {
         await this.page.goto(address);
         await this.orderButton().click();
         await this.isReady();
+        await pressCounts(this.page);
     }
 
     public async isReady(): Promise<void> {

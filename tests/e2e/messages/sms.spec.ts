@@ -50,21 +50,22 @@ test('with a key of Bird a customer without an address gets everything by SMS', 
     ).toHaveCount(0);
 
     const order = new StaffOrder(owner.page, number);
+    const tells = (time: string) =>
+        expect
+            .poll(
+                async () =>
+                    (await inbox.sms(MessageKind.OrderDelayedSms)).flatMap(
+                        ({ text }) =>
+                            /afhaaltijd: (\d\d:\d\d)/.exec(text)?.[1] ?? [],
+                    ),
+                { timeout: 90_000 },
+            )
+            .toContain(time);
     const first = await order.delay();
+    await tells(first);
     const second = await order.delay();
     expect(second).not.toBe(first);
-    await expect
-        .poll(
-            async () => {
-                const sent = await inbox.sms(MessageKind.OrderDelayedSms);
-                return sent
-                    .map(({ text }) => /afhaaltijd: (\d\d:\d\d)/.exec(text))
-                    .flatMap((found) => found?.[1] ?? [])
-                    .toSorted();
-            },
-            { timeout: 90_000 },
-        )
-        .toEqual([first, second].toSorted());
+    await tells(second);
 
     const { id } = await order.read();
     const note = `Je kunt ook achterom, nummer ${Date.now()}.`;

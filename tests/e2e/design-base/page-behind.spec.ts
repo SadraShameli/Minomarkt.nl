@@ -111,7 +111,9 @@ async function openAndCompare(
 ): Promise<Awaited<ReturnType<typeof placesOf>>> {
     await openReady(page, address);
     await prepare?.();
-    await opener.scrollIntoViewIfNeeded();
+    await expect(async () => {
+        await opener.scrollIntoViewIfNeeded({ timeout: 1000 });
+    }).toPass();
     await hasMoved(page);
     const before = await placesOf(page);
     expect(before.bar).toBeGreaterThan(0);

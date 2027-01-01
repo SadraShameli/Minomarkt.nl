@@ -53,6 +53,8 @@ function addressOf(place: (typeof PLACES)[number]): string {
     return `http://localhost:${portOf(place)}`;
 }
 
+export const MEDUSA_ADDRESSES = MEDUSAS.map(addressOf);
+
 const hasPretendServices = readMode() === ShopMode.Local;
 
 export const REPORTS_DSN = dsnAt(portOf('reports'));

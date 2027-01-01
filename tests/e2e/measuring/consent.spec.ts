@@ -332,9 +332,8 @@ test.describe('what is loaded', () => {
         await expect(page).toHaveURL(PRIVACY_PAGE);
         await letTimePass(page, services);
         expect(services.hits).toEqual([]);
-        const opener = await showOpener(page);
         await expect(async () => {
-            await opener.press('Enter');
+            await (await showOpener(page)).press('Enter');
             await expect(cardOf(page)).toBeVisible({ timeout: 2000 });
         }).toPass();
         await press(cardOf(page), 'Accepteren');

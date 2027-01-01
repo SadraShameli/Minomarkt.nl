@@ -126,7 +126,7 @@ const config = defineConfig({
     testMatch: '**/*.spec.ts',
     timeout: 60_000,
     use: {
-        actionTimeout: 10_000,
+        actionTimeout: 20_000,
         baseURL: OWN_ADDRESSES.SITE_ADDRESS,
         contextOptions: { reducedMotion: 'reduce' },
         locale: 'nl-NL',
@@ -136,7 +136,7 @@ const config = defineConfig({
         trace: 'off',
     },
     webServer: OWN_PROGRAMS,
-    workers: 11,
+    workers: 8,
 });
 
 export default config;

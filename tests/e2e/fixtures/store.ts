@@ -251,10 +251,11 @@ export class Store {
 
 export async function openStore(
     playwright: PlaywrightWorkerArgs['playwright'],
+    address = readSetting('MEDUSA_URL'),
 ): Promise<Store> {
     return new Store(
         await playwright.request.newContext({
-            baseURL: readSetting('MEDUSA_URL'),
+            baseURL: address,
             extraHTTPHeaders: {
                 'x-publishable-api-key': readSetting('MEDUSA_PUBLISHABLE_KEY'),
                 'x-site-key': readSetting('SITE_KEY'),
