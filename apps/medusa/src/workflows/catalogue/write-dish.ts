@@ -20,6 +20,7 @@ import type { VatClass } from '@minomarkt/shared/values/order';
 import { allInOrder } from '~/lib/do-each';
 import { DISH_MODULE } from '~/modules/dish/index';
 import type { DishService } from '~/modules/dish/service';
+import { VERSION_FOLLOWS } from '~/workflows/hooks/products';
 
 import { readDishVariantId } from './dish-variant';
 import { requireDetails, requirePublishableDish } from './may-publish';
@@ -284,6 +285,7 @@ export function writeDish(plan: DishPlan | WorkflowData<DishPlan>): void {
     ).then(() => {
         updateProductVariantsWorkflow.runAsStep({
             input: transform({ plan }, (data) => ({
+                additional_data: VERSION_FOLLOWS,
                 product_variants: data.plan.variant ? [data.plan.variant] : [],
             })),
         });

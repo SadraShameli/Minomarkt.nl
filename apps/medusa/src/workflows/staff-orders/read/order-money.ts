@@ -64,6 +64,11 @@ const COUNTED = {
     ],
 } as const satisfies { [Kind in keyof MoneyRows]: Columns<Kind> };
 
+const COUNTED_WITH_CHOICES = {
+    ...COUNTED,
+    lines: [...COUNTED.lines, 'choices'],
+} as const satisfies { [Kind in keyof MoneyRows]: Columns<Kind> };
+
 type Columns<Kind extends keyof MoneyRows> =
     readonly (keyof MoneyRows[Kind][number])[];
 
@@ -75,6 +80,11 @@ export type MoneyToCount = {
         (typeof COUNTED)[Kind][number] & keyof MoneyRows[Kind][number]
     >[];
 };
+
+export interface MoneyInShort extends MoneyToCount {
+    readonly lines: readonly (MoneyToCount['lines'][number] &
+        Pick<LineRow, 'choices'>)[];
+}
 
 export interface PaymentRows {
     readonly cash: readonly CashRow[];
@@ -98,7 +108,7 @@ function netOf(rows: readonly { readonly net_cents: number }[]): number {
 
 export function methodOf(
     record: Pick<OrderRow, 'way_to_pay'>,
-    { online }: Pick<MoneyRows, 'online'>,
+    { online }: Pick<MoneyToCount, 'online'>,
 ): PayMethod | null {
     const booked = online.findLast(
         ({ outcome }) => outcome === PaymentOutcome.Booked,
@@ -167,10 +177,12 @@ async function readPayments(
         payments.listRefundRecords(ofOrders, inOrder(columns.refunds)),
     ]);
     const chargebacks = Map.groupBy(
-        await payments.listChargebacks(
-            { mollie_payment_id: allOnline.map(({ id }) => id) },
-            inOrder(columns.chargebacks),
-        ),
+        allOnline.length === 0
+            ? []
+            : await payments.listChargebacks(
+                  { mollie_payment_id: allOnline.map(({ id }) => id) },
+                  inOrder(columns.chargebacks),
+              ),
         (chargeback) => chargeback.mollie_payment_id,
     );
     const online = byOrder(allOnline);
@@ -223,6 +235,13 @@ export function readMoneyToCount(
     orderIds: readonly string[],
 ): Promise<(orderId: string) => MoneyToCount> {
     return readMoney(scope, orderIds, COUNTED);
+}
+
+export function readMoneyInShort(
+    scope: MedusaContainer,
+    orderIds: readonly string[],
+): Promise<(orderId: string) => MoneyInShort> {
+    return readMoney(scope, orderIds, COUNTED_WITH_CHOICES);
 }
 
 const MOLLIE_WAITS_MINUTES = 60;

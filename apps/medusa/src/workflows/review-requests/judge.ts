@@ -85,8 +85,9 @@ export const FINAL_STATES = {
 } as const satisfies Readonly<Partial<Record<ReviewSkip, ReviewRequestState>>>;
 
 export interface OrderToJudge {
+    readonly email: string | null;
+    readonly hasDishes: () => Promise<boolean>;
     readonly now: Date;
-    readonly order: CustomerOrder;
     readonly record: OrderRow;
     readonly settings: ReviewsSettings;
 }
@@ -120,11 +121,11 @@ export async function judgeOrder(
     scope: MedusaContainer,
     given: OrderToJudge,
 ): Promise<ReviewSkip | null> {
-    const { order, record, settings } = given;
+    const { hasDishes, record, settings } = given;
     if (record.state !== OrderState.PickedUp) {
         return ReviewSkip.NotPickedUp;
     }
-    const { email } = await readUsable(scope, { email: order.contact.email });
+    const { email } = await readUsable(scope, { email: given.email });
     if (email === null) {
         return ReviewSkip.NoAddress;
     }
@@ -134,10 +135,7 @@ export async function judgeOrder(
     if (await hasRefusal(scope, record.email_key, RefusalKind.Review)) {
         return ReviewSkip.Stopped;
     }
-    if (
-        dishesToReview(order, record.access_key).length === 0 &&
-        settings.googleUrl === ''
-    ) {
+    if (settings.googleUrl === '' && !(await hasDishes())) {
         return ReviewSkip.NothingToAsk;
     }
     return (await wasAskedRecently(scope, given))

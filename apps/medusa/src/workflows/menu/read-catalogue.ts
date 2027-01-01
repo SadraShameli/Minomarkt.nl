@@ -24,7 +24,11 @@ import {
     PriceRule,
     TermKind,
 } from '@minomarkt/shared/values/catalogue';
-import { DEFAULT_LOCALE, type Locale } from '@minomarkt/shared/values/locale';
+import {
+    DEFAULT_LOCALE,
+    type Locale,
+    LOCALES,
+} from '@minomarkt/shared/values/locale';
 
 import { textOrNull } from '~/lib/text-or-null';
 import { fieldsOfCategory } from '~/workflows/catalogue/read/read-category';
@@ -43,8 +47,8 @@ import {
     preorderOf,
 } from './dish-state';
 import { namesOfIngredients } from './dish-text';
-import { storedInLanguage } from './in-language';
-import { readEveryAddress } from './local-addresses';
+import { storedInLanguage, withTranslationsOf } from './in-language';
+import { addressesIn, readEveryAddress } from './local-addresses';
 import {
     type PhotoFacts,
     type ProductNow,
@@ -753,15 +757,29 @@ export type CatalogueReader = (language: Locale) => Promise<Menu>;
 export async function openCatalogue(
     scope: MedusaContainer,
     draftId: string | null = null,
+    languages: readonly Locale[] = LOCALES,
 ): Promise<CatalogueReader> {
     const now = new Date();
     const [addresses, stored] = await Promise.all([
         readEveryAddress(scope),
         readStoredCatalogue(scope, draftId, now),
     ]);
+    let reading: Promise<MedusaContainer> | null = null;
+    const inWords = async (language: Locale): Promise<StoredCatalogue> => {
+        reading ??= withTranslationsOf(
+            scope,
+            languages.filter((one) => one !== DEFAULT_LOCALE),
+        );
+        return storedInLanguage(
+            await reading,
+            language,
+            stored,
+            addressesIn(addresses, language),
+        );
+    };
     return async (language) => ({
         ...assembleCatalogue(
-            await storedInLanguage(scope, language, stored),
+            language === DEFAULT_LOCALE ? stored : await inWords(language),
             now,
         ),
         addresses,
@@ -773,6 +791,6 @@ export async function readCatalogue(
     draftId: string | null = null,
     language: Locale = DEFAULT_LOCALE,
 ): Promise<Menu> {
-    const readIn = await openCatalogue(scope, draftId);
+    const readIn = await openCatalogue(scope, draftId, [language]);
     return readIn(language);
 }

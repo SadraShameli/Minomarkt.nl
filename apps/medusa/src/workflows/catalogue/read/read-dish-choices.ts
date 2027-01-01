@@ -15,7 +15,8 @@ import {
     readDishChoiceRows,
 } from '~/workflows/catalogue/write-dish-choices';
 import { readMedusaPrices } from '~/workflows/catalogue/write-price-change';
-import { readCatalogue } from '~/workflows/menu/read-catalogue';
+import { assembleSale } from '~/workflows/menu/read-catalogue';
+import { readStoredSale } from '~/workflows/menu/stored-catalogue';
 
 export interface OwnChoice {
     readonly available: boolean | null;
@@ -77,21 +78,22 @@ export async function readDishChoices(
     dishId: string,
 ): Promise<DishChoicesForOwner> {
     const service = scope.resolve<ChoicesService>(CHOICES_MODULE);
+    const now = new Date();
     const rows = await readDishChoiceRows(scope, dishId);
     const groupIds = rows.groups.map(({ group_id }) => group_id);
-    const [groups, choices, menu] = await Promise.all([
+    const [groups, choices, stored] = await Promise.all([
         service.listChoiceGroups({ id: groupIds }),
         service.listChoices(
             { group_id: groupIds },
             { order: { position: 'ASC', id: 'ASC' } },
         ),
-        readCatalogue(scope, dishId),
+        readStoredSale(scope, now, [dishId], dishId),
     ]);
     const [prices, stock] = await Promise.all([
         readMedusaPrices(
             scope,
             choices.map(({ variant_id }) => variant_id),
-            new Date(),
+            now,
         ),
         readVariantStock(
             scope,
@@ -99,9 +101,9 @@ export async function readDishChoices(
         ),
     ]);
     const startIds = new Set(
-        menu.dishes
-            .find(({ id }) => id === dishId)
-            ?.choiceGroups.flatMap((group) => group.choices)
+        assembleSale(stored, now)
+            .flatMap(({ choiceGroups }) => choiceGroups)
+            .flatMap(({ choices: offered }) => offered)
             .filter(({ startAnswer }) => startAnswer)
             .map(({ id }) => id),
     );

@@ -1,8 +1,9 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { Modules } from '@medusajs/framework/utils';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import { TermKind } from '@minomarkt/shared/values/catalogue';
 
-import { mapTogether } from '~/lib/do-each';
+import { throwProblem } from '~/lib/problem';
 import { CHOICES_MODULE } from '~/modules/choices/index';
 import type { ChoicesService } from '~/modules/choices/service';
 import { DISH_MODULE } from '~/modules/dish/index';
@@ -19,10 +20,10 @@ import {
     SEEN_STOCK_TITLE,
     STOCK_FIELD,
 } from './dish-columns';
-import { readDishVariantId } from './dish-variant';
+import { readDishVariantIds } from './dish-variant';
 import { readDishList } from './read/read-dishes';
-import { readDishStock } from './set-dish-stock';
-import { readDishContent } from './write-version';
+import { countedStock, readVariantStock } from './variant-stock';
+import { readDishContents } from './write-version';
 
 const EVERYTHING = { take: null } as const;
 
@@ -31,15 +32,22 @@ export interface Sheets {
     readonly sheets: readonly DishSheet[];
 }
 
-async function readSheet(
+async function readEverySheet(
     scope: MedusaContainer,
-    id: string,
-): Promise<DishSheet> {
-    const [dish, stock] = await Promise.all([
-        readDishContent(scope, id),
-        readDishStock(scope, await readDishVariantId(scope, id)),
+    ids: readonly string[],
+): Promise<DishSheet[]> {
+    const [contents, variantIds] = await Promise.all([
+        readDishContents(scope, ids),
+        readDishVariantIds(scope, ids),
     ]);
-    return { dish, id, stock: stock.number };
+    const stock = await readVariantStock(scope, [...variantIds.values()]);
+    return ids.map((id) => {
+        const dish = contents.get(id);
+        const variantId = variantIds.get(id);
+        return dish && variantId
+            ? { dish, id, stock: countedStock(stock.get(variantId)) }
+            : throwProblem(ProblemCode.NotFound, {});
+    });
 }
 
 export async function readSheets(scope: MedusaContainer): Promise<Sheets> {
@@ -69,7 +77,10 @@ export async function readSheets(scope: MedusaContainer): Promise<Sheets> {
     ]);
     const termsOf = (kind: TermKind) =>
         makeNameBook(terms.filter((term) => term.kind === kind));
-    const sheets = await mapTogether(dishes, ({ id }) => readSheet(scope, id));
+    const sheets = await readEverySheet(
+        scope,
+        dishes.map(({ id }) => id),
+    );
     return {
         books: {
             [NameKind.Allergen]: termsOf(TermKind.Allergen),

@@ -1,4 +1,9 @@
-import { ProductStatus } from '@medusajs/framework/utils';
+import {
+    Modules,
+    PriceListStatus,
+    PriceListType,
+    ProductStatus,
+} from '@medusajs/framework/utils';
 import { tellTurnedOffers } from '@minomarkt/medusa/src/jobs/offers';
 import { calculateCart } from '@minomarkt/medusa/src/workflows/cart/apply-amounts';
 import { readCart } from '@minomarkt/medusa/src/workflows/cart/read-cart';
@@ -13,6 +18,7 @@ import {
     saveDish,
 } from '@minomarkt/medusa/src/workflows/catalogue/save-dish';
 import type { DishChange } from '@minomarkt/medusa/src/workflows/catalogue/schemas';
+import { readMedusaPrices } from '@minomarkt/medusa/src/workflows/catalogue/write-price-change';
 import { readDishContent } from '@minomarkt/medusa/src/workflows/catalogue/write-version';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import { ShopProblem } from '@minomarkt/shared/shapes/problem';
@@ -340,6 +346,67 @@ describe("Medusa's own form for a price list", () => {
         });
         expect(await offerOf(two)).toBeUndefined();
         expect((await historyOf(two)).at(-1)).toBeNull();
+    });
+});
+
+describe('the price that counts', () => {
+    const PriceSets = z.array(z.object({ price_set_id: z.string() }));
+
+    async function priceSetOf({ variantId }: Dish): Promise<string> {
+        const { data } = await shop.scope.resolve('query').graph({
+            entity: 'product_variant_price_set',
+            fields: ['price_set_id'],
+            filters: { variant_id: variantId },
+        });
+        return PriceSets.parse(data)[0]?.price_set_id ?? '';
+    }
+
+    const read = async (dish: Dish) =>
+        (await readMedusaPrices(shop.scope, [dish.variantId], new Date())).get(
+            dish.variantId,
+        );
+
+    it.each([
+        ['from five pieces', { min_quantity: 5 }],
+        ['up to five pieces', { max_quantity: 5 }],
+        ['for one region', { rules: { region_id: 'reg_1' } }],
+        ['in dollars', { currency_code: 'usd' }],
+    ])('is never one %s', async (_name, limits) => {
+        const dish = await makeDish('Voor iedereen');
+        const pricing = shop.scope.resolve(Modules.PRICING);
+        const priceSetId = await priceSetOf(dish);
+        const price = { amount: 5, currency_code: 'eur', ...limits };
+        await pricing.addPrices([{ priceSetId, prices: [price] }]);
+        await pricing.createPriceLists([
+            {
+                description: 'Verzonnen actie',
+                prices: [{ ...price, price_set_id: priceSetId }],
+                status: PriceListStatus.ACTIVE,
+                title: 'Niet voor iedereen',
+                type: PriceListType.SALE,
+            },
+        ]);
+        expect(await read(dish)).toEqual({
+            offers: [],
+            priceCents: 1000,
+            productId: dish.id,
+        });
+    });
+
+    it('has the days of an offer, and nothing of a removed one', async () => {
+        const dish = await makeDish('Met dagen');
+        const listId = await makeList([dish], {
+            ends_at: '2099-01-09T10:00:00.000Z',
+        });
+        expect((await read(dish))?.offers).toEqual([
+            {
+                from: null,
+                offerCents: 800,
+                to: new Date('2099-01-09T10:00:00.000Z'),
+            },
+        ]);
+        await asOwner('DELETE', `${LISTS}/${listId}`);
+        expect((await read(dish))?.offers).toEqual([]);
     });
 });
 

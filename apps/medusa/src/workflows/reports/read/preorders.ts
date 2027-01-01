@@ -2,7 +2,7 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { dayOf, timeOf } from '@minomarkt/shared/dates';
 import { shortDayText } from '@minomarkt/shared/format';
-import type { Dish, Preorder } from '@minomarkt/shared/shapes/catalogue';
+import type { Preorder } from '@minomarkt/shared/shapes/catalogue';
 import type { ReportBlock, ReportView } from '@minomarkt/shared/shapes/report';
 import { DishAvailability } from '@minomarkt/shared/values/catalogue';
 import { AmountPart, OrderState } from '@minomarkt/shared/values/order';
@@ -11,7 +11,8 @@ import { z } from 'zod';
 
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
-import { readCatalogue } from '~/workflows/menu/read-catalogue';
+import { assembleSale, type SaleDish } from '~/workflows/menu/read-catalogue';
+import { readStoredSale } from '~/workflows/menu/stored-catalogue';
 
 import { readReportOrders, ReportDate } from './order-facts';
 import {
@@ -56,7 +57,7 @@ interface Pieces {
 }
 
 interface PreorderDish {
-    readonly dish: Dish;
+    readonly dish: SaleDish;
     readonly preorder: Preorder;
 }
 
@@ -67,9 +68,9 @@ function keyOf(day: string, dishId: string): string {
 async function readUpcoming(
     scope: MedusaContainer,
     today: string,
+    now: Date,
 ): Promise<PreorderDish[]> {
-    const { dishes } = await readCatalogue(scope);
-    return dishes
+    return assembleSale(await readStoredSale(scope, now), now)
         .flatMap((dish) =>
             dish.preorder !== null && dish.preorder.day >= today
                 ? [{ dish, preorder: dish.preorder }]
@@ -179,7 +180,7 @@ export async function readPreorders(
     now: Date = new Date(),
 ): Promise<ReportView> {
     const today = dayOf(now);
-    const upcoming = await readUpcoming(scope, today);
+    const upcoming = await readUpcoming(scope, today, now);
     const lastDay = upcoming.at(-1)?.preorder.day;
     const pieces =
         lastDay === undefined

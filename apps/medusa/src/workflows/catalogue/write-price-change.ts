@@ -12,7 +12,7 @@ import { DISH_MODULE } from '~/modules/dish/index';
 import type { PriceChange } from '~/modules/dish/models/price-change';
 import type { DishService } from '~/modules/dish/service';
 
-import { isOver, readPrices, type StoredPrice } from './offer-rows';
+import { isOver } from './offer-rows';
 import { readSubjects, sendDishChanged } from './subjects';
 
 const CURRENCY = 'eur';
@@ -50,14 +50,57 @@ export interface WrittenPrices {
     readonly productIds: readonly string[];
 }
 
-const StoredVariant = z.object({
-    id: z.string(),
+const PRICES = `
+    select "variant"."id" as "variant_id", "variant"."product_id",
+        "price"."amount",
+        case when "list"."id" is not null then jsonb_build_object(
+            'type', "list"."type",
+            'status', "list"."status",
+            'startsAt', "list"."starts_at",
+            'endsAt', "list"."ends_at"
+        ) end as "list"
+    from "product_variant" as "variant"
+    join "product_variant_price_set" as "link"
+        on "link"."variant_id" = "variant"."id"
+        and "link"."deleted_at" is null
+    join "price_set" as "set"
+        on "set"."id" = "link"."price_set_id" and "set"."deleted_at" is null
+    join "price"
+        on "price"."price_set_id" = "set"."id"
+        and "price"."deleted_at" is null
+    left join "price_list" as "list"
+        on "list"."id" = "price"."price_list_id"
+        and "list"."deleted_at" is null
+    where "variant"."deleted_at" is null and "variant"."id" = any(?)
+        and "price"."currency_code" = ?
+        and "price"."min_quantity" is null
+        and "price"."max_quantity" is null
+        and not exists (
+            select from "price_rule" as "rule"
+            where "rule"."price_id" = "price"."id"
+                and "rule"."deleted_at" is null
+        )
+    order by "variant"."id", "price"."id"`;
+
+const PriceOfList = z.object({
+    amount: z.string(),
+    list: z
+        .object({
+            endsAt: z.coerce.date().nullable(),
+            startsAt: z.coerce.date().nullable(),
+            status: z.enum(PriceListStatus),
+            type: z.enum(PriceListType),
+        })
+        .nullable(),
     product_id: z.string(),
-    price_set: z.object({ id: z.string() }).nullish(),
+    variant_id: z.string(),
 });
+type PriceOfList = z.infer<typeof PriceOfList>;
+
+const PricesOfLists = z.object({ rows: z.array(PriceOfList) });
 
 function toMedusaPrice(
-    prices: readonly StoredPrice[],
+    prices: readonly PriceOfList[],
     now: Date,
 ): MedusaPrice | null {
     const normal = prices.find(({ list }) => list === null);
@@ -84,29 +127,17 @@ export async function readMedusaPrices(
     variantIds: readonly string[],
     now: Date,
 ): Promise<ReadonlyMap<string, PriceOfVariant>> {
-    const { data } = await scope
-        .resolve(ContainerRegistrationKeys.QUERY)
-        .graph({
-            entity: 'variant',
-            fields: ['id', 'product_id', 'price_set.id'],
-            filters: { id: [...variantIds] },
-        });
-    const variants = z.array(StoredVariant).parse(data);
-    const stored = await readPrices(scope, {
-        currency_code: CURRENCY,
-        price_set_id: variants.flatMap(({ price_set }) =>
-            price_set ? [price_set.id] : [],
-        ),
-    });
-    const prices = stored.filter(({ hasLimits }) => !hasLimits);
+    const { rows } = PricesOfLists.parse(
+        await scope
+            .resolve(ContainerRegistrationKeys.PG_CONNECTION)
+            .raw(PRICES, [[...variantIds], CURRENCY]),
+    );
+    const ofVariants = Map.groupBy(rows, ({ variant_id }) => variant_id);
     return new Map(
-        variants.flatMap((variant): [string, PriceOfVariant][] => {
-            const { id, price_set, product_id } = variant;
-            const price = toMedusaPrice(
-                prices.filter(({ priceSetId }) => priceSetId === price_set?.id),
-                now,
-            );
-            return price ? [[id, { ...price, productId: product_id }]] : [];
+        [...ofVariants].flatMap(([id, prices]): [string, PriceOfVariant][] => {
+            const price = toMedusaPrice(prices, now);
+            const productId = prices[0]?.product_id;
+            return price && productId ? [[id, { ...price, productId }]] : [];
         }),
     );
 }
@@ -216,8 +247,12 @@ export async function keepPrices(
     scope: MedusaContainer,
     variantIds: readonly string[],
     eventGroupId?: string,
+    { versionFollows = false }: { readonly versionFollows?: boolean } = {},
 ): Promise<WrittenPrices> {
     const written = await recordPrices(scope, variantIds);
+    if (versionFollows) {
+        return written;
+    }
     try {
         await sendDishChanged(
             scope,

@@ -1,8 +1,12 @@
+import type { MedusaContainer } from '@medusajs/framework/types';
 import { Locale } from '@minomarkt/shared/values/locale';
 import { describe, expect, it, vi } from 'vitest';
 
 import { DISH_MODULE } from '~/modules/dish/index';
-import { storedInLanguage } from '~/workflows/menu/in-language';
+import {
+    storedInLanguage,
+    withTranslationsOf,
+} from '~/workflows/menu/in-language';
 import type { StoredProduct } from '~/workflows/menu/stored-catalogue';
 
 import { translatedScope } from './translated-scope';
@@ -100,5 +104,46 @@ describe('a dish in another language', () => {
             STORED,
         );
         expect(packages[0]?.images[0]?.metadata?.alternativeText).toBe('Patat');
+    });
+});
+
+describe('the menu in many languages', () => {
+    it('reads all words with one question', async () => {
+        const graph = vi.fn(async () => ({
+            data: [
+                {
+                    locale_code: 'en',
+                    reference_id: 'dish_1',
+                    translations: { title: 'Fries' },
+                },
+                {
+                    locale_code: 'pl',
+                    reference_id: 'dish_1',
+                    translations: { title: 'Frytki' },
+                },
+                {
+                    locale_code: 'de',
+                    reference_id: 'dish_1',
+                    translations: { title: ' ' },
+                },
+            ],
+        }));
+        const known = await withTranslationsOf(
+            { resolve: () => ({ graph }) } as unknown as MedusaContainer,
+            [Locale.English, Locale.Polish, Locale.German],
+        );
+        const titleIn = async (language: Locale) => {
+            const { packages } = await storedInLanguage(
+                known,
+                language,
+                STORED,
+                new Map(),
+            );
+            return packages[0]?.title;
+        };
+        expect(await titleIn(Locale.English)).toBe('Fries');
+        expect(await titleIn(Locale.Polish)).toBe('Frytki');
+        expect(await titleIn(Locale.German)).toBe('Patat');
+        expect(graph).toHaveBeenCalledOnce();
     });
 });

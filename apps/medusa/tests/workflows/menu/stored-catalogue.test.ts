@@ -1,5 +1,5 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
-import { ContainerRegistrationKeys, Modules } from '@medusajs/framework/utils';
+import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
 
 import { PACKAGE_TYPE } from '~/lib/hidden-products';
@@ -47,7 +47,10 @@ const GROUPS = [
     { group_id: 'secret', product_id: 'draft' },
 ];
 
-function shopWith(products: readonly object[], vat = Promise.resolve(null)) {
+function shopWith(
+    products: readonly ReturnType<typeof product>[],
+    vat = Promise.resolve(null),
+) {
     const wanted = (rows: readonly { readonly product_id: string }[]) =>
         vi.fn(async ({ product_id }: { product_id?: string[] }) =>
             rows.filter((row) => product_id?.includes(row.product_id) ?? true),
@@ -90,13 +93,6 @@ function shopWith(products: readonly object[], vat = Promise.resolve(null)) {
             listDishTerms: async () => [],
             listPriceChanges,
         },
-        [Modules.TAX]: {
-            listTaxRateRules: async () => {
-                asked.push('vat');
-                await vat;
-                return [];
-            },
-        },
         [PACKAGES_MODULE]: {
             listPackageDetails: wanted([
                 { product_id: 'box' },
@@ -108,8 +104,29 @@ function shopWith(products: readonly object[], vat = Promise.resolve(null)) {
             },
         },
         [ContainerRegistrationKeys.PG_CONNECTION]: {
-            raw: async () => {
-                asked.push('history');
+            raw: async (
+                question: string,
+                about?: { onlyIds?: string[] | null },
+            ) => {
+                if (question.includes('from "product_type"')) {
+                    asked.push(
+                        ...question
+                            .matchAll(/"(\w+)"/g)
+                            .map(([, name = '']) => name),
+                    );
+                    const ids = about?.onlyIds;
+                    return {
+                        rows: products.filter(
+                            ({ id }) => ids?.includes(id) ?? true,
+                        ),
+                    };
+                }
+                if (question.includes('"tax_rate_rule"')) {
+                    asked.push('vat');
+                    await vat;
+                } else if (!question.includes('"inventory_level"')) {
+                    asked.push('history');
+                }
                 return { rows: [] };
             },
         },
@@ -201,7 +218,7 @@ describe('what is stored of the menu', () => {
         expect(stored.dishes.map(({ id }) => id)).toEqual(['soup']);
         expect(stored.packages.map(({ id }) => id)).toEqual(['box']);
         expect(stored.prices.get('variant_soup')?.priceCents).toBe(1000);
-        for (const field of ['title', 'description', 'images.url']) {
+        for (const field of ['title', 'description', 'image']) {
             expect(asked).not.toContain(field);
         }
     });

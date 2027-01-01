@@ -17,7 +17,7 @@ import type { OrdersService } from '~/modules/orders/service';
 import { PICKUP_MODULE } from '~/modules/pickup/index';
 import type { PickupService } from '~/modules/pickup/service';
 
-import { bookingOfNow } from './order-facts';
+import { readBookedTimes } from './order-facts';
 import { readInShort } from './order-in-short';
 
 export const BoardGroup = {
@@ -116,15 +116,15 @@ export function isInFilter(
     filter: BoardFilter,
     now: Date,
 ): boolean {
+    if (filter === BoardFilter.All) {
+        return true;
+    }
     const group = groupOf(order, now);
     const isSoon =
         order.pickup !== null &&
         momentOf(order.pickup.day, order.pickup.start) <
             addMinutes(now, SOON_MINUTES);
     switch (filter) {
-        case BoardFilter.All: {
-            return true;
-        }
         case BoardFilter.Now: {
             return (
                 group === BoardGroup.Late ||
@@ -156,9 +156,10 @@ function sortKeyOf({ number, pickup, placedAt }: OrderInShort): string {
 }
 
 function byTime(orders: readonly OrderInShort[]): OrderInShort[] {
-    return orders.toSorted((one, other) =>
-        sortKeyOf(one).localeCompare(sortKeyOf(other)),
-    );
+    return orders
+        .map((order) => ({ key: sortKeyOf(order), order }))
+        .toSorted((one, other) => one.key.localeCompare(other.key))
+        .map(({ order }) => order);
 }
 
 function sumOf(orders: readonly OrderInShort[]): Cents {
@@ -238,12 +239,13 @@ export function toHandOver(
     orders: readonly OrderInShort[],
     now: Date,
 ): string[] {
-    return byTime(orders)
-        .filter(
+    const today = dayOf(now);
+    return byTime(
+        orders.filter(
             ({ pickup, state }) =>
-                state === OrderState.Ready && pickup?.day === dayOf(now),
-        )
-        .map(({ id }) => id);
+                state === OrderState.Ready && pickup?.day === today,
+        ),
+    ).map(({ id }) => id);
 }
 
 async function readPlannedOn(
@@ -261,14 +263,8 @@ async function readPlannedOn(
     if (orderIds.length === 0) {
         return [];
     }
-    const all = await pickup.listPickupBookings(
-        { order_id: orderIds },
-        { order: { created_at: 'DESC', id: 'DESC' } },
-    );
-    const ofOrders = Map.groupBy(all, ({ order_id }) => order_id);
-    return orderIds.filter(
-        (id) => bookingOfNow(ofOrders.get(id) ?? [])?.day === day,
-    );
+    const bookingOf = await readBookedTimes(scope, orderIds);
+    return orderIds.filter((id) => bookingOf(id)?.day === day);
 }
 
 async function readRecords(
