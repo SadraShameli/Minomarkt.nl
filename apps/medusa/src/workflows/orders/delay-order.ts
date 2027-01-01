@@ -6,6 +6,7 @@ import {
     WorkflowResponse,
 } from '@medusajs/framework/workflows-sdk';
 import { addMinutes } from '@minomarkt/shared/dates';
+import { DELAY_MINUTES } from '@minomarkt/shared/pickup-steps';
 import type { DelayOrderInput } from '@minomarkt/shared/shapes/order';
 import { OrderState } from '@minomarkt/shared/values/order';
 import { StaffAction } from '@minomarkt/shared/values/staff-actions';
@@ -13,7 +14,7 @@ import { StaffAction } from '@minomarkt/shared/values/staff-actions';
 import { MoveKind } from '~/modules/pickup/stored-move';
 import { TimeRule } from '~/modules/pickup/times';
 
-import { DELAY_MINUTES, followMove } from './follow-move';
+import { followMove } from './follow-move';
 import { moveBooking, putBookingBack, readMovableOrder } from './move-booking';
 import { checkedOrderId, orRefuse } from './staff-step';
 import { withWholeOrder } from './whole-order';
