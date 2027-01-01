@@ -6,6 +6,7 @@ const CONTENT_FIT = '--kit-fit';
 const LETTER_FIT = '--kit-letter-fit';
 const TITLE_FIT = '--kit-title-fit';
 const ROUNDING = 1;
+const PHOTO_IN_FIXED_BOX = 'img[data-nimg="fill"]';
 
 function findAll(root: HTMLElement, mark: string): HTMLElement[] {
     return [...root.querySelectorAll<HTMLElement>(`[${CSS.escape(mark)}]`)];
@@ -67,11 +68,27 @@ export function useFitScale(rootRef: RefObject<HTMLElement | null>): void {
         }
         let fittedSize = '';
         const sizeOf = () => `${root.clientWidth}x${root.clientHeight}`;
+        const markReady = () => {
+            root.toggleAttribute(
+                'data-fit-ready',
+                fittedSize !== '' && isComplete(root),
+            );
+        };
         const refit = () => {
             if (root.getClientRects().length > 0) {
                 fitSheet(root);
                 fittedSize = sizeOf();
-                root.toggleAttribute('data-fit-ready', isComplete(root));
+                markReady();
+            }
+        };
+        const followPhoto = ({ target }: Event) => {
+            if (
+                target instanceof Element &&
+                target.matches(PHOTO_IN_FIXED_BOX)
+            ) {
+                markReady();
+            } else {
+                refit();
             }
         };
         const changes = new MutationObserver(refit);
@@ -85,7 +102,7 @@ export function useFitScale(rootRef: RefObject<HTMLElement | null>): void {
 
         refit();
         document.fonts.addEventListener('loadingdone', refit, { signal });
-        root.addEventListener('load', refit, { capture: true, signal });
+        root.addEventListener('load', followPhoto, { capture: true, signal });
         root.addEventListener('error', refit, { capture: true, signal });
         changes.observe(root, {
             characterData: true,

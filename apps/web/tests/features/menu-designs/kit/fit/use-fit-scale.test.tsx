@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react';
+import { fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Sheet } from '~/features/menu-designs/kit/sheet';
@@ -85,6 +85,33 @@ describe('a sheet that fits its letters', () => {
         fonts.status = 'loaded';
         fonts.dispatchEvent(new Event('loadingdone'));
         expect(sheet.dataset.fitReady).toBeDefined();
+    });
+
+    it('does not fit again for a photo that fills its box', () => {
+        pretendSizes(() => false);
+        fonts.status = 'loaded';
+        const isComplete = vi
+            .spyOn(HTMLImageElement.prototype, 'complete', 'get')
+            .mockReturnValue(false);
+        const { container, getByAltText } = render(
+            <Sheet>
+                <img alt="Pizza" data-nimg="fill" />
+                <img alt="Mino" />
+            </Sheet>,
+        );
+        const sheet = sheetOf(container);
+        const fit = vi.spyOn(sheet.style, 'setProperty');
+        fireEvent.load(getByAltText('Pizza'));
+        expect(fit).not.toHaveBeenCalled();
+        expect(sheet.dataset.fitReady).toBeUndefined();
+
+        isComplete.mockReturnValue(true);
+        fireEvent.load(getByAltText('Pizza'));
+        expect(fit).not.toHaveBeenCalled();
+        expect(sheet.dataset.fitReady).toBeDefined();
+
+        fireEvent.load(getByAltText('Mino'));
+        expect(fit).toHaveBeenCalled();
     });
 
     it('stops listening when it goes', () => {
