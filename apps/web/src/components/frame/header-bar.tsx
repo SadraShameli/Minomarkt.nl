@@ -41,10 +41,6 @@ const menus = onDemand(async () => {
     return loaded;
 });
 
-function loadAhead(): void {
-    menus.load().catch(() => undefined);
-}
-
 const HOVER = 'trigger-hover';
 const PRESS_BESIDE = 'outside-press';
 const SEARCH_FIELD = '[data-slot="navigation-menu-popup"] input';
@@ -79,6 +75,7 @@ export function HeaderBar({
     const [panel, setPanel] = useState<string | null>(null);
     const [isMenuOpen, setMenuOpen] = useState(false);
     const [wasOpened, setWasOpened] = useState(false);
+    const [isHeld, setHeld] = useState(false);
     const isWide = useMatches(WIDE);
     const pathname = usePathname();
     const [shownPage, setShownPage] = useState(pathname);
@@ -95,6 +92,13 @@ export function HeaderBar({
     const focusOpener = (): void => {
         bar?.querySelector<HTMLElement>(OPENED)?.focus({ preventScroll: true });
     };
+    const reach = (): void => {
+        menus.load().catch(() => undefined);
+        setHeld(true);
+        const letGo = () => window.setTimeout(() => setHeld(false), 0);
+        window.addEventListener('pointerup', letGo, { once: true });
+        window.addEventListener('pointercancel', letGo, { once: true });
+    };
     useLatePart(menus, isWide);
     const loaded = useLatePart(menus, panel !== null, () => {
         if (panel === SEARCH_PANEL && navigator.onLine) {
@@ -105,7 +109,7 @@ export function HeaderBar({
         setPanel(null);
         showMissingPart();
     });
-    const isReplaced = loaded !== null && (isWide || wasOpened);
+    const isReplaced = loaded !== null && (isWide || wasOpened) && !isHeld;
 
     useEffect(() => {
         const wide = window.matchMedia(WIDE);
@@ -205,7 +209,7 @@ export function HeaderBar({
                             {!isReplaced && (
                                 <StillMainMenu
                                     items={items}
-                                    onReach={loadAhead}
+                                    onReach={reach}
                                     onShow={setPanel}
                                     panel={panel}
                                 />
@@ -216,7 +220,7 @@ export function HeaderBar({
                             <div className="contents" ref={setSearchPlace}>
                                 {!isReplaced && (
                                     <StillSearchButton
-                                        onReach={loadAhead}
+                                        onReach={reach}
                                         onShow={setPanel}
                                         panel={panel}
                                     />

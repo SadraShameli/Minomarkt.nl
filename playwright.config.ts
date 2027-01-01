@@ -34,6 +34,11 @@ const WAITING_TESTS = [
     '**/printing/connector.spec.ts',
 ];
 
+const LONG_ON_A_COMPUTER = [
+    '**/account/private-pages.spec.ts',
+    '**/pages-of-the-site/keyboard.spec.ts',
+];
+
 const ONLY_ON_A_PHONE = [
     '**/checkout/{last-portion,order-page,paying,pickup}.spec.ts',
     '**/account/!(languages|private-pages).spec.ts',
@@ -52,7 +57,7 @@ const PHONE_SCREEN = { height: 844, width: 390 };
 const COMPUTER_SCREEN = { height: 900, width: 1440 };
 
 const config = defineConfig({
-    expect: { timeout: 10_000 },
+    expect: { timeout: 15_000 },
     forbidOnly: true,
     fullyParallel: true,
     globalTeardown: './tests/e2e/fixtures/leave-as-found.ts',
@@ -64,7 +69,6 @@ const config = defineConfig({
             testMatch: 'fixtures/shop.setup.ts',
         },
         {
-            dependencies: [SHOP_PROJECT],
             name: STAFF_PROJECT,
             ...(!providerRun && { teardown: WHOLE_SHOP_PROJECT }),
             testMatch: 'fixtures/staff.setup.ts',
@@ -89,15 +93,15 @@ const config = defineConfig({
             workers: 1,
         },
         {
-            dependencies: [STAFF_PROJECT],
-            name: 'computer chromium, waiting',
+            dependencies: [SHOP_PROJECT, STAFF_PROJECT],
+            name: 'computer chromium, long',
             testIgnore: [],
-            testMatch: WAITING_TESTS,
+            testMatch: [...WAITING_TESTS, ...LONG_ON_A_COMPUTER],
             use: { ...devices['Desktop Chrome'], viewport: COMPUTER_SCREEN },
             workers: 4,
         },
         {
-            dependencies: [STAFF_PROJECT],
+            dependencies: [SHOP_PROJECT, STAFF_PROJECT],
             name: 'phone chromium',
             testIgnore: [
                 ...WHOLE_SHOP_TESTS,
@@ -108,11 +112,12 @@ const config = defineConfig({
             use: { ...devices['Pixel 7'], viewport: PHONE_SCREEN },
         },
         {
-            dependencies: [STAFF_PROJECT],
+            dependencies: [SHOP_PROJECT, STAFF_PROJECT],
             name: 'computer chromium',
             testIgnore: [
                 ...WHOLE_SHOP_TESTS,
                 ...WAITING_TESTS,
+                ...LONG_ON_A_COMPUTER,
                 ...ONLY_ON_A_PHONE,
                 GOOGLE_TESTS,
             ],

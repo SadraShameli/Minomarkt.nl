@@ -129,7 +129,6 @@ describe('the links of a closed panel', () => {
         render(header);
         const still = screen.getByRole('link', { name: 'Contact' });
         still.focus();
-        fireEvent.pointerDown(screen.getByRole('button', { name: 'Over ons' }));
         fireEvent.click(screen.getByRole('button', { name: 'Over ons' }));
         await vi.waitFor(() => {
             expect(still.isConnected).toBe(false);
@@ -137,6 +136,21 @@ describe('the links of a closed panel', () => {
         expect(document.activeElement).toBe(
             screen.getByRole('link', { name: 'Contact' }),
         );
+    });
+
+    it('stay the same link while a press is held', async () => {
+        render(header);
+        const still = screen.getByRole('button', { name: 'Over ons' });
+        fireEvent.pointerDown(still);
+        fireEvent.click(still);
+        await new Promise((resolve) => {
+            setTimeout(resolve, 50);
+        });
+        expect(still.isConnected).toBe(true);
+        fireEvent.pointerUp(window);
+        await vi.waitFor(() => {
+            expect(still.isConnected).toBe(false);
+        });
     });
 
     it('leave a press with a key held down to the browser', () => {

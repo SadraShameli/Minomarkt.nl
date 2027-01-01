@@ -7,7 +7,7 @@ import type { Page } from '@playwright/test';
 import { keepInside } from '../fixtures/borders.ts';
 import { searchWordOf } from '../fixtures/found-menu.ts';
 import { limitKeyOf } from '../fixtures/limits.ts';
-import { isAlive, openReady } from '../fixtures/ready.ts';
+import { openReady } from '../fixtures/ready.ts';
 import { readSetting } from '../fixtures/settings.ts';
 import { expect, test } from '../fixtures/shop.ts';
 import {
@@ -72,7 +72,6 @@ test('a category changes everything without a new page, and back undoes it', asy
     const drawings = await drawingsIn(page);
     await markPage(page);
 
-    await isAlive(page.getByRole('main').locator('nav a').first());
     await steps.chooseCategory(category.name);
     await expect(page).toHaveURL(categoryPage(category));
     await expect(steps.title).toHaveText(category.name);

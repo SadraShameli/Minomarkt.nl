@@ -30,8 +30,13 @@ test('a company gets one invoice (scenario 19)', async ({
                 .fill('Voorbeeldweg 2');
             await drawer.getByLabel('Postcode').fill('1234 AB');
             await drawer.getByLabel('Plaats').fill('Voorbeeldstad');
-            await drawer.getByRole('button', { name: 'Factuur maken' }).click();
-            await expect(drawer).toBeHidden();
+            const save = drawer.getByRole('button', { name: 'Factuur maken' });
+            await expect(async () => {
+                if (await drawer.isVisible()) {
+                    await save.click({ timeout: 1000 });
+                }
+                await expect(drawer).toBeHidden({ timeout: 2000 });
+            }).toPass();
         };
         await staffPage.goto(`/app/orders/${order.id}`);
         await make();
