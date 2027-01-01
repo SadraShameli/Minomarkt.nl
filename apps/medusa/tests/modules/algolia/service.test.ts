@@ -33,6 +33,7 @@ function makeClient() {
         batchDictionaryEntries: vi.fn(
             async (_change: BatchDictionaryEntriesProps) => ({ taskID: 9 }),
         ),
+        browse: vi.fn<() => Promise<unknown>>(),
         clearObjects: vi.fn(async () => TASK),
         deleteIndex: vi.fn(async () => TASK),
         deleteObjects: vi.fn(async () => [TASK]),
@@ -327,6 +328,52 @@ describe('reading', () => {
         await expect(makeProvider().listIndexes()).resolves.toEqual([
             { name: LIST, provider: 'algolia', document_count: 12 },
         ]);
+    });
+
+    it.each([1, 1000])(
+        'counts the whole inventory without a search for take %i',
+        async (take) => {
+            client.browse
+                .mockResolvedValueOnce({
+                    hits: [{ objectID: 'a', title: 'Pizza', hidden: true }],
+                    cursor: 'next',
+                })
+                .mockResolvedValueOnce({
+                    hits: [{ objectID: 'b', title: 'Pasta' }],
+                });
+            const answer = await makeProvider().search({
+                index: makeDefinition(),
+                attributes_to_retrieve: ['id', 'title'],
+                pagination: { take },
+                search_options: {},
+            });
+            expect(answer.metadata).toEqual({ skip: 0, take, count: 2 });
+            expect(answer.hits).toEqual(
+                [
+                    { id: 'a', document: { id: 'a', title: 'Pizza' } },
+                    { id: 'b', document: { id: 'b', title: 'Pasta' } },
+                ].slice(0, take),
+            );
+            expect(client.browse).toHaveBeenNthCalledWith(1, {
+                indexName: LIST,
+                browseParams: { attributesToRetrieve: ['id', 'title'] },
+            });
+            expect(client.browse).toHaveBeenNthCalledWith(2, {
+                indexName: LIST,
+                browseParams: { cursor: 'next' },
+            });
+            expect(client.searchSingleIndex).not.toHaveBeenCalled();
+        },
+    );
+
+    it('never compares a partial list or retries it as a search', async () => {
+        client.browse
+            .mockResolvedValueOnce({ hits: [{ objectID: 'a' }], cursor: 'b' })
+            .mockRejectedValueOnce(refusal(403));
+        await expect(
+            makeProvider().search({ ...makeQuery(), q: '' }),
+        ).rejects.toMatchObject({ status: 403 });
+        expect(client.searchSingleIndex).not.toHaveBeenCalled();
     });
 
     it('gives what was found', async () => {

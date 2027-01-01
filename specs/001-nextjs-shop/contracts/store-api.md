@@ -398,4 +398,9 @@ What Medusa then does for us: starts at events, fills a new list next to the old
 | Too few records            | Only at a full rebuild: `seed` stops with an error when it finds far fewer records than the list holds. The old list stays, and `search_refresh_refused` goes out                                                                                                         |
 | When a full rebuild starts | 05:00, and at `shop.settings.changed` when `search.enabled` goes on or the application or a key changes, because nothing was sent before that                                                                                                                             |
 
+The worker reads each language list with Algolia Browse, including when
+counting records before a full rebuild. The server key needs `browse`.
+The worker follows every cursor to count the whole list and stops the sync
+if a page fails. It never retries an inventory read as a search.
+
 Searching the Algolia list from the site's server and browser goes through Algolia's own client, not through Medusa.

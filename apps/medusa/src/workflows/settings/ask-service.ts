@@ -14,6 +14,7 @@ const POSTCODE_ACCOUNT = 'https://api.postcode.eu/account/v1/info';
 
 const SEARCH_RIGHT = 'search';
 const WRITE_RIGHTS = [
+    'browse',
     'addObject',
     'deleteObject',
     'deleteIndex',

@@ -30,6 +30,7 @@ vi.mock('algoliasearch', () => ({
 }));
 
 const WRITE_RIGHTS = [
+    'browse',
     'addObject',
     'deleteObject',
     'deleteIndex',
@@ -82,7 +83,12 @@ describe('asking a service about a key', () => {
         expect(await askAlgoliaSearchKey('APP', 'key')).toBe('refused');
     });
 
-    it('wants all four rights for the write key', async () => {
+    it('keeps inventory access off the public search key', async () => {
+        calls.getApiKey.mockResolvedValue({ acl: ['search', 'browse'] });
+        expect(await askAlgoliaSearchKey('APP', 'key')).toBe('refused');
+    });
+
+    it('requires browse even when the key can write', async () => {
         calls.getApiKey.mockResolvedValue({ acl: WRITE_RIGHTS });
         expect(await askAlgoliaWriteKey('APP', 'key')).toBe('good');
         calls.getApiKey.mockResolvedValue({ acl: WRITE_RIGHTS.slice(1) });

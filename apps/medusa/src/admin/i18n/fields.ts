@@ -529,7 +529,7 @@ export const fields = {
             label: 'Zoeksleutel',
         },
         writeKey: {
-            fault: 'Deze sleutel mist rechten: addObject, deleteObject, deleteIndex en editSettings.',
+            fault: 'Deze sleutel mist rechten: browse, addObject, deleteObject, deleteIndex en editSettings.',
             label: 'Schrijfsleutel',
         },
     },
