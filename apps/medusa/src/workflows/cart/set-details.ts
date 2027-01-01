@@ -16,6 +16,7 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { throwProblem } from '~/lib/problem';
 import { readSettings } from '~/modules/system/settings/read';
 
+import { codesOf } from './apply-amounts';
 import {
     type CartChange,
     type CartContact,
@@ -23,6 +24,7 @@ import {
     changeOf,
     REFRESH,
 } from './change-cart';
+import { dependOnPerson } from './check-coupon';
 import { readOpenSavedCart, type SavedCart } from './read-cart';
 
 type WaysToPay = Pick<OrderingSettings, 'payMethods' | 'vatDay' | 'waysToPay'>;
@@ -123,8 +125,12 @@ const planDetailsStep = createStep(
             readOpenSavedCart(container, cartId),
             readSettings(SettingGroup.Ordering),
         ]);
+        const change = planDetails(cart, details, ordering, new Date());
+        const changesNothing =
+            change.refresh?.newVat === false &&
+            !(await dependOnPerson(container, codesOf(cart)));
         return new StepResponse(
-            planDetails(cart, details, ordering, new Date()),
+            changesNothing ? { ...change, refresh: null } : change,
         );
     },
 );
