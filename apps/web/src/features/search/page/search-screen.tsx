@@ -8,6 +8,7 @@ import { PartMessages } from '~/components/part-messages';
 import { searchPageTitle } from '~/features/findability';
 import { readInLanguage } from '~/features/findability/read-in-language';
 import {
+    readDishDrawings,
     readFavourites,
     readSearchCategories,
     readSearchData,
@@ -58,9 +59,10 @@ export async function SearchScreen({
 }) {
     const parameters = await searchParams;
     const asked = askedSearch(parameters);
-    const [results, { drawings, list, prices }, depositMode, locale, language] =
+    const [results, drawings, { list, prices }, depositMode, locale, language] =
         await Promise.all([
             asked.word === '' ? null : readAnswer(asked),
+            readDishDrawings(),
             readSearchData(),
             readDepositMode(),
             getLocale(),
