@@ -1,15 +1,13 @@
 import { PgInstrumentation } from '@medusajs/framework/opentelemetry/instrumentation-pg';
 import {
+    AlwaysOnSampler,
     BatchSpanProcessor,
-    ParentBasedSampler,
     type ReadableSpan,
     type SpanExporter,
-    TraceIdRatioBasedSampler,
 } from '@medusajs/framework/opentelemetry/sdk-trace';
 import { registerOtel } from '@medusajs/medusa';
 import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-http';
 
-const FOLLOWED_SHARE = 0.1;
 const LONGEST_SENDING_MS = 5000;
 const QUERY_TEXT = 'db.query.text';
 const OLD_QUERY_TEXT = 'db.statement';
@@ -102,9 +100,7 @@ export function startTraces(program: string, server: string): void {
         instrumentations: [new PgInstrumentation({ requireParentSpan: true })],
         logRecordProcessors: [],
         metricReaders: [],
-        sampler: new ParentBasedSampler({
-            root: new TraceIdRatioBasedSampler(FOLLOWED_SHARE),
-        }),
+        sampler: new AlwaysOnSampler(),
         serviceName: program,
         spanProcessors: [
             new BatchSpanProcessor({

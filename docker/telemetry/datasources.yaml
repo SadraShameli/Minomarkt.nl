@@ -7,11 +7,19 @@ datasources:
       isDefault: true
       jsonData:
           timeInterval: 60s
+          exemplarTraceIdDestinations:
+              - name: trace_id
+                datasourceUid: tempo
+                urlDisplayLabel: Vraag
     - name: Tempo
       type: tempo
       uid: tempo
       url: http://127.0.0.1:3200
       jsonData:
+          nodeGraph:
+              enabled: true
+          serviceMap:
+              datasourceUid: prometheus
           tracesToLogsV2:
               datasourceUid: loki
               customQuery: true
