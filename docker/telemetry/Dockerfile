@@ -23,5 +23,5 @@ ENV GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES=false \
     GF_USERS_ALLOW_SIGN_UP=false \
     OTELCOL_EXTRA_ARGS=--config=file:/etc/shop/collector.yaml \
     PROMETHEUS_EXTRA_ARGS="--storage.tsdb.retention.time=30d --storage.tsdb.retention.size=2GB" \
-    PYROSCOPE_EXTRA_ARGS="-retention-period=30d -usage-stats.enabled=false"
+    PYROSCOPE_EXTRA_ARGS="-retention-period=7d -usage-stats.enabled=false"
 CMD ["bash", "/etc/shop/start.sh"]

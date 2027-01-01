@@ -28,9 +28,9 @@ backend_scheduler:
     provider:
         compaction:
             compaction:
-                block_retention: 720h
+                block_retention: 168h
 backend_worker:
     compaction:
-        block_retention: 720h
+        block_retention: 168h
 usage_report:
     reporting_enabled: false

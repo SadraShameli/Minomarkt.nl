@@ -87,14 +87,14 @@ A profile runs a quarter of the time, so its cost stays below 1%. The seconds in
 
 ## Choices
 
-| Choice                             | Why                                                                                                                                                                                                |
-| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| No traces of the site              | Next.js writes spans to the one tracer that OpenTelemetry allows per program, and `@sentry/nextjs` holds that place. Ours was refused next to it. Sentry already follows one visit in ten          |
-| One in ten, also of slow requests  | Keeping all slow ones means recording every request completely. The durations count every request                                                                                                  |
-| Own sender of profiles             | `@pyroscope/nodejs` has a native part that does not work in Bun                                                                                                                                    |
-| `telemetry` in `backend`           | Docker then names the containers, and no other container changes. The price: whoever breaks into Grafana reaches the shop's Redis, which has no password. So only Cloudflare gets in, with a login |
-| Plain job without `defineJob`      | It must run while the jobs are stopped, and a row in `job_run` every minute would be read by nobody                                                                                                |
-| Traefik's own figures are not read | It is the proxy of all projects on the server. It can send them; that is a decision for all projects                                                                                               |
-| Kept 30 days                       | Prometheus also stops at 2 GB. Tempo and Pyroscope have no limit in size, only in time; the alert about the disk watches them                                                                      |
+| Choice                              | Why                                                                                                                                                                                                |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| No traces of the site               | Next.js writes spans to the one tracer that OpenTelemetry allows per program, and `@sentry/nextjs` holds that place. Ours was refused next to it. Sentry already follows one visit in ten          |
+| One in ten, also of slow requests   | Keeping all slow ones means recording every request completely. The durations count every request                                                                                                  |
+| Own sender of profiles              | `@pyroscope/nodejs` has a native part that does not work in Bun                                                                                                                                    |
+| `telemetry` in `backend`            | Docker then names the containers, and no other container changes. The price: whoever breaks into Grafana reaches the shop's Redis, which has no password. So only Cloudflare gets in, with a login |
+| Plain job without `defineJob`       | It must run while the jobs are stopped, and a row in `job_run` every minute would be read by nobody                                                                                                |
+| Traefik's own figures are not read  | It is the proxy of all projects on the server. It can send them; that is a decision for all projects                                                                                               |
+| Kept 30 days, traces and profiles 7 | Prometheus also stops at 2 GB. Tempo and Pyroscope have no limit in size, only in time, so 7 days keep the disk of the server free; the alert about the disk watches them                          |
 
 Followed: the trading bot of the owner, `docker/telemetry/`. Different: our files are in the image, because Dokploy replaces the folder of a mount at every deploy; the alerts also work without Telegram; the names of containers come from Docker's name server, because nothing here may reach Docker itself.
