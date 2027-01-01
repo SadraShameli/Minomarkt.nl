@@ -14,13 +14,13 @@ Nothing of it is needed to run the shop. Without `GRAFANA_HOST` no program measu
 
 ## How it works
 
-| What     | From                                                                                          | To                                | How often                                      |
-| -------- | --------------------------------------------------------------------------------------------- | --------------------------------- | ---------------------------------------------- |
-| Figures  | Every program, `packages/observability/src/figures.ts`, with OpenTelemetry                    | Prometheus, through the collector | Every minute                                   |
-| The shop | The job `figures` of the worker, which reads the tables that exist                            | The same                          | Every minute                                   |
-| Server   | `docker/telemetry/server.sh` and the collector, from read-only files of the server            | The same                          | Every minute                                   |
-| Profiles | `packages/observability/src/profiles.ts` in `web`, `medusa` and `worker`, with Bun's profiler | Pyroscope                         | 15 seconds of every minute, one look per 10 ms |
-| Traces   | `apps/medusa/src/lib/traces.ts` in `medusa` and `worker`, with Medusa's own `registerOtel`    | Tempo, through the collector      | One in ten requests                            |
+| What     | From                                                                                                                                                                            | To                                | How often                                      |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ---------------------------------------------- |
+| Figures  | Every program, `packages/observability/src/figures.ts`, with OpenTelemetry                                                                                                      | Prometheus, through the collector | Every minute                                   |
+| The shop | The job `figures` of the worker, which reads the tables that exist                                                                                                              | The same                          | Every minute                                   |
+| Server   | `docker/telemetry/server.sh` and the collector, from read-only files of the server                                                                                              | The same                          | Every minute                                   |
+| Profiles | `packages/observability/src/profiles.ts` in `web`, `medusa` and `worker`, with Bun's profiler                                                                                   | Pyroscope                         | 15 seconds of every minute, one look per 10 ms |
+| Traces   | `apps/medusa/src/lib/traces.ts` in `medusa` and `worker`, with Medusa's own `registerOtel`; `packages/observability/src/site-traces.ts` in `web`, a copy of what Sentry follows | Tempo, through the collector      | One in ten requests                            |
 
 Everything stands in one container, `telemetry`, from `docker/telemetry/`: the image `grafana/otel-lgtm` in the version of the trading bot, with our settings, dashboard and alerts inside. Nothing can be changed on the screen; a change goes through a release.
 
@@ -50,6 +50,7 @@ The name of a container comes from Docker's own name server, which only knows th
 ## What never goes in
 
 - Of a span only the fields in `KEPT` of `traces.ts` are sent. Medusa puts all headers, addresses and ids in them, so a list of what to remove would miss the next one.
+- A span of the site goes through `cleanSpan` of the error reports: patterns of addresses, no address of a visitor and no text of a question.
 - The text of a question to the database loses every value. MikroORM writes the values into the text, also names and phone numbers.
 - No message of an error, no event, no id of a cart or order.
 - A profile holds names of functions and files.
@@ -87,14 +88,14 @@ A profile runs a quarter of the time, so its cost stays below 1%. The seconds in
 
 ## Choices
 
-| Choice                              | Why                                                                                                                                                                                                |
-| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| No traces of the site               | Next.js writes spans to the one tracer that OpenTelemetry allows per program, and `@sentry/nextjs` holds that place. Ours was refused next to it. Sentry already follows one visit in ten          |
-| One in ten, also of slow requests   | Keeping all slow ones means recording every request completely. The durations count every request                                                                                                  |
-| Own sender of profiles              | `@pyroscope/nodejs` has a native part that does not work in Bun                                                                                                                                    |
-| `telemetry` in `backend`            | Docker then names the containers, and no other container changes. The price: whoever breaks into Grafana reaches the shop's Redis, which has no password. So only Cloudflare gets in, with a login |
-| Plain job without `defineJob`       | It must run while the jobs are stopped, and a row in `job_run` every minute would be read by nobody                                                                                                |
-| Traefik's own figures are not read  | It is the proxy of all projects on the server. It can send them; that is a decision for all projects                                                                                               |
-| Kept 30 days, traces and profiles 7 | Prometheus also stops at 2 GB. Tempo and Pyroscope have no limit in size, only in time, so 7 days keep the disk of the server free; the alert about the disk watches them                          |
+| Choice                                  | Why                                                                                                                                                                                                                                                   |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The site sends a copy of Sentry's spans | Next.js writes spans to the one tracer that OpenTelemetry allows per program, and `@sentry/nextjs` holds that place. So the same visits stand in both. Cleaned by the same function as the error reports. Without `SENTRY_DSN` the site has no traces |
+| One in ten, also of slow requests       | Keeping all slow ones means recording every request completely. The durations count every request                                                                                                                                                     |
+| Own sender of profiles                  | `@pyroscope/nodejs` has a native part that does not work in Bun                                                                                                                                                                                       |
+| `telemetry` in `backend`                | Docker then names the containers, and no other container changes. The price: whoever breaks into Grafana reaches the shop's Redis, which has no password. So only Cloudflare gets in, with a login                                                    |
+| Plain job without `defineJob`           | It must run while the jobs are stopped, and a row in `job_run` every minute would be read by nobody                                                                                                                                                   |
+| Traefik's own figures are not read      | It is the proxy of all projects on the server. It can send them; that is a decision for all projects                                                                                                                                                  |
+| Kept 30 days, traces and profiles 7     | Prometheus also stops at 2 GB. Tempo and Pyroscope have no limit in size, only in time, so 7 days keep the disk of the server free; the alert about the disk watches them                                                                             |
 
 Followed: the trading bot of the owner, `docker/telemetry/`. Different: our files are in the image, because Dokploy replaces the folder of a mount at every deploy; the alerts also work without Telegram; the names of containers come from Docker's name server, because nothing here may reach Docker itself.

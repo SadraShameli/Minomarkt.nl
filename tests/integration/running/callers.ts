@@ -19,6 +19,7 @@ export const CALLERS: Readonly<Record<string, Reach>> = {
     'apps/medusa/src/lib/traces.ts': OWN_PROGRAM,
     'packages/observability/src/figures.ts': OWN_PROGRAM,
     'packages/observability/src/profiles.ts': OWN_PROGRAM,
+    'packages/observability/src/site-traces.ts': OWN_PROGRAM,
     'apps/medusa/src/admin/components/access/page-person.ts': OWN_PROGRAM,
     'apps/medusa/src/lib/ask-site.ts': OWN_PROGRAM,
     'apps/medusa/src/lib/brevo/client.ts': OutsideService.Brevo,

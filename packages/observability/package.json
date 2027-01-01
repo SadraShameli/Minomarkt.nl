@@ -18,6 +18,7 @@
         "./scrub": "./src/scrub.ts",
         "./sentry": "./src/sentry.ts",
         "./server-sentry": "./src/server-sentry.ts",
+        "./site-traces": "./src/site-traces.ts",
         "./tunnel": "./src/tunnel.ts",
         "./visitor": "./src/visitor.ts",
         "./visitor-address": "./src/visitor-address.ts"
