@@ -50,3 +50,15 @@ export async function readEveryAddress(
     }
     return { current };
 }
+
+export function addressesIn(
+    { current }: AddressBookOfMenu,
+    locale: Locale,
+): ReadonlyMap<string, string> {
+    return new Map(
+        Object.entries(current).flatMap(([id, addresses]) => {
+            const address = addresses[locale];
+            return address === undefined ? [] : [[id, address] as const];
+        }),
+    );
+}
