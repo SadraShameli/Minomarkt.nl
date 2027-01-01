@@ -57,6 +57,39 @@ async function ask<Answer>(
     }
 }
 
+const InventoryPage = z.object({
+    cursor: z.string().min(1).optional(),
+    hits: z.array(z.looseObject({ objectID: z.string().min(1) })),
+});
+
+async function readInventory(
+    client: Algoliasearch,
+    indexName: string,
+    attributesToRetrieve: string[],
+    skip: number,
+    take: number,
+) {
+    const hits: z.infer<typeof InventoryPage>['hits'] = [];
+    let count = 0;
+    let cursor: string | undefined;
+    do {
+        const page = InventoryPage.parse(
+            await client.browse({
+                indexName,
+                browseParams: cursor ? { cursor } : { attributesToRetrieve },
+            }),
+        );
+        for (const hit of page.hits) {
+            if (count >= skip && hits.length < take) {
+                hits.push(hit);
+            }
+            count += 1;
+        }
+        cursor = page.cursor;
+    } while (cursor);
+    return { hits, nbHits: count };
+}
+
 function done(index: string): SearchTask {
     return { index, status: 'succeeded' };
 }
@@ -219,11 +252,15 @@ export class AlgoliaService extends AbstractSearchProviderService {
                 metadata: { skip, take, count: 0 },
             };
         }
-        const answer = await ask(list, () =>
-            client.searchSingleIndex({
+        const query = input.q?.trim();
+        const answer = await ask(list, async () => {
+            if (!query) {
+                return readInventory(client, list, wanted, skip, take);
+            }
+            return client.searchSingleIndex({
                 indexName: list,
                 searchParams: {
-                    query: input.q ?? '',
+                    query,
                     offset: skip,
                     length: take,
                     attributesToRetrieve: wanted,
@@ -231,8 +268,8 @@ export class AlgoliaService extends AbstractSearchProviderService {
                     analytics: false,
                     clickAnalytics: false,
                 },
-            }),
-        );
+            });
+        });
         return {
             hits: answer.hits.map((hit) => ({
                 id: hit.objectID,

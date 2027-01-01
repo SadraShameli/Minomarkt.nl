@@ -53,6 +53,11 @@ This file says what the part does and which states it has. It points to the over
 
 ### Story 5: Always up to date (P1)
 
+Comparing and counting records must use zero search requests even when all
+eight lists are checked every five minutes. Algolia counts
+[Browse as indexing](https://support.algolia.com/hc/en-us/articles/17245378392977).
+Turning off analytics on a search still spends a search request.
+
 1. **Given** a changed name, text, photo or category, **When** it is published, **Then** the search follows within one minute.
 2. **Given** a dish that is hidden, unpublished or deleted, **When** that is saved, **Then** it is gone from the search. A dish that is off stays findable and shows as "Uitverkocht" on its card.
 3. **Given** a new price, **When** someone searches, **Then** the price comes from the shop and not from the search.
