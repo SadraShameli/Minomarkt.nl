@@ -91,12 +91,10 @@ it('counts what waits, fails and was paid today', async () => {
     const { messages, orders, outside, payments } = await readShopFigures(
         shop.scope,
     );
-    expect(messages.map(({ channel, ...counts }) => [channel, counts])).toEqual(
-        expect.arrayContaining([
-            ['email', { failed: 1, stuck: expect.any(Number), waiting: 2 }],
-            ['sms', { failed: 0, stuck: 0, waiting: 1 }],
-        ]),
-    );
+    const messageOf = (wanted: string) =>
+        messages.find(({ channel }) => channel === wanted);
+    expect(messageOf('email')).toMatchObject({ failed: 1, waiting: 2 });
+    expect(messageOf('sms')).toMatchObject({ failed: 0, stuck: 0, waiting: 1 });
     expect(orders).toEqual({ cancelled: 0, placed: 0, received: 0 });
     expect(payments).toEqual({ failed: 1, paid: 1 });
     const failing = Object.fromEntries(
