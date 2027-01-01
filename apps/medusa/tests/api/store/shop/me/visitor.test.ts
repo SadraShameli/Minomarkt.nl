@@ -78,6 +78,18 @@ it('keeps the allergens when the saved dishes give no answer', async () => {
     });
 });
 
+it('keeps the saved dishes when the allergens give no answer', async () => {
+    requireCustomer.mockResolvedValue({ customerId: 'cus_1', email: null });
+    readOwnAllergens.mockRejectedValue(new Error('no answer'));
+    const { answered, response } = ask();
+    await answered;
+    expect(response.json).toHaveBeenCalledWith({
+        allergens: null,
+        customerId: 'cus_1',
+        savedDishIds: ['pizza'],
+    });
+});
+
 it('reads nothing of a session that has ended', async () => {
     requireCustomer.mockRejectedValue(new Error('ended'));
     await expect(ask().answered).rejects.toThrow('ended');

@@ -2,9 +2,11 @@ import type {
     AuthenticatedMedusaRequest,
     MedusaResponse,
 } from '@medusajs/framework/http';
-import type { MedusaContainer } from '@medusajs/framework/types';
 import { captureError } from '@minomarkt/observability/logger';
-import type { SignedInVisitor } from '@minomarkt/shared/shapes/own-dishes';
+import type {
+    OwnAllergens,
+    SignedInVisitor,
+} from '@minomarkt/shared/shapes/own-dishes';
 
 import { languageOf } from '~/api/store/shop/visitor';
 import { requireCustomer } from '~/modules/people/access/require-customer';
@@ -14,17 +16,22 @@ import {
 } from '~/workflows/menu/save-allergens';
 import { readSavedDishes } from '~/workflows/menu/save-dish-for-customer';
 
-async function readSavedIds(
-    scope: MedusaContainer,
-    customerId: string,
-): Promise<SignedInVisitor['savedDishIds']> {
+async function orNothing<Part>(reading: Promise<Part>): Promise<Part | null> {
     try {
-        const { dishIds } = await readSavedDishes(scope, customerId);
-        return dishIds;
+        return await reading;
     } catch (error) {
-        captureError(error, { tag: 'saved dishes' });
+        captureError(error, { tag: 'visitor' });
         return null;
     }
+}
+
+async function readAllergens(
+    request: AuthenticatedMedusaRequest,
+    customerId: string,
+): Promise<OwnAllergens> {
+    const { scope } = request;
+    const own = await readOwnAllergens(scope, customerId);
+    return allergensInLanguage(scope, languageOf(request), own);
 }
 
 export async function GET(
@@ -33,13 +40,13 @@ export async function GET(
 ): Promise<void> {
     const { auth_context, scope } = request;
     const { customerId } = await requireCustomer(scope, auth_context);
-    const [own, savedDishIds] = await Promise.all([
-        readOwnAllergens(scope, customerId),
-        readSavedIds(scope, customerId),
+    const [allergens, saved] = await Promise.all([
+        orNothing(readAllergens(request, customerId)),
+        orNothing(readSavedDishes(scope, customerId)),
     ]);
     response.set('cache-control', 'no-store').json({
-        allergens: await allergensInLanguage(scope, languageOf(request), own),
+        allergens,
         customerId,
-        savedDishIds,
+        savedDishIds: saved?.dishIds ?? null,
     });
 }
