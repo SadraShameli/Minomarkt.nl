@@ -35,7 +35,7 @@ const LONGEST_LABEL = 200;
 const FIELDS = ['chats'];
 
 export const WantedChat = z.strictObject({
-    alerts: z.array(z.enum(AlertGroup)),
+    alerts: z.array(z.enum(AlertGroup)).optional(),
     bot: z.string().min(1),
     chatId: z.string().regex(/^-?\d{1,20}$/),
     events: z.array(z.enum(ChatEvent)),
@@ -150,7 +150,7 @@ function rowOf({
     silent,
 }: WantedChat) {
     return {
-        alerts: [...alerts],
+        ...(alerts && { alerts: [...alerts] }),
         bot,
         chat_id: chatId,
         events: [...events],

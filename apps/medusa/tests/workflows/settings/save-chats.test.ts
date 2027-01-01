@@ -106,6 +106,13 @@ describe('the chats of Telegram', () => {
         ]);
     });
 
+    it('keeps the alerts when an older form does not send them', async () => {
+        const { alerts: _alerts, ...chat } = CHAT;
+        await save({ ...chat, label: 'Balie' });
+        const [changed] = calls.updateTelegramChats.mock.lastCall ?? [];
+        expect(changed?.[0]).not.toHaveProperty('alerts');
+    });
+
     it('keeps the topics, but not for another chat number', async () => {
         await save({ ...CHAT, label: 'Balie' });
         const [named] = calls.updateTelegramChats.mock.lastCall ?? [];

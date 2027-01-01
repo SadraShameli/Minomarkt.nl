@@ -125,12 +125,19 @@ function isAboutTelegram({ kind, values }: AlertInput): boolean {
     return false;
 }
 
+function isWorking({ last_fault }: OpenChat): boolean {
+    return last_fault === null;
+}
+
 function isLeftToChats(alert: Alert, chats: readonly OpenChat[]): boolean {
     return (
         alert.kind !== AlertKind.RequestNew &&
         ALERT_GROUPS[alert.kind] === AlertGroup.Technical &&
         !isAboutTelegram(alert) &&
-        chats.some(({ last_fault }) => last_fault === null)
+        chats.some(
+            (chat) =>
+                isWorking(chat) && chat.alerts.includes(AlertGroup.Technical),
+        )
     );
 }
 
@@ -178,11 +185,14 @@ async function readChats(
         const { form } = ALERT_VALUES[kind].parse(values).request;
         return chats.filter(({ forms }) => forms.includes(form));
     }
-    const wanted = chats.filter(({ alerts }) =>
-        alerts.includes(ALERT_GROUPS[kind]),
-    );
-    return kind === AlertKind.BotBlocked || kind === AlertKind.BotRemoved
-        ? wanted.filter(({ last_fault }) => last_fault !== kind)
+    const open =
+        kind === AlertKind.BotBlocked || kind === AlertKind.BotRemoved
+            ? chats.filter(({ last_fault }) => last_fault !== kind)
+            : chats;
+    const group = ALERT_GROUPS[kind];
+    const wanted = open.filter(({ alerts }) => alerts.includes(group));
+    return group === AlertGroup.Technical && !wanted.some(isWorking)
+        ? open
         : wanted;
 }
 

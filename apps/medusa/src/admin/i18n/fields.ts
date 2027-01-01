@@ -558,7 +558,7 @@ export const fields = {
                     [AlertGroup.Settings]: 'Accounts en instellingen',
                     [AlertGroup.Technical]: 'Techniek en storingen',
                 } satisfies Readonly<Record<AlertGroup, string>>,
-                hint: 'Kies Techniek alleen voor wie storingen oplost. Kiest geen chat het, dan gaan die meldingen naar de mailbox van de winkel.',
+                hint: 'Kies Techniek alleen voor wie storingen oplost. Is er geen werkende chat met Techniek, dan krijgt iedereen die meldingen.',
                 label: 'Meldingen in de chat',
             },
             bot: { label: 'Bot' },

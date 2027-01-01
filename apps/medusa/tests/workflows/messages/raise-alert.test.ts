@@ -1,6 +1,10 @@
 import type * as Emails from '@minomarkt/emails';
 import { alertSamples } from '@minomarkt/emails/samples/shop';
-import { AlertGroup, AlertKind } from '@minomarkt/shared/values/message-kinds';
+import {
+    AlertGroup,
+    AlertKind,
+    GROUPS_OF_NEW_CHAT,
+} from '@minomarkt/shared/values/message-kinds';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PEOPLE_MODULE } from '~/modules/people/index';
@@ -32,15 +36,12 @@ vi.mock('@minomarkt/emails', async (load) => {
     const { ALERT_VALUES } = await import('@minomarkt/emails/lib/alerts');
     const { AlertKind: Kinds } =
         await import('@minomarkt/shared/values/message-kinds');
-    const owners = new Set<string>([Kinds.EraseFailed, Kinds.FiguresDiffer]);
     return {
         ...emails,
         CHAT_MESSAGES: emails.makeRegistry(
             Object.values(Kinds).map((kind) =>
                 emails.defineChatMessage({
-                    audience: owners.has(kind)
-                        ? emails.ChatAudience.Owners
-                        : emails.ChatAudience.Everyone,
+                    audience: emails.ChatAudience.Everyone,
                     buttons: () => [],
                     isProtected: false,
                     isSilent: false,
@@ -149,11 +150,6 @@ describe('raiseAlert', () => {
         expect(places()).not.toContain('tgchat_group');
     });
 
-    it('tells only owners what is only for them', async () => {
-        await raise(inputOf(AlertKind.EraseFailed));
-        expect(places()).toEqual(['dashboard', 'tgchat_owner']);
-    });
-
     it('tells of a request only where its form was chosen', async () => {
         await raise(inputOf(AlertKind.RequestNew));
         expect(places()).not.toContain('mailbox');
@@ -193,15 +189,39 @@ describe('raiseAlert', () => {
     it.each([
         ['no chat chose them', { alerts: [] }],
         ['their only chat is blocked', { last_fault: 'bot_blocked' }],
-    ])('mails technical alerts while %s', async (_, change) => {
+    ])('tells everybody as well as the mailbox while %s', async (_, change) => {
         shop.chats.splice(
             0,
             shop.chats.length,
             ...CHATS.map((chat) => ({ ...chat, ...change })),
         );
         await raise(inputOf(AlertKind.JobFailed));
-        expect(places()).toContain('mailbox');
+        expect(places()).toEqual(['dashboard', ...IN_EVERY_CHAT, 'mailbox']);
+        expect(openContent(shop.rows.at(-1)?.values ?? '').checkMailLimit).toBe(
+            true,
+        );
     });
+
+    it.each([
+        [AlertKind.MailLimitReached, {}],
+        [AlertKind.KeysUnreadable, { service: 'lettermint' }],
+        [AlertKind.MessageFailed, { channel: 'email' }],
+    ])(
+        'tells every chat of broken mail when no chat chose it: %s',
+        async (kind, values) => {
+            shop.chats.splice(
+                0,
+                shop.chats.length,
+                ...CHATS.map((chat) => ({
+                    ...chat,
+                    alerts: GROUPS_OF_NEW_CHAT,
+                })),
+            );
+            const input = inputOf(kind);
+            await raise({ ...input, values: { ...input.values, ...values } });
+            expect(places()).toEqual(['dashboard', ...IN_EVERY_CHAT]);
+        },
+    );
 
     it('also mails that Telegram itself does not work', async () => {
         const input = inputOf(AlertKind.KeysUnreadable);

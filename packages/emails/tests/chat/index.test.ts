@@ -45,13 +45,11 @@ describe('the list of messages for a chat', () => {
         expect(chatSamples[kind]?.length).toBeGreaterThan(0);
     });
 
-    it('sends two alerts and the figures to owners alone', () => {
+    it('sends the figures to owners alone', () => {
         const owners = chatMessages.filter(
             ({ audience }) => audience === 'owners',
         );
         expect(owners.map(({ kind }) => kind).toSorted()).toEqual([
-            AlertKind.EraseFailed,
-            AlertKind.FiguresDiffer,
             ReportKind.GoogleDay,
             ReportKind.GoogleMonth,
             ReportKind.GoogleWeek,
