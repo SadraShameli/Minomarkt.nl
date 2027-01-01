@@ -4,12 +4,14 @@ import { useTranslations } from 'next-intl';
 import {
     createContext,
     type ReactNode,
+    useCallback,
     useContext,
     useEffect,
     useState,
     useTransition,
 } from 'react';
 
+import { untilPageStays } from './page-leaving';
 import { WaitingContext } from './said-waiting';
 
 type Move = (go: () => Promise<void> | void) => void;
@@ -28,6 +30,15 @@ export function MovingProvider({ children }: { readonly children: ReactNode }) {
     const [waiting, setWaiting] = useState(0);
     const [isLong, setIsLong] = useState(false);
     const isWaiting = isMoving || waiting > 0;
+    const move = useCallback<Move>(
+        (go) => {
+            startMoving(async () => {
+                await go();
+                await untilPageStays();
+            });
+        },
+        [startMoving],
+    );
 
     useEffect(() => {
         if (!isWaiting) {
@@ -41,7 +52,7 @@ export function MovingProvider({ children }: { readonly children: ReactNode }) {
     }, [isWaiting]);
 
     return (
-        <MoveContext value={startMoving}>
+        <MoveContext value={move}>
             <WaitingContext value={setWaiting}>{children}</WaitingContext>
             <p aria-live="polite" className="sr-only" role="status">
                 {isLong && t(isMoving ? 'loading' : 'wait')}

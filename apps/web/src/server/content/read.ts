@@ -78,7 +78,7 @@ export function liveRecord(id: Id): Where {
     return { and: [PUBLISHED, { id: { equals: id } }] };
 }
 
-export async function readKept<Kept>(
+export async function readKept<Kept extends object | null>(
     name: string,
     tags: string[],
     read: (payload: Payload, words: WordsIn) => Promise<Kept>,

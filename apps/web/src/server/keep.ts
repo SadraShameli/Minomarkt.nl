@@ -178,7 +178,7 @@ async function readKeeping<Value>(
     return newest.value;
 }
 
-export function keep<Value>(
+export function keep<Value extends object | string | number | boolean | null>(
     keeping: Keeping,
     read: () => Promise<Value>,
 ): Promise<Value> {
