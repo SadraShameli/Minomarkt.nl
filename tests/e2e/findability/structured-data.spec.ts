@@ -145,7 +145,7 @@ async function readKinds(
     const chosen = async (link: PageLink) => (await pages.chosen(link)).address;
     const [category] = await menu.categories();
     const article = (await pages.articles()).find(
-        ({ isPublished }) => isPublished,
+        ({ isInvented, isPublished }) => isPublished && !isInvented,
     );
     return [
         { address: '/', own: ['Restaurant'] },

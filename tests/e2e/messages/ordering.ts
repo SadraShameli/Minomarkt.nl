@@ -19,6 +19,7 @@ import { dashboard } from '../access/own-staff.ts';
 import { forgetSharedLimits } from '../fixtures/limits.ts';
 import type { KeptMessage, KeptMessages } from '../fixtures/messages.ts';
 import type { MolliePage } from '../fixtures/mollie.ts';
+import { isAlive } from '../fixtures/ready.ts';
 import { expect } from '../fixtures/shop.ts';
 import { dishPage, LONGEST_CACHE_MS } from '../menu/shop-data.ts';
 import { sendConfirmed } from '../settings/settings-page.ts';
@@ -60,6 +61,7 @@ async function chooseTime(page: Page): Promise<void> {
     const count = await dates.count();
     for (let index = count - 1; index >= 0; index -= 1) {
         const date = dates.nth(index);
+        await isAlive(date);
         await date.check({ force: true });
         await expect(date).toBeChecked();
         await expect(free).not.toHaveCount(0);

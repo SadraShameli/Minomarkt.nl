@@ -27,9 +27,10 @@ function resultsOf(page: Page) {
 async function sharedWord(menu: FoundMenu, pages: FoundPages) {
     const dishes = await menu.listed();
     for (const article of await pages.articles()) {
-        const words = article.isPublished
-            ? (article.title.toLowerCase().match(/[a-z]{5,}/g) ?? [])
-            : [];
+        const words =
+            article.isPublished && !article.isInvented
+                ? (article.title.toLowerCase().match(/[a-z]{5,}/g) ?? [])
+                : [];
         for (const word of words) {
             const dish = dishes.find(({ name }) =>
                 name.toLowerCase().split(/\s+/).includes(word),
@@ -230,7 +231,9 @@ test('many dishes come in pages, and page 9 is the last one', async ({
         .getByRole('heading', { level: 3 })
         .filter({ visible: true });
     await expect(cards).toHaveCount(DISHES_PER_PAGE);
-    await page.getByRole('link', { name: 'Pagina 2' }).click();
+    const second = page.getByRole('link', { name: 'Pagina 2' });
+    await isAlive(second);
+    await second.click();
     await expect(page).toHaveURL(/pagina=2/);
     await expect(cards.last()).toBeVisible();
     await expect(

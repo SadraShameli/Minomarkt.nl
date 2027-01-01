@@ -58,11 +58,27 @@ export async function loadLateFields(page: Page): Promise<void> {
 export async function isAlive(part: Locator): Promise<void> {
     await expect
         .poll(() =>
-            part.evaluate((element) =>
-                Object.keys(element).some((key) =>
-                    key.startsWith('__reactProps'),
-                ),
-            ),
+            part.evaluate((element) => {
+                const key = Object.keys(element).find((name) =>
+                    name.startsWith('__reactFiber'),
+                );
+                if (key === undefined) {
+                    return false;
+                }
+                interface Fiber {
+                    readonly memoizedState: {
+                        readonly dehydrated?: unknown;
+                    } | null;
+                    readonly return: Fiber | null;
+                }
+                const own = Reflect.get(element, key) as Fiber;
+                for (let at: Fiber | null = own; at; at = at.return) {
+                    if (at.memoizedState?.dehydrated) {
+                        return false;
+                    }
+                }
+                return true;
+            }),
         )
         .toBe(true);
 }

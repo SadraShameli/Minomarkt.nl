@@ -81,7 +81,9 @@ test.describe('before the scripts run', () => {
             dishInPackages(menu, 1),
             menu.package(),
         ]);
-        const article = articles.find(({ isPublished }) => isPublished);
+        const article = articles.find(
+            ({ isInvented, isPublished }) => isPublished && !isInvented,
+        );
         for (const shown of [
             ...open.map(({ address }) => address),
             ...(article ? [article.address] : []),

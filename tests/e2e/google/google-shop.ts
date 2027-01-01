@@ -208,17 +208,19 @@ export class GoogleShop {
     }
 
     public async fillIn(): Promise<void> {
-        await saveGroup(
-            this.page,
-            SettingGroup.Google,
-            {
-                accountId: '1001',
-                clientId: CLIENT_ID,
-                locationId: '2002',
-                merchantAccountId: '3003',
-            },
-            { clientSecret: CLIENT_SECRET },
-        );
+        await expect(() =>
+            saveGroup(
+                this.page,
+                SettingGroup.Google,
+                {
+                    accountId: '1001',
+                    clientId: CLIENT_ID,
+                    locationId: '2002',
+                    merchantAccountId: '3003',
+                },
+                { clientSecret: CLIENT_SECRET },
+            ),
+        ).toPass();
     }
 
     public async connect(
