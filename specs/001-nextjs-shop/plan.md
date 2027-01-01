@@ -38,7 +38,7 @@ packages/
   money/        cents, euros and every division
   emails/       all mail, SMS and Telegram texts
   print/        receipt layout and the protocol of the connector
-  observability/ log lines, error reports and the counters of the limits
+  observability/ log lines, error reports, figures, profiles and the counters of the limits
   theme/        Tailwind theme and fonts
 scripts/        the logins of the site and Medusa in the database, for the deploy
 tests/          integration, money, telegram, e2e, load and the fakes
@@ -98,6 +98,7 @@ The specs and contracts name a part by its number.
 | P30  | [Moving the data](../030-data-move/spec.md), until the switch         |
 | P31  | [Languages](../031-languages/spec.md)                                 |
 | P32  | [Kept pages and fresh data](../032-kept-pages/spec.md)                |
+| P33  | [Telemetry](../033-telemetry/spec.md): figures, alerts, profiles      |
 
 ## Decisions that shape everything
 

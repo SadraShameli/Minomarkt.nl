@@ -22,21 +22,22 @@ The shop is one Compose service in Dokploy, set up as sadra.nl. Dokploy builds t
 
 4. "Environment". A missing name stops the deploy and stands in its log.
 
-    | Setting                                                                                           | Holds                                                                                                                                                                                                      |
-    | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-    | `SHOP_MODE`                                                                                       | Exactly `test` or `live`. Another word stops the programs                                                                                                                                                  |
-    | `SITE_HOST`, `DASHBOARD_HOST`                                                                     | Host names without `https://`, of the shop and for staff. The shop builds its links and redirects with them                                                                                                |
-    | `CLOUDFLARE_ADDRESSES`                                                                            | The [ranges of Cloudflare](https://www.cloudflare.com/ips/), IPv4 and IPv6, with commas and no spaces. Whoever comes from another address gets a 403. When Cloudflare adds a range, add it here and deploy |
-    | `EMAIL_FROM`                                                                                      | The address that mails come from, on the domain that is verified at Lettermint                                                                                                                             |
-    | `POSTGRES_PASSWORD`                                                                               | `openssl rand -hex 32`, for `minomarkt`, the owner of both databases. Only `migrate`, the backups and a restore use it. The database keeps the first one                                                   |
-    | `SITE_DATABASE_PASSWORD`                                                                          | `openssl rand -hex 32`, for `site`, with which the site reads and writes the rows of `payload`. `migrate` sets it at every run                                                                             |
-    | `MEDUSA_DATABASE_PASSWORD`                                                                        | The same for `medusa`, with which `medusa` and `worker` use the database `medusa`                                                                                                                          |
-    | `SITE_KEY`, `SETTINGS_KEY`, `JWT_SECRET`, `COOKIE_SECRET`, `MFA_ENCRYPTION_KEY`, `PAYLOAD_SECRET` | `openssl rand -hex 32`, each its own                                                                                                                                                                       |
-    | `MEDUSA_PUBLISHABLE_KEY`                                                                          | `pk_` and `openssl rand -hex 32`. A new database gets this key; after a restore it must be the key of the copy                                                                                             |
-    | `PERSON_KEY`                                                                                      | Never change it, also not for the move: refusals and blocked addresses hang on it                                                                                                                          |
-    | `TEST_RECEIVERS`, `SENTRY_DSN`, `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN`               | May stay empty. `SENTRY_DSN` is the address for error reports: the site gets it during the build, Medusa and the worker when they start. The last three send source maps during the build                  |
-    | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`                                                      | Cloudflare's captcha on the public forms, a widget in "Managed" mode for the host `<SITE_HOST>`. Both or neither: with one the site does not start. Without them the forms work unchecked                  |
-    | `TRAEFIK_ENABLE`                                                                                  | Leave it out. `false` hides the shop from Traefik, for a start on an own computer                                                                                                                          |
+    | Setting                                                                                               | Holds                                                                                                                                                                                                      |
+    | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+    | `SHOP_MODE`                                                                                           | Exactly `test` or `live`. Another word stops the programs                                                                                                                                                  |
+    | `SITE_HOST`, `DASHBOARD_HOST`                                                                         | Host names without `https://`, of the shop and for staff. The shop builds its links and redirects with them                                                                                                |
+    | `CLOUDFLARE_ADDRESSES`                                                                                | The [ranges of Cloudflare](https://www.cloudflare.com/ips/), IPv4 and IPv6, with commas and no spaces. Whoever comes from another address gets a 403. When Cloudflare adds a range, add it here and deploy |
+    | `EMAIL_FROM`                                                                                          | The address that mails come from, on the domain that is verified at Lettermint                                                                                                                             |
+    | `POSTGRES_PASSWORD`                                                                                   | `openssl rand -hex 32`, for `minomarkt`, the owner of both databases. Only `migrate`, the backups and a restore use it. The database keeps the first one                                                   |
+    | `SITE_DATABASE_PASSWORD`                                                                              | `openssl rand -hex 32`, for `site`, with which the site reads and writes the rows of `payload`. `migrate` sets it at every run                                                                             |
+    | `MEDUSA_DATABASE_PASSWORD`                                                                            | The same for `medusa`, with which `medusa` and `worker` use the database `medusa`                                                                                                                          |
+    | `SITE_KEY`, `SETTINGS_KEY`, `JWT_SECRET`, `COOKIE_SECRET`, `MFA_ENCRYPTION_KEY`, `PAYLOAD_SECRET`     | `openssl rand -hex 32`, each its own                                                                                                                                                                       |
+    | `MEDUSA_PUBLISHABLE_KEY`                                                                              | `pk_` and `openssl rand -hex 32`. A new database gets this key; after a restore it must be the key of the copy                                                                                             |
+    | `PERSON_KEY`                                                                                          | Never change it, also not for the move: refusals and blocked addresses hang on it                                                                                                                          |
+    | `TEST_RECEIVERS`, `SENTRY_DSN`, `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN`                   | May stay empty. `SENTRY_DSN` is the address for error reports: the site gets it during the build, Medusa and the worker when they start. The last three send source maps during the build                  |
+    | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`                                                          | Cloudflare's captcha on the public forms, a widget in "Managed" mode for the host `<SITE_HOST>`. Both or neither: with one the site does not start. Without them the forms work unchecked                  |
+    | `COMPOSE_PROFILES`, `GRAFANA_HOST`, `GRAFANA_PASSWORD`, `ALERT_TELEGRAM_TOKEN`, `ALERT_TELEGRAM_CHAT` | Leave them out for a shop without Grafana, see "Grafana"                                                                                                                                                   |
+    | `TRAEFIK_ENABLE`                                                                                      | Leave it out. `false` hides the shop from Traefik, for a start on an own computer                                                                                                                          |
 
 5. "Domains" stays empty: a row there would be a second route for the same host, open to whoever goes around Cloudflare, and one for `DASHBOARD_HOST` would open all of that program to the internet. Let the address records of both hosts pass through Cloudflare's proxy, or everybody gets a 403. No other host is the shop's: `www.` and the second domain are sent on at Cloudflare's edge, Payload is at `<SITE_HOST>/admin`, and the dashboard at `https://<DASHBOARD_HOST>/app`, where only the paths of staff pass. A change takes effect at the next "Deploy".
 
@@ -68,7 +69,7 @@ Traefik asks Let's Encrypt for a certificate by itself, but only for an address 
 
 ## Release
 
-1. Look at the room on the server: `df -h /` and `free -g`. The shop may take 8.25 GB.
+1. Look at the room on the server: `df -h /` and `free -g`. The shop may take 9.25 GB, Grafana included.
 2. Merge to `release`, or press "Deploy". The images are built, `migrate` changes the tables, and only then the programs start again one after the other. The shop is away during that last part, so release while it is closed. `migrate` has the profile `deploy`, so an `up` by hand never changes a table: run the step before it too.
 3. Open the home page, the menu, the cart, the checkout and "Status" in the dashboard.
 
@@ -121,6 +122,31 @@ Orders after the copy are lost, so ask first whether it is needed.
 8. `content:photos count`, see "By hand", names each photo that has no file. The photos are copied less often than the databases, so ask the owner for those.
 
 On a new server: "Set up", then this list. The old server stays off, or two workers send messages.
+
+## Grafana
+
+What it shows and why: [spec.md](../specs/033-telemetry/spec.md). The release that brings it changes nothing by itself. To switch it on, with the shop closed, because `web`, `medusa`, `worker` and `render` start again:
+
+1. Look at the room: `free -g` and `df -h /`. It may take 1 GB of memory, and a few GB on the disk after 30 days.
+2. At Cloudflare: an address record `grafana` of the shop's domain to this server, through the proxy, as the other two hosts. Otherwise everybody gets a 403.
+3. In Telegram: a bot of its own for the developer, made at BotFather, never the shop's. Send it a message, and read the number of the chat at `https://api.telegram.org/bot<token>/getUpdates`. May also come later.
+4. "Environment", and the same in the owner's store:
+
+    | Setting                                       | Holds                                                                                   |
+    | --------------------------------------------- | --------------------------------------------------------------------------------------- |
+    | `COMPOSE_PROFILES`                            | `telemetry`                                                                             |
+    | `GRAFANA_HOST`                                | The host name without `https://`                                                        |
+    | `GRAFANA_PASSWORD`                            | `openssl rand -hex 32`, for the login `admin`. Shorter than 16 characters stops Grafana |
+    | `ALERT_TELEGRAM_TOKEN`, `ALERT_TELEGRAM_CHAT` | The bot and the one chat of step 3. Without both the alerts show in Grafana only        |
+
+5. "Deploy". Then open `https://<GRAFANA_HOST>` and sign in as `admin`. After two minutes "Programma's aan" says 4, and "Geheugen" names `web`, `medusa`, `worker`, `render`, `database`, `redis` and `telemetry`. A name that is missing there: Docker keeps its containers in another folder than `/sys/fs/cgroup/system.slice`.
+6. Test the message: "Alerting", "Contact points", "Developer", "Test".
+7. After a week: `docker system df -v | grep telemetry_data`, and `docker stats --no-stream <app>-telemetry-1`.
+
+- **When Grafana does not start**, the deploy is red although the shop runs: the log of `telemetry` says why.
+- **Off**: take `COMPOSE_PROFILES` and `GRAFANA_HOST` out, "Deploy", and then `docker rm --force <app>-telemetry-1`, because Compose leaves it running. The disk `<app>_telemetry_data` stays until somebody removes it.
+- **Another password**: Grafana reads the setting only the first time. In the terminal of `telemetry`: `GF_PATHS_DATA=/data/grafana/data ./grafana/bin/grafana cli --homepath ./grafana admin reset-admin-password <new one>`.
+- It needs no backup: after a loss it starts empty.
 
 ## By hand
 

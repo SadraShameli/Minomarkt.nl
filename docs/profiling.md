@@ -1,6 +1,6 @@
 # What is slow
 
-Two steps: which page, then which function. Both on a local shop, never on the live one. In the live shop Sentry follows one visit in ten.
+Two steps: which page, then which function. Both on a local shop, never on the live one. What was slow in the live shop stands in its [Grafana](../specs/033-telemetry/spec.md).
 
 ## Which page
 
