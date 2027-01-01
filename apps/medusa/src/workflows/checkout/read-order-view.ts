@@ -10,10 +10,10 @@ import type { OrderRow } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { problemInLanguage } from '~/workflows/menu/problem-in-language';
-import { readMessagesWay } from '~/workflows/messages/messages-way';
+import { readMessagesWays } from '~/workflows/messages/messages-way';
 import { readCustomerOf } from '~/workflows/orders/read-order-points';
-import { asCustomerRead } from '~/workflows/orders/read/as-customer-read';
-import { readCustomerOrder } from '~/workflows/orders/read/customer-order';
+import { ordersAsCustomerRead } from '~/workflows/orders/read/as-customer-read';
+import { readCustomerOrders } from '~/workflows/orders/read/customer-order';
 
 const VISIBLE_NUMBER = /^[1-9]\d{0,8}$/;
 
@@ -74,39 +74,78 @@ export async function findAskedOrder(
     };
 }
 
+async function possibleInLanguage(
+    scope: MedusaContainer,
+    language: Locale,
+    possible: OrderView['possible'],
+) {
+    return Object.fromEntries(
+        await Promise.all(
+            Object.entries(possible).map(
+                async ([action, answer]) =>
+                    [
+                        action,
+                        answer.possible
+                            ? answer
+                            : {
+                                  ...answer,
+                                  reason: await problemInLanguage(
+                                      scope,
+                                      language,
+                                      answer.reason,
+                                  ),
+                              },
+                    ] as const,
+            ),
+        ),
+    );
+}
+
+export async function viewsOfOrders(
+    scope: MedusaContainer,
+    orderIds: readonly string[],
+    language: Locale,
+): Promise<OrderView[]> {
+    const dutch = await readCustomerOrders(scope, orderIds, language);
+    const [orders, messagesBy] = await Promise.all([
+        ordersAsCustomerRead(
+            scope,
+            dutch.map((order, place) => ({
+                order,
+                orderId: orderIds[place] ?? '',
+            })),
+            language,
+        ),
+        readMessagesWays(
+            scope,
+            dutch.map(({ contact }) => contact),
+        ),
+    ]);
+    return Promise.all(
+        orders.map(async (order, place) =>
+            OrderView.parse({
+                ...order,
+                messagesBy: messagesBy[place],
+                possible: await possibleInLanguage(
+                    scope,
+                    language,
+                    order.possible,
+                ),
+            }),
+        ),
+    );
+}
+
 export async function viewOfOrder(
     scope: MedusaContainer,
     orderId: string,
     language: Locale,
 ): Promise<OrderView> {
-    const dutch = await readCustomerOrder(scope, orderId, language);
-    const [order, messagesBy] = await Promise.all([
-        asCustomerRead(scope, orderId, dutch, language),
-        readMessagesWay(scope, dutch.contact),
-    ]);
-    const possible = await Promise.all(
-        Object.entries(order.possible).map(
-            async ([action, answer]) =>
-                [
-                    action,
-                    answer.possible
-                        ? answer
-                        : {
-                              ...answer,
-                              reason: await problemInLanguage(
-                                  scope,
-                                  language,
-                                  answer.reason,
-                              ),
-                          },
-                ] as const,
-        ),
-    );
-    return OrderView.parse({
-        ...order,
-        messagesBy,
-        possible: Object.fromEntries(possible),
-    });
+    const [view] = await viewsOfOrders(scope, [orderId], language);
+    if (view === undefined) {
+        throw new Error(`Order ${orderId} was not read.`);
+    }
+    return view;
 }
 
 export async function readOrderView(

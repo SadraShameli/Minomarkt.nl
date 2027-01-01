@@ -2,21 +2,28 @@ import type { MedusaContainer } from '@medusajs/framework/types';
 import { ContainerRegistrationKeys } from '@medusajs/framework/utils';
 import { PointsSettings } from '@minomarkt/shared/settings/points';
 import { PointsQuestion } from '@minomarkt/shared/shapes/account';
-import { PointsKind, PointsState } from '@minomarkt/shared/values/order';
+import {
+    PointsExpiry,
+    PointsKind,
+    PointsState,
+} from '@minomarkt/shared/values/order';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import { POINTS_MODULE } from '~/modules/points/index';
 import { readPoints } from '~/workflows/account/read-points';
 
+const settings = vi.hoisted((): { expiry?: string } => ({}));
+
 vi.mock('~/modules/system/settings/read', () => ({
-    readSettings: async () => PointsSettings.parse({}),
+    readSettings: async () => PointsSettings.parse(settings),
 }));
 
 const ME = 'cus_me';
 
 interface Entry {
     readonly created_at: Date;
+    readonly expires_at: Date | null;
     readonly id: string;
     readonly kind: PointsKind;
     readonly order_id: string | null;
@@ -35,6 +42,7 @@ function entry(
 ): Entry {
     return {
         created_at: new Date(Date.UTC(2027, 0, day, 12)),
+        expires_at: null,
         id: `entry_${day}`,
         kind,
         order_id: null,
@@ -45,7 +53,6 @@ function entry(
     };
 }
 
-const nextExpiry = vi.fn();
 const parts: Record<string, unknown> = {
     [ContainerRegistrationKeys.QUERY]: {
         graph: async ({
@@ -66,8 +73,6 @@ const parts: Record<string, unknown> = {
     },
     [POINTS_MODULE]: {
         listPointsEntries: async () => entries,
-        nextExpiry,
-        readBalance: async () => ({ balance: 15, free: 15, pending: 8 }),
     },
 };
 const scope = {
@@ -79,7 +84,7 @@ function read(question: object = {}) {
 }
 
 beforeEach(() => {
-    nextExpiry.mockReset().mockResolvedValue(null);
+    delete settings.expiry;
     entries = [
         entry(1, PointsKind.Earned, 70, { order_id: 'order_mine' }),
         entry(2, PointsKind.Redeemed, -50, { point_value: 400 }),
@@ -149,10 +154,15 @@ describe('the points of a customer', () => {
     });
 
     it('tell the day on which the next ones expire', async () => {
-        nextExpiry.mockResolvedValue({
-            at: new Date('2027-06-30T22:30:00Z'),
-            points: 12,
-        });
+        settings.expiry = PointsExpiry.Rolling;
+        entries = [
+            entry(1, PointsKind.Earned, 12, {
+                expires_at: new Date('2027-06-30T22:30:00Z'),
+            }),
+            entry(2, PointsKind.Earned, 8, {
+                expires_at: new Date('2027-08-01T12:00:00Z'),
+            }),
+        ];
         expect((await read()).nextExpiry).toEqual({
             day: '2027-07-01',
             points: 12,

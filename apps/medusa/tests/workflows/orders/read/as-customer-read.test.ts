@@ -58,11 +58,16 @@ function scopeIn(language: Locale) {
         },
         {
             [CHOICES_MODULE]: { listDishChoices: async () => [] },
-            [ORDERS_MODULE]: { listOrderRecords: async () => [{ language }] },
+            [ORDERS_MODULE]: {
+                listOrderRecords: async () => [
+                    { language, order_id: 'order_1' },
+                ],
+            },
         },
         {
             order: [
                 {
+                    id: 'order_1',
                     items: [
                         {
                             id: 'line_kept',

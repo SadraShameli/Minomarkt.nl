@@ -50,15 +50,14 @@ async function readShownOrders(
 ): Promise<Pick<AccountOverview, 'lastOrders' | 'nextOrder'>> {
     const orders = await readOwnOrders(scope, customerId);
     const next = await findNextOrder(scope, orders);
-    const [[nextOrder = null], lastOrders] = await Promise.all([
-        readViews(scope, next ? [next] : [], language),
-        readViews(
-            scope,
-            orders.filter((order) => order !== next).slice(0, LAST_ORDERS),
-            language,
-        ),
-    ]);
-    return { lastOrders, nextOrder };
+    const last = orders.filter((order) => order !== next).slice(0, LAST_ORDERS);
+    const views = await readViews(
+        scope,
+        next ? [next, ...last] : last,
+        language,
+    );
+    const [nextOrder = null] = next ? views : [];
+    return { lastOrders: next ? views.slice(1) : views, nextOrder };
 }
 
 async function countOrdersToClaim(

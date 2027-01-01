@@ -42,4 +42,22 @@ describe('a cart that is read while somebody changes it', () => {
             expect.any(Object),
         );
     });
+
+    it('takes no lock for who may not see it', async () => {
+        readCart.mockResolvedValue(HALF);
+        const check = () => {
+            throw new Error('not_found');
+        };
+        await expect(readWholeCart(scope, CART, check)).rejects.toThrow(
+            'not_found',
+        );
+        expect(execute).not.toHaveBeenCalled();
+    });
+
+    it('is judged again after the change', async () => {
+        readCart.mockResolvedValueOnce(HALF).mockResolvedValueOnce(WHOLE);
+        const check = vi.fn();
+        await readWholeCart(scope, CART, check);
+        expect(check.mock.calls).toEqual([[HALF], [WHOLE]]);
+    });
 });

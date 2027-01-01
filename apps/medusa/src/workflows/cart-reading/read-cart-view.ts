@@ -15,6 +15,7 @@ import {
 } from '@minomarkt/shared/values/order';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
+import { readAhead } from '~/lib/do-each';
 import { readSettings } from '~/modules/system/settings/read';
 import {
     calculateCart,
@@ -30,12 +31,9 @@ import {
     codeThatStandsAlone,
     staysOnCart,
 } from '~/workflows/cart/check-coupon';
-import {
-    readAllergensToAvoid,
-    type SaleNow,
-    saleOf,
-} from '~/workflows/cart/check-line';
+import { type SaleNow, saleOf } from '~/workflows/cart/check-line';
 import type { CartRow, ShopCart } from '~/workflows/cart/read-cart';
+import { type AskedCart, requireOwner } from '~/workflows/checkout/own-cart';
 import { offerPickup } from '~/workflows/checkout/read-pickup-for-cart';
 import { storedInLanguage } from '~/workflows/menu/in-language';
 import { linesInLanguage, withWords } from '~/workflows/menu/names-in-language';
@@ -62,15 +60,16 @@ import { readMenuForExtras } from './menu-for-extras';
 import { type OpenOrder, readOpenOrder } from './open-order';
 import { readExtras } from './read-extras';
 import { readWholeCart } from './read-whole-cart';
+import { readWishes, type Wishes } from './read-wishes';
 
 interface CartNow {
-    readonly allergenIdsToAvoid: readonly string[];
     readonly calculated: CalculatedCart;
     readonly cart: ShopCart;
     readonly free: number;
     readonly pickup: PickupForCart | null;
     readonly rows: readonly CartRow[];
     readonly sold: SoldNow;
+    readonly wishes: Wishes;
 }
 
 interface SoldNow {
@@ -268,8 +267,9 @@ async function rowsInLanguage(
 
 async function readPickup(
     scope: MedusaContainer,
-    { customer, id: cartId, lines, notes }: ShopCart,
+    { id: cartId, lines, notes }: ShopCart,
     reading: Promise<readonly CartRow[]>,
+    wishing: Promise<Wishes>,
 ): Promise<PickupForCart | null> {
     if (lines.length === 0) {
         return null;
@@ -277,46 +277,46 @@ async function readPickup(
     const rows = await reading;
     return offerPickup(scope, {
         cartId,
-        customerId: customer?.id ?? null,
         dishNames: new Map(rows.map(({ dishId, name }) => [dishId, name])),
         onCart: notes.pickup,
+        preferredTime: wishing.then(({ preferredTime }) => preferredTime),
     });
 }
 
 async function readCartNow(
     scope: MedusaContainer,
-    cartId: string,
+    cart: ShopCart,
     language: Locale,
 ): Promise<CartNow> {
-    const cart = await readWholeCart(scope, cartId);
     const reading = rowsInLanguage(scope, cart, language);
-    const [allergenIdsToAvoid, calculated, free, pickup, rows, sold] =
-        await Promise.all([
-            readAllergensToAvoid(scope, cart),
-            calculateCart(scope, cart),
-            readFreePoints(scope, cart),
-            readPickup(scope, cart, reading),
-            reading,
-            readSoldNow(scope, cart, language),
-        ]);
-    return { allergenIdsToAvoid, calculated, cart, free, pickup, rows, sold };
+    const wishing = readWishes(scope, cart);
+    const [calculated, free, pickup, rows, sold, wishes] = await Promise.all([
+        calculateCart(scope, cart),
+        readFreePoints(scope, cart),
+        readPickup(scope, cart, reading, wishing),
+        reading,
+        readSoldNow(scope, cart, language),
+        wishing,
+    ]);
+    return { calculated, cart, free, pickup, rows, sold, wishes };
 }
 
-export async function readCheckoutCart(
+async function viewOf(
     scope: MedusaContainer,
     cartId: string,
+    readingCart: Promise<ShopCart>,
     language: Locale,
-    codesBefore: readonly string[] = [],
+    codesBefore: readonly string[],
 ): Promise<CheckoutCart> {
     const menuForExtras = readMenuForExtras(scope, language);
     const [
-        { allergenIdsToAvoid, calculated, cart, free, pickup, rows, sold },
+        { calculated, cart, free, pickup, rows, sold, wishes },
         order,
         ordering,
         pointsSettings,
         welcomeCode,
     ] = await Promise.all([
-        readCartNow(scope, cartId, language),
+        readingCart.then((stored) => readCartNow(scope, stored, language)),
         readOpenOrder(scope, cartId),
         readSettings(SettingGroup.Ordering),
         readSettings(SettingGroup.Points),
@@ -327,7 +327,7 @@ export async function readCheckoutCart(
     const { packages: offered, sale } = sold;
     const isHeld = order?.isHeld ?? false;
     const facts: LineFacts = {
-        allergenIdsToAvoid,
+        allergenIdsToAvoid: wishes.allergenIdsToAvoid,
         amounts,
         depositMode,
         isHeld,
@@ -397,8 +397,25 @@ export async function readCheckoutCart(
 }
 
 export async function readCartView(
-    ...question: Parameters<typeof readCheckoutCart>
+    scope: MedusaContainer,
+    cartId: string,
+    language: Locale,
+    codesBefore: readonly string[] = [],
 ): Promise<CartView> {
-    const { cart } = await readCheckoutCart(...question);
-    return cart;
+    const reading = readWholeCart(scope, cartId);
+    const view = await viewOf(scope, cartId, reading, language, codesBefore);
+    return view.cart;
+}
+
+export async function readOwnCheckoutCart(
+    scope: MedusaContainer,
+    { cartId, customerId }: AskedCart,
+    language: Locale,
+): Promise<CheckoutCart> {
+    const reading = readWholeCart(scope, cartId, ({ customer }) => {
+        requireOwner(customer?.id ?? null, customerId);
+    });
+    const view = readAhead(viewOf(scope, cartId, reading, language, []));
+    await reading;
+    return view;
 }

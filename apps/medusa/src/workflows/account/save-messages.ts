@@ -46,13 +46,20 @@ interface Refusals {
     readonly rows: readonly Refusal[];
 }
 
-async function readRefusals(
+async function readEmail(
     scope: MedusaContainer,
     customerId: string,
-): Promise<Refusals> {
+): Promise<string> {
     const { email } = await scope
         .resolve(Modules.CUSTOMER)
         .retrieveCustomer(customerId, { select: ['id', 'email'] });
+    return email;
+}
+
+async function readRefusals(
+    scope: MedusaContainer,
+    email: string,
+): Promise<Refusals> {
     const { emailKey = null } = personKeys({ email });
     const rows =
         emailKey === null
@@ -75,14 +82,12 @@ async function hasNewsletter(
     return profile?.newsletter_consent ?? false;
 }
 
-export async function readMessages(
+export async function readMessageChoices(
     scope: MedusaContainer,
-    customerId: string,
+    email: string,
+    newsletter: boolean,
 ): Promise<MessageChoices> {
-    const [{ rows }, newsletter] = await Promise.all([
-        readRefusals(scope, customerId),
-        hasNewsletter(scope, customerId),
-    ]);
+    const { rows } = await readRefusals(scope, email);
     const isRefused = (wanted: OwnKind) =>
         rows.some(({ kind }) => kind === wanted);
     return {
@@ -92,6 +97,17 @@ export async function readMessages(
     };
 }
 
+export async function readMessages(
+    scope: MedusaContainer,
+    customerId: string,
+): Promise<MessageChoices> {
+    const [email, newsletter] = await Promise.all([
+        readEmail(scope, customerId),
+        hasNewsletter(scope, customerId),
+    ]);
+    return readMessageChoices(scope, email, newsletter);
+}
+
 const saveRefusalsStep = createStep(
     'save-message-refusals',
     async (
@@ -99,7 +115,10 @@ const saveRefusalsStep = createStep(
         { container },
     ) => {
         const people = peopleOf(container);
-        const { emailKey, rows } = await readRefusals(container, customerId);
+        const { emailKey, rows } = await readRefusals(
+            container,
+            await readEmail(container, customerId),
+        );
         const allowed = rows.filter(
             ({ kind }) =>
                 kind !== RefusalKind.Newsletter && choices[CHOICE_OF[kind]],

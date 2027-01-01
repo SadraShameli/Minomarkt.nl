@@ -12,11 +12,11 @@ import {
     viewOfOrder,
 } from '~/workflows/checkout/read-order-view';
 
-const { readCustomerOf, readCustomerOrder, readMessagesWay } = vi.hoisted(
+const { readCustomerOf, readCustomerOrders, readMessagesWays } = vi.hoisted(
     () => ({
         readCustomerOf: vi.fn(),
-        readCustomerOrder: vi.fn(),
-        readMessagesWay: vi.fn(),
+        readCustomerOrders: vi.fn(),
+        readMessagesWays: vi.fn(),
     }),
 );
 
@@ -24,10 +24,10 @@ vi.mock('~/workflows/orders/read-order-points', () => ({
     readCustomerOf,
 }));
 vi.mock('~/workflows/orders/read/customer-order', () => ({
-    readCustomerOrder,
+    readCustomerOrders,
 }));
 vi.mock('~/workflows/messages/messages-way', () => ({
-    readMessagesWay,
+    readMessagesWays,
 }));
 
 const updateOrderRecords = vi.fn();
@@ -127,15 +127,15 @@ describe('the order that is shown', () => {
                 (view) => view as OrderView,
             );
             const contact = { email: 'sam@example.test', phone: '0612345678' };
-            readCustomerOrder.mockResolvedValue({ contact, possible: {} });
-            readMessagesWay.mockResolvedValue(messagesBy);
+            readCustomerOrders.mockResolvedValue([{ contact, possible: {} }]);
+            readMessagesWays.mockResolvedValue([messagesBy]);
             expect(
                 await viewOfOrder(scope, 'order_1', Locale.Dutch),
             ).toMatchObject({
                 contact,
                 messagesBy,
             });
-            expect(readMessagesWay).toHaveBeenCalledWith(scope, contact);
+            expect(readMessagesWays).toHaveBeenCalledWith(scope, [contact]);
         },
     );
 });
