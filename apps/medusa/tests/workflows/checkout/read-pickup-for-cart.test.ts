@@ -11,7 +11,6 @@ import type { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DISH_MODULE } from '~/modules/dish/index';
-import { PEOPLE_MODULE } from '~/modules/people/index';
 import type { TimeSpan } from '~/modules/pickup/count';
 import { PICKUP_MODULE } from '~/modules/pickup/index';
 import type { DaysRequest } from '~/modules/pickup/service';
@@ -49,7 +48,6 @@ function makeScope({
     bookings = [],
     held,
     otherDays = [],
-    preferred = null,
     preorders = {},
 }: Shop): MedusaContainer {
     readDays.mockImplementation(
@@ -78,11 +76,6 @@ function makeScope({
                     preorder_day: preorders[id] ?? null,
                 })),
         },
-        [PEOPLE_MODULE]: {
-            listCustomerProfiles: async () => [
-                { preferred_pickup_time: preferred },
-            ],
-        },
         [PICKUP_MODULE]: {
             listPickupBookings: async () => own,
             readDays,
@@ -93,16 +86,13 @@ function makeScope({
     } as unknown as MedusaContainer;
 }
 
-function read(
-    shop: Shop = {},
-    customerId: string | null = null,
-): Promise<PickupForCart> {
-    const { dishNames = new Map(), onCart = null } = shop;
+function read(shop: Shop = {}): Promise<PickupForCart> {
+    const { dishNames = new Map(), onCart = null, preferred = null } = shop;
     return offerPickup(makeScope(shop), {
         cartId: 'cart_1',
-        customerId,
         dishNames,
         onCart,
+        preferredTime: Promise.resolve(preferred),
     });
 }
 
@@ -305,50 +295,36 @@ describe('the time that is chosen beforehand', () => {
     const chosen = timeOn(SUNDAY, '17:00', '17:15');
 
     it('is the one on the cart', async () => {
-        const answer = await read(
-            { onCart: chosen, preferred: '18:00' },
-            'cus_1',
-        );
+        const answer = await read({ onCart: chosen, preferred: '18:00' });
         expect(answer.start).toEqual(chosen);
     });
 
     it('is the preferred one when that of the cart is full', async () => {
-        const answer = await read(
-            {
-                bookings: full(chosen),
-                onCart: chosen,
-                preferred: '18:00',
-            },
-            'cus_1',
-        );
+        const answer = await read({
+            bookings: full(chosen),
+            onCart: chosen,
+            preferred: '18:00',
+        });
         expect(answer.start).toEqual(timeOn(SATURDAY, '18:00', '18:15'));
     });
 
     it('is the preferred one on the first day that has it free', async () => {
         const today = timeOn(SATURDAY, '18:00', '18:15');
-        const answer = await read(
-            { bookings: full(today), preferred: '18:00' },
-            'cus_1',
-        );
+        const answer = await read({
+            bookings: full(today),
+            preferred: '18:00',
+        });
         expect(answer.start).toEqual(timeOn(SUNDAY, '18:00', '18:15'));
     });
 
-    it.each([null, '', '08:00', 'later'])(
+    it.each([null, '08:00'])(
         'is the first free one with the preference %j',
         async (preferred) => {
             const first = timeOn(SATURDAY, '13:45', '14:00');
-            const answer = await read(
-                { bookings: full(first), preferred },
-                'cus_1',
-            );
+            const answer = await read({ bookings: full(first), preferred });
             expect(answer.start).toEqual(timeOn(SATURDAY, '14:00', '14:15'));
         },
     );
-
-    it('knows no preference of a guest', async () => {
-        const answer = await read({ preferred: '18:00' });
-        expect(answer.start?.start).toBe('13:45');
-    });
 });
 
 describe('the time that this cart holds', () => {

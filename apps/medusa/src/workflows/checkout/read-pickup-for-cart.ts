@@ -1,6 +1,6 @@
 import type { MedusaContainer } from '@medusajs/framework/types';
 import { ProblemCode } from '@minomarkt/shared/problems';
-import { ClockTime, type Day, type Id } from '@minomarkt/shared/shapes/basics';
+import type { ClockTime, Day, Id } from '@minomarkt/shared/shapes/basics';
 import type { ChosenTime } from '@minomarkt/shared/shapes/cart-details';
 import type { PickupForCart } from '@minomarkt/shared/shapes/checkout';
 import type { PickupDay } from '@minomarkt/shared/shapes/pickup';
@@ -9,19 +9,17 @@ import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
 
 import { DISH_MODULE } from '~/modules/dish/index';
 import type { DishService } from '~/modules/dish/service';
-import { PEOPLE_MODULE } from '~/modules/people/index';
-import type { PeopleService } from '~/modules/people/service';
 import { isHeld } from '~/modules/pickup/count';
 import { PICKUP_MODULE } from '~/modules/pickup/index';
 import type { PickupService } from '~/modules/pickup/service';
 import { chosenTimeOf, type OfferedDay } from '~/modules/pickup/times';
 import { readSettings } from '~/modules/system/settings/read';
 
-import type { AskedCart } from './own-cart';
-
-export interface CartToPickUp extends AskedCart {
+export interface CartToPickUp {
+    readonly cartId: Id;
     readonly dishNames: ReadonlyMap<Id, string>;
     readonly onCart: ChosenTime | null;
+    readonly preferredTime: Promise<ClockTime | null>;
 }
 
 interface PreorderedDish {
@@ -38,7 +36,10 @@ async function readPreorders(
     }
     const details = await scope
         .resolve<DishService>(DISH_MODULE)
-        .listDishDetails({ product_id: [...names.keys()] });
+        .listDishDetails(
+            { product_id: [...names.keys()] },
+            { select: ['id', 'preorder_day', 'product_id'] },
+        );
     return details.flatMap(({ product_id, preorder_day }) =>
         preorder_day === null
             ? []
@@ -58,29 +59,16 @@ async function readHeld(
     pickup: PickupService,
     cartId: Id,
 ): Promise<ChosenTime | null> {
-    const [booking] = await pickup.listPickupBookings({
-        cart_id: cartId,
-        state: BookingState.Active,
-    });
+    const [booking] = await pickup.listPickupBookings(
+        { cart_id: cartId, state: BookingState.Active },
+        { select: ['id', 'ends_at', 'hold_until', 'starts_at', 'state'] },
+    );
     return booking !== undefined && isHeld(booking, new Date())
         ? chosenTimeOf({
               startsAt: booking.starts_at,
               endsAt: booking.ends_at,
           })
         : null;
-}
-
-async function readPreferredTime(
-    scope: MedusaContainer,
-    customerId: Id | null,
-): Promise<ClockTime | null> {
-    if (customerId === null) {
-        return null;
-    }
-    const [profile] = await scope
-        .resolve<PeopleService>(PEOPLE_MODULE)
-        .listCustomerProfiles({ customer_id: customerId });
-    return ClockTime.safeParse(profile?.preferred_pickup_time).data ?? null;
 }
 
 function isSameTime(one: ChosenTime, other: ChosenTime | null): boolean {
@@ -134,7 +122,7 @@ function chooseStart(
 
 export async function offerPickup(
     scope: MedusaContainer,
-    { cartId, customerId, dishNames, onCart }: CartToPickUp,
+    { cartId, dishNames, onCart, preferredTime }: CartToPickUp,
 ): Promise<PickupForCart> {
     const service = scope.resolve<PickupService>(PICKUP_MODULE);
     const [preorders, held, pickup, hours, preferred] = await Promise.all([
@@ -142,7 +130,7 @@ export async function offerPickup(
         readHeld(service, cartId),
         readSettings(SettingGroup.Pickup),
         readSettings(SettingGroup.Hours),
-        readPreferredTime(scope, customerId),
+        preferredTime,
     ]);
     const onlyDay = preorders[0]?.day ?? null;
     const otherDay = preorders.find(({ day }) => day !== onlyDay);

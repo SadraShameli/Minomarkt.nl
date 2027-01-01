@@ -268,6 +268,22 @@ describe('a booking', () => {
         );
     });
 
+    it.each([
+        ['its cart', { cartId: 'cart_kept' }, PickupTimeState.Free],
+        ['its order', { orderId: 'order_kept' }, PickupTimeState.Free],
+        ['another cart', { cartId: 'cart_next' }, PickupTimeState.Full],
+        ['nobody', null, PickupTimeState.Full],
+    ])('offers the kept time for %s as it is', async (_, leaveOut, state) => {
+        const [offered] = await pickup.readDays({
+            ...rules,
+            leaveOut,
+            onlyDay: day,
+        });
+        expect(
+            offered?.times.find(({ start }) => start === '12:00')?.state,
+        ).toBe(state);
+    });
+
     it('goes over the limit when allowed, with moments as text', async () => {
         const late = await take('cart_late', {
             wanted: {
