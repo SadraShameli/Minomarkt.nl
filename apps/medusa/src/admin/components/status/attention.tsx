@@ -52,7 +52,8 @@ export function placeOf({ concern, subject }: Concern): string | null {
         }
         case 'job_failed':
         case 'job_late':
-        case 'messages_failed': {
+        case 'messages_failed':
+        case 'quota_used': {
             return null;
         }
     }
@@ -84,6 +85,7 @@ function useNameOf() {
             case 'messages_failed':
             case 'printer_silent':
             case 'prints_uncertain':
+            case 'quota_used':
             case 'vat_missing': {
                 return isService(subject) ? SERVICE_NAMES[subject] : subject;
             }

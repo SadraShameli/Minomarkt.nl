@@ -83,6 +83,15 @@ describe('asking a service about a key', () => {
         expect(await askAlgoliaSearchKey('APP', 'key')).toBe('refused');
     });
 
+    it('does not call a key refused when the quota is used up', async () => {
+        calls.getApiKey.mockRejectedValue(
+            Object.assign(new Error('Operations quota exceeded.'), {
+                status: 403,
+            }),
+        );
+        expect(await askAlgoliaSearchKey('APP', 'key')).toBe('over_quota');
+    });
+
     it('keeps inventory access off the public search key', async () => {
         calls.getApiKey.mockResolvedValue({ acl: ['search', 'browse'] });
         expect(await askAlgoliaSearchKey('APP', 'key')).toBe('refused');

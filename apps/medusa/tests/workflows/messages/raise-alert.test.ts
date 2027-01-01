@@ -1,6 +1,6 @@
 import type * as Emails from '@minomarkt/emails';
 import { alertSamples } from '@minomarkt/emails/samples/shop';
-import { AlertKind } from '@minomarkt/shared/values/message-kinds';
+import { AlertGroup, AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PEOPLE_MODULE } from '~/modules/people/index';
@@ -151,7 +151,7 @@ describe('raiseAlert', () => {
 
     it('tells only owners what is only for them', async () => {
         await raise(inputOf(AlertKind.EraseFailed));
-        expect(places()).toEqual(['dashboard', 'tgchat_owner', 'mailbox']);
+        expect(places()).toEqual(['dashboard', 'tgchat_owner']);
     });
 
     it('tells of a request only where its form was chosen', async () => {
@@ -164,6 +164,7 @@ describe('raiseAlert', () => {
         ['email', false],
         ['sms', true],
     ])('mails about a failed message by %s: %s', async (channel, isMailed) => {
+        shop.chats.length = 0;
         const input = inputOf(AlertKind.MessageFailed);
         await raise({ ...input, values: { ...input.values, channel } });
         expect(places().includes('mailbox')).toBe(isMailed);
@@ -173,6 +174,7 @@ describe('raiseAlert', () => {
         ['lettermint', false],
         ['mollie', true],
     ])('mails about the key of %s: %s', async (service, isMailed) => {
+        shop.chats.length = 0;
         const input = inputOf(AlertKind.KeysUnreadable);
         await raise({ ...input, values: { ...input.values, service } });
         expect(places().includes('mailbox')).toBe(isMailed);
@@ -180,7 +182,34 @@ describe('raiseAlert', () => {
 
     it('never mails that the mails are used up', async () => {
         await raise(inputOf(AlertKind.MailLimitReached));
-        expect(places()).toEqual(['dashboard', ...IN_EVERY_CHAT]);
+        expect(places()).toEqual(['dashboard', 'tgchat_owner']);
+    });
+
+    it('tells of a fault only where technical alerts were chosen', async () => {
+        await raise(inputOf(AlertKind.JobFailed));
+        expect(places()).toEqual(['dashboard', 'tgchat_owner']);
+    });
+
+    it.each([
+        ['no chat chose them', { alerts: [] }],
+        ['their only chat is blocked', { last_fault: 'bot_blocked' }],
+    ])('mails technical alerts while %s', async (_, change) => {
+        shop.chats.splice(
+            0,
+            shop.chats.length,
+            ...CHATS.map((chat) => ({ ...chat, ...change })),
+        );
+        await raise(inputOf(AlertKind.JobFailed));
+        expect(places()).toContain('mailbox');
+    });
+
+    it('also mails that Telegram itself does not work', async () => {
+        const input = inputOf(AlertKind.KeysUnreadable);
+        await raise({
+            ...input,
+            values: { ...input.values, service: 'telegram' },
+        });
+        expect(places()).toEqual(['dashboard', 'tgchat_owner', 'mailbox']);
     });
 
     it('passes over a blocked chat only in the alert about it', async () => {
@@ -189,17 +218,16 @@ describe('raiseAlert', () => {
             shop.chats.length,
             ...CHATS.map((chat) =>
                 chat.id === 'tgchat_staff'
-                    ? { ...chat, last_fault: 'bot_blocked' }
+                    ? {
+                          ...chat,
+                          alerts: [AlertGroup.Orders, AlertGroup.Technical],
+                          last_fault: 'bot_blocked',
+                      }
                     : chat,
             ),
         );
         await raise(inputOf(AlertKind.BotBlocked));
-        expect(places()).toEqual([
-            'dashboard',
-            'tgchat_group',
-            'tgchat_owner',
-            'mailbox',
-        ]);
+        expect(places()).toEqual(['dashboard', 'tgchat_owner']);
         shop.rows.length = 0;
         await raise(inputOf(AlertKind.RefundFailed));
         expect(places()).toContain('tgchat_staff');
@@ -249,7 +277,7 @@ describe('secondary email work', () => {
         const people = shop.scope.resolve<PeopleService>(PEOPLE_MODULE);
         const quota = vi.spyOn(system, 'listMessages');
         const blocked = vi.spyOn(people, 'listBlockedAddresses');
-        await raise(inputOf(AlertKind.JobFailed));
+        await raise(inputOf(AlertKind.StockOut));
         expect(quota).not.toHaveBeenCalled();
         expect(blocked).not.toHaveBeenCalled();
         expect(places()).toEqual(['dashboard', ...IN_EVERY_CHAT, 'mailbox']);

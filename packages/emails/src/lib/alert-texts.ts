@@ -186,6 +186,9 @@ function keyTodo({
     if (fault === KeyFault.MailsRefused) {
         return 'De mails blijven wachten en gaan weg zodra het weer kan. Kijk bij Lettermint wat er aan de hand is.';
     }
+    if (fault === KeyFault.QuotaUsed) {
+        return 'Je hoeft niets in te vullen. Het werkt vanzelf weer als het nieuwe tegoed begint, of eerder met een groter abonnement bij de dienst.';
+    }
     return service === KeyedService.Google && fault === KeyFault.PermissionGone
         ? 'Verbind Google opnieuw bij de instellingen.'
         : 'Controleer de koppeling bij de instellingen.';

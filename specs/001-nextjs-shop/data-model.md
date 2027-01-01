@@ -212,7 +212,7 @@ An order that moves over a tax day while the pickup day counts writes `reversed`
 
 | Table              | Fields                                                                                                                                                        |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `telegram_chat`    | bot, chat id (unique together), label, topics, events, forms, silent, on, last fault                                                                          |
+| `telegram_chat`    | bot, chat id (unique together), label, topics, alerts (the groups it gets; without `technical` at the start), events, forms, silent, on, last fault           |
 | `telegram_card`    | chat (`chat_id` is the id of our own row in `telegram_chat`, not Telegram's number), order, message id, fingerprint of the content. Unique per chat and order |
 | `telegram_session` | key (unique), content, expires at (for grammY's conversations; also long button arguments, 7 days)                                                            |
 | `telegram_update`  | bot and Telegram's number (unique together), content, received, handled, attempts, error (7 days)                                                             |

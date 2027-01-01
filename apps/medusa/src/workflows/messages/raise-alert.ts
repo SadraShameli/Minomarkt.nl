@@ -20,6 +20,8 @@ import {
 import { MailMonth, PART_OF_MAIL } from '@minomarkt/shared/mail-month';
 import type { MessagesSettings } from '@minomarkt/shared/settings/messages';
 import {
+    ALERT_GROUPS,
+    AlertGroup,
     AlertKind,
     MessageChannel,
     MessageState,
@@ -111,13 +113,38 @@ function isAboutMail({ kind, values }: AlertInput): boolean {
     return kind === AlertKind.MailLimitReached;
 }
 
-function mailboxMessages(alert: Alert, inChat: boolean): NewMessage[] {
+function isAboutTelegram({ kind, values }: AlertInput): boolean {
+    if (kind === AlertKind.KeysUnreadable) {
+        const { service } = ALERT_VALUES[kind].parse(values);
+        return service === KeyedService.Telegram;
+    }
+    if (kind === AlertKind.MessageFailed) {
+        const { channel } = ALERT_VALUES[kind].parse(values);
+        return channel === MessageChannel.Telegram;
+    }
+    return false;
+}
+
+function isLeftToChats(alert: Alert, chats: readonly OpenChat[]): boolean {
+    return (
+        alert.kind !== AlertKind.RequestNew &&
+        ALERT_GROUPS[alert.kind] === AlertGroup.Technical &&
+        !isAboutTelegram(alert) &&
+        chats.some(({ last_fault }) => last_fault === null)
+    );
+}
+
+function mailboxMessages(
+    alert: Alert,
+    chats: readonly OpenChat[],
+): NewMessage[] {
     const { key, kind, mailbox, now, settings, shop, subject, values } = alert;
     const mailKind = ALERT_MAILS[kind];
     if (
         mailKind === null ||
         !isMessageOn(settings, mailKind) ||
-        isAboutMail(alert)
+        isAboutMail(alert) ||
+        isLeftToChats(alert, chats)
     ) {
         return [];
     }
@@ -125,7 +152,7 @@ function mailboxMessages(alert: Alert, inChat: boolean): NewMessage[] {
     const email = textOrNull((mailbox ?? settings.shopMailbox).trim());
     const part = PART_OF_MAIL[mailKind];
     const checkMailLimit =
-        part !== null && (inChat || part === MailMonth.Strangers);
+        part !== null && (chats.length > 0 || part === MailMonth.Strangers);
     return [
         personMessage({
             checkMailLimit,
@@ -147,14 +174,16 @@ async function readChats(
     { kind, values }: Alert,
 ): Promise<OpenChat[]> {
     const chats = await readOpenChats(scope);
-    if (kind === AlertKind.BotBlocked || kind === AlertKind.BotRemoved) {
-        return chats.filter(({ last_fault }) => last_fault !== kind);
-    }
     if (kind === AlertKind.RequestNew) {
         const { form } = ALERT_VALUES[kind].parse(values).request;
         return chats.filter(({ forms }) => forms.includes(form));
     }
-    return chats;
+    const wanted = chats.filter(({ alerts }) =>
+        alerts.includes(ALERT_GROUPS[kind]),
+    );
+    return kind === AlertKind.BotBlocked || kind === AlertKind.BotRemoved
+        ? wanted.filter(({ last_fault }) => last_fault !== kind)
+        : wanted;
 }
 
 async function readOwnersChats(scope: MedusaContainer): Promise<Set<string>> {
@@ -223,22 +252,28 @@ export function chatMessage({
     };
 }
 
-async function chatMessages(
+async function chatsOfAlert(
     scope: MedusaContainer,
     alert: Alert,
-): Promise<NewMessage[]> {
-    const { key, kind, now, settings, shop, subject, values } = alert;
+): Promise<readonly OpenChat[]> {
+    const { kind, settings } = alert;
     if (ON_THE_CARD.has(kind) || !settings.chatAlerts[kind]) {
         return [];
     }
-    const chats = await readChats(scope, alert);
+    return chatsForAudience(
+        scope,
+        await readChats(scope, alert),
+        CHAT_MESSAGES.find(kind).audience,
+    );
+}
+
+function chatMessages(alert: Alert, chats: readonly OpenChat[]): NewMessage[] {
+    const { key, kind, now, shop, subject, values } = alert;
     if (chats.length === 0) {
         return [];
     }
-    const message = CHAT_MESSAGES.find(kind);
-    const checked = message.values.parse(values);
-    const wanted = await chatsForAudience(scope, chats, message.audience);
-    return wanted.map(({ id }) =>
+    const checked = CHAT_MESSAGES.find(kind).values.parse(values);
+    return chats.map(({ id }) =>
         chatMessage({
             dueAt: now,
             key: `${key}:${id}`,
@@ -268,11 +303,11 @@ export async function prepareAlert(
         shop,
         values: ALERT_VALUES[kind].parse({ ...input.values, alert: kind }),
     };
-    const chats = await chatMessages(scope, alert);
+    const chats = await chatsOfAlert(scope, alert);
     return [
         dashboardMessage(alert),
-        ...chats,
-        ...mailboxMessages(alert, chats.length > 0),
+        ...chatMessages(alert, chats),
+        ...mailboxMessages(alert, chats),
     ];
 }
 

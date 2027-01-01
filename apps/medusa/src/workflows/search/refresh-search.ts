@@ -13,6 +13,7 @@ import { AlertKind } from '@minomarkt/shared/values/message-kinds';
 import { z } from 'zod';
 
 import { describeError } from '~/lib/describe-error';
+import { isOverQuota } from '~/lib/over-quota';
 import { raiseAlert } from '~/workflows/messages/raise-alert';
 
 import { TooFewDocuments } from './fill-list';
@@ -29,6 +30,7 @@ export interface RefusedRebuild {
 
 export interface FailedRebuild {
     readonly error: string;
+    readonly isOverQuota: boolean;
     readonly list: SearchList;
     readonly status: number | null;
 }
@@ -70,6 +72,7 @@ async function rebuildList(
             failed: [
                 {
                     error: describeError(error),
+                    isOverQuota: isOverQuota(error),
                     list,
                     status: statusOf(error),
                 },
