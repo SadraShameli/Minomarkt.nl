@@ -8,7 +8,10 @@ import { z } from 'zod';
 
 import { OUTPUT_FOLDER, readSetting } from './settings.ts';
 
-const FILE = path.join(path.dirname(OUTPUT_FOLDER), '.env.newsletter-form');
+const FILE = path.join(
+    process.env.GATE_FOLDER ?? path.dirname(OUTPUT_FOLDER),
+    '.env.newsletter-form',
+);
 const FOOTER = '/api/globals/footer';
 
 const Footer = z.object({ newsletterForm: z.boolean().nullish() });

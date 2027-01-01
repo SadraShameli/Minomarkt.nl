@@ -154,6 +154,7 @@ test('home and contact give the hours without the hint', async ({
 }) => {
     const { closes, day, hintFrom, noon, opens } = ordinary;
     const { address } = await pages.withBlock('contact');
+    const heights = new Set<number>();
     const main = page.getByRole('main');
     const moments = [
         [noon, `Nu open tot ${closes}`],
@@ -164,9 +165,19 @@ test('home and contact give the hours without the hint', async ({
         await goAt(page, address, day, time);
         await expect(pickupIn(main)).toHaveText(`Eten afhalen:${text}`);
         await goAt(page, '/', day, time);
-        await expect(
-            main.getByRole('heading', { exact: true, name: text }),
-        ).toHaveCount(1);
+        const title = main.getByRole('heading', { exact: true, name: text });
+        await expect(title).toHaveCount(1);
+        heights.add(
+            await title.evaluate(async (heading) => {
+                await document.fonts.ready;
+                const area = heading.parentElement;
+                if (!area) {
+                    throw new Error('Missing opening title area');
+                }
+                return area.offsetHeight;
+            }),
+        );
+        expect(heights.size).toBe(1);
     }
 });
 

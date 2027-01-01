@@ -124,6 +124,7 @@ async function run(): Promise<void> {
                             MEDUSA_DATABASE_URL: shop,
                             PAYLOAD_DATABASE_URL: site,
                             MESSAGES_FOLDER: folder,
+                            GATE_FOLDER: folder,
                             BROWSER_REDIS_URL: redis.href,
                         },
                         stdio: ['inherit', 'inherit', 'inherit'],
