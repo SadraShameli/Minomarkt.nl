@@ -307,16 +307,6 @@
     z-index: 1;
 }
 
-.home-dishes-item:not([data-current]) {
-    opacity: 0;
-    visibility: hidden;
-
-    @media (scripting: none) {
-        opacity: 1;
-        visibility: visible;
-    }
-}
-
 .home-dishes-item {
     transition:
         opacity 0.16s ease,
@@ -324,6 +314,16 @@
 
     &[data-current] {
         transition-delay: 0.16s;
+    }
+}
+
+.home-dishes-item:not([data-current]) {
+    opacity: 0;
+    visibility: hidden;
+
+    @media (scripting: none) {
+        opacity: 1;
+        visibility: visible;
     }
 }
 

@@ -114,7 +114,7 @@ function NextPickup({ first: { day, order, parts } }: OrderCardProps) {
             <div className={BODY}>
                 <h2 className="col-span-full">
                     <span className={DAY}>{day && <PickupDay {...day} />}</span>{' '}
-                    <span className={TIME}>{pickup && pickup.clock}</span>
+                    <span className={TIME}>{pickup?.clock}</span>
                 </h2>
                 {steps.length > 0 && (
                     <div className="col-span-full mt-[calc(11px+var(--account-room)*0.024)] max-w-[560px] desktop:mt-[calc(14px+var(--account-room)*0.06)]">

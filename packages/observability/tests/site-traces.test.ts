@@ -57,9 +57,9 @@ it('sends what the error reports follow, without anything of a visitor', async (
     await vi.advanceTimersByTimeAsync(5000);
     expect(ask).toHaveBeenCalledOnce();
     const [address, options] = ask.mock.lastCall ?? [];
-    const body = String(options?.body);
-    expect(String(address)).toBe(
-        'http://telemetry.example.test:4318/v1/traces',
+    const body = typeof options?.body === 'string' ? options.body : '';
+    expect(address).toEqual(
+        new URL('http://telemetry.example.test:4318/v1/traces'),
     );
     expect(body).not.toMatch(/sentry|anna|192\.0\.2\.7|shop\.example/u);
     expect(JSON.parse(body)).toMatchObject({

@@ -86,7 +86,7 @@ describe('uploading a photo', () => {
         expect(after.orientation).toBeUndefined();
         expect([after.width, after.height]).toEqual([100, 200]);
         expect(stored).toMatchObject({
-            filename: expect.stringMatching(/^phone-\d{13}\.webp$/),
+            filename: expect.stringMatching(/^phone-\d{13}\.webp$/) as unknown,
             height: 200,
             mimeType: 'image/webp',
             width: 100,

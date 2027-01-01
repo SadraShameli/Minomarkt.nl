@@ -28,8 +28,13 @@ interface StillMenuProps {
     readonly panel: string | null;
 }
 
+function focusField(field: HTMLInputElement | null): void {
+    field?.focus();
+}
+
 function StillTrigger({
     children,
+    href,
     id,
     onReach,
     onShow,
@@ -56,6 +61,7 @@ function StillTrigger({
             {...link}
             {...(hasScripts && { 'aria-expanded': isOpen, role: 'button' })}
             data-press-waits=""
+            href={href}
             onClick={press}
             onKeyDown={openWithKey}
             onPointerDown={onReach}
@@ -125,8 +131,8 @@ export function StillSearchButton(menu: StillMenuProps) {
             {menu.panel === SEARCH_PANEL && (
                 <input
                     aria-label={t('search')}
-                    autoFocus
                     className="sr-only text-[16px]"
+                    ref={focusField}
                     type="search"
                     {...{ [EARLY_FIELD_MARK]: '' }}
                 />

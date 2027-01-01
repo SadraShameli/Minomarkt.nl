@@ -11,7 +11,8 @@ function makeOutput() {
 
 function sent(): { body: { stringValue: string }; severityText: string }[] {
     return ask.mock.calls.flatMap(([, options]) => {
-        const body = JSON.parse(String(options?.body)) as {
+        const text = options?.body;
+        const body = JSON.parse(typeof text === 'string' ? text : '') as {
             resourceLogs: {
                 scopeLogs: { logRecords: ReturnType<typeof sent> }[];
             }[];

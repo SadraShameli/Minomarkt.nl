@@ -6,10 +6,10 @@ import {
     type ComponentProps,
     type ReactNode,
     type Ref,
+    useCallback,
     useEffect,
     useEffectEvent,
     useImperativeHandle,
-    useLayoutEffect,
     useRef,
     useState,
 } from 'react';
@@ -210,13 +210,19 @@ export function HeaderMenus({
     const [letters, setLetters] = useState(earlyLetters);
     const [isPlaced, setIsPlaced] = useState(false);
 
-    useLayoutEffect(() => {
-        const link = linksIn([menuPlace, searchPlace]).find(
-            (one) => one.getAttribute('href') === focused,
-        );
-        link?.focus({ preventScroll: true });
-        setIsPlaced(true);
-    }, [focused, menuPlace, searchPlace]);
+    const place = useCallback(
+        (list: HTMLElement | null) => {
+            if (list === null) {
+                return;
+            }
+            const link = linksIn([menuPlace, searchPlace]).find(
+                (one) => one.getAttribute('href') === focused,
+            );
+            link?.focus({ preventScroll: true });
+            setIsPlaced(true);
+        },
+        [focused, menuPlace, searchPlace],
+    );
 
     return (
         <NavigationMenu
@@ -231,7 +237,7 @@ export function HeaderMenus({
             value={isPlaced ? panel : null}
         >
             {createPortal(
-                <NavigationMenuList>
+                <NavigationMenuList ref={place}>
                     {items.map((item) => (
                         <MainItem
                             isOpen={panel === item.id}

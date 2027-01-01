@@ -44,4 +44,5 @@ function Button({
     );
 }
 
-export { Button, buttonVariants };
+export { Button };
+export { buttonVariants } from './button-look';

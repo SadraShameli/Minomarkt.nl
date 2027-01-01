@@ -36,10 +36,10 @@ async function noteMovements(page: Page): Promise<void> {
         document.addEventListener('transitionrun', ({ target }) =>
             note(target),
         );
-        const animate = Element.prototype.animate;
+        const animate: unknown = Reflect.get(Element.prototype, 'animate');
         Element.prototype.animate = function noted(...how) {
             note(this);
-            return animate.apply(this, how);
+            return Reflect.apply(animate as Element['animate'], this, how);
         };
         Reflect.set(window, 'moved', moved);
     }, 'img');
@@ -55,7 +55,9 @@ test.describe('with movement', () => {
             await page.waitForLoadState('load');
             await isDrawn(page);
             expect(
-                await page.evaluate(() => Reflect.get(window, 'moved')),
+                await page.evaluate((): unknown =>
+                    Reflect.get(window, 'moved'),
+                ),
             ).toEqual([]);
             await expectAllVisible(page);
         });
