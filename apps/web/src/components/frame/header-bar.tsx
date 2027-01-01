@@ -1,40 +1,26 @@
 'use client';
 
-import { localizedPath } from '@minomarkt/shared/locale-path';
-import { Search, ShoppingCart, User, X } from 'lucide-react';
-import { useLocale, useTranslations } from 'next-intl';
-import {
-    type ComponentProps,
-    type MouseEvent,
-    type ReactNode,
-    useEffect,
-    useRef,
-    useState,
-} from 'react';
+import { ShoppingCart, User } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { type ReactNode, useEffect, useState } from 'react';
 
-import { linkTarget } from '~/components/page/arrow-link';
-import {
-    NavigationMenu,
-    NavigationMenuContent,
-    NavigationMenuItem,
-    NavigationMenuList,
-    NavigationMenuTrigger,
-    navigationMenuTriggerStyle,
-} from '~/components/ui/navigation-menu';
+import { showMissingPart } from '~/components/messages';
+import { loadHeaderSearch } from '~/features/search/late-header-search';
 import { SEARCH_OPENER_MARK } from '~/features/search/opener-mark';
 import { HEADER } from '~/lib/follow-page';
 import { Link, usePathname } from '~/lib/i18n/navigation';
+import { onDemand, useLatePart } from '~/lib/on-demand';
 import { routes } from '~/lib/routes';
-import { unbroken } from '~/lib/unbroken';
 import { useBackCloses } from '~/lib/use-back-closes';
-import { useInBrowser } from '~/lib/use-in-browser';
+import { useMatches } from '~/lib/use-mobile';
 import { cn } from '~/lib/utils';
 
-import { HeaderPanel, PANEL_BOX } from './header-panel';
-import { HOVER_CLOSES_MS, HOVER_OPENS_MS } from './hover-times';
+import type { ChangePanel } from './header-menus';
+import { leaveToBrowser, ROUND_BUTTON, SEARCH_PANEL } from './header-parts';
 import { LanguagePicker } from './language-picker';
 import type { NavigationItem } from './navigation';
 import { PhoneMenu } from './phone-menu';
+import { StillMainMenu, StillSearchButton } from './still-menus';
 
 export interface HeaderBarProps {
     readonly account: ReactNode;
@@ -46,152 +32,33 @@ export interface HeaderBarProps {
     readonly shopName: string;
 }
 
-type ChangeValue = NonNullable<
-    ComponentProps<typeof NavigationMenu>['onValueChange']
->;
+const menus = onDemand(async () => {
+    const [loaded] = await Promise.all([
+        import('./header-menus'),
+        loadHeaderSearch(),
+    ]);
+    return loaded;
+});
 
-const SEARCH_PANEL = 'search';
+function loadAhead(): void {
+    menus.load().catch(() => undefined);
+}
+
 const HOVER = 'trigger-hover';
 const PRESS_BESIDE = 'outside-press';
 const SEARCH_FIELD = '[data-slot="navigation-menu-popup"] input';
 const OPENED = '[aria-expanded="true"]';
 const SEARCH_OPENER = `[${SEARCH_OPENER_MARK}]`;
 const WIDE = '(width >= 1081px)';
-const HIGH_BAR = 60;
 const AROUND_PANEL = `${HEADER}, [data-slot="navigation-menu-popup"]`;
-const PLAIN_LINK = { 'aria-expanded': undefined, role: undefined } as const;
 
 const BAR =
     'fixed top-2.5 z-46 text-primary-950 desktop:top-4 print:hidden end-3 start-3 desktop:end-[max(16px,calc((100vw-1400px)/2))] desktop:start-[max(16px,calc((100vw-1400px)/2))]';
-
-const ROUND_BUTTON =
-    'relative grid size-touch flex-none place-items-center rounded-full transition-colors hover:bg-primary-100 focus-visible:rounded-full aria-expanded:bg-primary-950 aria-expanded:text-white desktop:size-13 [&_svg]:size-size-22-24';
 
 function isSearching(): boolean {
     const field = document.querySelector<HTMLInputElement>(SEARCH_FIELD);
 
     return field !== null && field.value !== '';
-}
-
-function leaveToBrowser({
-    altKey,
-    ctrlKey,
-    metaKey,
-    shiftKey,
-}: Pick<MouseEvent, 'altKey' | 'ctrlKey' | 'metaKey' | 'shiftKey'>): boolean {
-    return altKey || ctrlKey || metaKey || shiftKey;
-}
-
-function OpeningLink({ children, ...props }: ComponentProps<'a'>) {
-    const hasScripts = useInBrowser();
-    return (
-        <a data-press-waits="" {...props} {...(hasScripts ? {} : PLAIN_LINK)}>
-            {children}
-        </a>
-    );
-}
-
-function openHere(
-    event: Parameters<
-        NonNullable<ComponentProps<typeof NavigationMenuTrigger>['onClick']>
-    >[0],
-): void {
-    if (leaveToBrowser(event)) {
-        event.preventBaseUIHandler();
-    } else {
-        event.preventDefault();
-    }
-}
-
-function MainItem({
-    isOpen,
-    item,
-}: {
-    readonly isOpen: boolean;
-    readonly item: NavigationItem;
-}) {
-    const locale = useLocale();
-    const title = unbroken(item.title);
-    if (item.links.length === 0) {
-        return (
-            <li>
-                <Link
-                    className={navigationMenuTriggerStyle()}
-                    {...linkTarget(item)}
-                >
-                    {title}
-                </Link>
-            </li>
-        );
-    }
-
-    return (
-        <NavigationMenuItem value={item.id}>
-            <NavigationMenuTrigger
-                nativeButton={false}
-                onClick={openHere}
-                render={
-                    <OpeningLink
-                        {...linkTarget({
-                            ...item,
-                            url: localizedPath(item.url, locale),
-                        })}
-                    />
-                }
-            >
-                {title}
-            </NavigationMenuTrigger>
-            <HeaderPanel isOpen={isOpen} item={item} />
-        </NavigationMenuItem>
-    );
-}
-
-function SearchPlace({ children }: { readonly children: ReactNode }) {
-    const place = useRef<HTMLDivElement>(null);
-
-    useEffect(() => {
-        const field = place.current?.querySelector('input');
-        field?.focus({ preventScroll: true });
-        field?.select();
-    }, []);
-
-    return <div ref={place}>{children}</div>;
-}
-
-function SearchButton({ search }: { readonly search: ReactNode }) {
-    const t = useTranslations('frame');
-    const locale = useLocale();
-
-    return (
-        <NavigationMenuList render={<div />}>
-            <NavigationMenuItem render={<div />} value={SEARCH_PANEL}>
-                <NavigationMenuTrigger
-                    aria-label={t('search')}
-                    className={cn(ROUND_BUTTON, 'group/search')}
-                    hasArrow={false}
-                    nativeButton={false}
-                    onClick={openHere}
-                    render={
-                        <OpeningLink
-                            href={localizedPath(routes.search, locale)}
-                        />
-                    }
-                >
-                    <span className="group-aria-expanded/search:hidden">
-                        <Search />
-                    </span>
-                    <span className="hidden group-aria-expanded/search:block">
-                        <X />
-                    </span>
-                </NavigationMenuTrigger>
-                <NavigationMenuContent
-                    className={cn(PANEL_BOX, 'w-(--anchor-width)')}
-                >
-                    <SearchPlace>{search}</SearchPlace>
-                </NavigationMenuContent>
-            </NavigationMenuItem>
-        </NavigationMenuList>
-    );
 }
 
 export function HeaderBar({
@@ -204,10 +71,13 @@ export function HeaderBar({
     shopName,
 }: HeaderBarProps) {
     const t = useTranslations('frame');
-    const bar = useRef<HTMLDivElement>(null);
+    const [bar, setBar] = useState<HTMLElement | null>(null);
+    const [menuPlace, setMenuPlace] = useState<HTMLElement | null>(null);
+    const [searchPlace, setSearchPlace] = useState<HTMLElement | null>(null);
     const [panel, setPanel] = useState<string | null>(null);
     const [isMenuOpen, setMenuOpen] = useState(false);
-    const [isOnPhone, setOnPhone] = useState(false);
+    const [wasOpened, setWasOpened] = useState(false);
+    const isWide = useMatches(WIDE);
     const pathname = usePathname();
     const [shownPage, setShownPage] = useState(pathname);
     if (shownPage !== pathname) {
@@ -215,8 +85,21 @@ export function HeaderBar({
         setPanel(null);
         setMenuOpen(false);
     }
+    if (panel !== null && !wasOpened) {
+        setWasOpened(true);
+    }
     const isOpen = panel !== null || isMenuOpen;
-    useBackCloses(isOnPhone && panel !== null, () => setPanel(null));
+    useBackCloses(!isWide && panel !== null, () => setPanel(null));
+    const focusOpener = (): void => {
+        bar?.querySelector<HTMLElement>(OPENED)?.focus({ preventScroll: true });
+    };
+    useLatePart(menus, isWide);
+    const loaded = useLatePart(menus, panel !== null, () => {
+        focusOpener();
+        setPanel(null);
+        showMissingPart();
+    });
+    const isReplaced = loaded !== null && (isWide || wasOpened);
 
     useEffect(() => {
         const wide = window.matchMedia(WIDE);
@@ -240,7 +123,6 @@ export function HeaderBar({
                 !leaveToBrowser(event)
             ) {
                 event.preventDefault();
-                setOnPhone(!window.matchMedia(WIDE).matches);
                 setPanel(SEARCH_PANEL);
             }
         };
@@ -264,7 +146,7 @@ export function HeaderBar({
         return () => document.removeEventListener('focusin', leave);
     }, [panel]);
 
-    const change: ChangeValue = (value, details) => {
+    const change: ChangePanel = (value, details) => {
         if (
             details.reason === HOVER &&
             panel === SEARCH_PANEL &&
@@ -274,11 +156,8 @@ export function HeaderBar({
             return;
         }
         if (details.reason === PRESS_BESIDE) {
-            bar.current
-                ?.querySelector<HTMLElement>(OPENED)
-                ?.focus({ preventScroll: true });
+            focusOpener();
         }
-        setOnPhone(!window.matchMedia(WIDE).matches);
         setPanel(typeof value === 'string' ? value : null);
     };
 
@@ -294,27 +173,14 @@ export function HeaderBar({
                 onMouseDown={(event) => event.preventDefault()}
             />
             <header className={BAR}>
-                <NavigationMenu
-                    anchor={bar}
-                    className="max-w-none"
-                    closeDelay={HOVER_CLOSES_MS}
-                    collisionAvoidance={{ align: 'none', side: 'none' }}
-                    delay={HOVER_OPENS_MS}
-                    onValueChange={change}
-                    positionMethod="fixed"
-                    render={<div />}
-                    sideOffset={({ anchor }) =>
-                        anchor.height > HIGH_BAR ? 12 : 8
-                    }
-                    value={panel}
-                >
+                <div className="relative flex items-center">
                     <div
                         className={cn(
                             'flex min-h-14 w-full items-center rounded-pill bg-white ps-4 pe-1.5 shadow-below desktop:min-h-19 desktop:gap-1.5 desktop:ps-[26px] desktop:pe-3 desktop:shadow-float large-text:flex-wrap large-text:justify-end large-text:rounded-[28px] large-text:p-1.5',
                             isMenuOpen && '[anchor-name:--header-bar]',
                             isOpen && 'overflow-hidden overscroll-contain',
                         )}
-                        ref={bar}
+                        ref={setBar}
                     >
                         <div className="me-auto flex min-w-0 pe-1.5 navigation:me-0 navigation:flex-1 navigation:pe-0">
                             <Link
@@ -328,20 +194,28 @@ export function HeaderBar({
                         <nav
                             aria-label={t('navigation')}
                             className="me-3.5 hidden navigation:block"
+                            ref={setMenuPlace}
                         >
-                            <NavigationMenuList>
-                                {items.map((item) => (
-                                    <MainItem
-                                        isOpen={panel === item.id}
-                                        item={item}
-                                        key={item.id}
-                                    />
-                                ))}
-                            </NavigationMenuList>
+                            {!isReplaced && (
+                                <StillMainMenu
+                                    items={items}
+                                    onReach={loadAhead}
+                                    onShow={setPanel}
+                                    panel={panel}
+                                />
+                            )}
                         </nav>
                         <div className="flex flex-none items-center justify-end gap-0.5 navigation:flex-1 large-text:contents">
                             <LanguagePicker />
-                            <SearchButton search={search} />
+                            <div className="contents" ref={setSearchPlace}>
+                                {!isReplaced && (
+                                    <StillSearchButton
+                                        onReach={loadAhead}
+                                        onShow={setPanel}
+                                        panel={panel}
+                                    />
+                                )}
+                            </div>
                             <Link
                                 className={ROUND_BUTTON}
                                 href={routes.cart}
@@ -369,8 +243,19 @@ export function HeaderBar({
                                 onOpenChange={setMenuOpen}
                             />
                         </div>
+                        {isReplaced && bar && menuPlace && searchPlace && (
+                            <loaded.HeaderMenus
+                                bar={bar}
+                                items={items}
+                                menuPlace={menuPlace}
+                                onChange={change}
+                                panel={panel}
+                                search={search}
+                                searchPlace={searchPlace}
+                            />
+                        )}
                     </div>
-                </NavigationMenu>
+                </div>
             </header>
         </>
     );

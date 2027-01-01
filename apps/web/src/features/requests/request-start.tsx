@@ -7,6 +7,7 @@ import { type SubmitEvent, useId, useState } from 'react';
 
 import { hasReducedMotion } from '~/components/motion/reduced';
 import { Button } from '~/components/ui/button';
+import { typeInto } from '~/lib/type-into';
 
 import { DateField } from './date-field';
 import { RequestField } from './request-field';
@@ -33,14 +34,6 @@ function inputIn(place: HTMLElement, name: string): HTMLInputElement | null {
     return place.querySelector<HTMLInputElement>(
         `input[name="${CSS.escape(name)}"]`,
     );
-}
-
-function typeInto(input: HTMLInputElement, text: string): void {
-    Object.getOwnPropertyDescriptor(
-        HTMLInputElement.prototype,
-        'value',
-    )?.set?.call(input, text);
-    input.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
 export function RequestStart({ anchor, title }: RequestStartProps) {

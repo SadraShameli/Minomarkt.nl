@@ -1,13 +1,11 @@
-import { NEWSLETTER_FIELD } from '@minomarkt/shared/newsletter-field';
 import { FormKind } from '@minomarkt/shared/values/requests';
 import { useTranslations } from 'next-intl';
-import { type ComponentProps, type Ref, useId } from 'react';
+import type { ComponentProps, ReactNode, Ref } from 'react';
 
 import { Button } from '~/components/ui/button';
 import { cn } from '~/lib/utils';
 
 import { HiddenFields } from './hidden-parts';
-import { RequestField } from './request-field';
 
 const LINE =
     'relative isolate grid grid-cols-[minmax(0,1fr)_auto] p-[5px] large-text:grid-cols-[minmax(0,1fr)] large-text:gap-3.5';
@@ -21,36 +19,24 @@ const INPUT =
 const FAULT =
     '[&_[data-slot=field-error]]:col-span-full [&_[data-slot=field-error]]:mt-0 [&_[data-slot=field-error]]:items-center [&_[data-slot=field-error]]:gap-space-9-10 [&_[data-slot=field-error]]:pt-space-17-19 [&_[data-slot=field-error]]:text-16-17 [&_[data-slot=field-error]]:text-primary-800';
 
-type FieldProps = Pick<
-    ComponentProps<typeof RequestField>,
-    'fieldRef' | 'hasFocus' | 'onChange' | 'value'
->;
-
 type FormProps = Pick<
     ComponentProps<'form'>,
     'action' | 'onFocus' | 'onPointerEnter' | 'onSubmit' | 'ref'
 >;
 
-interface NewsletterLineProps extends FieldProps, FormProps {
-    readonly error?: string | undefined;
+interface NewsletterLineProps extends FormProps {
+    readonly children: ReactNode;
     readonly isSending: boolean;
-    readonly onBlur?: () => void;
     readonly trap: Ref<HTMLInputElement>;
 }
 
 export function NewsletterLine({
-    error,
-    fieldRef,
-    hasFocus,
+    children,
     isSending,
-    onBlur = () => undefined,
-    onChange,
     trap,
-    value,
     ...form
 }: NewsletterLineProps) {
     const t = useTranslations('requests');
-    const id = useId();
 
     return (
         <form
@@ -60,16 +46,7 @@ export function NewsletterLine({
             noValidate
         >
             <HiddenFields form={FormKind.Newsletter} trap={trap} />
-            <RequestField
-                error={error}
-                field={NEWSLETTER_FIELD}
-                fieldRef={fieldRef}
-                hasFocus={hasFocus}
-                id={`${id}-${NEWSLETTER_FIELD.name}`}
-                onBlur={onBlur}
-                onChange={onChange}
-                value={value}
-            />
+            {children}
             <Button
                 aria-disabled={isSending}
                 className="col-start-2 row-start-1 h-size-44-50 px-space-20-24 text-16-17 max-[350px]:px-2.5 large-text:col-auto large-text:row-auto large-text:-mx-[5px]"

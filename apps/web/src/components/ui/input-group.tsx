@@ -5,7 +5,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import * as React from 'react';
 
 import { Button } from '~/components/ui/button';
-import { fieldHeight, fieldLook } from '~/components/ui/input';
+import { fieldHeight, fieldLook } from '~/components/ui/input-look';
 import { cn } from '~/lib/utils';
 
 const controlLook =

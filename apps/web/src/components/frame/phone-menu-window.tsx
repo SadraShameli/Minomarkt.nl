@@ -20,13 +20,13 @@ import { routes } from '~/lib/routes';
 import { unbroken } from '~/lib/unbroken';
 import { cn } from '~/lib/utils';
 
-import { PANEL_BOX } from './header-panel';
 import {
     isCurrent,
     type NavigationItem,
     type NavigationLink,
     PanelLayout,
 } from './navigation';
+import { PANEL_BOX } from './panel-box';
 
 export interface PhoneMenuWindowProps {
     readonly account: ReactNode;

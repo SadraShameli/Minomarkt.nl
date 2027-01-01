@@ -4,7 +4,7 @@ import { Field as FieldPrimitive } from '@base-ui/react/field';
 import { ChevronDownIcon } from 'lucide-react';
 import * as React from 'react';
 
-import { fieldHeight, fieldLook } from '~/components/ui/input';
+import { fieldHeight, fieldLook } from '~/components/ui/input-look';
 import { cn } from '~/lib/utils';
 
 function NativeSelect({

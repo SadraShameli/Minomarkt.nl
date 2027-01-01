@@ -39,6 +39,7 @@ export function keepPresses({
         'button[type="button"], form[method="post" i]:not([action]) [type="submit"], [role="button"], [data-press-waits], [role="checkbox"], [role="radio"], [role="switch"]';
     const FOLLOWERS = 'a[href], [type="submit"]';
     const OPENERS = '[aria-haspopup], [role="combobox"], [data-press-waits]';
+    const REPLACED = 'a[data-press-waits]';
     const COUNTING = '[data-slot="button-group"] button';
     const PRESSABLE =
         'a[href], button, input, label, select, summary, textarea';
@@ -91,6 +92,15 @@ export function keepPresses({
     const controlOf = (target: Element): Element | null =>
         target.closest(SCRIPTED) ??
         (kept.length > 0 ? target.closest(FOLLOWERS) : null);
+
+    const presentOf = (control: Element): Element =>
+        control.isConnected || !control.matches(REPLACED)
+            ? control
+            : ([...document.querySelectorAll(REPLACED)].find(
+                  (link) =>
+                      link.getAttribute('href') ===
+                      control.getAttribute('href'),
+              ) ?? control);
 
     const takeKept = (): Element[] => {
         const taken = kept;
@@ -216,6 +226,7 @@ export function keepPresses({
 
             return;
         }
+        kept = kept.map(presentOf);
         const isWaiting = kept.some(
             (control) =>
                 control.isConnected &&
@@ -266,7 +277,7 @@ export function keepPresses({
             isAway(touched, event) ||
             timeStamp - liftedAt > LATEST_CLICK
             ? null
-            : control;
+            : presentOf(control);
     };
 
     const stop = (event: MouseEvent): void => {

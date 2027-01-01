@@ -105,7 +105,57 @@ Counted from production builds of the same day, before and after the changes bel
 
 Since the account answers a change in the browser, its pages load 17 to 21 kB more than on `320d597c8`: [measured](../../032-kept-pages/spec.md#the-account-28-december).
 
-Left as it is: zod is 23 kB on every page, because cookies are read through a zod shape. Sentry is 95 kB, loaded after the page. The menu of the computer is 40 kB and also comes on a phone, whose search button needs it.
+Left as it is: zod is 23 kB on every page, because cookies are read through a zod shape. Sentry is 95 kB, loaded after the page. The menu of the computer was 40 kB and also came on a phone: [since 1 January 2027](#1-january-2027-less-script-at-opening) no longer.
+
+## 1 January 2027: less script at opening
+
+Counted from production builds of `2de4c37e7` and of the changes below. First load of JavaScript, gzip, the heaviest page of each kind:
+
+| Kind of page                 | Before | After  |
+| ---------------------------- | ------ | ------ |
+| Home                         | 393 kB | 325 kB |
+| Content                      | 415 kB | 364 kB |
+| Content with a list          | 442 kB | 392 kB |
+| Article                      | 419 kB | 357 kB |
+| List of dishes               | 410 kB | 347 kB |
+| Dish                         | 412 kB | 353 kB |
+| Packages                     | 418 kB | 361 kB |
+| Search                       | 423 kB | 370 kB |
+| Cart                         | 405 kB | 341 kB |
+| Checkout                     | 349 kB | 338 kB |
+| Order                        | 384 kB | 315 kB |
+| Account                      | 414 kB | 358 kB |
+| Form of the account          | 414 kB | 358 kB |
+| Page behind a link in a mail | 384 kB | 315 kB |
+| Screen                       | 262 kB | 257 kB |
+| Preview                      | 453 kB | 404 kB |
+| Admin                        | 866 kB | 861 kB |
+| Not found                    | 375 kB | 306 kB |
+
+All the script of a first visit, until 4.5 seconds after loading, gzip, in Chromium on this Mac, without reports of errors:
+
+| Page                | Phone         | Computer      |
+| ------------------- | ------------- | ------------- |
+| Home                | 492 to 467 kB | 504 to 525 kB |
+| Menu                | 543 to 540 kB | 533 to 566 kB |
+| Order page          | 554 to 547 kB | 543 to 583 kB |
+| Dish                | 498 to 479 kB | 488 to 515 kB |
+| Category            | 553 to 547 kB | 542 to 584 kB |
+| Packages            | 503 to 487 kB | 493 to 513 kB |
+| Contact             | 487 to 466 kB | 464 to 476 kB |
+| Cart                | 556 to 547 kB | 531 to 567 kB |
+| Search              | 515 to 502 kB | 504 to 528 kB |
+| Account, signed out | 464 to 437 kB | 441 to 458 kB |
+
+- The menu of the header comes after the page. Until then its links and hidden panels are plain HTML. A computer loads it right after opening. A phone loads it with the first press on the search: 60 kB that most visits never need.
+- The newsletter line and the amount of a dish are plain fields. They brought the forms of Base UI to every page.
+- The links of the account no longer use the navigation menu: about 37 kB.
+- The page of a broken site had the button a second time: 5 kB on every page.
+- The texts about the cart load when the page is at rest: 4 kB.
+- The window of the phone menu, about 39 kB, still loads on every phone right after opening, so that the first press on Menu does not wait.
+- **Heavier than before:** a computer loads 12 to 42 kB more in total. Turbopack puts parts that several late windows share in more than one file.
+
+Left as it is: zod, 23 kB. The common code already uses `zod/mini`; less is only possible with own checks of cookies instead of a shape. TanStack Query, the joining of Tailwind classes (9 kB), the dates (9 kB) and the speed measuring (4 kB) stay as well.
 
 ## How sure each number is
 

@@ -41,13 +41,39 @@ const header = withMessages(
         contactUrl="/contact/"
         items={ITEMS}
         logo="Logo"
-        search={null}
+        search={<input aria-label="Zoek een gerecht" />}
         shopName="Verzonnen winkel"
     />,
 );
 
 beforeAll(() => {
     vi.stubGlobal('matchMedia', () => new EventTarget());
+});
+
+describe('the search of the header', () => {
+    it('keeps what is typed before its field is there, once', async () => {
+        render(header);
+        fireEvent.click(screen.getByRole('button', { name: 'Zoeken' }));
+        const early = screen.getByRole<HTMLInputElement>('searchbox', {
+            name: 'Zoeken',
+        });
+        expect(document.activeElement).toBe(early);
+        early.value = 'piz';
+        const field = await screen.findByRole<HTMLInputElement>('textbox', {
+            name: 'Zoek een gerecht',
+        });
+        expect(document.activeElement).toBe(field);
+        expect(field.value).toBe('piz');
+        fireEvent.click(screen.getByRole('button', { name: 'Zoeken' }));
+        await vi.waitFor(() => {
+            expect(field.isConnected).toBe(false);
+        });
+        fireEvent.click(screen.getByRole('button', { name: 'Zoeken' }));
+        const again = await screen.findByRole<HTMLInputElement>('textbox', {
+            name: 'Zoek een gerecht',
+        });
+        expect(again.value).toBe('');
+    });
 });
 
 describe('the links of a closed panel', () => {
@@ -65,13 +91,36 @@ describe('the links of a closed panel', () => {
     it('open with the photos, and close with Escape', async () => {
         render(header);
         expect(screen.queryByRole('link', { name: 'Pakketpunt' })).toBeNull();
-        const button = screen.getByRole('button', { name: 'Over ons' });
-        fireEvent.click(button);
+        fireEvent.click(screen.getByRole('button', { name: 'Over ons' }));
         const link = await screen.findByRole('link', { name: 'Pakketpunt' });
         expect(document.querySelector('[data-photo]')).not.toBeNull();
         fireEvent.keyDown(link, { key: 'Escape' });
         await vi.waitFor(() => {
-            expect(button.getAttribute('aria-expanded')).toBe('false');
+            expect(
+                screen
+                    .getByRole('button', { name: 'Over ons' })
+                    .getAttribute('aria-expanded'),
+            ).toBe('false');
         });
+    });
+
+    it('open from a link that gives its focus to the loaded menu', async () => {
+        render(header);
+        const still = screen.getByRole('button', { name: 'Over ons' });
+        still.focus();
+        fireEvent.keyDown(still, { key: 'ArrowDown' });
+        await vi.waitFor(() => {
+            expect(still.isConnected).toBe(false);
+        });
+        expect(document.activeElement).toBe(
+            screen.getByRole('button', { name: 'Over ons' }),
+        );
+    });
+
+    it('leave a press with a key held down to the browser', () => {
+        render(header);
+        const still = screen.getByRole('button', { name: 'Over ons' });
+        fireEvent.click(still, { ctrlKey: true });
+        expect(still.getAttribute('aria-expanded')).toBe('false');
     });
 });
