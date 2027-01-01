@@ -215,7 +215,7 @@ const COUNTED_STOCK = `
         and "level"."deleted_at" is null
     where "variant"."deleted_at" is null and "variant"."id" = any(?)
         and "variant"."manage_inventory" and not "variant"."allow_backorder"
-    order by "variant"."id", "link"."id", "level"."id"`;
+    order by "variant"."id", "link"."id", "level"."location_id"`;
 
 const CountedStock = z.object({
     rows: z.array(z.object({ free: z.coerce.number(), id: z.string() })),
