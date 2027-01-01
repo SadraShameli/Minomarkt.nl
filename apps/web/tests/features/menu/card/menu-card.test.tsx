@@ -11,10 +11,12 @@ import {
     type UrlUpdateEvent,
     withNuqsTestingAdapter,
 } from 'nuqs/adapters/testing';
+import { useEffectEvent, useLayoutEffect } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { cardCategories } from '~/features/menu/card/card-data';
 import { MenuCard } from '~/features/menu/card/menu-card';
+import { useMenuFilter } from '~/features/menu/card/use-menu-filter';
 
 import { MENU } from '../catalogue/examples';
 
@@ -183,6 +185,25 @@ describe('the way through the card', () => {
 });
 
 describe('searching on the card', () => {
+    it('keeps a word received before the first passive effect', async () => {
+        askFoundIds.mockRejectedValue(new Error('No answer'));
+        function EarlySearch() {
+            const state = useMenuFilter(null);
+            const type = useEffectEvent(state.type);
+            useLayoutEffect(() => {
+                type('cola');
+            }, []);
+            return <output>{state.hasFailed ? state.typed : ''}</output>;
+        }
+        render(
+            <WithQuery>
+                <EarlySearch />
+            </WithQuery>,
+        );
+        await screen.findByText('cola');
+        expect(askFoundIds).toHaveBeenCalledOnce();
+    });
+
     it('keeps what fits, remembers it and can be cleared', async () => {
         askFoundIds.mockResolvedValue({ ids: ['cola'] });
         show();

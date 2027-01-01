@@ -46,6 +46,7 @@ export function useMenuFilter(
     const [followed, setFollowed] = useState('');
     const locale = useLocale();
     const client = useQueryClient();
+    const lastWord = useRef('');
     const request = useRef(0);
     const pause = useRef<number>(undefined);
 
@@ -142,7 +143,10 @@ export function useMenuFilter(
     });
 
     useEffect(() => {
-        follow();
+        if (word !== '' || lastWord.current !== '') {
+            follow();
+        }
+        lastWord.current = word;
     }, [word]);
 
     useEffect(

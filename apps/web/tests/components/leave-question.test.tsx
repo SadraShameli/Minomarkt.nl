@@ -72,6 +72,17 @@ afterEach(async () => {
 });
 
 describe('a link away from typed text', () => {
+    it('holds a click immediately while the dialog loads', async () => {
+        render(<LeaveQuestion isTyped />);
+        const go = vi.fn();
+        act(() => askBeforeLeaving('/contact/', go));
+        expect(go).not.toHaveBeenCalled();
+        await act(() => vi.dynamicImportSettled());
+        expect(await screen.findByRole('alertdialog')).toBeDefined();
+        press('Blijven');
+        expect(go).not.toHaveBeenCalled();
+    });
+
     it('waits for the answer, and goes on once', async () => {
         await show();
         const go = await ask();
