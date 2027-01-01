@@ -19,32 +19,34 @@ interface Person {
     readonly phone?: string | null;
 }
 
-async function orderLanguages(scope: MedusaContainer, orderId: string) {
-    const [record] = await scope
+export async function languagesOfOrders(
+    scope: MedusaContainer,
+    orderIds: readonly string[],
+): Promise<ReadonlyMap<string, Locale>> {
+    const records = await scope
         .resolve<OrdersService>(ORDERS_MODULE)
         .listOrderRecords(
-            { order_id: orderId },
-            {
-                select: ['id', 'language', 'contact_language'],
-                take: 1,
-            },
+            { order_id: [...orderIds] },
+            { select: ['id', 'order_id', 'language'] },
         );
-    return record;
-}
-
-export async function languageOfOrder(
-    scope: MedusaContainer,
-    orderId: string,
-): Promise<Locale> {
-    const record = await orderLanguages(scope, orderId);
-    return StoredLocale.parse(record?.language);
+    return new Map(
+        records.map(({ language, order_id }) => [
+            order_id,
+            StoredLocale.parse(language),
+        ]),
+    );
 }
 
 export async function orderMessageLanguage(
     scope: MedusaContainer,
     orderId: string,
 ): Promise<Locale> {
-    const record = await orderLanguages(scope, orderId);
+    const [record] = await scope
+        .resolve<OrdersService>(ORDERS_MODULE)
+        .listOrderRecords(
+            { order_id: orderId },
+            { select: ['id', 'language', 'contact_language'], take: 1 },
+        );
     return contactLanguage(record);
 }
 

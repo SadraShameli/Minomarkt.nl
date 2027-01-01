@@ -13,7 +13,7 @@ import { z } from 'zod';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import type { OrdersService } from '~/modules/orders/service';
 import { LineWords } from '~/workflows/cart/read-cart';
-import { viewOfOrder } from '~/workflows/checkout/read-order-view';
+import { viewsOfOrders } from '~/workflows/checkout/read-order-view';
 
 const OrdersWithDishes = z.array(
     z.object({
@@ -147,8 +147,10 @@ export function readViews(
     orders: readonly OwnOrder[],
     language: Locale,
 ): Promise<OrderView[]> {
-    return Promise.all(
-        orders.map(({ orderId }) => viewOfOrder(scope, orderId, language)),
+    return viewsOfOrders(
+        scope,
+        orders.map(({ orderId }) => orderId),
+        language,
     );
 }
 

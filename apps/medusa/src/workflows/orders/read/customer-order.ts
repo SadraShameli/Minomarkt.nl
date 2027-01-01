@@ -1,4 +1,4 @@
-import type { InferTypeOf, MedusaContainer } from '@medusajs/framework/types';
+import type { MedusaContainer } from '@medusajs/framework/types';
 import {
     ContainerRegistrationKeys,
     ProductStatus,
@@ -34,15 +34,9 @@ import { DISH_MODULE } from '~/modules/dish/index';
 import type { DishService } from '~/modules/dish/service';
 import { DOCUMENTS_MODULE } from '~/modules/documents/index';
 import type { DocumentsService } from '~/modules/documents/service';
-import { type OrderRow, readRecord } from '~/modules/orders/history';
+import type { OrderRow } from '~/modules/orders/history';
 import { ORDERS_MODULE } from '~/modules/orders/index';
-import type { OrderLineAmount } from '~/modules/orders/models/order-line-amount';
 import type { OrdersService } from '~/modules/orders/service';
-import { PAYMENTS_MODULE } from '~/modules/payments/index';
-import type { Chargeback } from '~/modules/payments/models/chargeback';
-import type { MolliePayment } from '~/modules/payments/models/mollie-payment';
-import type { RefundRecord } from '~/modules/payments/models/refund-record';
-import type { PaymentsService } from '~/modules/payments/service';
 import { PICKUP_MODULE } from '~/modules/pickup/index';
 import type { Booking, PickupService } from '~/modules/pickup/service';
 import { chosenTimeOf } from '~/modules/pickup/times';
@@ -54,13 +48,13 @@ import { readSettings } from '~/modules/system/settings/read';
 import { LineKind } from '~/workflows/cart/read-cart';
 import {
     orderPossibilities,
+    type PossibilityFacts,
     readRefusalToTakeAgain,
     refusalOfWelcome,
 } from '~/workflows/checkout/order-possibilities';
 import { lineAllergens } from '~/workflows/menu/line-allergens';
 import { orderAddresses } from '~/workflows/orders/order-addresses';
-import { readOrderMoney } from '~/workflows/place/read-order-money';
-import { depositOf } from '~/workflows/place/save-line-amounts';
+import { depositOf, type LineRow } from '~/workflows/place/save-line-amounts';
 import { withoutOpenRefunds } from '~/workflows/refunds/refund-shares';
 import {
     OtherWay,
@@ -74,17 +68,20 @@ import {
     pointsToShow,
     removedDishesOf,
 } from '~/workflows/staff-orders/read/order-lines';
+import {
+    type ChargebackRow,
+    moneyForStaff,
+    type MoneyRows,
+    type OnlinePayment,
+    readMoneyRows,
+    type RefundRow,
+} from '~/workflows/staff-orders/read/order-money';
 
 import { AddressNotes, collectorOf } from './collector';
 import { pointsOfOrder } from './points-of-order';
 
 export type CustomerOrder = Omit<OrderView, 'messagesBy'> &
     Pick<MailOrder, 'address' | 'againAddress' | 'paidAt'>;
-
-type LineRow = InferTypeOf<typeof OrderLineAmount>;
-type MollieRow = InferTypeOf<typeof MolliePayment>;
-type RefundRow = InferTypeOf<typeof RefundRecord>;
-type ChargebackRow = InferTypeOf<typeof Chargeback>;
 
 const text = z.string().nullish();
 
@@ -106,6 +103,7 @@ const Item = z.object({
 type Item = z.infer<typeof Item>;
 
 const StoredOrder = z.object({
+    id: z.string(),
     email: text,
     customer: z.object({ id: z.string(), has_account: z.boolean() }).nullish(),
     shipping_address: z
@@ -161,6 +159,25 @@ interface OrderedItem {
     readonly rows: readonly LineRow[];
 }
 
+interface OrderAsRead {
+    readonly customerId: string | null;
+    readonly items: readonly OrderedItem[];
+    readonly money: MoneyRows;
+    readonly record: OrderRow;
+    readonly shownRows: readonly LineRow[];
+    readonly stored: StoredOrder;
+}
+
+interface OrderToShow extends OrderAsRead {
+    readonly booking: Booking | null;
+    readonly isMoved: boolean;
+    readonly lines: OrderLine[];
+    readonly note: string;
+    readonly ordering: PossibilityFacts['ordering'];
+    readonly points: OrderView['points'];
+    readonly receipts: OrderView['receipts'];
+}
+
 const MOVES: readonly StaffAction[] = [
     StaffAction.OrderDelay,
     StaffAction.OrderMove,
@@ -176,14 +193,37 @@ function sum(values: readonly number[]): number {
     return values.reduce((total, value) => total + value, 0);
 }
 
-async function readStoredOrder(
-    scope: MedusaContainer,
+function ofOrder<Row>(
+    rows: ReadonlyMap<string, Row>,
     orderId: string,
-): Promise<StoredOrder> {
+    name: string,
+): Row {
+    const row = rows.get(orderId);
+    if (row === undefined) {
+        throw new Error(`Order ${orderId} has no ${name}.`);
+    }
+    return row;
+}
+
+async function readRecords(
+    scope: MedusaContainer,
+    orderIds: readonly string[],
+): Promise<ReadonlyMap<string, OrderRow>> {
+    const records = await scope
+        .resolve<OrdersService>(ORDERS_MODULE)
+        .listOrderRecords({ order_id: [...orderIds] });
+    return new Map(records.map((record) => [record.order_id, record]));
+}
+
+async function readStoredOrders(
+    scope: MedusaContainer,
+    orderIds: readonly string[],
+): Promise<ReadonlyMap<string, StoredOrder>> {
     const { data } = await scope.resolve(ContainerRegistrationKeys.QUERY).graph(
         {
             entity: 'order',
             fields: [
+                'id',
                 'email',
                 'customer.id',
                 'customer.has_account',
@@ -200,11 +240,16 @@ async function readStoredOrder(
                 'items.variant_id',
                 'items.adjustments.*',
             ],
-            filters: { id: orderId },
+            filters: { id: [...orderIds] },
         },
         { throwIfKeyNotFound: true },
     );
-    return StoredOrder.parse(data[0]);
+    return new Map(
+        z
+            .array(StoredOrder)
+            .parse(data)
+            .map((order) => [order.id, order]),
+    );
 }
 
 async function readDishes(
@@ -307,7 +352,7 @@ function lineOf(
 
 function lastAttemptOf(
     { language, received_at, way_to_pay }: OrderRow,
-    payments: readonly MollieRow[],
+    payments: readonly OnlinePayment[],
     page: Locale | undefined,
 ): OrderView['lastAttempt'] {
     const attempts = payments.filter(
@@ -338,7 +383,7 @@ function lastAttemptOf(
 function lateOf(
     { received_at }: OrderRow,
     booking: Booking | null,
-    payments: readonly MollieRow[],
+    payments: readonly OnlinePayment[],
 ): LatePayment | null {
     const [first] = payments
         .filter(({ outcome }) => outcome === PaymentOutcome.Booked)
@@ -365,7 +410,7 @@ function isPayMethod(paid: WayPaid): paid is PayMethod {
 
 function isSentBack(
     { mollie_payment_id: paymentId }: RefundRow,
-    payments: readonly MollieRow[],
+    payments: readonly OnlinePayment[],
 ): boolean {
     return payments.some(
         ({ id, outcome }) =>
@@ -375,7 +420,7 @@ function isSentBack(
 
 function sentBackOf(
     refunds: readonly RefundRow[],
-    payments: readonly MollieRow[],
+    payments: readonly OnlinePayment[],
 ): Pick<OrderView, 'returnedCents' | 'returningCents'> {
     const returnedCents = sum(
         refunds
@@ -399,7 +444,7 @@ function sentBackOf(
 
 function refundsOf(
     refunds: readonly RefundRow[],
-    payments: readonly MollieRow[],
+    payments: readonly OnlinePayment[],
 ): OrderView['refunds'] {
     return refunds
         .filter((refund) => !isSentBack(refund, payments))
@@ -433,116 +478,115 @@ function chargebackOf(
           };
 }
 
-async function readBooking(
+async function readBookings(
     scope: MedusaContainer,
-    orderId: string,
-): Promise<Booking | null> {
-    const bookings = await scope
-        .resolve<PickupService>(PICKUP_MODULE)
-        .listPickupBookings({ order_id: orderId }, OLDEST_FIRST);
-    return (
-        bookings.find(({ state }) => state === BookingState.Active) ??
-        bookings.at(-1) ??
-        null
+    orderIds: readonly string[],
+): Promise<(orderId: string) => Booking | null> {
+    const bookings = Map.groupBy(
+        await scope
+            .resolve<PickupService>(PICKUP_MODULE)
+            .listPickupBookings({ order_id: [...orderIds] }, OLDEST_FIRST),
+        ({ order_id }) => order_id,
     );
+    return (orderId) => {
+        const own = bookings.get(orderId) ?? [];
+        return (
+            own.find(({ state }) => state === BookingState.Active) ??
+            own.at(-1) ??
+            null
+        );
+    };
 }
 
-async function wasMoved(
+async function readMoved(
     scope: MedusaContainer,
-    { order_id, visible_number }: OrderRow,
-): Promise<boolean> {
-    const [move] = await scope
+    records: readonly OrderRow[],
+): Promise<(record: OrderRow) => boolean> {
+    const subjectsOf = ({ order_id, visible_number }: OrderRow) => [
+        order_id,
+        String(visible_number),
+    ];
+    const moves = await scope
         .resolve<StaffService>(STAFF_MODULE)
         .listActionLogs(
             {
                 action: [...MOVES],
                 result: ActionResult.Done,
-                subject: [order_id, String(visible_number)],
+                subject: records.flatMap(subjectsOf),
             },
-            { select: ['id'], take: 1 },
+            { select: ['id', 'subject'] },
         );
-    return move !== undefined;
+    const moved = new Set(moves.map(({ subject }) => subject));
+    return (record) => subjectsOf(record).some((subject) => moved.has(subject));
 }
 
-export async function readCustomerOrder(
+async function readPointsOf(
     scope: MedusaContainer,
-    orderId: string,
-    page?: Locale,
-): Promise<CustomerOrder> {
-    const now = new Date();
-    const ofOrder = { order_id: orderId };
-    const orders = scope.resolve<OrdersService>(ORDERS_MODULE);
-    const payments = scope.resolve<PaymentsService>(PAYMENTS_MODULE);
-    const [record, stored, rows, notes, attempts, cash, refunds, documents] =
-        await Promise.all([
-            readRecord(orders, orderId),
-            readStoredOrder(scope, orderId),
-            orders.listOrderLineAmounts(ofOrder, OLDEST_FIRST),
-            orders.listOrderNotes(
-                { ...ofOrder, from_customer: true },
-                OLDEST_FIRST,
-            ),
-            payments.listMolliePayments(ofOrder),
-            payments.listCashPayments(ofOrder),
-            payments.listRefundRecords(ofOrder, {
-                order: { requested_at: 'ASC' },
-            }),
-            scope
-                .resolve<DocumentsService>(DOCUMENTS_MODULE)
-                .listDocuments(ofOrder, {
-                    order: { made_on: 'ASC' },
-                    select: ['id', 'kind', 'number', 'made_on'],
-                }),
-        ]);
-    const customerId = stored.customer?.has_account ? stored.customer.id : null;
-    const shownRows = withoutOpenRefunds(rows, refunds);
-    const items = joinItems(stored, shownRows);
-    const [
-        booking,
-        chargebacks,
-        dishes,
-        allergens,
-        entries,
-        money,
-        ordering,
-        isMoved,
-    ] = await Promise.all([
-        readBooking(scope, orderId),
-        payments.listChargebacks({
-            mollie_payment_id: attempts.map(({ id }) => id),
-        }),
-        readDishes(
-            scope,
-            items.map(({ item }) => item),
-        ),
-        lineAllergens(
-            scope,
-            items.map(({ choices, item }) => ({
-                choices,
-                dishId: item.product_id ?? null,
-            })),
-        ),
-        customerId === null
+    orders: readonly OrderAsRead[],
+): Promise<(order: OrderAsRead) => OrderView['points']> {
+    const customerIds = new Set(
+        orders.flatMap(({ customerId }) => customerId ?? []),
+    );
+    const entries =
+        customerIds.size === 0
             ? []
-            : scope
+            : await scope
                   .resolve<PointsService>(POINTS_MODULE)
                   .listPointsEntries(
-                      { ...ofOrder, customer_id: customerId },
+                      {
+                          customer_id: [...customerIds],
+                          order_id: orders.map(({ record }) => record.order_id),
+                      },
                       OLDEST_FIRST,
+                  );
+    const perOrder = Map.groupBy(entries, ({ order_id }) => order_id);
+    return ({ customerId, record }) =>
+        customerId === null
+            ? null
+            : pointsOfOrder(
+                  (perOrder.get(record.order_id) ?? []).filter(
+                      ({ customer_id }) => customer_id === customerId,
                   ),
-        readOrderMoney(scope, orderId),
-        readSettings(SettingGroup.Ordering),
-        wasMoved(scope, record),
-    ]);
+              );
+}
 
-    const lines = items.map((ordered, place) =>
-        lineOf(
-            ordered,
-            dishes.get(ordered.item.product_id ?? ''),
-            allergens[place],
-        ),
+async function readAllergens(
+    scope: MedusaContainer,
+    items: readonly OrderedItem[],
+): Promise<ReadonlyMap<string, Pick<OrderLine, 'allergens'> | undefined>> {
+    const allergens = await lineAllergens(
+        scope,
+        items.map(({ choices, item }) => ({
+            choices,
+            dishId: item.product_id ?? null,
+        })),
     );
-    const points = customerId === null ? null : pointsOfOrder(entries);
+    return new Map(items.map(({ item }, place) => [item.id, allergens[place]]));
+}
+
+async function customerOrderOf(
+    scope: MedusaContainer,
+    {
+        booking,
+        customerId,
+        isMoved,
+        items,
+        lines,
+        money: rows,
+        note,
+        ordering,
+        points,
+        receipts,
+        record,
+        shownRows,
+        stored,
+    }: OrderToShow,
+    now: Date,
+    page: Locale | undefined,
+): Promise<CustomerOrder> {
+    const { cash, chargebacks, online, refunds } = rows;
+    const orderId = record.order_id;
+    const money = moneyForStaff(record.state, rows);
     const removedDishes = removedDishesOf({
         chargebacks,
         lines: shownRows,
@@ -551,7 +595,7 @@ export async function readCustomerOrder(
     const amounts = orderAmounts(
         lines,
         removedDishes,
-        depositOf(rows),
+        depositOf(rows.lines),
         pointsToShow(points),
     );
     const time =
@@ -588,8 +632,8 @@ export async function readCustomerOrder(
               : null;
     const number = String(record.visible_number);
     const { address, againAddress } = orderAddresses(number, record.access_key);
-    const lastAttempt = lastAttemptOf(record, attempts, page);
-    const paid = wayPaid(record, { cash, online: attempts });
+    const lastAttempt = lastAttemptOf(record, online, page);
+    const paid = wayPaid(record, { cash, online });
     const contact = stored.shipping_address;
     return {
         number,
@@ -618,23 +662,18 @@ export async function readCustomerOrder(
         pickedUpAt: momentOf(record.picked_up_at),
         endedAt: momentOf(record.ended_at),
         heldUntil: momentOf(record.hold_until),
-        late: lateOf(record, booking, attempts),
+        late: lateOf(record, booking, online),
         paidCents: money.paidCents,
         openCents: money.openCents,
         owedCents: money.owedCents,
         points,
-        receipts: documents.map(({ id, kind, made_on, number: receipt }) => ({
-            id,
-            kind,
-            number: receipt,
-            madeOn: made_on.toISOString(),
-        })),
+        receipts,
         account: customerId !== null,
-        note: notes.map((note) => note.text).join('\n'),
+        note,
         pickupChanged: isMoved,
         lastAttempt,
-        refunds: refundsOf(refunds, attempts),
-        ...sentBackOf(refunds, attempts),
+        refunds: refundsOf(refunds, online),
+        ...sentBackOf(refunds, online),
         chargeback: chargebackOf(chargebacks),
         possible: orderPossibilities({
             openCents: money.openCents,
@@ -647,4 +686,119 @@ export async function readCustomerOrder(
         address,
         againAddress,
     };
+}
+
+export async function readCustomerOrders(
+    scope: MedusaContainer,
+    orderIds: readonly string[],
+    page?: Locale,
+): Promise<CustomerOrder[]> {
+    if (orderIds.length === 0) {
+        return [];
+    }
+    const now = new Date();
+    const ofOrders = { order_id: [...orderIds] };
+    const [records, storedOrders, moneyOf, bookingOf, allNotes, allDocuments] =
+        await Promise.all([
+            readRecords(scope, orderIds),
+            readStoredOrders(scope, orderIds),
+            readMoneyRows(scope, orderIds),
+            readBookings(scope, orderIds),
+            scope
+                .resolve<OrdersService>(ORDERS_MODULE)
+                .listOrderNotes(
+                    { ...ofOrders, from_customer: true },
+                    OLDEST_FIRST,
+                ),
+            scope
+                .resolve<DocumentsService>(DOCUMENTS_MODULE)
+                .listDocuments(ofOrders, {
+                    order: { made_on: 'ASC' },
+                    select: ['id', 'order_id', 'kind', 'number', 'made_on'],
+                }),
+        ]);
+    const orders = orderIds.map((orderId): OrderAsRead => {
+        const stored = ofOrder(storedOrders, orderId, 'order of Medusa');
+        const rows = moneyOf(orderId);
+        const refunds = rows.refunds.toSorted(
+            (one, other) =>
+                one.requested_at.getTime() - other.requested_at.getTime(),
+        );
+        const shownRows = withoutOpenRefunds(rows.lines, refunds);
+        return {
+            customerId: stored.customer?.has_account
+                ? stored.customer.id
+                : null,
+            items: joinItems(stored, shownRows),
+            money: { ...rows, refunds },
+            record: ofOrder(records, orderId, 'record'),
+            shownRows,
+            stored,
+        };
+    });
+    const items = orders.flatMap((order) => order.items);
+    const [dishes, allergens, pointsOf, ordering, isMoved] = await Promise.all([
+        readDishes(
+            scope,
+            items.map(({ item }) => item),
+        ),
+        readAllergens(scope, items),
+        readPointsOf(scope, orders),
+        readSettings(SettingGroup.Ordering),
+        readMoved(
+            scope,
+            orders.map(({ record }) => record),
+        ),
+    ]);
+    const notes = Map.groupBy(allNotes, ({ order_id }) => order_id);
+    const documents = Map.groupBy(allDocuments, ({ order_id }) => order_id);
+
+    return Promise.all(
+        orders.map((order) => {
+            const { record } = order;
+            const orderId = record.order_id;
+            return customerOrderOf(
+                scope,
+                {
+                    ...order,
+                    booking: bookingOf(orderId),
+                    isMoved: isMoved(record),
+                    lines: order.items.map((ordered) =>
+                        lineOf(
+                            ordered,
+                            dishes.get(ordered.item.product_id ?? ''),
+                            allergens.get(ordered.item.id),
+                        ),
+                    ),
+                    note: (notes.get(orderId) ?? [])
+                        .map(({ text: written }) => written)
+                        .join('\n'),
+                    ordering,
+                    points: pointsOf(order),
+                    receipts: (documents.get(orderId) ?? []).map(
+                        ({ id, kind, made_on, number }) => ({
+                            id,
+                            kind,
+                            number,
+                            madeOn: made_on.toISOString(),
+                        }),
+                    ),
+                },
+                now,
+                page,
+            );
+        }),
+    );
+}
+
+export async function readCustomerOrder(
+    scope: MedusaContainer,
+    orderId: string,
+    page?: Locale,
+): Promise<CustomerOrder> {
+    const [order] = await readCustomerOrders(scope, [orderId], page);
+    if (order === undefined) {
+        throw new Error(`Order ${orderId} was not read.`);
+    }
+    return order;
 }

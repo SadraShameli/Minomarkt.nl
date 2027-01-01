@@ -13,63 +13,67 @@ import { readOwnAddresses } from '~/workflows/menu/local-addresses';
 import {
     choicesWithWords,
     linesInLanguage,
+    type LineToName as LineOfNames,
     withWords,
 } from '~/workflows/menu/names-in-language';
 import { termsInLanguage } from '~/workflows/menu/terms-in-language';
-import { languageOfOrder } from '~/workflows/messages/language-of';
+import { languagesOfOrders } from '~/workflows/messages/language-of';
 
 import { readCustomerOrder } from './customer-order';
 
-const OrderWithWords = z.object({
-    items: z
-        .array(
-            z.object({
-                id: z.string(),
-                product_id: z.string().nullish(),
-                metadata: z.object({ words: LineWords.nullish() }).nullish(),
-            }),
-        )
-        .nullish(),
-});
+const OrdersWithWords = z.array(
+    z.object({
+        id: z.string(),
+        items: z
+            .array(
+                z.object({
+                    id: z.string(),
+                    product_id: z.string().nullish(),
+                    metadata: z
+                        .object({ words: LineWords.nullish() })
+                        .nullish(),
+                }),
+            )
+            .nullish(),
+    }),
+);
 
 type ReceiptLine = Receipt['lines'][number];
+
+interface LineToName extends LineOfNames {
+    readonly id: string;
+}
 
 interface OrderedDishes {
     readonly lines: readonly OrderLine[];
     readonly removedDishes: readonly RemovedDish[];
 }
 
-async function readItems(scope: MedusaContainer, orderId: string) {
+interface OrderToName {
+    readonly historical?: readonly ReceiptLine[];
+    readonly order: OrderedDishes;
+    readonly orderId: string;
+}
+
+async function readItems(scope: MedusaContainer, orderIds: readonly string[]) {
     const { data } = await scope.resolve(ContainerRegistrationKeys.QUERY).graph(
         {
             entity: 'order',
-            fields: ['items.id', 'items.metadata', 'items.product_id'],
-            filters: { id: orderId },
+            fields: ['id', 'items.id', 'items.metadata', 'items.product_id'],
+            filters: { id: [...orderIds] },
         },
         { throwIfKeyNotFound: true },
     );
-    return OrderWithWords.parse(data[0]).items ?? [];
+    return new Map(
+        OrdersWithWords.parse(data).map(({ id, items }) => [id, items ?? []]),
+    );
 }
 
-async function readWords(
-    scope: MedusaContainer,
-    orderId: string,
-    language: Locale,
-    { lines, removedDishes }: OrderedDishes,
-    historical: readonly ReceiptLine[] = [],
-): Promise<ReadonlyMap<string, LineWords>> {
-    const [orderLanguage, items] = await Promise.all([
-        languageOfOrder(scope, orderId),
-        readItems(scope, orderId),
-    ]);
-    const kept = new Map(
-        items.flatMap(({ id, metadata }) =>
-            metadata?.words && language === orderLanguage
-                ? [[id, metadata.words] as const]
-                : [],
-        ),
-    );
-    const removed = removedDishes.map(({ id, name }) => {
+function removedToName(
+    { historical = [], order }: OrderToName,
+    dishIds: ReadonlyMap<string, string | null>,
+): LineToName[] {
+    return order.removedDishes.map(({ id, name }) => {
         const exact = historical.find((line) => line.lineId === id);
         const older = historical.filter(
             (line) => line.lineId === null && line.name === name,
@@ -77,13 +81,40 @@ async function readWords(
         const source = exact ?? (older.length === 1 ? older[0] : undefined);
         return {
             choices: source?.choices ?? [],
-            dishId: items.find((item) => item.id === id)?.product_id ?? null,
+            dishId: dishIds.get(id) ?? null,
             id,
             name,
             package: null,
         };
     });
-    const added = [...lines, ...removed].filter(({ id }) => !kept.has(id));
+}
+
+async function readWords(
+    scope: MedusaContainer,
+    language: Locale,
+    orders: readonly OrderToName[],
+): Promise<ReadonlyMap<string, LineWords>> {
+    const orderIds = orders.map(({ orderId }) => orderId);
+    const [languages, itemsOf] = await Promise.all([
+        languagesOfOrders(scope, orderIds),
+        readItems(scope, orderIds),
+    ]);
+    const kept = new Map(
+        orderIds
+            .filter((orderId) => languages.get(orderId) === language)
+            .flatMap((orderId) => itemsOf.get(orderId) ?? [])
+            .flatMap(({ id, metadata }) =>
+                metadata?.words ? [[id, metadata.words] as const] : [],
+            ),
+    );
+    const dishIds = new Map(
+        [...itemsOf.values()]
+            .flat()
+            .map(({ id, product_id }) => [id, product_id ?? null]),
+    );
+    const added = orders
+        .flatMap((one) => [...one.order.lines, ...removedToName(one, dishIds)])
+        .filter(({ id }) => !kept.has(id));
     const words = await linesInLanguage(scope, language, added);
     return new Map([
         ...kept,
@@ -120,45 +151,61 @@ async function readMailNotes(
     );
 }
 
+export async function ordersAsCustomerRead<Order extends OrderedDishes>(
+    scope: MedusaContainer,
+    orders: readonly { readonly order: Order; readonly orderId: string }[],
+    language: Locale,
+): Promise<Order[]> {
+    if (language === DEFAULT_LOCALE || orders.length === 0) {
+        return orders.map(({ order }) => order);
+    }
+    const everyLine = orders.flatMap(({ order }) => order.lines);
+    const [addresses, words, notes, allergens] = await Promise.all([
+        readOwnAddresses(scope, language),
+        readWords(scope, language, orders),
+        readMailNotes(scope, language, everyLine),
+        termsInLanguage(
+            scope,
+            language,
+            everyLine.flatMap((line) => line.allergens),
+        ),
+    ]);
+    const terms = new Map(allergens.map((term) => [term.id, term]));
+    return orders.map(({ order }) => {
+        const { lines, removedDishes }: OrderedDishes = order;
+        return {
+            ...order,
+            lines: lines.map((line) => {
+                const own = words.get(line.id);
+                return {
+                    ...(own === undefined ? line : withWords(line, own)),
+                    allergens: line.allergens.map(
+                        (term) => terms.get(term.id) ?? term,
+                    ),
+                    localAddress: addresses.get(line.dishId ?? ''),
+                    mailNote: notes.get(line.dishId ?? '') ?? line.mailNote,
+                };
+            }),
+            removedDishes: removedDishes.map((dish) => ({
+                ...dish,
+                name: words.get(dish.id)?.name ?? dish.name,
+            })),
+        };
+    });
+}
+
 export async function asCustomerRead<Order extends OrderedDishes>(
     scope: MedusaContainer,
     orderId: string,
     order: Order,
     language: Locale,
 ): Promise<Order> {
-    if (language === DEFAULT_LOCALE) {
-        return order;
-    }
-    const { lines, removedDishes }: OrderedDishes = order;
-    const [addresses, words, notes, allergens] = await Promise.all([
-        readOwnAddresses(scope, language),
-        readWords(scope, orderId, language, order),
-        readMailNotes(scope, language, lines),
-        termsInLanguage(
-            scope,
-            language,
-            lines.flatMap((line) => line.allergens),
-        ),
-    ]);
-    const terms = new Map(allergens.map((term) => [term.id, term]));
-    return {
-        ...order,
-        lines: lines.map((line) => {
-            const own = words.get(line.id);
-            return {
-                ...(own === undefined ? line : withWords(line, own)),
-                allergens: line.allergens.map(
-                    (term) => terms.get(term.id) ?? term,
-                ),
-                localAddress: addresses.get(line.dishId ?? ''),
-                mailNote: notes.get(line.dishId ?? '') ?? line.mailNote,
-            };
-        }),
-        removedDishes: removedDishes.map((dish) => ({
-            ...dish,
-            name: words.get(dish.id)?.name ?? dish.name,
-        })),
-    };
+    const [shown = order] = await ordersAsCustomerRead(
+        scope,
+        [{ order, orderId }],
+        language,
+    );
+    return shown;
 }
 
 function legacyLineId(
@@ -254,13 +301,9 @@ export async function receiptAsCustomerRead(
         return receipt;
     }
     const dutch = current ?? (await readCustomerOrder(scope, orderId));
-    const words = await readWords(
-        scope,
-        orderId,
-        language,
-        dutch,
-        receipt.lines,
-    );
+    const words = await readWords(scope, language, [
+        { historical: receipt.lines, order: dutch, orderId },
+    ]);
     const packages = uniqueNames(
         dutch.lines.flatMap(({ id, package: ordered }) => {
             const name = words.get(id)?.packageName ?? undefined;

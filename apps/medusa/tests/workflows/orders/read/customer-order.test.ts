@@ -16,12 +16,16 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DISH_MODULE } from '~/modules/dish/index';
 import { DOCUMENTS_MODULE } from '~/modules/documents/index';
+import { LEDGER_MODULE } from '~/modules/ledger/index';
 import { ORDERS_MODULE } from '~/modules/orders/index';
 import { PAYMENTS_MODULE } from '~/modules/payments/index';
 import { PICKUP_MODULE } from '~/modules/pickup/index';
 import { POINTS_MODULE } from '~/modules/points/index';
 import { STAFF_MODULE } from '~/modules/staff/index';
-import { readCustomerOrder } from '~/workflows/orders/read/customer-order';
+import {
+    readCustomerOrder,
+    readCustomerOrders,
+} from '~/workflows/orders/read/customer-order';
 
 const { money, readRefusalToTakeAgain, refusalOfWelcome } = vi.hoisted(() => {
     const money: { current: Record<string, unknown> } = { current: {} };
@@ -39,8 +43,9 @@ vi.mock('~/workflows/menu/line-allergens', () => ({
     lineAllergens: async (_scope: unknown, lines: unknown[]) =>
         lines.map(() => ({ allergens: [] })),
 }));
-vi.mock('~/workflows/place/read-order-money', () => ({
-    readOrderMoney: async () => money.current,
+vi.mock('~/workflows/staff-orders/read/order-money', async (original) => ({
+    ...(await original<object>()),
+    moneyForStaff: () => money.current,
 }));
 vi.mock('~/workflows/checkout/order-possibilities', async (original) => ({
     ...(await original<object>()),
@@ -58,7 +63,6 @@ const RECORD = {
     email_key: null,
     ended_at: null,
     hold_until: null,
-    order_id: 'order_1',
     phone_key: null,
     picked_up_at: null,
     placed_at: PLACED,
@@ -154,29 +158,21 @@ interface Shop {
     readonly customer?: object | null;
     readonly entries?: readonly object[];
     readonly moves?: readonly object[];
+    readonly note?: string;
     readonly product?: object | null;
     readonly record?: object;
     readonly refunds?: readonly object[];
     readonly rows?: readonly object[];
 }
 
-function makeScope({
-    attempts = [ATTEMPT],
-    booking = {},
-    cash = [],
-    chargebacks = [],
-    collector = null,
-    customer = null,
-    entries = [],
-    moves = [],
-    product = PRODUCT,
-    record = {},
-    refunds = [],
-    rows = [GOODS, DEPOSIT],
-}: Shop): MedusaContainer {
-    const order = {
+function orderOfMedusa(
+    { collector = null, customer = null }: Shop,
+    id: string,
+) {
+    return {
         customer,
         email: 'sam@example.test',
+        id,
         promotions: [{ code: 'TEST', id: 'promo_1' }],
         items: [
             {
@@ -202,46 +198,78 @@ function makeScope({
             phone: '0612345678',
         },
     };
+}
+
+function makeScope(...shops: readonly Shop[]): MedusaContainer {
+    const placed = shops.map((shop, index) => ({
+        ...shop,
+        orderId: `order_${index + 1}`,
+    }));
+    const rowsOf = (rows: (shop: Shop) => readonly object[]) =>
+        vi.fn(async () =>
+            placed.flatMap((shop) =>
+                rows(shop).map((row) => ({ order_id: shop.orderId, ...row })),
+            ),
+        );
+    const { product = PRODUCT } = shops[0] ?? {};
     const parts: Record<string, unknown> = {
         [ContainerRegistrationKeys.QUERY]: {
-            graph: async ({ entity }: { entity: string }) => ({
+            graph: vi.fn(async ({ entity }: { entity: string }) => ({
                 data: {
-                    order: [order],
+                    order: placed.map((shop) =>
+                        orderOfMedusa(shop, shop.orderId),
+                    ),
                     product: product === null ? [] : [product],
                 }[entity],
-            }),
+            })),
         },
         [DISH_MODULE]: {
-            listDishDetails: async () => [
+            listDishDetails: vi.fn(async () => [
                 { mail_note: 'Heet', packaged: null, product_id: 'prod_1' },
-            ],
+            ]),
         },
         [DOCUMENTS_MODULE]: {
-            listDocuments: async () => [
+            listDocuments: rowsOf(() => [
                 {
                     id: 'doc_1',
                     kind: 'receipt',
                     made_on: PLACED,
                     number: '2027-1',
                 },
-            ],
+            ]),
         },
+        [LEDGER_MODULE]: { listAmountRows: rowsOf(() => []) },
         [ORDERS_MODULE]: {
-            listOrderLineAmounts: async () => rows,
-            listOrderNotes: async () => [{ text: 'Zonder ui' }],
-            listOrderRecords: async () => [{ ...RECORD, ...record }],
+            listOrderLineAmounts: rowsOf(({ rows = [GOODS, DEPOSIT] }) => rows),
+            listOrderNotes: rowsOf(({ note = 'Zonder ui' }) => [
+                { text: note },
+            ]),
+            listOrderRecords: rowsOf(({ record = {} }) => [
+                { ...RECORD, ...record },
+            ]),
         },
         [PAYMENTS_MODULE]: {
-            listCashPayments: async () => cash,
-            listChargebacks: async () => chargebacks,
-            listMolliePayments: async () => attempts,
-            listRefundRecords: async () => refunds,
+            listCashPayments: rowsOf(({ cash = [] }) => cash),
+            listChargebacks: rowsOf(({ chargebacks = [] }) =>
+                chargebacks.map((row) => ({
+                    mollie_payment_id: ATTEMPT.id,
+                    ...row,
+                })),
+            ),
+            listMolliePayments: rowsOf(({ attempts = [ATTEMPT] }) => attempts),
+            listRefundRecords: rowsOf(({ refunds = [] }) => refunds),
         },
         [PICKUP_MODULE]: {
-            listPickupBookings: async () => [{ ...BOOKING, ...booking }],
+            listPickupBookings: rowsOf(({ booking = {} }) => [
+                { ...BOOKING, ...booking },
+            ]),
         },
-        [POINTS_MODULE]: { listPointsEntries: async () => entries },
-        [STAFF_MODULE]: { listActionLogs: async () => moves },
+        [POINTS_MODULE]: {
+            listPointsEntries: rowsOf(({ entries = [] }) =>
+                entries.map((entry) => ({ customer_id: 'cus_1', ...entry })),
+            ),
+        },
+        [STAFF_MODULE]: { listActionLogs: rowsOf(({ moves = [] }) => moves) },
     };
     return {
         resolve: (name: string) => parts[name],
@@ -533,9 +561,9 @@ describe('around the order', () => {
 
     it('says that the time was changed', async () => {
         expect((await read()).pickupChanged).toBe(false);
-        expect((await read({ moves: [{ id: 'log_1' }] })).pickupChanged).toBe(
-            true,
-        );
+        expect(
+            (await read({ moves: [{ subject: '1042' }] })).pickupChanged,
+        ).toBe(true);
     });
 
     it('does not offer to pay with a welcome offer that was used', async () => {
@@ -571,5 +599,79 @@ describe('around the order', () => {
         );
         expect(possible.pay).toEqual({ possible: false, reason });
         expect(possible.change).toEqual({ possible: true });
+    });
+});
+
+describe('many orders at once', () => {
+    it('keeps the rows of every order apart', async () => {
+        const mine = { has_account: true, id: 'cus_1' };
+        const earned = { kind: 'earned', points: 12, state: 'final' };
+        const scope = makeScope(
+            { customer: mine, entries: [earned], note: 'Eerste' },
+            {
+                attempts: [{ ...ATTEMPT, id: 'molpay_2' }],
+                chargebacks: [
+                    {
+                        amount_cents: 300,
+                        charged_back_on: '2027-01-20',
+                        mollie_payment_id: 'molpay_2',
+                        reversed_on: null,
+                    },
+                ],
+                customer: mine,
+                entries: [{ ...earned, customer_id: 'cus_2', points: 500 }],
+                moves: [{ subject: 'order_2' }],
+                note: 'Tweede',
+                record: { visible_number: 1043 },
+            },
+        );
+        const orders = await readCustomerOrders(scope, ['order_2', 'order_1']);
+        expect(orders).toMatchObject([
+            {
+                chargeback: { amountCents: 300 },
+                note: 'Tweede',
+                number: '1043',
+                pickupChanged: true,
+                points: { earned: 0 },
+            },
+            {
+                chargeback: null,
+                note: 'Eerste',
+                number: '1042',
+                pickupChanged: false,
+                points: { earned: 12 },
+            },
+        ]);
+    });
+
+    it('asks as much for twenty as for one', async () => {
+        const asked = async (many: number) => {
+            const shops = Array.from({ length: many }, (_, index) => ({
+                record: { visible_number: 1042 + index },
+            }));
+            const scope = makeScope(...shops);
+            const ids = shops.map((_, index) => `order_${index + 1}`);
+            expect(await readCustomerOrders(scope, ids)).toHaveLength(many);
+            return [
+                ContainerRegistrationKeys.QUERY,
+                DISH_MODULE,
+                DOCUMENTS_MODULE,
+                LEDGER_MODULE,
+                ORDERS_MODULE,
+                PAYMENTS_MODULE,
+                PICKUP_MODULE,
+                STAFF_MODULE,
+            ]
+                .flatMap((name) => Object.values<object>(scope.resolve(name)))
+                .map((list) => vi.mocked(list as () => void).mock.calls.length);
+        };
+        expect(await asked(20)).toEqual(await asked(1));
+    });
+
+    it('refuses to show an order that is not there', async () => {
+        await expect(
+            readCustomerOrders(makeScope({}), ['order_1', 'order_9']),
+        ).rejects.toThrow('order_9');
+        expect(await readCustomerOrders(makeScope(), [])).toEqual([]);
     });
 });
