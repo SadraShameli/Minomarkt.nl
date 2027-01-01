@@ -22,7 +22,6 @@ const StoredImage = z.object({
     etag: z.string(),
     extension: z.string(),
     lastModified: z.number(),
-    revalidate: z.number().optional(),
     upstreamEtag: z.string(),
 });
 

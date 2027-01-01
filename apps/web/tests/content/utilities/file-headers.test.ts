@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { onlyOpenSafeKinds } from '~/content/utilities/file-headers';
+import { headersOfFile } from '~/content/utilities/file-headers';
 
 function dispositionOf(type: string): string | null {
     const headers = new Headers({ 'content-type': type });
-    return onlyOpenSafeKinds({ headers }).get('content-disposition');
+    return headersOfFile({ headers }).get('content-disposition');
 }
 
 describe('a file from the page editor', () => {
@@ -27,5 +27,13 @@ describe('a file from the page editor', () => {
         'application/vnd.ms-excel',
     ])('is only downloaded as %s', (type) => {
         expect(dispositionOf(type)).toBe('attachment');
+    });
+
+    it.each([
+        ['image/webp', 'public, max-age=31536000, immutable'],
+        ['application/pdf', null],
+    ])('is kept for ever only as a photo: %s', (type, kept) => {
+        const headers = new Headers({ 'content-type': type });
+        expect(headersOfFile({ headers }).get('cache-control')).toBe(kept);
     });
 });

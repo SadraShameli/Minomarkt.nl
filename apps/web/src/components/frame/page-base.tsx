@@ -8,7 +8,7 @@ import type { ReactNode } from 'react';
 
 import { MessagesPlace } from '~/components/messages/messages-place';
 import { FIRST_PANEL_COLOR } from '~/components/page/panels';
-import { PhotoFades } from '~/components/photo/photo-fades';
+import { PhotoScripts } from '~/components/photo/photo-scripts';
 import { CartMessagesPlace } from '~/features/cart/cart-messages-place';
 import { CartPlace } from '~/features/cart/cart-place';
 import { ConsentPlace } from '~/features/consent/consent-place';
@@ -51,7 +51,7 @@ export async function PageBase({
                 <OtherLetters locale={locale} />
                 <EarlyScript nonce={nonce} />
                 <EarlyPresses nonce={nonce} />
-                <PhotoFades nonce={nonce} />
+                <PhotoScripts nonce={nonce} />
             </head>
             <body className={cn('overflow-x-visible', FIRST_PANEL_COLOR)}>
                 <NextIntlClientProvider messages={messages}>

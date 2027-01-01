@@ -22,9 +22,8 @@ import { DishCounter } from './dish-counter';
 import { DishDots } from './dish-dots';
 import { DishSlide } from './dish-slide';
 
+const MOUSE = 'mouse';
 const READY = 4;
-const IN_SIGHT = 2;
-const EVERY_DISH = 3;
 const LEAST_PULL = 50;
 
 interface DishShowProps {
@@ -49,7 +48,8 @@ export function DishShow({
     const stage = useRef<HTMLDivElement>(null);
     const isPulled = useRef(false);
     const [place, setPlace] = useState(0);
-    const [reach, setReach] = useState(0);
+    const [isLoaded, setIsLoaded] = useState(false);
+    const [isPointed, setIsPointed] = useState(false);
     const [seen, setSeen] = useState<ReadonlySet<number>>(() => new Set());
 
     const slides = groups.flatMap((group) =>
@@ -92,26 +92,35 @@ export function DishShow({
     };
 
     useEffect(() => {
-        const loadFirsts = () => setReach((before) => Math.max(before, 1));
+        const load = () => setIsLoaded(true);
         if (document.readyState === 'complete') {
-            loadFirsts();
+            load();
         }
-        window.addEventListener('load', loadFirsts);
+        window.addEventListener('load', load);
 
-        return () => window.removeEventListener('load', loadFirsts);
+        return () => window.removeEventListener('load', load);
     }, []);
 
     const isShown = (slide: (typeof slides)[number], order: number) =>
         slide.group === groups[0] ||
         Math.abs(order - place) <= READY ||
         seen.has(order) ||
-        slide.order < reach;
+        (isPointed && slide.order === 0);
+    const isWanted = (slide: (typeof slides)[number], order: number) =>
+        order === place ||
+        seen.has(order) ||
+        (isLoaded && Math.abs(order - place) === 1) ||
+        (isPointed && slide.order === 0);
 
     return (
         <Panel
             className="home-dishes overflow-clip rounded-none p-0 shadow-counter first:pt-0 last:pb-0 desktop:first:pt-0"
             id={id}
-            onPointerEnter={() => setReach(EVERY_DISH)}
+            onPointerEnter={({ pointerType }) => {
+                if (pointerType === MOUSE) {
+                    setIsPointed(true);
+                }
+            }}
             tone={PanelTone.Sand}
         >
             <h1 className="sr-only">{title}</h1>
@@ -150,11 +159,8 @@ export function DishShow({
                                     depositMode={depositMode}
                                     dish={slide.dish}
                                     isCurrent={order === place}
-                                    isEarly={
-                                        Math.abs(order - place) <= IN_SIGHT
-                                    }
                                     isFirst={order === 0}
-                                    isSmall={reach === 0 && order !== place}
+                                    isHeld={!isWanted(slide, order)}
                                     place={order + 1}
                                 />
                             )}
@@ -176,7 +182,6 @@ export function DishShow({
                         chosen={current?.order ?? 0}
                         dishes={group.dishes}
                         onChoose={(dot) => show(startOf(group.key) + dot)}
-                        onPrepare={() => setReach(EVERY_DISH)}
                     />
                 </StepButtons>
                 <p aria-atomic className="sr-only" aria-live="polite">
@@ -192,7 +197,7 @@ export function DishShow({
                 drawings={drawings}
                 groups={groups}
                 onChoose={(key) => show(startOf(key))}
-                onNear={() => setReach(EVERY_DISH)}
+                onNear={() => setIsPointed(true)}
             />
         </Panel>
     );

@@ -74,7 +74,7 @@ Left as it is:
 - **The cookie notice** is the largest text on contact and comes after the scripts, at 6.5 seconds. Lighter scripts bring it forward.
 - **Cart, empty:** the edge of the first package stands on the first screen and waits behind the scripts. Loading it early costs 32 kB before the first paint.
 - **A scope for the styles of a text** (`@scope`) saves about 10 ms on a slow phone, and a Safari before 17.4 would lose those styles. Not taken.
-- A photo is kept by the browser for 4 hours, and its address holds the name of the release, so every deploy asks for all photos again.
+- A photo was kept by the browser for 4 hours, and its address held the name of the release, so every deploy asked for all photos again. Repaired on 1 January 2027, see below.
 - The page after ordering was not measured: it needs an order.
 
 ## 28 December 2026: what the browser downloads
@@ -470,3 +470,20 @@ Left:
 ## Sources
 
 Documentation inside Next.js 16.5.3, and [16.3](https://nextjs.org/blog/next-16-3), [16.4](https://nextjs.org/blog/next-16-4), [16.5](https://nextjs.org/blog/next-16-5), [chunking](https://nextjs.org/blog/turbopack-chunking), [Payload #18694](https://github.com/payloadcms/payload/pull/18694).
+
+## 1 January 2027: photos and measuring on a phone
+
+Nearly all customers use a phone, so the phone comes first (C112). What a Pixel 7 loads before anybody scrolls, live before and the built site after:
+
+| Page       | Photos before | Photos after |
+| ---------- | ------------- | ------------ |
+| Home       | 644 kB        | 56 kB        |
+| Order page | 621 kB        | 66 kB        |
+| Packages   | 214 kB        | 34 kB        |
+| A dish     | 161 kB        | 40 kB        |
+| Cart       | 429 kB, empty | 12 kB        |
+
+- **Only when it comes near.** A browser starts a lazy photo up to 2,500 pixels away, also far to the side in a row. `load-near.ts` keeps a photo out of its reach until it is 600 pixels below the screen or 200 beside it. Without scripts, and in a browser that does not know `scripting`, the browser decides, as before.
+- **Sharp enough.** A dense screen gets 0.7 of its points, about two for each CSS pixel. More cannot be seen on a photo of food, and costs about twice as much. `auto` in `sizes` is gone, because nothing can be taken off it.
+- **Kept a year.** A photo never changes at its address: every upload gets a name of its own, and the address no longer holds the release.
+- **Tag Manager**, 193 kB, starts at the first touch, key or scroll, or after 4 seconds. A visitor from a campaign does not wait, or the campaign would be lost. A visit that ends earlier without a touch is not counted.

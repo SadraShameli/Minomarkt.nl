@@ -45,7 +45,7 @@ const DepartmentValues = z.object({
 });
 
 const PHOTO_SIZES =
-    '(max-width: 50em) max(100vw - 40px, 58vw), max(50vw, clamp(380px, 100svh - 353px, 640px))';
+    '(max-width: 50em) 76vw, max(50vw, clamp(380px, 100svh - 353px, 640px))';
 
 function Partners({ partners }: { readonly partners: readonly LogoView[] }) {
     return (

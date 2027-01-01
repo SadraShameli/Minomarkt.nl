@@ -6,15 +6,17 @@ import { isShownKind } from '~/content/utilities/photo-kinds';
 
 const MOMENT_OF_EARLIER = /-\d{13}$/;
 
+const STORING: ReadonlySet<string> = new Set(['create', 'update']);
+
 interface Change {
     readonly operation: string;
     readonly req: Pick<PayloadRequest, 'file'>;
 }
 
-export function nameReplacedPhoto({ operation, req }: Change): void {
+export function namePhotoOnce({ operation, req }: Change): void {
     const { file } = req;
     if (
-        operation !== 'update' ||
+        !STORING.has(operation) ||
         file === undefined ||
         !isShownKind(file.mimetype)
     ) {

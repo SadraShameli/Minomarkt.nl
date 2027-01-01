@@ -9,7 +9,7 @@
 | Opening hours, company data and every shop setting, with the logo (`company.logo`) and the photo of the business (`restaurant.photo`) as number and address of a photo | Only page settings: links to pages (also the welcome page and "Over ons"), footer, packages page, error pages, the icon of the site and the standard picture for social media |
 
 - Payload refers to a dish, category, package or choice group by Medusa's id. The page reads name, price and photo at that moment. An id that no longer exists shows nothing and gives staff a note.
-- The dashboard reads Payload's photos through `GET /admin/shop/photos`, for the owner. A widget at the dish in Medusa opens them and stores the choice as the product's image, with the photo's number. `replace-photo` puts a new file under the same number, so it changes everywhere. A replaced photo gets the moment in its name, so its address was never used before: browsers and the site keep a copy of a photo for 4 hours under its address. In use, or no answer from Medusa: a photo cannot be deleted.
+- The dashboard reads Payload's photos through `GET /admin/shop/photos`, for the owner. A widget at the dish in Medusa opens them and stores the choice as the product's image, with the photo's number. `replace-photo` puts a new file under the same number, so it changes everywhere. Every uploaded photo, new or replaced, gets the moment in its name, so its address was never used before: browsers and the site keep a photo for a year under its address. In use, or no answer from Medusa: a photo cannot be deleted.
 - The dashboard never edits a page, and Payload never edits a dish.
 
 ## Reading

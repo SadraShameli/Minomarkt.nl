@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { Photo } from '~/components/photo/photo';
 
@@ -22,11 +22,11 @@ describe('Photo', () => {
             name: 'Pizza met champignons',
         });
         expect(image.getAttribute('loading')).toBe('lazy');
-        expect(image.getAttribute('sizes')).toBe('auto, 50vw');
+        expect(image.dataset.far).toBe('');
         rerender(<Photo isFirst photo={OF_PAGE} sizes="50vw" />);
         expect(image.getAttribute('loading')).toBe('eager');
         expect(image.getAttribute('fetchpriority')).toBe('high');
-        expect(image.getAttribute('sizes')).toBe('50vw');
+        expect(image.dataset.far).toBeUndefined();
     });
 
     it('loads with the page without going before the first', () => {
@@ -34,7 +34,7 @@ describe('Photo', () => {
         const image = screen.getByRole('img');
         expect(image.getAttribute('loading')).toBe('eager');
         expect(image.getAttribute('fetchpriority')).toBeNull();
-        expect(image.getAttribute('sizes')).toBe('50vw');
+        expect(image.dataset.far).toBeUndefined();
     });
 
     it('keeps its own shape without a box', () => {
@@ -49,13 +49,32 @@ describe('Photo', () => {
         const image = screen.getByRole('img');
         expect(image.style.objectFit).toBe('cover');
         expect(image.style.objectPosition).toBe('10% 80%');
-        expect(image.getAttribute('sizes')).toBe('calc(1.5 * (50vw))');
+        expect(image.getAttribute('sizes')).toContain('calc(1.5 * (50vw))');
     });
 
     it('shows the photo of a dish through the same part', () => {
         render(<Photo boxShape={1} photo={OF_DISH} sizes="34px" />);
         const image = screen.getByRole('img');
         expect(image.getAttribute('width')).toBeNull();
-        expect(image.getAttribute('sizes')).toBe('auto, 34px');
+        expect(image.getAttribute('sizes')).toMatch(/, 34px$/);
+    });
+
+    it('can be held back until somebody wants it', () => {
+        const { rerender } = render(
+            <Photo isHeld photo={OF_PAGE} sizes="50vw" />,
+        );
+        const image = screen.getByRole('img');
+        expect(image.dataset.held).toBe('');
+        rerender(<Photo photo={OF_PAGE} sizes="50vw" />);
+        expect(image.dataset.held).toBeUndefined();
+    });
+
+    it('has the same address after every release', () => {
+        vi.stubEnv('NEXT_DEPLOYMENT_ID', 'release-2');
+        render(<Photo photo={OF_PAGE} sizes="50vw" />);
+        expect(screen.getByRole('img').getAttribute('src')).toMatch(
+            /&dpl=photo$/,
+        );
+        vi.unstubAllEnvs();
     });
 });

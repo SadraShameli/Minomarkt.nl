@@ -71,6 +71,12 @@
         background-color: var(--color-primary-300);
     }
 
+    @media screen and (scripting: enabled) {
+        img[data-far]:not([data-near]) {
+            translate: 0 -100000px;
+        }
+    }
+
     strong {
         font-weight: 500;
     }

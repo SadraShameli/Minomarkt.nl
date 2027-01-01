@@ -5,7 +5,7 @@ import { cn } from '~/lib/utils';
 import type { Fact } from '~/views/parts/fact-values';
 import { Facts } from '~/views/parts/facts';
 
-const HALF_PAGE_SIZES = '(max-width: 50em) 100vw, 50vw';
+const HALF_PAGE_SIZES = '(max-width: 50em) 80vw, 50vw';
 const HALF_PAGE_SHAPE = 0.85;
 
 export const WITH_PHOTO = 'max-desktop:pt-0 max-desktop:first:pt-0';

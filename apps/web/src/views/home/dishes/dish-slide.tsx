@@ -26,9 +26,6 @@ import { nameInLines } from './dish-steps';
 const PHOTO_SIZES =
     '(max-width: 37.5em) calc(100vw - 84px), (max-width: 56.25em) max(186px, min(100vw - 138px, 100vh - 440px, 680px)), min(32vw, 480px)';
 
-const PHOTO_SIZES_BELOW =
-    '(max-width: 37.5em) calc(50vw - 42px), (max-width: 56.25em) max(93px, min(50vw - 69px, 50vh - 220px, 340px)), min(16vw, 240px)';
-
 const SLIDE =
     'col-start-1 row-start-1 grid grid-cols-[minmax(0,1fr)] content-start';
 
@@ -51,17 +48,15 @@ export function DishSlide({
     depositMode,
     dish: shown,
     isCurrent,
-    isEarly,
     isFirst,
-    isSmall,
+    isHeld,
     place,
 }: {
     readonly depositMode: DepositMode;
     readonly dish: HomeDish;
     readonly isCurrent: boolean;
-    readonly isEarly: boolean;
     readonly isFirst: boolean;
-    readonly isSmall: boolean;
+    readonly isHeld: boolean;
     readonly place: number;
 }) {
     const dish = useDishNow(shown);
@@ -158,10 +153,10 @@ export function DishSlide({
                 />
                 <Photo
                     boxShape={1}
-                    isEarly={isEarly}
                     isFirst={isFirst}
+                    isHeld={isHeld}
                     photo={{ ...dish.photo, alternativeText: dish.name }}
-                    sizes={isSmall ? PHOTO_SIZES_BELOW : PHOTO_SIZES}
+                    sizes={PHOTO_SIZES}
                 />
             </div>
         </article>
