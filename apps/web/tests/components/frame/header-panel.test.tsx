@@ -67,11 +67,36 @@ describe('the links of a closed panel', () => {
         expect(screen.queryByRole('link', { name: 'Pakketpunt' })).toBeNull();
         const button = screen.getByRole('button', { name: 'Over ons' });
         fireEvent.click(button);
+        expect(button.getAttribute('aria-expanded')).toBe('true');
         const link = await screen.findByRole('link', { name: 'Pakketpunt' });
         expect(document.querySelector('[data-photo]')).not.toBeNull();
         fireEvent.keyDown(link, { key: 'Escape' });
         await vi.waitFor(() => {
-            expect(button.getAttribute('aria-expanded')).toBe('false');
+            expect(
+                screen
+                    .getByRole('button', { name: 'Over ons' })
+                    .getAttribute('aria-expanded'),
+            ).toBe('false');
         });
+    });
+
+    it('open from a link that gives its focus to the loaded menu', async () => {
+        render(header);
+        const still = screen.getByRole('button', { name: 'Over ons' });
+        still.focus();
+        fireEvent.keyDown(still, { key: 'ArrowDown' });
+        await vi.waitFor(() => {
+            expect(still.isConnected).toBe(false);
+        });
+        expect(document.activeElement).toBe(
+            screen.getByRole('button', { name: 'Over ons' }),
+        );
+    });
+
+    it('leave a press with a key held down to the browser', () => {
+        render(header);
+        const still = screen.getByRole('button', { name: 'Over ons' });
+        fireEvent.click(still, { ctrlKey: true });
+        expect(still.getAttribute('aria-expanded')).toBe('false');
     });
 });
