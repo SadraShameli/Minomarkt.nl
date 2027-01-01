@@ -13,7 +13,10 @@ import { readDishChoices } from '@minomarkt/medusa/src/workflows/catalogue/read/
 import { readDishList } from '@minomarkt/medusa/src/workflows/catalogue/read/read-dishes';
 import { saveDish } from '@minomarkt/medusa/src/workflows/catalogue/save-dish';
 import type { DishChange } from '@minomarkt/medusa/src/workflows/catalogue/schemas';
-import { readDishContent } from '@minomarkt/medusa/src/workflows/catalogue/write-version';
+import {
+    readDishContent,
+    readDishContents,
+} from '@minomarkt/medusa/src/workflows/catalogue/write-version';
 import { ProblemCode } from '@minomarkt/shared/problems';
 import type { StaffPerson } from '@minomarkt/shared/shapes/staff';
 import { VatClass } from '@minomarkt/shared/values/order';
@@ -94,6 +97,33 @@ describe('an exported file', () => {
         expect(
             rows.every(({ result }) => result === ImportResult.Unchanged),
         ).toBe(true);
+    });
+});
+
+describe('the content of many dishes', () => {
+    it('is the same as of each dish alone', async () => {
+        const ids = [
+            await makeDish({ price_cents: 450, title: 'Eerste' }),
+            await makeDish({ title: 'Tweede', vat_class: VatClass.High }),
+        ];
+        const contents = await readDishContents(shop.scope, ids);
+        expect([...contents.keys()].toSorted()).toEqual(ids.toSorted());
+        for (const id of ids) {
+            expect(contents.get(id)).toEqual(
+                await readDishContent(shop.scope, id),
+            );
+        }
+        expect(contents.get(ids[0] ?? '')).toMatchObject({
+            price_cents: 450,
+            title: 'Eerste',
+            vat_class: VatClass.Low,
+        });
+    });
+
+    it('is refused when a dish is gone', async () => {
+        await expect(
+            readDishContents(shop.scope, [await makeDish(), 'prod_gone']),
+        ).rejects.toThrow();
     });
 });
 

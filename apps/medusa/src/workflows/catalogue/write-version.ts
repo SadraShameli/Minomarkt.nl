@@ -6,9 +6,11 @@ import {
     ProductStatus,
 } from '@medusajs/framework/utils';
 import { createStep, StepResponse } from '@medusajs/framework/workflows-sdk';
+import { ProblemCode } from '@minomarkt/shared/problems';
 import { VersionSubject } from '@minomarkt/shared/values/catalogue';
 import { z } from 'zod';
 
+import { throwProblem } from '~/lib/problem';
 import { CHOICES_MODULE } from '~/modules/choices/index';
 import type { ChoicesService } from '~/modules/choices/service';
 import { DISH_MODULE } from '~/modules/dish/index';
@@ -45,6 +47,7 @@ const Ids = z
     );
 
 const StoredProduct = z.object({
+    id: z.string(),
     title: z.string(),
     subtitle: text,
     description: text,
@@ -74,6 +77,7 @@ const StoredProduct = z.object({
 type StoredProduct = z.infer<typeof StoredProduct>;
 
 const PRODUCT_FIELDS = [
+    'id',
     'title',
     'subtitle',
     'description',
@@ -95,19 +99,19 @@ export interface WrittenVersions {
     readonly madeIds: readonly string[];
 }
 
-async function readProduct(
+async function readProducts(
     scope: MedusaContainer,
-    productId: string,
-): Promise<StoredProduct> {
+    productIds: readonly string[],
+): Promise<StoredProduct[]> {
     const { data } = await scope.resolve(ContainerRegistrationKeys.QUERY).graph(
         {
             entity: 'product',
             fields: PRODUCT_FIELDS,
-            filters: { id: productId },
+            filters: { id: [...productIds] },
         },
         { throwIfKeyNotFound: true },
     );
-    return StoredProduct.parse(data[0]);
+    return z.array(StoredProduct).parse(data);
 }
 
 function toProductContent(
@@ -129,56 +133,79 @@ function toProductContent(
     };
 }
 
+export async function readDishContents(
+    scope: MedusaContainer,
+    productIds: readonly string[],
+): Promise<ReadonlyMap<string, DishContent>> {
+    if (productIds.length === 0) {
+        return new Map();
+    }
+    const service = scope.resolve<ChoicesService>(CHOICES_MODULE);
+    const ofProducts = { product_id: [...productIds] };
+    const [products, allDetails, allGroups, allChoices, vatClasses] =
+        await Promise.all([
+            readProducts(scope, productIds),
+            scope.resolve<DishService>(DISH_MODULE).listDishDetails(ofProducts),
+            service.listDishChoiceGroups(ofProducts, {
+                order: { position: 'ASC', id: 'ASC' },
+            }),
+            service.listDishChoices(ofProducts, { order: { id: 'ASC' } }),
+            readVatClasses(scope, productIds),
+        ]);
+    const details = new Map(allDetails.map((row) => [row.product_id, row]));
+    const groups = Map.groupBy(allGroups, ({ product_id }) => product_id);
+    const choices = Map.groupBy(allChoices, ({ product_id }) => product_id);
+    const variants = new Map(
+        products.map((product) => {
+            const ofChoices = new Set(
+                choices.get(product.id)?.map(({ variant_id }) => variant_id),
+            );
+            return [
+                product.id,
+                product.variants.find(({ id }) => !ofChoices.has(id)),
+            ];
+        }),
+    );
+    const prices = await readMedusaPrices(
+        scope,
+        [...variants.values()].flatMap((variant) => variant?.id ?? []),
+        new Date(),
+    );
+    return new Map(
+        products.map((product) => {
+            const { id } = product;
+            const variant = variants.get(id);
+            return [
+                id,
+                DishContent.parse({
+                    ...toProductContent(product),
+                    shape: SHAPE,
+                    subject: VersionSubject.Dish,
+                    weight: product.weight,
+                    product_number: variant?.sku ?? null,
+                    allow_backorder: variant?.allow_backorder ?? false,
+                    price_cents: variant
+                        ? (prices.get(variant.id)?.priceCents ?? null)
+                        : null,
+                    vat_class: vatClasses.get(id) ?? null,
+                    category_ids: product.categories,
+                    tag_ids: product.tags,
+                    term_ids: product.dish_terms,
+                    details: details.get(id),
+                    choice_groups: groups.get(id) ?? [],
+                    choices: choices.get(id) ?? [],
+                }),
+            ];
+        }),
+    );
+}
+
 export async function readDishContent(
     scope: MedusaContainer,
     productId: string,
 ): Promise<DishContent> {
-    const choices = scope.resolve<ChoicesService>(CHOICES_MODULE);
-    const [product, [details], groups, ownChoices, vatClasses] =
-        await Promise.all([
-            readProduct(scope, productId),
-            scope
-                .resolve<DishService>(DISH_MODULE)
-                .listDishDetails({ product_id: productId }),
-            choices.listDishChoiceGroups(
-                { product_id: productId },
-                { order: { position: 'ASC', id: 'ASC' } },
-            ),
-            choices.listDishChoices(
-                { product_id: productId },
-                { order: { id: 'ASC' } },
-            ),
-            readVatClasses(scope, [productId]),
-        ]);
-    const variantsOfChoices = new Set(
-        ownChoices.map(({ variant_id }) => variant_id),
-    );
-    const variant = product.variants.find(
-        ({ id }) => !variantsOfChoices.has(id),
-    );
-    const prices = await readMedusaPrices(
-        scope,
-        variant ? [variant.id] : [],
-        new Date(),
-    );
-    return DishContent.parse({
-        ...toProductContent(product),
-        shape: SHAPE,
-        subject: VersionSubject.Dish,
-        weight: product.weight,
-        product_number: variant?.sku ?? null,
-        allow_backorder: variant?.allow_backorder ?? false,
-        price_cents: variant
-            ? (prices.get(variant.id)?.priceCents ?? null)
-            : null,
-        vat_class: vatClasses.get(productId) ?? null,
-        category_ids: product.categories,
-        tag_ids: product.tags,
-        term_ids: product.dish_terms,
-        details,
-        choice_groups: groups,
-        choices: ownChoices,
-    });
+    const contents = await readDishContents(scope, [productId]);
+    return contents.get(productId) ?? throwProblem(ProblemCode.NotFound, {});
 }
 
 export async function readPackageContent(
@@ -186,14 +213,17 @@ export async function readPackageContent(
     productId: string,
 ): Promise<PackageContent> {
     const packages = scope.resolve<PackagesService>(PACKAGES_MODULE);
-    const [product, [details], items] = await Promise.all([
-        readProduct(scope, productId),
+    const [[product], [details], items] = await Promise.all([
+        readProducts(scope, [productId]),
         packages.listPackageDetails({ product_id: productId }),
         packages.listPackageItems(
             { package_id: productId },
             { order: { position: 'ASC', id: 'ASC' } },
         ),
     ]);
+    if (!product) {
+        throwProblem(ProblemCode.NotFound, {});
+    }
     return PackageContent.parse({
         ...toProductContent(product),
         shape: SHAPE,

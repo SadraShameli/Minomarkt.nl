@@ -110,6 +110,21 @@ beforeEach(async () => {
     }
 });
 
+it('has the start answer of the menu, also for a draft', async () => {
+    await choicesOf(shop.scope).updateChoices({
+        id: secondId,
+        preselected: true,
+    });
+    const { groups } = await readDishChoices(shop.scope, dishId);
+    const answers = groups.flatMap(({ choices }) => choices);
+    expect(answers.map(({ id }) => id)).toEqual([firstId, secondId]);
+    for (const { id, isStartAnswer } of answers) {
+        const shown = await shownOf(dishId, id);
+        expect(shown?.startAnswer).toBe(isStartAnswer);
+        expect(isStartAnswer).toBe(id === secondId);
+    }
+});
+
 describe('the choices of one dish', () => {
     it('change nothing at another dish with the same group', async () => {
         const before = await readDishChoices(shop.scope, otherId);

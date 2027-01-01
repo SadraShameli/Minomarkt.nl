@@ -9,10 +9,11 @@ import { readPreorders } from '~/workflows/reports/read/preorders';
 import { rowsOf, textOf, titlesOf } from './blocks';
 import { type PretendOrder, pretendShop, tablesOf } from './pretend-shop';
 
-const { readCatalogue } = vi.hoisted(() => ({ readCatalogue: vi.fn() }));
+const { assembleSale } = vi.hoisted(() => ({ assembleSale: vi.fn() }));
 
-vi.mock('~/workflows/menu/read-catalogue', () => ({
-    readCatalogue,
+vi.mock('~/workflows/menu/read-catalogue', () => ({ assembleSale }));
+vi.mock('~/workflows/menu/stored-catalogue', () => ({
+    readStoredSale: vi.fn(),
 }));
 
 const NOW = new Date('2027-01-09T13:30:00.000Z');
@@ -58,9 +59,9 @@ function report(orders: readonly PretendOrder[] = []) {
 }
 
 beforeEach(() => {
-    readCatalogue.mockReset().mockResolvedValue({
-        dishes: [preorderDish('lam', FEAST, { stock: 4 })],
-    });
+    assembleSale
+        .mockReset()
+        .mockReturnValue([preorderDish('lam', FEAST, { stock: 4 })]);
 });
 
 describe('the preorders report', () => {
@@ -99,20 +100,18 @@ describe('the preorders report', () => {
     });
 
     it('shows each day from today with its state', async () => {
-        readCatalogue.mockResolvedValue({
-            dishes: [
-                makeDish('soep'),
-                preorderDish('past', '2027-01-08'),
-                preorderDish('taart', FEAST, {
-                    availability: DishAvailability.PreorderFull,
-                    stock: 0,
-                }),
-                preorderDish('lam', FEAST, {
-                    availability: DishAvailability.PreorderClosed,
-                }),
-                preorderDish('brood', '2027-01-09'),
-            ],
-        });
+        assembleSale.mockReturnValue([
+            makeDish('soep'),
+            preorderDish('past', '2027-01-08'),
+            preorderDish('taart', FEAST, {
+                availability: DishAvailability.PreorderFull,
+                stock: 0,
+            }),
+            preorderDish('lam', FEAST, {
+                availability: DishAvailability.PreorderClosed,
+            }),
+            preorderDish('brood', '2027-01-09'),
+        ]);
         const preorders = await report();
         expect(titlesOf(preorders)).toEqual([
             'Afhalen 9 jan 2027',
@@ -134,7 +133,7 @@ describe('the preorders report', () => {
     });
 
     it('says so when nothing can be ordered ahead', async () => {
-        readCatalogue.mockResolvedValue({ dishes: [makeDish('soep')] });
+        assembleSale.mockReturnValue([makeDish('soep')]);
         expect(textOf(await report(), 'Voorbestellingen')).toBe(
             'Er zijn geen gerechten om voor te bestellen.',
         );
