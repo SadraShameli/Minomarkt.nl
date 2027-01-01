@@ -1,19 +1,19 @@
 import type { MedusaResponse } from '@medusajs/framework/http';
 import { expect, it, vi } from 'vitest';
 
-import { GET } from '~/api/store/shop/cart/[id]/checkout/route';
+import { GET as readCheckout } from '~/api/store/shop/cart/[id]/checkout/route';
+import { GET as readCart } from '~/api/store/shop/cart/[id]/route';
 import type { VisitorRequest } from '~/api/store/shop/visitor';
 
-const { readCheckoutCart, requireOwnCart } = vi.hoisted(() => ({
-    readCheckoutCart: vi.fn(),
-    requireOwnCart: vi.fn(),
+const { readOwnCheckoutCart } = vi.hoisted(() => ({
+    readOwnCheckoutCart: vi.fn(),
 }));
 
 vi.mock('~/workflows/cart-reading/read-cart-view', () => ({
     readCartView: vi.fn(),
-    readCheckoutCart,
+    readOwnCheckoutCart,
 }));
-vi.mock('~/workflows/checkout/own-cart', () => ({ requireOwnCart }));
+vi.mock('~/workflows/checkout/own-cart', () => ({ requireOwnCart: vi.fn() }));
 vi.mock('~/workflows/menu/problem-in-language', () => ({
     problemInLanguage: vi.fn(),
 }));
@@ -25,54 +25,47 @@ vi.mock('~/workflows/cart/again-when-short', () => ({
 const scope = {};
 const ANSWER = { cart: { count: 1 }, pickup: { days: [] } };
 
-const request = {
-    auth_context: { actor_id: 'cus_1' },
-    locale: 'pl',
-    params: { id: 'cart_1' },
-    scope,
-} as unknown as VisitorRequest;
-
-it('gives the cart of the visitor with its times, and is never kept', async () => {
-    const json = vi.fn();
-    const set = vi.fn(() => ({ json }));
-    readCheckoutCart.mockResolvedValue(ANSWER);
-    await GET(request, { set } as unknown as MedusaResponse);
-    expect(requireOwnCart).toHaveBeenCalledWith(scope, {
-        cartId: 'cart_1',
-        customerId: 'cus_1',
-    });
-    expect(readCheckoutCart).toHaveBeenCalledWith(scope, 'cart_1', 'pl');
-    expect(set).toHaveBeenCalledWith('cache-control', 'no-store');
-    expect(json).toHaveBeenCalledWith(ANSWER);
-});
-
-it('reads the cart while it asks whose it is', async () => {
-    const asking = Promise.withResolvers<null>();
-    readCheckoutCart.mockClear().mockResolvedValue(ANSWER);
-    requireOwnCart.mockReturnValueOnce(asking.promise);
-    const json = vi.fn();
-    const answering = GET(request, {
-        set: () => ({ json }),
-    } as unknown as MedusaResponse);
-    expect(readCheckoutCart).toHaveBeenCalledOnce();
-    expect(json).not.toHaveBeenCalled();
-    asking.resolve(null);
-    await answering;
-    expect(json).toHaveBeenCalledWith(ANSWER);
-});
+function requestOf(customerId?: string): VisitorRequest {
+    return {
+        auth_context: customerId ? { actor_id: customerId } : undefined,
+        locale: 'pl',
+        params: { id: 'cart_1' },
+        scope,
+    } as unknown as VisitorRequest;
+}
 
 it.each([
-    ['gives nothing of', () => readCheckoutCart.mockResolvedValue(ANSWER)],
-    [
-        'does not tell what became of',
-        () => readCheckoutCart.mockRejectedValue(new Error('already_ordered')),
-    ],
-])('%s the cart of another', async (_, prepare) => {
-    prepare();
+    ['the cart with its times', readCheckout, ANSWER],
+    ['the cart alone', readCart, ANSWER.cart],
+])('gives the visitor %s, and is never kept', async (_, read, expected) => {
     const json = vi.fn();
-    requireOwnCart.mockRejectedValueOnce(new Error('not_found'));
-    await expect(
-        GET(request, { set: () => ({ json }) } as unknown as MedusaResponse),
-    ).rejects.toThrow('not_found');
-    expect(json).not.toHaveBeenCalled();
+    const set = vi.fn(() => ({ json }));
+    readOwnCheckoutCart.mockResolvedValue(ANSWER);
+    await read(requestOf('cus_1'), { set } as unknown as MedusaResponse);
+    expect(readOwnCheckoutCart).toHaveBeenLastCalledWith(
+        scope,
+        { cartId: 'cart_1', customerId: 'cus_1' },
+        'pl',
+    );
+    expect(set).toHaveBeenCalledWith('cache-control', 'no-store');
+    expect(json).toHaveBeenCalledExactlyOnceWith(expected);
 });
+
+it.each([readCheckout, readCart])(
+    'asks as nobody without a session, and answers nothing when refused',
+    async (read) => {
+        const json = vi.fn();
+        readOwnCheckoutCart.mockRejectedValue(new Error('not_found'));
+        await expect(
+            read(requestOf(), {
+                set: () => ({ json }),
+            } as unknown as MedusaResponse),
+        ).rejects.toThrow('not_found');
+        expect(readOwnCheckoutCart).toHaveBeenLastCalledWith(
+            scope,
+            { cartId: 'cart_1', customerId: null },
+            'pl',
+        );
+        expect(json).not.toHaveBeenCalled();
+    },
+);

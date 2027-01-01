@@ -2,6 +2,7 @@ import type { MedusaResponse } from '@medusajs/framework/http';
 import type { MedusaContainer } from '@medusajs/framework/types';
 import type { Refusal } from '@minomarkt/shared/shapes/answers';
 import type { CartView } from '@minomarkt/shared/shapes/cart';
+import type { CheckoutCart } from '@minomarkt/shared/shapes/checkout';
 import type { ActorInput } from '@minomarkt/shared/shapes/staff';
 import type { Locale } from '@minomarkt/shared/values/locale';
 import { Channel } from '@minomarkt/shared/values/people';
@@ -15,9 +16,11 @@ import {
     languageOf,
     type VisitorRequest,
 } from '~/api/store/shop/visitor';
-import { readAhead } from '~/lib/do-each';
 import { readProblem } from '~/lib/problem';
-import { readCartView } from '~/workflows/cart-reading/read-cart-view';
+import {
+    readCartView,
+    readOwnCheckoutCart,
+} from '~/workflows/cart-reading/read-cart-view';
 import { againWhenShort } from '~/workflows/cart/again-when-short';
 import { readNotes } from '~/workflows/cart/write-notes';
 import { requireOwnCart } from '~/workflows/checkout/own-cart';
@@ -42,13 +45,17 @@ export async function requireCartOfVisitor(
     return cartId;
 }
 
-export async function readOwnCart<Answer>(
+export function readCartOfVisitor(
     request: VisitorRequest,
-    read: (cartId: string) => Promise<Answer>,
-): Promise<Answer> {
-    const answer = readAhead(read(request.params.id ?? ''));
-    await requireCartOfVisitor(request);
-    return answer;
+): Promise<CheckoutCart> {
+    return readOwnCheckoutCart(
+        request.scope,
+        {
+            cartId: request.params.id ?? '',
+            customerId: customerIdOf(request),
+        },
+        languageOf(request),
+    );
 }
 
 async function readPresentCart(

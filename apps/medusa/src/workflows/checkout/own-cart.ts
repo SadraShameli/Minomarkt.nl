@@ -15,6 +15,15 @@ const Owned = z.object({
     customer: z.object({ id: z.string(), has_account: z.boolean() }).nullish(),
 });
 
+export function requireOwner(
+    accountId: Id | null,
+    customerId: Id | null,
+): void {
+    if (accountId !== null && accountId !== customerId) {
+        throwProblem(ProblemCode.NotFound, {});
+    }
+}
+
 export async function requireOwnCart(
     scope: MedusaContainer,
     { cartId, customerId }: AskedCart,
@@ -31,7 +40,5 @@ export async function requireOwnCart(
         return throwProblem(ProblemCode.NotFound, {});
     }
     const { customer } = Owned.parse(cart);
-    if (customer?.has_account && customer.id !== customerId) {
-        throwProblem(ProblemCode.NotFound, {});
-    }
+    requireOwner(customer?.has_account ? customer.id : null, customerId);
 }

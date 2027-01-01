@@ -10,9 +10,13 @@ function isWhole({ lines }: ShopCart): boolean {
 export async function readWholeCart(
     scope: MedusaContainer,
     cartId: string,
+    check?: (cart: ShopCart) => void,
 ): Promise<ShopCart> {
-    const cart = await readCart(scope, cartId);
-    return isWhole(cart)
-        ? cart
-        : underCartLock(scope, cartId, () => readCart(scope, cartId));
+    const read = async (): Promise<ShopCart> => {
+        const cart = await readCart(scope, cartId);
+        check?.(cart);
+        return cart;
+    };
+    const cart = await read();
+    return isWhole(cart) ? cart : underCartLock(scope, cartId, read);
 }

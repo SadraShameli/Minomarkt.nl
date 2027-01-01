@@ -109,8 +109,19 @@ export interface TimeQuestion extends PickupRules {
     readonly leaveOut: BookingOwner | null;
 }
 
+type PlaceTaken = Pick<
+    Booking,
+    | 'cart_id'
+    | 'ends_at'
+    | 'hold_until'
+    | 'id'
+    | 'order_id'
+    | 'starts_at'
+    | 'state'
+>;
+
 interface BookedDays {
-    readonly bookings: readonly Booking[];
+    readonly bookings: readonly PlaceTaken[];
     readonly otherDays: readonly DayRow[];
 }
 
@@ -147,6 +158,12 @@ function momentOfClosing({ closed, closed_at: at }: StoredDay): Date | null {
     return at == null ? new Date() : new Date(at);
 }
 
+function isOf({ cart_id, order_id }: PlaceTaken, owner: BookingOwner): boolean {
+    return 'cartId' in owner
+        ? cart_id === owner.cartId
+        : order_id === owner.orderId;
+}
+
 function columnOf(owner: BookingOwner) {
     return 'cartId' in owner
         ? { cart_id: owner.cartId }
@@ -179,7 +196,7 @@ function isHeldAt(
 function situationOf(
     now: Date,
     { hours, pickup }: PickupRules,
-    own: Booking | null,
+    own: Pick<Booking, 'id'> | null,
     { bookings, otherDays }: BookedDays,
 ): Situation {
     return {
@@ -221,12 +238,16 @@ export class PickupService extends MedusaService({
             onlyDay === null
                 ? daysToOffer(now, rules.pickup.daysAhead, null)
                 : [onlyDay];
-        const [own, booked] = await Promise.all([
-            leaveOut === null ? null : this.findActive(leaveOut, {}),
-            this.readBooked(days),
-        ]);
+        const booked = await this.readBooked(days);
+        const own =
+            leaveOut === null
+                ? null
+                : booked.bookings.find((booking) => isOf(booking, leaveOut));
         return {
-            offered: offerDays(situationOf(now, rules, own, booked), onlyDay),
+            offered: offerDays(
+                situationOf(now, rules, own ?? null, booked),
+                onlyDay,
+            ),
             stored: booked.otherDays,
         };
     }
@@ -517,10 +538,20 @@ export class PickupService extends MedusaService({
     private async readBooked(days: Day[]): Promise<BookedDays> {
         const [otherDays, bookings] = await Promise.all([
             this.listPickupDays({ day: days }),
-            this.listPickupBookings({
-                day: days,
-                state: BookingState.Active,
-            }),
+            this.listPickupBookings(
+                { day: days, state: BookingState.Active },
+                {
+                    select: [
+                        'id',
+                        'cart_id',
+                        'ends_at',
+                        'hold_until',
+                        'order_id',
+                        'starts_at',
+                        'state',
+                    ],
+                },
+            ),
         ]);
         return { bookings, otherDays };
     }
