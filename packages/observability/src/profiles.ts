@@ -1,6 +1,8 @@
 import type { Profiler } from 'node:inspector';
 import { setTimeout as wait } from 'node:timers/promises';
 
+import { captureError } from './logger.ts';
+
 const SAMPLE_EVERY_MICROSECONDS = 10_000;
 const LONGEST_SAMPLE_MICROSECONDS = 2 * SAMPLE_EVERY_MICROSECONDS;
 const PARTS_PER_SECOND = 1000;
@@ -14,6 +16,7 @@ const NOT_WORKING: ReadonlySet<string> = new Set([
     '(program)',
     '(root)',
 ]);
+const REPORTED = { tag: 'profiles' } as const;
 const WITHOUT_NAME = 'anonymous';
 
 function nameOf({ callFrame }: Profiler.ProfileNode): string {
@@ -93,6 +96,12 @@ async function send(address: URL, body: string): Promise<void> {
         signal: AbortSignal.timeout(LONGEST_SENDING_MS),
     });
     await answer.arrayBuffer();
+    if (!answer.ok) {
+        captureError(
+            new Error(`A profile was refused: ${String(answer.status)}`),
+            REPORTED,
+        );
+    }
 }
 
 async function profileForEver(server: string, program: string): Promise<void> {
@@ -123,6 +132,8 @@ async function profileForEver(server: string, program: string): Promise<void> {
 export function startProfiles(program: string): void {
     const { PROFILES_URL: server } = process.env;
     if (server) {
-        profileForEver(server, program).catch(() => null);
+        profileForEver(server, program).catch((error: unknown) =>
+            captureError(error, REPORTED),
+        );
     }
 }

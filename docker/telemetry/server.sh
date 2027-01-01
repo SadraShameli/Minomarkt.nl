@@ -68,6 +68,7 @@ while :; do
     if ((turn++ % 10 == 0)); then
         names=()
     fi
-    collect | curl -fsS --max-time 5 -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:4318/v1/metrics > /dev/null
+    collect > /tmp/figures.json
+    curl -fsS --max-time 5 -H 'Content-Type: application/json' --data-binary @/tmp/figures.json http://127.0.0.1:4318/v1/metrics > /dev/null
     sleep 60
 done

@@ -72,6 +72,7 @@ groups:
                       expr: >-
                           max by (task) (shop_job_late) > 0
                           or label_replace(time() - max(shop_figures_read_seconds) > 600, "task", "figures", "", "")
+                          or label_replace(absent_over_time(shop_figures_read_seconds[15m]), "task", "figures", "", "")
                 - *fault
           - uid: outside-failing
             title: Een dienst van buiten doet het niet
