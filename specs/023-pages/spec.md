@@ -77,13 +77,12 @@ For the owner: 13 page blocks to fill in, the texts of the 404 page, and the cho
 
 ## Own code, and why
 
-| Own code                   | What was looked at first               | Why it does not fit                                                                                                         |
-| -------------------------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Dish show on the home page | shadcn Carousel (Embla)                | It is used. Own is only how photo and words follow its place, and the way to a category far away without passing all others |
-| Dome, loupe                | Nothing like it exists                 | The shop's own drawings                                                                                                     |
-| Dish names as links        | Payload's `LinkFeature` for rich text  | It makes links the owner sets, or from typed web addresses, not from names. The names come from Medusa and change           |
-| Contents list              | shadcn has none in its components list | A list of links with one marker                                                                                             |
-| `pick-view.ts`             | Payload's page template field          | The owner would have to choose a design per page; today the page's place decides                                            |
+| Own code                   | What was looked at first               | Why it does not fit                                                                                                                                                                                                          |
+| -------------------------- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dish show on the home page | shadcn Carousel (Embla)                | It moves a track sideways. Since 1 January 2027 the dishes fade in one place, which Embla does not do. Own are the place, the swipe (`lib/use-pan.ts`) and the trackpad (`lib/use-trackpad.ts`, shared with the moving rows) |
+| Dish names as links        | Payload's `LinkFeature` for rich text  | It makes links the owner sets, or from typed web addresses, not from names. The names come from Medusa and change                                                                                                            |
+| Contents list              | shadcn has none in its components list | A list of links with one marker                                                                                                                                                                                              |
+| `pick-view.ts`             | Payload's page template field          | The owner would have to choose a design per page; today the page's place decides                                                                                                                                             |
 
 Everything else is made of shadcn parts and P05's page parts.
 

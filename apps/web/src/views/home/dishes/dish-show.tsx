@@ -16,6 +16,7 @@ import { forwardOf } from '~/lib/i18n/forward';
 import { isSideways } from '~/lib/swipe';
 import { useInBrowser } from '~/lib/use-in-browser';
 import { usePan } from '~/lib/use-pan';
+import { useTrackpad } from '~/lib/use-trackpad';
 import type { DishGroup } from '~/views/home/dish-groups';
 
 import { DishCounter } from './dish-counter';
@@ -83,12 +84,16 @@ export function DishShow({
         },
     });
 
+    useTrackpad(stage, { onStep: (step) => show(place + step) });
+
     const followKeys = (event: KeyboardEvent): void => {
-        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') {
+        const { altKey, ctrlKey, key, metaKey, shiftKey } = event;
+        const hasHelpKey = altKey || ctrlKey || metaKey || shiftKey;
+        if (hasHelpKey || (key !== 'ArrowLeft' && key !== 'ArrowRight')) {
             return;
         }
         event.preventDefault();
-        show(place + (event.key === 'ArrowRight' ? forward : -forward));
+        show(place + (key === 'ArrowRight' ? forward : -forward));
     };
 
     useEffect(() => {
@@ -130,7 +135,7 @@ export function DishShow({
                 className="relative touch-pan-y select-none"
                 data-dish-stage=""
                 onClickCapture={(event) => {
-                    if (isPulled.current) {
+                    if (isPulled.current && event.detail > 0) {
                         event.preventDefault();
                         event.stopPropagation();
                     }

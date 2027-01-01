@@ -31,6 +31,14 @@ const ITEMS: readonly NavigationItem[] = [
         title: 'Over ons',
         url: '/over-ons/',
     },
+    {
+        id: 'contact',
+        layout: PanelLayout.Shop,
+        links: [],
+        overview: '',
+        title: 'Contact',
+        url: '/contact/',
+    },
 ];
 
 const header = withMessages(
@@ -114,6 +122,20 @@ describe('the links of a closed panel', () => {
         });
         expect(document.activeElement).toBe(
             screen.getByRole('button', { name: 'Over ons' }),
+        );
+    });
+
+    it('give the focus of a link without a panel back as well', async () => {
+        render(header);
+        const still = screen.getByRole('link', { name: 'Contact' });
+        still.focus();
+        fireEvent.pointerDown(screen.getByRole('button', { name: 'Over ons' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Over ons' }));
+        await vi.waitFor(() => {
+            expect(still.isConnected).toBe(false);
+        });
+        expect(document.activeElement).toBe(
+            screen.getByRole('link', { name: 'Contact' }),
         );
     });
 

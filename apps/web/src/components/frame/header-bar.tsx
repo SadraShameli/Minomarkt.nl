@@ -1,7 +1,8 @@
 'use client';
 
+import { localizedPath } from '@minomarkt/shared/locale-path';
 import { ShoppingCart, User } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { type ReactNode, useEffect, useState } from 'react';
 
 import { showMissingPart } from '~/components/messages';
@@ -71,6 +72,7 @@ export function HeaderBar({
     shopName,
 }: HeaderBarProps) {
     const t = useTranslations('frame');
+    const locale = useLocale();
     const [bar, setBar] = useState<HTMLElement | null>(null);
     const [menuPlace, setMenuPlace] = useState<HTMLElement | null>(null);
     const [searchPlace, setSearchPlace] = useState<HTMLElement | null>(null);
@@ -95,6 +97,10 @@ export function HeaderBar({
     };
     useLatePart(menus, isWide);
     const loaded = useLatePart(menus, panel !== null, () => {
+        if (panel === SEARCH_PANEL && navigator.onLine) {
+            window.location.assign(localizedPath(routes.search, locale));
+            return;
+        }
         focusOpener();
         setPanel(null);
         showMissingPart();

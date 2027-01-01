@@ -1,6 +1,5 @@
 import { RefusalKind } from '@minomarkt/shared/values/people';
 import { useTranslations } from 'next-intl';
-import type { ReactNode } from 'react';
 
 import { Review } from '~/components/drawings/review';
 import { ReviewDone } from '~/components/drawings/review-done';
@@ -36,14 +35,10 @@ function textsOf(kind: StopLink['kind'], t: PageTranslator): LinkTexts {
     };
 }
 
-function moving(picture: ReactNode) {
-    return <span className="block [&>svg]:overflow-visible">{picture}</span>;
-}
-
 const DRAWINGS = {
-    [LinkState.Asking]: moving(<Review />),
-    [LinkState.Done]: moving(<ReviewDone />),
-    [LinkState.Failed]: moving(<ReviewFailed />),
+    [LinkState.Asking]: <Review />,
+    [LinkState.Done]: <ReviewDone />,
+    [LinkState.Failed]: <ReviewFailed />,
 } as const;
 
 export function WrongStopLink() {

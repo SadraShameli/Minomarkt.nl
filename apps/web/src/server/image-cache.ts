@@ -46,7 +46,7 @@ async function readImage(key: string): Promise<Found> {
 }
 
 async function writeImage(key: string, image: Image): Promise<void> {
-    const { buffer, etag, extension, revalidate, upstreamEtag } = image;
+    const { buffer, etag, extension, upstreamEtag } = image;
     const place = placeOf(key);
     const unfinished = `${place}.${crypto.randomUUID()}`;
     await mkdir(path.dirname(place), { recursive: true });
@@ -58,7 +58,6 @@ async function writeImage(key: string, image: Image): Promise<void> {
                 etag,
                 extension,
                 lastModified: Date.now(),
-                revalidate,
                 upstreamEtag,
             }),
         );

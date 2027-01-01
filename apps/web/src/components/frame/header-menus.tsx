@@ -42,7 +42,6 @@ import type { NavigationItem } from './navigation';
 import { PANEL_BOX } from './panel-box';
 
 const HIGH_BAR = 60;
-const TRIGGER = 'a[data-press-waits]';
 const EARLY_FIELD = `[${EARLY_FIELD_MARK}]`;
 
 export type ChangePanel = NonNullable<
@@ -59,10 +58,18 @@ interface HeaderMenusProps {
     readonly searchPlace: HTMLElement;
 }
 
-function focusedAddress(): string | null {
-    const focused = document.activeElement;
+function linksIn(places: readonly HTMLElement[]): HTMLElement[] {
+    return places.flatMap((place) => [
+        ...place.querySelectorAll<HTMLElement>('a'),
+    ]);
+}
 
-    return focused?.matches(TRIGGER) ? focused.getAttribute('href') : null;
+function focusedAddress(places: readonly HTMLElement[]): string | null {
+    return (
+        linksIn(places)
+            .find((link) => link === document.activeElement)
+            ?.getAttribute('href') ?? null
+    );
 }
 
 function earlyLetters(): string {
@@ -199,17 +206,17 @@ export function HeaderMenus({
     search,
     searchPlace,
 }: HeaderMenusProps) {
-    const [focused] = useState(focusedAddress);
+    const [focused] = useState(() => focusedAddress([menuPlace, searchPlace]));
     const [letters, setLetters] = useState(earlyLetters);
     const [isPlaced, setIsPlaced] = useState(false);
 
     useLayoutEffect(() => {
-        const trigger = [...bar.querySelectorAll<HTMLElement>(TRIGGER)].find(
-            (link) => link.getAttribute('href') === focused,
+        const link = linksIn([menuPlace, searchPlace]).find(
+            (one) => one.getAttribute('href') === focused,
         );
-        trigger?.focus({ preventScroll: true });
+        link?.focus({ preventScroll: true });
         setIsPlaced(true);
-    }, [bar, focused]);
+    }, [focused, menuPlace, searchPlace]);
 
     return (
         <NavigationMenu
