@@ -19,6 +19,7 @@ class ShopTime extends Date {
 
     public constructor(moment: Date | number | string) {
         super(moment);
+        Object.setPrototypeOf(this, new.target.prototype);
         const aheadMs = tzOffset(SHOP_TIME_ZONE, this) * MINUTE_MS;
         this.clock = new Date(this.getTime() + aheadMs);
     }
