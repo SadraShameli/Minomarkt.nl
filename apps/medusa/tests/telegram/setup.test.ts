@@ -280,7 +280,10 @@ describe('setting up a bot', () => {
                 pending_update_count: waiting,
                 url,
             };
-            expect(await reconnectWaitingBots()).toBe(times);
+            expect(await reconnectWaitingBots({})).toEqual({
+                reconnected: times,
+                silentSince: {},
+            });
             expect(named('deleteWebhook')).toHaveLength(times);
             expect(named('setWebhook')).toHaveLength(times);
         },
@@ -289,8 +292,37 @@ describe('setting up a bot', () => {
     it('tells it when a bot that is on has no key', async () => {
         vi.mocked(readBots).mockResolvedValue([BOT]);
         vi.mocked(connectBot).mockResolvedValue(null);
-        await expect(reconnectWaitingBots()).rejects.toThrow();
+        await expect(reconnectWaitingBots({})).rejects.toThrow();
         expect(calls).toEqual([]);
+    });
+
+    it.each([429, 502])(
+        'waits half an hour before it tells of an answer %i',
+        async (code) => {
+            vi.useFakeTimers({ now: new Date('2027-01-10T11:00:00.000Z') });
+            vi.mocked(readBots).mockResolvedValue([BOT]);
+            refusals.set('getWebhookInfo', { code, text: 'invented' });
+            const { silentSince } = await reconnectWaitingBots({});
+            expect(silentSince).toEqual({
+                kitchen: '2027-01-10T11:00:00.000Z',
+            });
+
+            vi.setSystemTime(new Date('2027-01-10T11:29:00.000Z'));
+            await expect(reconnectWaitingBots(silentSince)).resolves.toEqual({
+                reconnected: 0,
+                silentSince,
+            });
+
+            vi.setSystemTime(new Date('2027-01-10T11:30:00.000Z'));
+            await expect(reconnectWaitingBots(silentSince)).rejects.toThrow();
+            vi.useRealTimers();
+        },
+    );
+
+    it('tells at once of a refused key', async () => {
+        vi.mocked(readBots).mockResolvedValue([BOT]);
+        refusals.set('getWebhookInfo', { code: 401, text: 'invented' });
+        await expect(reconnectWaitingBots({})).rejects.toThrow();
     });
 
     it('takes the list away from a chat that is off', async () => {

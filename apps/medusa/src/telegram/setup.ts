@@ -9,6 +9,7 @@ import {
 import { ChatTopic } from '@minomarkt/shared/values/message-kinds';
 import { Role } from '@minomarkt/shared/values/people';
 import { SettingGroup } from '@minomarkt/shared/values/staff-actions';
+import { subMinutes } from 'date-fns';
 import { type Api, GrammyError, HttpError } from 'grammy';
 import type { BotCommand, BotCommandScope } from 'grammy/types';
 
@@ -29,6 +30,7 @@ import { connectBot, readBots } from './connection';
 import { isRefused } from './faults';
 
 const GROUP_CHAT_PREFIX = '-';
+const MINUTES_OF_SILENCE_BEFORE_REPORT = 30;
 const WEBHOOK_PATH = '/api/webhooks/telegram/';
 const UPDATES = ['message', 'callback_query', 'my_chat_member'] as const;
 const TOPIC_IS_GONE = /thread not found|topic_id_invalid|topic_deleted/i;
@@ -36,6 +38,7 @@ const TOPIC_IS_GONE = /thread not found|topic_id_invalid|topic_deleted/i;
 const HttpStatus = {
     Unauthorized: 401,
     NotFound: 404,
+    TooManyRequests: 429,
     ServerError: 500,
 } as const;
 
@@ -370,7 +373,8 @@ function faultOf(error: unknown): SetupFault | null {
         ) {
             return SetupFault.KeyRefused;
         }
-        return status >= HttpStatus.ServerError
+        return status === HttpStatus.TooManyRequests ||
+            status >= HttpStatus.ServerError
             ? SetupFault.NoAnswer
             : SetupFault.Refused;
     }
@@ -402,19 +406,34 @@ async function reconnectWaiting(bot: BotSettings): Promise<boolean> {
     return true;
 }
 
-export async function reconnectWaitingBots(): Promise<number> {
+export type SilentSince = Readonly<Record<string, string>>;
+
+export async function reconnectWaitingBots(
+    silentBefore: SilentSince,
+): Promise<{ reconnected: number; silentSince: SilentSince }> {
+    const now = new Date();
+    const silentSince: Record<string, string> = {};
     let reconnected = 0;
     await doEachTogether(await readBots(), async (bot) => {
         try {
             const isReconnected = await reconnectWaiting(bot);
             reconnected += isReconnected ? 1 : 0;
         } catch (error) {
-            if (faultOf(error) !== SetupFault.HeldBack) {
+            const fault = faultOf(error);
+            if (fault === SetupFault.HeldBack) {
+                return;
+            }
+            const since = silentBefore[bot.id] ?? now.toISOString();
+            const isShort =
+                new Date(since) >
+                subMinutes(now, MINUTES_OF_SILENCE_BEFORE_REPORT);
+            if (fault !== SetupFault.NoAnswer || !isShort) {
                 throw error;
             }
+            silentSince[bot.id] = since;
         }
     });
-    return reconnected;
+    return { reconnected, silentSince };
 }
 
 export interface SetupPlan {

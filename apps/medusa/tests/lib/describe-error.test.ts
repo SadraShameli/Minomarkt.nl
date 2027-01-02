@@ -24,6 +24,7 @@ describe('one error', () => {
     it.each([
         [thrown('TypeError'), 'TypeError'],
         [thrown('Error', { status: 503 }), 'Error 503'],
+        [thrown('GrammyError', { error_code: 429 }), 'GrammyError 429'],
         [thrown('DatabaseError', { code: '42703' }), 'DatabaseError 42703'],
         [thrown('Error', { type: 'not_found' }), 'Error not_found'],
         [

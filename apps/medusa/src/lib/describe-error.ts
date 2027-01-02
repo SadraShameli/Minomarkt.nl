@@ -11,6 +11,7 @@ const mark = z.string().regex(MARK).optional().catch(undefined);
 
 const Thrown = z.object({
     code: mark,
+    error_code: z.number().optional().catch(undefined),
     message: z.string(),
     name: z.string().regex(NAME).catch('Error'),
     stack: z.string().catch(''),
@@ -36,8 +37,8 @@ function describeFault(fault: unknown, withPlace: boolean): string {
     if (!thrown.success) {
         return UNKNOWN;
     }
-    const { code, name, stack, status, type } = thrown.data;
-    const detail = status ?? code ?? type;
+    const { code, error_code, name, stack, status, type } = thrown.data;
+    const detail = status ?? error_code ?? code ?? type;
     const kind = detail === undefined ? name : `${name} ${detail}`;
     return withPlace ? `${kind}${placeOf(stack)}` : kind;
 }
